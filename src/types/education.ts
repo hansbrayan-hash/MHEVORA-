@@ -39,6 +39,10 @@ export interface Lesson {
 export interface Student {
   id: string;
   firstName: string;
+  lastName: string;
+  /** Système éducatif (identité scolaire : modifiable seulement par l'administration). */
+  educationSystem: string;
+  schoolYear: string;
   classLevel: ClassLevel;
   series: Series;
   school: string;

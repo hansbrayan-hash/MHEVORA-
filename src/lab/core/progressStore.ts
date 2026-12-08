@@ -13,6 +13,14 @@ export function saveReport(report: AttemptReport) {
   listeners.forEach((l) => l());
 }
 
+/** Tous les essais (lecture pour l'onglet Progression et le Profil). */
+export const getAllReports = () => reports;
+
+export function subscribeReports(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
 function subscribe(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);

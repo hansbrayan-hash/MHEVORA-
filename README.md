@@ -68,3 +68,12 @@ Voir [`server/README.md`](server/README.md).
 
 Dans l’application, la bibliothèque apparaît dans **Apprendre** et à la fin de chaque cours. Elle n’affiche que des documents validés,
 avec leur provenance. Sans `EXPO_PUBLIC_API_URL`, elle affiche simplement « Bientôt ».
+
+## Motion design (animations)
+
+Tout le langage d'animation est dans `src/theme/motion.ts` (durées, courbes, ressorts) et `src/motion/` (Reveal, ScrollReveal, AnimatedNumber, ProgressRing, Pulse, préférences). Les animations utilisent uniquement Reanimated (déjà installé) et tournent sur le thread UI.
+
+- Option « Animations » dans Profil → Préférences : Téléphone (suit le réglage d'accessibilité du téléphone), Réduites (fondus courts), Complètes.
+- Les préférences sont enregistrées sur le téléphone avec `@react-native-async-storage/async-storage` (après `git pull`, lancer `npm install`).
+- Progression et Profil affichent des données de démonstration (`src/data/mock/progress.ts`) fusionnées avec les vrais résultats du LAB.
+- Les informations scolaires ne sont pas modifiables par l'élève : une demande de correction est enregistrée sur le téléphone et sera envoyée à l'administration quand le serveur l'acceptera (route `/api/corrections` pas encore créée).

@@ -9,3 +9,6 @@ export * from './PressableScale';
 export * from './ProgressBar';
 export * from './Screen';
 export * from './SectionHeader';
+export * from './Segmented';
+export * from './Sheet';
+export * from './Toggle';

@@ -1,6 +1,6 @@
-import { useEffect, useRef, type PropsWithChildren } from 'react';
-import { Animated, type StyleProp, type ViewStyle } from 'react-native';
-import { motion } from '@/theme';
+import type { PropsWithChildren } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { Reveal } from '@/motion/Reveal';
 
 interface FadeInViewProps {
   delay?: number;
@@ -8,31 +8,11 @@ interface FadeInViewProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Apparition douce (fondu + léger glissement vers le haut). */
-export function FadeInView({ delay = 0, offset = 14, style, children }: PropsWithChildren<FadeInViewProps>) {
-  const progress = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(progress, {
-      toValue: 1,
-      duration: motion.duration.slow,
-      delay,
-      easing: motion.easing,
-      useNativeDriver: true,
-    }).start();
-  }, [delay, progress]);
-
+/** Apparition douce (compatibilité) : s'appuie désormais sur le système de mouvement commun. */
+export function FadeInView({ delay = 0, offset, style, children }: PropsWithChildren<FadeInViewProps>) {
   return (
-    <Animated.View
-      style={[
-        style,
-        {
-          opacity: progress,
-          transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [offset, 0] }) }],
-        },
-      ]}
-    >
+    <Reveal delay={delay} distance={offset} style={style}>
       {children}
-    </Animated.View>
+    </Reveal>
   );
 }

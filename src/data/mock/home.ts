@@ -4,6 +4,9 @@ import type { DailyChallenge, Lesson, Student, SubjectProgress } from '@/types/e
 export const mockStudent: Student = {
   id: 'stu_demo',
   firstName: 'Aïcha',
+  lastName: 'Mbarga',
+  educationSystem: 'Cameroun · sous-système francophone',
+  schoolYear: '2026-2027',
   classLevel: 'Terminale',
   series: 'C',
   school: 'Lycée Général Leclerc, Yaoundé',
