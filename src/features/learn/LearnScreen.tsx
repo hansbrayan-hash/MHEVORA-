@@ -5,6 +5,8 @@ import { AppText, Card, FadeInView, IconBadge, PressableScale, Screen, SectionHe
 import { SUBJECTS } from '@/constants/curriculum';
 import { listLessons } from '@/content';
 import { listSimulations } from '@/lab';
+import { mockStudent } from '@/data/mock/home';
+import { LibrarySection } from '@/features/library/LibrarySection';
 import { colors, spacing } from '@/theme';
 
 export function LearnScreen() {
@@ -54,6 +56,10 @@ export function LearnScreen() {
             </PressableScale>
           ))}
         </View>
+      </View>
+
+      <View style={{ marginTop: spacing.xxl }}>
+        <LibrarySection title={`Bibliothèque · ${mockStudent.classLevel} ${mockStudent.series}`} filter={{ classLevel: mockStudent.classLevel, series: mockStudent.series }} />
       </View>
     </Screen>
   );

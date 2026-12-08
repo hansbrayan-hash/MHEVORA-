@@ -1,0 +1,15 @@
+{
+  "name": "mhevora-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serveur MHÉVORA : agent de collecte de ressources pédagogiques, file de validation et bibliothèque.",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
+    "pilot": "node --disable-warning=ExperimentalWarning src/cli/pilot.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\"",
+    "tool": "node --disable-warning=ExperimentalWarning src/cli/tool.ts",
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

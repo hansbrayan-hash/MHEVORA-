@@ -1,0 +1,175 @@
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+/**
+ * Base de données MHÉVORA (SQLite intégré à Node.js : aucune dépendance, un seul fichier).
+ * Les migrations sont versionnées et appliquées au démarrage.
+ */
+const MIGRATIONS: string[] = [
+  `
+  CREATE TABLE sources (
+    domain TEXT PRIMARY KEY,
+    label TEXT NOT NULL,
+    authority TEXT NOT NULL CHECK (authority IN ('official','institution','third_party','reference_only')),
+    verified INTEGER NOT NULL DEFAULT 0,
+    access TEXT NOT NULL DEFAULT 'crawl' CHECK (access IN ('crawl','wordpress','reference_only','disabled')),
+    seed_urls TEXT NOT NULL DEFAULT '[]',
+    notes TEXT,
+    health TEXT,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE jobs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL CHECK (kind IN ('documents','programme')),
+    criteria TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('queued','running','done','failed','cancelled')),
+    created_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    started_at TEXT,
+    finished_at TEXT,
+    error TEXT
+  );
+
+  CREATE TABLE tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id INTEGER NOT NULL REFERENCES jobs(id),
+    type TEXT NOT NULL CHECK (type IN ('search','site_search','crawl','fetch')),
+    key TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending','running','done','failed','skipped')),
+    attempts INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT,
+    result TEXT,
+    updated_at TEXT NOT NULL,
+    UNIQUE (job_id, type, key)
+  );
+  CREATE INDEX tasks_pending ON tasks(status, job_id);
+
+  CREATE TABLE documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sha256 TEXT NOT NULL UNIQUE,
+    url TEXT NOT NULL,
+    final_url TEXT NOT NULL,
+    source_domain TEXT NOT NULL,
+    authority TEXT NOT NULL,
+    referrer TEXT,
+    link_text TEXT,
+    title TEXT,
+    mime TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    storage_path TEXT NOT NULL,
+    pages INTEGER,
+    text_chars INTEGER NOT NULL DEFAULT 0,
+    text_excerpt TEXT,
+    pdf_info TEXT,
+    fingerprint TEXT,
+    http_last_modified TEXT,
+    collected_at TEXT NOT NULL,
+    job_id INTEGER REFERENCES jobs(id),
+    detected TEXT NOT NULL,
+    metadata TEXT NOT NULL,
+    flags TEXT NOT NULL DEFAULT '[]',
+    duplicate_of INTEGER REFERENCES documents(id),
+    status TEXT NOT NULL CHECK (status IN ('pending_review','accepted','rejected','published')),
+    rights_status TEXT NOT NULL DEFAULT 'unknown' CHECK (rights_status IN ('unknown','public_official','authorized','restricted')),
+    review_note TEXT,
+    reviewed_by TEXT,
+    reviewed_at TEXT,
+    published_at TEXT
+  );
+  CREATE INDEX documents_status ON documents(status);
+
+  CREATE TABLE document_text (
+    document_id INTEGER PRIMARY KEY REFERENCES documents(id),
+    text TEXT NOT NULL
+  );
+
+  CREATE TABLE document_urls (
+    document_id INTEGER NOT NULL REFERENCES documents(id),
+    url TEXT NOT NULL,
+    job_id INTEGER,
+    found_at TEXT NOT NULL,
+    PRIMARY KEY (document_id, url)
+  );
+
+  -- Liens trouvés mais non téléchargés (robots.txt, taille, site de référence seulement…) : jamais perdus, jamais inventés.
+  CREATE TABLE discovered_links (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id INTEGER NOT NULL REFERENCES jobs(id),
+    url TEXT NOT NULL,
+    title TEXT,
+    source_domain TEXT NOT NULL,
+    origin TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    found_at TEXT NOT NULL,
+    UNIQUE (job_id, url)
+  );
+
+  CREATE TABLE programme_units (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    document_id INTEGER NOT NULL REFERENCES documents(id),
+    kind TEXT NOT NULL,
+    ordinal INTEGER NOT NULL,
+    label TEXT NOT NULL,
+    parent_id INTEGER REFERENCES programme_units(id),
+    page INTEGER,
+    excerpt TEXT NOT NULL
+  );
+
+  CREATE TABLE logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id INTEGER,
+    level TEXT NOT NULL,
+    message TEXT NOT NULL,
+    data TEXT,
+    at TEXT NOT NULL
+  );
+  CREATE INDEX logs_job ON logs(job_id);
+
+  CREATE TABLE audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target TEXT NOT NULL,
+    data TEXT,
+    at TEXT NOT NULL
+  );
+  `,
+];
+
+export type DB = DatabaseSync;
+
+export function openDatabase(file: string): DB {
+  if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+  db.exec('CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)');
+  const row = db.prepare('SELECT version FROM schema_version').get() as { version: number } | undefined;
+  let version = row?.version ?? 0;
+  if (!row) db.prepare('INSERT INTO schema_version (version) VALUES (0)').run();
+  for (; version < MIGRATIONS.length; version++) {
+    db.exec('BEGIN');
+    try {
+      db.exec(MIGRATIONS[version]);
+      db.prepare('UPDATE schema_version SET version = ?').run(version + 1);
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      throw e;
+    }
+  }
+  return db;
+}
+
+export const now = () => new Date().toISOString();
+
+export function log(db: DB, jobId: number | null, level: 'info' | 'warn' | 'error', message: string, data?: unknown) {
+  db.prepare('INSERT INTO logs (job_id, level, message, data, at) VALUES (?, ?, ?, ?, ?)').run(jobId, level, message, data === undefined ? null : JSON.stringify(data), now());
+  if (process.env.NODE_ENV !== 'test') console.log(`[${level}]${jobId ? ` job#${jobId}` : ''} ${message}`);
+}
+
+export function audit(db: DB, actor: string, action: string, target: string, data?: unknown) {
+  db.prepare('INSERT INTO audit (actor, action, target, data, at) VALUES (?, ?, ?, ?, ?)').run(actor, action, target, data === undefined ? null : JSON.stringify(data), now());
+}

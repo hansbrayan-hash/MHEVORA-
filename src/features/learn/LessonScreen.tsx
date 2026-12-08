@@ -7,6 +7,7 @@ import { SUBJECTS } from '@/constants/curriculum';
 import { getLesson, type LessonBlock } from '@/content';
 import { colors, palette, radius, spacing } from '@/theme';
 import { LabBlockCard } from './components/LabBlockCard';
+import { LibrarySection } from '@/features/library/LibrarySection';
 
 export function LessonScreen({ id }: { id: string }) {
   const insets = useSafeAreaInsets();
@@ -30,6 +31,7 @@ export function LessonScreen({ id }: { id: string }) {
             <Block block={b} />
           </FadeInView>
         ))}
+        <LibrarySection title="Pour s’entraîner" filter={{ subject: lesson.subjectId }} limit={4} />
       </ScrollView>
     </View>
   );

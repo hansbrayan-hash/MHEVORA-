@@ -21,3 +21,7 @@ yarn-error.*
 .DS_Store
 *.pem
 *.tsbuildinfo
+
+# Serveur de collecte MHÉVORA : données collectées et secrets
+server/data/
+server/.env

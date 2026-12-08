@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MHÉVORA · Collecte de documents</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo">M</span> MHÉVORA <small>Collecte &amp; validation</small></div>
+    <nav id="nav" hidden>
+      <button data-view="search" class="active">Nouvelle recherche</button>
+      <button data-view="jobs">Recherches</button>
+      <button data-view="review">Validation <span id="pendingCount" class="pill"></span></button>
+      <button data-view="library">Bibliothèque</button>
+      <button data-view="sources">Sources</button>
+      <button id="logout" class="ghost">Déconnexion</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="login" class="card narrow">
+      <h1>Espace administrateur</h1>
+      <p>Saisissez le jeton d’administration (variable <code>ADMIN_TOKEN</code> du serveur).</p>
+      <form id="loginForm"><input id="token" type="password" autocomplete="current-password" placeholder="Jeton" required /><button>Entrer</button></form>
+      <p id="loginError" class="error"></p>
+    </section>
+
+    <section id="view-search" class="view" hidden>
+      <div class="card">
+        <h1>Lancer une collecte</h1>
+        <p class="muted">Ordre de recherche : MINESEC et Office du Bac, puis moteur web (si configuré), puis sites publics connus. Chaque document trouvé passe par la file de validation : rien n’est publié automatiquement.</p>
+        <form id="searchForm" class="grid">
+          <label>Système<select name="system" disabled><option>Cameroun – sous-système francophone</option></select></label>
+          <label>Type de recherche<select name="kind"><option value="documents">Documents (épreuves, TD, cours…)</option><option value="programme">Programme officiel / progression APC</option></select></label>
+          <label>Classe<select name="classLevel" required></select></label>
+          <label>Série<select name="series"><option value="">Toutes</option></select></label>
+          <label>Matière<select name="subject" required></select></label>
+          <label>Année scolaire<input name="schoolYear" placeholder="2023-2024" pattern="20[0-9]{2}-20[0-9]{2}" /></label>
+          <label>Portée<select name="scope"><option value="subject">Matière entière</option><option value="school_year">Année scolaire complète</option><option value="sequence">Une séquence</option></select></label>
+          <label>Séquence<select name="sequence"><option value="">Toutes</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <fieldset class="span"><legend>Types de documents</legend><div id="docTypes" class="checks"></div></fieldset>
+          <div class="span actions"><button>Lancer la recherche</button></div>
+        </form>
+        <p id="searchMsg"></p>
+      </div>
+    </section>
+
+    <section id="view-jobs" class="view" hidden>
+      <div class="split">
+        <div class="card list" id="jobList"></div>
+        <div class="card" id="jobDetail"><p class="muted">Sélectionnez une recherche.</p></div>
+      </div>
+    </section>
+
+    <section id="view-review" class="view" hidden>
+      <div class="toolbar"><label>Statut <select id="reviewStatus"><option value="pending_review">À valider</option><option value="accepted">Acceptés</option><option value="rejected">Rejetés</option><option value="published">Publiés</option><option value="">Tous</option></select></label></div>
+      <div class="split">
+        <div class="card list" id="docList"></div>
+        <div class="card" id="docDetail"><p class="muted">Sélectionnez un document.</p></div>
+      </div>
+    </section>
+
+    <section id="view-library" class="view" hidden><div class="card" id="libraryList"></div></section>
+    <section id="view-sources" class="view" hidden><div class="card" id="sourceList"></div></section>
+  </main>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

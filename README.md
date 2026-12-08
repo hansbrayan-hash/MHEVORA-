@@ -59,3 +59,12 @@ puis brancher l'écran dans `src/app/`.
 - `npx expo start` — lancer le serveur de développement (scanner le QR code avec Expo Go)
 - `npm run typecheck` — vérifier les types
 - `npm test` — lancer les tests des règles scientifiques
+
+## Agent de collecte documentaire (`server/`)
+
+Service séparé de l’application (Node.js, aucune dépendance) : recherche de documents (sites officiels d’abord), téléchargement
+contrôlé, classement automatique, détection des doublons et des documents douteux, file de validation humaine, bibliothèque publiée.
+Voir [`server/README.md`](server/README.md).
+
+Dans l’application, la bibliothèque apparaît dans **Apprendre** et à la fin de chaque cours. Elle n’affiche que des documents validés,
+avec leur provenance. Sans `EXPO_PUBLIC_API_URL`, elle affiche simplement « Bientôt ».
