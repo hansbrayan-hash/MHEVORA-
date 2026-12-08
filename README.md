@@ -22,7 +22,33 @@ src/
   services/            Accès aux données (aujourd'hui : mock ; demain : API)
   hooks/               Hooks React (chargement des données…)
   utils/               Fonctions utilitaires (formatage…)
+  content/             Cours (blocs : texte, formules, points clés, simulations LAB intégrées)
+  lab/                 MHÉVORA LAB — simulations interactives
+    core/              Contrats communs : modes, rattachement au programme, évaluation, registre
+    components/        Cadre commun (LabShell), retours d'erreurs, progression, score
+    simulations/
+      titration/       Dosage acide fort – base forte
+        science/       Modèle chimique déterministe (pH exact, indicateurs, matériel) + tests
+        content.ts     Données pédagogiques (matériel, protocole, explications)
+        rules.ts       Validation des actions de l'élève + tests
+        machine.ts     État et transitions (reducer pur) + tests
+        interactions/  Gestes : robinet, débit, lecture de la burette (Gesture Handler)
+        graphics/      Rendu SVG 2D animé (Reanimated)
+        steps/         Écrans des 8 étapes
 ```
+
+## MHÉVORA LAB
+
+- Trois modes par simulation : **Démonstration** (jouée automatiquement), **Guidée** (indices et
+  corrections immédiates), **Pratique** (autonome, évaluée).
+- Chaque simulation est rattachée à une matière, un chapitre, une notion et des compétences
+  (`CurriculumLink`), et s'intègre dans un cours via un bloc `{ type: 'lab' }`.
+- Les règles scientifiques sont des fonctions pures, déterministes et testées (`npm test`).
+- Tout fonctionne hors ligne (aucun appel réseau, graphismes vectoriels).
+- Rendu : `renderer: 'svg-2d'` aujourd'hui ; `'3d'` est réservé pour un futur moteur 3D.
+
+Ajouter une simulation : créer `src/lab/simulations/<nom>/` sur le modèle de `titration/`,
+appeler `registerSimulation(...)` dans son `index.ts`, puis l'importer dans `src/lab/index.ts`.
 
 Pour ajouter une fonctionnalité : créer `src/features/<nom>/`, un service dans `src/services/`,
 puis brancher l'écran dans `src/app/`.
@@ -32,3 +58,4 @@ puis brancher l'écran dans `src/app/`.
 - `npm install` — installer les dépendances
 - `npx expo start` — lancer le serveur de développement (scanner le QR code avec Expo Go)
 - `npm run typecheck` — vérifier les types
+- `npm test` — lancer les tests des règles scientifiques
