@@ -24,6 +24,11 @@ export function siteQueries(c: JobCriteria): string[] {
     q.add(`progression ${subj} ${cls}`.trim());
   } else {
     if (cls) q.add(`${subj} ${cls} ${c.series ?? ''}`.replace(/\s+/g, ' ').trim());
+    // Forme courte utilisée dans les titres des sites camerounais : « MATHEMATIQUES … TLeC », « SEQUENCE 2 ».
+    const full = c.subject ? norm(SUBJECTS[c.subject as SubjectId].label).toLowerCase().split(' ')[0] : '';
+    const shortCls = c.classLevel === 'Tle' ? 'tle' : cls;
+    if (full && shortCls) q.add(`${full} ${shortCls} ${c.series ?? ''}`.replace(/\s+/g, ' ').trim());
+    if (full && shortCls && c.sequence) q.add(`${full} sequence ${c.sequence} ${shortCls}${c.series ?? ''}`.trim());
     if (exam) q.add(`${exam} ${c.series ?? ''} ${subj}`.replace(/\s+/g, ' ').trim());
     if (c.sequence) q.add(`séquence ${c.sequence} ${subj} ${cls}`.trim());
     if (c.schoolYear) q.add(`${subj} ${cls} ${c.schoolYear}`.trim());

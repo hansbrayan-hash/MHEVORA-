@@ -64,3 +64,24 @@ test('références : aucune n’est officielle sans source gouvernementale, les 
   seedPhase1References(db);
   assert.equal((db.prepare('SELECT COUNT(*) AS n FROM curriculum_references').get() as { n: number }).n, PHASE1_REFERENCES.length);
 });
+
+test('bilan de lot : séquences, hors cible, à classer, fichiers vérifiés', async () => {
+  const { lotReport } = await import('../src/library/lotReport.ts');
+  const db = openDatabase(':memory:');
+  const job = Number(db.prepare("INSERT INTO jobs (kind, criteria, status, created_by, created_at) VALUES ('documents', '{}', 'done', 't', ?)").run(now()).lastInsertRowid);
+  let last = 0;
+  const add = (meta: Record<string, unknown>) => {
+    last = addDoc(db, meta);
+    db.prepare('UPDATE documents SET job_id = ?, storage_path = ? WHERE id = ?').run(job, `f${last}`, last);
+  };
+  add({ sequence: 2, schoolYear: '2026-2027' });
+  add({ series: ['D'] });
+  add({ sequence: null });
+  add({ docType: 'examen_blanc', sequence: null });
+  const r = lotReport(db, job, { classLevel: 'Tle', series: 'C', subjectGroup: 'mathematiques' }, (p) => p !== `f${last}`);
+  assert.equal(r.bySequence[2].length, 1);
+  assert.equal(r.offTarget, 1);
+  assert.equal(r.toClassify.length, 1);
+  assert.equal(r.byCategory['Examen blanc'], 1);
+  assert.equal(r.filesMissing, 1);
+});

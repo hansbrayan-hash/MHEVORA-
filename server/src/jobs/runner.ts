@@ -16,6 +16,8 @@ interface FetchPayload { url: string; referrer: string | null; linkText: string 
 const MAX_ATTEMPTS = 3;
 const MAX_RATE_LIMITED_ATTEMPTS = 6;
 const MAX_PAGES_PER_DOMAIN = 25;
+const SITE_SEARCH_PAGE_SIZE = 100;
+const SITE_SEARCH_MAX_PAGES = 10;
 
 export function createJob(db: DB, cfg: Config, criteria: JobCriteria, createdBy: string): number {
   const r = db.prepare("INSERT INTO jobs (kind, criteria, status, created_by, created_at) VALUES (?, ?, 'queued', ?, ?)").run(criteria.kind, JSON.stringify(criteria), createdBy, now());
@@ -108,9 +110,16 @@ export class JobRunner {
           log(db, jobId, 'warn', 'Recherche annulée par l’administrateur');
           return;
         }
-        // Ordre : recherches d'abord, puis pages, puis téléchargements (les sources officielles ont été ajoutées en premier).
-        const task = db.prepare("SELECT * FROM tasks WHERE job_id = ? AND status = 'pending' ORDER BY CASE type WHEN 'search' THEN 0 WHEN 'site_search' THEN 1 WHEN 'crawl' THEN 2 ELSE 3 END, id LIMIT 1").get(jobId) as TaskRow | undefined;
+        // Ordre : recherches d'abord, puis téléchargement des PDF déjà repérés, puis exploration de la page suivante
+        // (les documents arrivent au fil de l'eau ; les sources officielles ont été ajoutées en premier).
+        const task = db.prepare("SELECT * FROM tasks WHERE job_id = ? AND status = 'pending' ORDER BY CASE type WHEN 'search' THEN 0 WHEN 'site_search' THEN 1 WHEN 'fetch' THEN 2 ELSE 3 END, id LIMIT 1").get(jobId) as TaskRow | undefined;
         if (!task) break;
+        if ((task.type === 'crawl' || task.type === 'fetch') && this.budgetReached(jobId)) {
+          // Lot complet : le reste est mis de côté (repris par un lot suivant), jamais perdu.
+          const left = db.prepare("UPDATE tasks SET status = 'skipped', result = ?, updated_at = ? WHERE job_id = ? AND status = 'pending' AND type IN ('crawl','fetch')").run(JSON.stringify({ skipped: true, reason: `Limite de ${this.cfg.maxDocumentsPerJob} documents atteinte` }), now(), jobId);
+          log(db, jobId, 'info', `Limite du lot atteinte : ${left.changes} page(s) ou fichier(s) laissés pour un lot suivant`);
+          break;
+        }
         db.prepare("UPDATE tasks SET status = 'running', attempts = attempts + 1, updated_at = ? WHERE id = ?").run(now(), task.id);
         try {
           const result = await this.process(fetcher, jobId, criteria, task);
@@ -199,7 +208,9 @@ export class JobRunner {
         const src = listSources(db).find((s) => s.domain === p.domain) as Source;
         const api = new URL(`https://${src.domain}/wp-json/wp/v2/search`);
         api.searchParams.set('search', p.query);
-        api.searchParams.set('per_page', '30');
+        const page = p.page ?? 1;
+        api.searchParams.set('per_page', String(SITE_SEARCH_PAGE_SIZE));
+        if (page > 1) api.searchParams.set('page', String(page));
         const res = await fetcher.get(api.href, { accept: ['application/json'], maxBytes: 2 * 1024 * 1024 });
         const items = JSON.parse(res.body.toString('utf8')) as { url: string; title: string; type: string }[];
         let kept = 0;
@@ -209,7 +220,9 @@ export class JobRunner {
           kept++;
           addTask(db, jobId, 'crawl', it.url, { url: it.url, depth: 0, maxDepth: 0, title } satisfies CrawlPayload);
         }
-        return { results: items.length, kept };
+        // Pages suivantes : le site trie par date ; un lot ne parcourt que les premières pages.
+        if (items.length === SITE_SEARCH_PAGE_SIZE && page < SITE_SEARCH_MAX_PAGES) addTask(db, jobId, 'site_search', `${p.domain}:${p.query}:p${page + 1}`, { domain: p.domain, query: p.query, page: page + 1 });
+        return { results: items.length, kept, page };
       }
       case 'crawl': {
         const res = await fetcher.get(p.url, { accept: ['text/html', 'application/xhtml'], maxBytes: 5 * 1024 * 1024 });

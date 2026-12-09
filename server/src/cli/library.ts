@@ -5,12 +5,14 @@
  *   npm run library -- import-references    télécharge réellement les références dont la source est accessible
  *   npm run library -- import-file <fichier.pdf> <url d'origine> <clé de référence>
  *                                         enregistre un fichier récupéré à la main avec l'accord de l'administrateur
+ *   npm run library -- lot <n> <matière>    bilan d'un lot de collecte (ex. lot 6 mathematiques)
  *   npm run library -- bilan                bilan trouvés / enregistrés / validés / manquants par matière et séquence
  */
 import { resolve } from 'node:path';
 import { loadConfig } from '../config.ts';
 import { now, log, openDatabase, audit } from '../db.ts';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { lotReport } from '../library/lotReport.ts';
 import { ingestPdf } from '../jobs/pipeline.ts';
 import { FileStore } from '../storage/files.ts';
 import { seedSources } from '../sources.ts';
@@ -72,6 +74,22 @@ if (cmd === 'init') {
   audit(db, 'admin-import-manuel', 'import_file', `document:${out.documentId}`, { url, key, bytes: body.length });
   log(db, job, 'info', `Import manuel : document #${out.documentId} (${out.kind})`, { url, key });
   console.log(`${out.kind === 'new' ? 'Enregistré' : 'Déjà présent'} : document #${out.documentId}, lié à la référence ${key}. Statut : en attente de validation.`);
+} else if (cmd === 'lot' && args.length === 2) {
+  const store = new FileStore(cfg.dataDir);
+  const r = lotReport(db, Number(args[0]), { classLevel: 'Tle', series: 'C', subjectGroup: args[1] }, (p) => existsSync(store.absolute(p)));
+  console.log(`Lot n° ${r.jobId} — ${args[1]} Terminale C`);
+  console.log(`Pages explorées : ${r.pagesExplored} · liens PDF vus : ${r.pdfLinksSeen} · nouveaux fichiers téléchargés et enregistrés : ${r.downloaded} (fichiers présents sur le disque : ${r.filesChecked - r.filesMissing}/${r.filesChecked}) · doublons écartés : ${r.duplicates}`);
+  for (const s of [1, 2, 3, 4, 5, 6]) {
+    const list = r.bySequence[s];
+    console.log(`\nSéquence ${s} : ${list.length}`);
+    for (const d of list) console.log(`   #${d.id} ${d.title}${d.year ? ` (${d.year})` : ''}${d.correction ? ' + corrigé' : ''}`);
+  }
+  console.log(`\nAutres catégories : ${Object.entries(r.byCategory).map(([k, n]) => `${k} ${n}`).join(' · ') || 'aucune'}`);
+  console.log(`Hors cible (autre classe, série ou matière) : ${r.offTarget}`);
+  console.log(`À classer manuellement : ${r.toClassify.length}`);
+  for (const d of r.toClassify) console.log(`   #${d.id} ${d.title} — ${d.why}`);
+  if (r.refused.length) console.log(`Non téléchargés (référencés) : ${r.refused.length}`), r.refused.slice(0, 10).forEach((x) => console.log(`   ${x.url} — ${x.reason}`));
+  if (r.failed.length) console.log(`Échecs : ${r.failed.length}`), r.failed.slice(0, 10).forEach((x) => console.log(`   ${x.key} — ${x.error}`));
 } else if (cmd === 'bilan') {
   console.log(formatReport(collectionReport(db)));
 } else {
