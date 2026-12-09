@@ -7,11 +7,12 @@ import { useReduceMotion } from '@/motion';
 
 /**
  * Animation d'ouverture MHÉVORA : les trois barres s'allument l'une après l'autre
- * (de l'ombre à la flamme), la flamme apparaît, puis le nom s'écrit lettre par lettre.
+ * (de l'ombre à la flamme), la flamme apparaît, puis le nom s'écrit lettre par lettre, suivi de « JUST WAKE UP ».
  * Toucher l'écran la passe. Version courte et sans mouvement si l'élève réduit les animations.
  */
 
 const NAME = 'MHÉVORA';
+const TAGLINE = 'JUST WAKE UP';
 const NIGHT = ['#1B3A5C', '#0B1626'] as const;
 
 // Géométrie du logo (repère 1024 de l'icône), réduite à l'échelle K.
@@ -27,7 +28,7 @@ const FLAME = { cx: 702, cy: 225, scale: 0.95 };
 const MARK_W = (762 - ORIGIN.x) * K;
 const MARK_H = (BOTTOM - ORIGIN.y) * K;
 
-const T = { bar: 380, barGap: 300, flame: 1050, letters: 1450, letterGap: 85, hold: 3050, out: 380 };
+const T = { bar: 380, barGap: 300, flame: 1050, letters: 1450, letterGap: 85, tagline: 2600, tagGap: 60, hold: 4400, out: 380 };
 
 export function IntroSplash({ onDone }: { onDone: () => void }) {
   const reduced = useReduceMotion();
@@ -36,6 +37,7 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
   const halo = useSharedValue(0);
   const letters = useSharedValue(0);
   const line = useSharedValue(0);
+  const tagline = useSharedValue(0);
   const screen = useSharedValue(1);
   const finished = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,7 +57,8 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
       halo.value = 1;
       letters.value = NAME.length;
       line.value = 1;
-      timer.current = setTimeout(() => finish(250), 900);
+      tagline.value = TAGLINE.length;
+      timer.current = setTimeout(() => finish(250), 1300);
     } else {
       const ease = Easing.out(Easing.cubic);
       bars.forEach((b, i) => (b.value = withDelay(150 + i * T.barGap, withTiming(1, { duration: T.bar, easing: ease }))));
@@ -63,6 +66,7 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
       halo.value = withDelay(T.flame, withSequence(withTiming(1, { duration: 500 }), withTiming(0.75, { duration: 700 })));
       letters.value = withDelay(T.letters, withTiming(NAME.length, { duration: NAME.length * T.letterGap + 260, easing: Easing.linear }));
       line.value = withDelay(T.letters + NAME.length * T.letterGap, withTiming(1, { duration: 520, easing: ease }));
+      tagline.value = withDelay(T.tagline, withTiming(TAGLINE.length, { duration: TAGLINE.length * T.tagGap + 200, easing: Easing.linear }));
       timer.current = setTimeout(() => finish(T.out), T.hold);
     }
     return () => {
@@ -83,7 +87,7 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
   const haloSize = 340 * K;
 
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, styles.root, screenStyle]} accessibilityLabel="MHÉVORA" accessibilityRole="image">
+    <Animated.View style={[StyleSheet.absoluteFill, styles.root, screenStyle]} accessibilityLabel="MHÉVORA, just wake up" accessibilityRole="image">
       <Pressable style={StyleSheet.absoluteFill} onPress={() => finish(220)}>
         <LinearGradient colors={NIGHT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <View style={styles.center}>
@@ -136,6 +140,11 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
               ))}
             </View>
             <Animated.View style={[styles.line, lineStyle]} />
+            <View style={[styles.letters, styles.taglineRow]}>
+              {TAGLINE.split('').map((ch, i) => (
+                <Letter key={i} ch={ch} index={i} progress={tagline} small />
+              ))}
+            </View>
           </View>
         </View>
       </Pressable>
@@ -165,13 +174,13 @@ function Bar({ p, spec }: { p: SharedValue<number>; spec: (typeof BARS)[number] 
   );
 }
 
-function Letter({ ch, index, progress }: { ch: string; index: number; progress: SharedValue<number> }) {
+function Letter({ ch, index, progress, small = false }: { ch: string; index: number; progress: SharedValue<number>; small?: boolean }) {
   // Chaque lettre « s'écrit » quand la progression l'atteint : fondu, petite montée, léger redressement.
   const style = useAnimatedStyle(() => {
     const t = Math.max(0, Math.min(1, progress.value - index));
     return { opacity: t, transform: [{ translateY: (1 - t) * 10 }, { skewX: `${(1 - t) * -12}deg` }] };
   });
-  return <Animated.Text style={[styles.letter, style]}>{ch}</Animated.Text>;
+  return <Animated.Text style={[small ? styles.tagLetter : styles.letter, style]}>{ch}</Animated.Text>;
 }
 
 const styles = StyleSheet.create({
@@ -183,5 +192,7 @@ const styles = StyleSheet.create({
   word: { marginTop: 44, alignItems: 'center' },
   letters: { flexDirection: 'row', paddingLeft: 7 },
   letter: { color: '#FFFFFF', fontSize: 34, fontWeight: '800', letterSpacing: 7 },
+  taglineRow: { marginTop: 18, paddingLeft: 5 },
+  tagLetter: { color: '#FFC48F', fontSize: 15, fontWeight: '700', letterSpacing: 5 },
   line: { marginTop: 10, height: 3, width: 120, borderRadius: 2, backgroundColor: '#FFAD66', transformOrigin: 'left' },
 });
