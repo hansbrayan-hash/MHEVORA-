@@ -4,6 +4,9 @@ export type Series = 'C' | 'D' | 'TI';
 export type SubjectId =
   | 'maths'
   | 'pct'
+  | 'physique'
+  | 'chimie'
+  | 'ecm'
   | 'svt'
   | 'informatique'
   | 'francais'

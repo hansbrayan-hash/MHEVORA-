@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Button, Card, EmptyState, IconBadge } from '@/components/ui';
 import { getSimulation, LAB_MODES, type AttemptReport, type LabMode } from '@/lab';
 import { saveReport } from '@/lab/core/progressStore';
+import { activityFromLabReport } from '@/tracking/integrations';
+import { recordActivity } from '@/tracking/store';
 import { colors, spacing } from '@/theme';
 
 const isMode = (m: unknown): m is LabMode => m === 'demo' || m === 'guided' || m === 'practice';
@@ -14,7 +16,14 @@ export function LabScreen({ id, mode }: { id: string; mode?: string }) {
   const insets = useSafeAreaInsets();
   const sim = getSimulation(id);
   const exit = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), []);
-  const onComplete = useCallback((r: AttemptReport) => saveReport(r), []);
+  const onComplete = useCallback(
+    (r: AttemptReport) => {
+      saveReport(r);
+      // Journal pédagogique unique : l'essai alimente l'historique, les statistiques et les compétences.
+      if (sim) recordActivity(activityFromLabReport(r, sim));
+    },
+    [sim],
+  );
 
   if (!sim) return <EmptyState icon="flask-outline" title="Simulation introuvable" description="Cette simulation n’est pas disponible." />;
 

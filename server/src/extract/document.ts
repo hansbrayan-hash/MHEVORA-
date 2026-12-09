@@ -256,3 +256,30 @@ export function meanConfidence(tsv: string): number {
   }
   return weight ? Math.round(sum / weight) : 0;
 }
+
+/**
+ * OCR d'une photographie (exercice, brouillon) : Tesseract lit directement JPEG et PNG.
+ * Renvoie le texte nettoyé, la confiance moyenne et une indication de lisibilité.
+ */
+export async function ocrImage(buf: Buffer, mime: string, opts: { langs?: string; timeoutMs?: number } = {}): Promise<{ text: string; confidence: number; readable: boolean; warnings: string[] }> {
+  const tools = await detectTools();
+  if (!tools.tesseract) return { text: '', confidence: 0, readable: false, warnings: ['OCR indisponible (Tesseract non installé) : la photo est enregistrée mais pas lue.'] };
+  const ext = mime === 'image/png' ? 'png' : mime === 'image/jpeg' ? 'jpg' : null;
+  if (!ext) return { text: '', confidence: 0, readable: false, warnings: [`Format d’image non pris en charge (${mime}) : envoyer une photo JPEG ou PNG.`] };
+  const dir = mkdtempSync(join(tmpdir(), 'mhevora-img-'));
+  try {
+    const file = join(dir, `photo.${ext}`);
+    writeFileSync(file, buf);
+    const base = join(dir, 'ocr');
+    // psm 3 : page automatique (photo d'un exercice ou d'un brouillon, mise en page libre).
+    await run('tesseract', [file, base, '-l', opts.langs ?? pickLangs(tools.tesseractLangs), '--psm', '3', 'txt', 'tsv'], { timeoutMs: opts.timeoutMs ?? OCR_PAGE_TIMEOUT_MS });
+    const text = cleanText(readFileSync(`${base}.txt`, 'utf8'));
+    const confidence = meanConfidence(readFileSync(`${base}.tsv`, 'utf8'));
+    const readable = !isBlankText(text) && pageLegibility(text) >= LEGIBLE && confidence >= OCR_MIN_CONFIDENCE;
+    return { text, confidence, readable, warnings: readable ? [] : ['Photo peu lisible : reprends-la bien éclairée, nette et de face.'] };
+  } catch (e) {
+    return { text: '', confidence: 0, readable: false, warnings: [`OCR : ${(e as Error).message.split('\n')[0].slice(0, 120)}`] };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}

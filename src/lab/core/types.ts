@@ -28,6 +28,9 @@ export interface CurriculumLink {
   series: Series[];
   chapter: string;
   notion: string;
+  /** Identifiants du programme (src/content/programme.ts) pour le suivi pédagogique. */
+  chapterId?: string;
+  notionIds?: string[];
   /** Compétences visées, identifiants stables (ex. "pct.dosage.lecture-burette"). */
   competencies: { id: string; label: string }[];
 }

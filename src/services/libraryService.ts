@@ -35,7 +35,7 @@ export interface LibraryFilter {
 const CLASS_CODE: Record<ClassLevel, string> = { Seconde: '2nde', Première: '1ere', Terminale: 'Tle' };
 /** Matières de l'application → matières du serveur (la PCT couvre physique et chimie). */
 const SUBJECT_CODES: Record<SubjectId, string[]> = {
-  maths: ['mathematiques'], pct: ['physique', 'chimie'], svt: ['svt'], informatique: ['informatique'], francais: ['francais'],
+  maths: ['mathematiques'], pct: ['physique', 'chimie'], physique: ['physique'], chimie: ['chimie'], ecm: ['ecm'], svt: ['svt'], informatique: ['informatique'], francais: ['francais'],
   anglais: ['anglais'], philosophie: ['philosophie'], 'histoire-geo': ['histoire', 'geographie'],
 };
 

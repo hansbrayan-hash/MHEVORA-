@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { AppText, Card, IconBadge, PressableScale, Screen, SectionHeader, Segmented } from '@/components/ui';
-import { getSubjectsFor, SUBJECTS } from '@/constants/curriculum';
+import { getSubjectsFor, SUBJECTS, subjectCovers } from '@/constants/curriculum';
 import { getLesson } from '@/content';
 import { PROGRAMME_TLE, type ChapterPlan } from '@/content/programme';
 import { mockStudent } from '@/data/mock/home';
@@ -23,21 +23,46 @@ import type { SubjectId } from '@/types/education';
  */
 export function LearnScreen() {
   const subjects = getSubjectsFor(mockStudent.classLevel, mockStudent.series);
-  const [subjectId, setSubjectId] = useState<SubjectId>('pct');
+  const [subjectId, setSubjectId] = useState<SubjectId>(subjects[0]?.id ?? 'maths');
   const subject = SUBJECTS[subjectId];
   const reduced = useReduceMotion();
   const progress = useProgress();
   const mastery = progress.mastery.find((m) => m.subjectId === subjectId);
   const chapters = PROGRAMME_TLE[subjectId] ?? [];
   const available = chapters.filter((c) => c.lessonIds.length).length;
-  const sims = listSimulations().filter((s) => s.curriculum.subjectId === subjectId);
+  const sims = listSimulations().filter((s) => subjectCovers(subjectId, s.curriculum.subjectId));
 
   const enter = (i: number) => (reduced ? undefined : FadeInDown.duration(motion.duration.slow).delay(i * motion.stagger));
   const layout = reduced ? undefined : LinearTransition.springify().damping(22).stiffness(200);
 
   return (
     <Screen title="Apprendre" subtitle="Cours, simulations et ressources, chapitre par chapitre.">
-      <Reveal index={0}>
+      <Reveal index={0} style={{ gap: spacing.md, marginBottom: spacing.xl }}>
+        <PressableScale onPress={() => router.push('/question')} accessibilityLabel="Poser une question">
+          <View style={styles.ask}>
+            <IconBadge name="chatbubble-ellipses-outline" color={colors.textOnPrimary} background="rgba(255,255,255,0.18)" size={44} />
+            <View style={{ flex: 1 }}>
+              <AppText variant="bodyStrong" tint={colors.textOnPrimary}>Poser une question</AppText>
+              <AppText variant="caption" tint={colors.textOnPrimary}>Texte, photo d’exercice ou de brouillon, PDF, épreuve</AppText>
+            </View>
+            <Ionicons name="arrow-forward" size={20} color={colors.textOnPrimary} />
+          </View>
+        </PressableScale>
+        <SectionHeader title="Mes espaces matières" />
+        <View style={styles.grid}>
+          {subjects.map((s, i) => (
+            <Animated.View key={s.id} entering={enter(i)} style={styles.gridItem}>
+              <PressableScale onPress={() => router.push({ pathname: '/matiere/[id]', params: { id: s.id } })} accessibilityLabel={`Espace ${s.name}`}>
+                <View style={[styles.space, { backgroundColor: s.tintSoft }]}>
+                  <IconBadge name={s.icon} color={s.tint} background={palette.white} size={36} />
+                  <AppText variant="bodyStrong" numberOfLines={1}>{s.shortName}</AppText>
+                </View>
+              </PressableScale>
+            </Animated.View>
+          ))}
+        </View>
+      </Reveal>
+      <Reveal index={1}>
         <Segmented scrollable items={subjects.map((s) => ({ id: s.id, label: s.shortName, tint: s.tint }))} value={subjectId} onChange={setSubjectId} />
       </Reveal>
 
@@ -106,7 +131,7 @@ export function LearnScreen() {
   );
 }
 
-function ChapterRow({ chapter, index, tint, tintSoft }: { chapter: ChapterPlan; index: number; tint: string; tintSoft: string }) {
+export function ChapterRow({ chapter, index, tint, tintSoft }: { chapter: ChapterPlan; index: number; tint: string; tintSoft: string }) {
   const [open, setOpen] = useState(false);
   const reduced = useReduceMotion();
   const lessons = chapter.lessonIds.map(getLesson).filter((l) => !!l);
@@ -158,5 +183,9 @@ const styles = StyleSheet.create({
   chapterCard: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
   chapterSoon: { backgroundColor: palette.beige100 },
   lesson: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.primary },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  gridItem: { width: '48%', flexGrow: 1 },
+  space: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg },
   labCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: palette.orange50, borderWidth: 1, borderColor: palette.orange100 },
 });

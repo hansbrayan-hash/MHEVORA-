@@ -1,8 +1,9 @@
-import { useMemo, useSyncExternalStore } from 'react';
-import { mockCompetencies, mockDailyActivity, mockEvents, mockMastery } from '@/data/mock/progress';
-import { competenciesFromLab, eventsFromLab, type ActivityEvent, type Competency, type DayActivity, type SubjectMastery } from '@/features/progress/model';
-import { getAllReports, subscribeReports } from '@/lab/core/progressStore';
-import { getSimulation } from '@/lab/core/registry';
+import { useMemo } from 'react';
+import { SUBJECTS } from '@/constants/curriculum';
+import type { ActivityEvent, Competency, DayActivity, SubjectMastery } from '@/features/progress/model';
+import { computeStats, minutesOf, type Stats } from '@/tracking/stats';
+import { useActivities } from '@/tracking/store';
+import { ACTIVITY_KIND_LABEL, type Activity } from '@/tracking/types';
 import type { SubjectId } from '@/types/education';
 
 export interface ProgressData {
@@ -11,32 +12,43 @@ export interface ProgressData {
   mastery: SubjectMastery[];
   competencies: Competency[];
   events: ActivityEvent[];
+  /** Statistiques complètes (tableau de bord). */
+  stats: Stats;
+  activities: Activity[];
 }
 
-const subjectOf = (id: string): SubjectId => getSimulation(id)?.curriculum.subjectId ?? 'pct';
-const titleOf = (id: string) => getSimulation(id)?.title ?? 'Simulation MHÉVORA LAB';
+/** Évolution d'une matière : taux de réussite des semaines où elle a été évaluée (jamais de point inventé). */
+export function masteryHistory(stats: Stats): SubjectMastery['history'] {
+  return stats.weeks
+    .filter((w) => w.successRate !== null)
+    .map((w) => ({ label: new Date(w.start).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), value: w.successRate! }));
+}
+
+export function toEvent(a: Activity): ActivityEvent | null {
+  if (!a.subjectId || a.deleted) return null;
+  const minutes = Math.max(1, Math.round(minutesOf(a)));
+  const parts = [ACTIVITY_KIND_LABEL[a.kind], `${minutes} min`];
+  if (a.status === 'paused' || a.status === 'in_progress') parts.push('à reprendre');
+  return { id: a.id, at: a.endedAt ?? a.startedAt, kind: a.kind, subjectId: a.subjectId, title: a.title, detail: parts.join(' · '), score: a.result?.score };
+}
 
 /**
- * Données de progression : démonstration + essais réels de MHÉVORA LAB (mis à jour en direct).
- * Point de remplacement unique quand le suivi serveur existera.
+ * Données de progression : calculées UNIQUEMENT à partir du journal d'activités de l'élève
+ * (questions, documents, cours, exercices, quiz, flashcards, LAB…), mis à jour en direct.
  */
 export function useProgress(): ProgressData {
-  const reports = useSyncExternalStore(subscribeReports, getAllReports, getAllReports);
+  const activities = useActivities();
   return useMemo(() => {
     const today = new Date();
-    const labMinutes = reports.filter((r) => r.mode !== 'demo').map((r) => ({ date: new Date(r.finishedAt), minutes: Math.max(1, Math.round((r.finishedAt - r.startedAt) / 60000)) }));
-    const days = mockDailyActivity(today);
-    for (const l of labMinutes) {
-      const key = `${l.date.getFullYear()}-${String(l.date.getMonth() + 1).padStart(2, '0')}-${String(l.date.getDate()).padStart(2, '0')}`;
-      days.push({ date: key, minutes: l.minutes });
-    }
-    const lab = competenciesFromLab(reports, subjectOf);
-    return {
-      today,
-      days,
-      mastery: mockMastery,
-      competencies: [...lab, ...mockCompetencies.filter((c) => !lab.some((x) => x.id === c.id))],
-      events: [...eventsFromLab(reports, subjectOf, titleOf), ...mockEvents(today)],
-    };
-  }, [reports]);
+    const stats = computeStats(activities, { today, weeks: 12 });
+    const subjects = [...new Set(activities.filter((a) => a.subjectId && a.classification.status === 'confirmed' && !a.deleted).map((a) => a.subjectId as SubjectId))];
+    const mastery = subjects
+      .map((subjectId) => ({ subjectId, history: masteryHistory(computeStats(activities, { subjectId, today, weeks: 12 })) }))
+      .filter((m) => m.history.length);
+    const competencies: Competency[] = stats.competencies
+      .filter((c) => c.level !== null && SUBJECTS[c.subjectId])
+      .map((c) => ({ id: c.id, label: c.label, subjectId: c.subjectId, level: c.level ?? 0, acquired: c.status === 'confirmed', source: 'exercices' as const }));
+    const events = activities.map(toEvent).filter((e): e is ActivityEvent => !!e);
+    return { today, days: stats.days, mastery, competencies, events, stats, activities };
+  }, [activities]);
 }

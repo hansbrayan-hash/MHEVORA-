@@ -210,6 +210,51 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (document_id, page)
   );
   `,
+  // 4 — Suivi pédagogique des élèves (comptes, journal d'activités, pièces envoyées). Tables séparées de la bibliothèque.
+  `
+  CREATE TABLE students (
+    id TEXT PRIMARY KEY,
+    token_hash TEXT NOT NULL UNIQUE,
+    local_id TEXT,
+    created_at TEXT NOT NULL,
+    last_seen_at TEXT
+  );
+
+  CREATE TABLE student_activities (
+    student_id TEXT NOT NULL REFERENCES students(id),
+    id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    subject TEXT,
+    chapter TEXT,
+    status TEXT NOT NULL,
+    classification_status TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    active_ms INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    rev INTEGER NOT NULL,
+    deleted INTEGER NOT NULL DEFAULT 0,
+    data TEXT NOT NULL,
+    PRIMARY KEY (student_id, id)
+  );
+  CREATE INDEX student_activities_rev ON student_activities(student_id, rev);
+  CREATE INDEX student_activities_subject ON student_activities(student_id, subject);
+
+  CREATE TABLE student_submissions (
+    id TEXT PRIMARY KEY,
+    student_id TEXT NOT NULL REFERENCES students(id),
+    activity_id TEXT,
+    kind TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    filename TEXT,
+    sha256 TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    storage_path TEXT NOT NULL,
+    analysis TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE (student_id, sha256)
+  );
+  `,
 ];
 
 export type DB = DatabaseSync;

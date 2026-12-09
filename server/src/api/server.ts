@@ -10,40 +10,12 @@ import { CLASSES, CLASS_LABEL, DOC_TYPES, EXAMS, SERIES, SUBJECTS, CHAPTERS } fr
 import type { JobCriteria } from '../search/queries.ts';
 import type { Flag } from '../classify/quality.ts';
 import type { FileStore } from '../storage/files.ts';
+import { HttpError, readJson, send, SECURITY_HEADERS } from './http.ts';
+import { studentApi } from '../student/api.ts';
 /* eslint-disable @typescript-eslint/no-explicit-any */
-
-class HttpError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
 
 const ADMIN_DIR = resolve(import.meta.dirname, '..', '..', 'admin');
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
-const SECURITY_HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'SAMEORIGIN' };
-
-function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY_HEADERS, ...headers });
-  res.end(JSON.stringify(body));
-}
-
-async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
-  let size = 0;
-  const chunks: Buffer[] = [];
-  for await (const c of req) {
-    size += (c as Buffer).length;
-    if (size > 256 * 1024) throw new HttpError(413, 'Requête trop volumineuse');
-    chunks.push(c as Buffer);
-  }
-  if (!chunks.length) return {};
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch {
-    throw new HttpError(400, 'JSON invalide');
-  }
-}
 
 const digest = (s: string) => createHash('sha256').update(s).digest();
 function isAdmin(req: IncomingMessage, token: string) {
@@ -245,6 +217,7 @@ export function createApi(deps: { db: DB; cfg: Config; runner: JobRunner; store:
       if (path === '/admin' || path.startsWith('/admin/')) return staticAdmin(res, path);
       if (path === '/api/health') return send(res, 200, { ok: true, searchProvider: cfg.searchProvider });
       if (path.startsWith('/api/library')) return library(req, res, path.split('/').slice(3).filter(Boolean), url);
+      if (path.startsWith('/api/student/')) return await studentApi({ db, cfg }, req, res, path.split('/').slice(3).filter(Boolean), url);
       if (path.startsWith('/api/admin/')) {
         if (!isAdmin(req, cfg.adminToken)) throw new HttpError(401, 'Accès réservé à l’administrateur');
         return await admin(req, res, path.split('/').slice(3).filter(Boolean), url);

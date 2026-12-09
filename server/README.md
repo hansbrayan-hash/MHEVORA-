@@ -106,3 +106,17 @@ Import massif : analyse en parallèle, doublons écartés par empreinte (relance
 | `OCR_DPI` | `300` | résolution du rendu pour l'OCR |
 | `IMPORT_CONCURRENCY` | min(4, processeurs − 1) | documents analysés en parallèle à l'import |
 | `MHEVORA_DISABLE_TOOLS` | — | `1` simule l'absence de Poppler/Tesseract (tests) |
+
+## API élève (journal pédagogique)
+
+Toutes les activités scolaires de l'élève (questions, épreuves importées, cours lus, quiz, flashcards, LAB, corrections) sont enregistrées dans un journal unique côté application (`src/tracking/`) puis synchronisées ici.
+
+- `POST /api/student/register` : crée un compte appareil et renvoie un jeton (stocké uniquement haché côté serveur ; 20 inscriptions/heure/IP).
+- `POST /api/student/activities` : envoi d'un lot d'activités (fusion par identifiant, la version la plus récente gagne, jamais de perte de temps de travail).
+- `GET /api/student/activities?since=<rev>` : activités modifiées depuis une révision.
+- `GET /api/student/summary` : résumé par matière.
+- `POST /api/student/submissions` : dépôt d'une photo (JPEG/PNG) ou d'un PDF (15 Mo max). Analyse avec le moteur existant (texte natif, OCR, matière, séquence). Un même fichier déposé deux fois n'est pas dupliqué.
+- `GET /api/student/submissions/:id[/file]` : uniquement pour l'élève propriétaire.
+
+Chaque requête est limitée aux données de l'élève du jeton : un élève ne peut ni lire ni modifier les données d'un autre.
+Limite actuelle : le jeton identifie un appareil, ce n'est pas encore une connexion scolaire avec mot de passe.

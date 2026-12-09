@@ -1,0 +1,194 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+import type { SubjectId } from '@/types/education';
+import { mergeActivities, newActivityId } from './merge';
+import { getIdentity, onIdentityChange } from './identity';
+import { pullActivities, pushActivities } from './api';
+import type { Activity, Classification } from './types';
+
+/**
+ * Journal d'activités de l'élève : sauvegardé sur le téléphone (fonctionne hors ligne)
+ * puis synchronisé avec le serveur MHÉVORA dès que possible.
+ */
+const KEY = 'mhevora.activities.v1';
+const META_KEY = 'mhevora.activities.meta.v1';
+
+let activities: Activity[] = [];
+let dirty = new Set<string>();
+let lastPull: string | null = null;
+let loaded = false;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+function persist() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    AsyncStorage.multiSet([
+      [KEY, JSON.stringify(activities)],
+      [META_KEY, JSON.stringify({ dirty: [...dirty], lastPull })],
+    ]).catch(() => {});
+  }, 400);
+}
+
+function commit(next: Activity[], changedIds: string[]) {
+  activities = next;
+  for (const id of changedIds) dirty.add(id);
+  emit();
+  persist();
+  scheduleSync();
+}
+
+export async function loadActivities() {
+  if (loaded) return;
+  loaded = true;
+  try {
+    const [[, raw], [, meta]] = await AsyncStorage.multiGet([KEY, META_KEY]);
+    if (raw) activities = mergeActivities(JSON.parse(raw) as Activity[], activities).merged;
+    if (meta) {
+      const m = JSON.parse(meta) as { dirty: string[]; lastPull: string | null };
+      dirty = new Set([...m.dirty, ...dirty]);
+      lastPull = m.lastPull;
+    }
+    emit();
+  } catch {
+    /* journal illisible : on repart du journal en mémoire, sans rien écraser sur le serveur */
+  }
+  onIdentityChange(adoptIdentity);
+  scheduleSync(1500);
+}
+
+/** Les activités créées avant l'inscription du téléphone reviennent à l'élève inscrit. */
+function adoptIdentity() {
+  const me = getIdentity().studentId;
+  const ids = activities.filter((a) => a.studentId !== me && a.studentId.startsWith('local-')).map((a) => a.id);
+  if (ids.length) commit(activities.map((a) => (ids.includes(a.id) ? { ...a, studentId: me, updatedAt: Date.now() } : a)), ids);
+}
+
+export const getActivities = () => activities;
+export const getActivity = (id: string) => activities.find((a) => a.id === id);
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+export function useActivities(): Activity[] {
+  return useSyncExternalStore(subscribe, getActivities, getActivities);
+}
+export function useActivity(id: string | undefined): Activity | undefined {
+  const all = useActivities();
+  return id ? all.find((a) => a.id === id) : undefined;
+}
+
+export type NewActivity = Omit<Activity, 'id' | 'studentId' | 'startedAt' | 'endedAt' | 'activeMs' | 'status' | 'updatedAt' | 'errors' | 'evidence' | 'notions' | 'chapterId'> &
+  Partial<Pick<Activity, 'id' | 'startedAt' | 'endedAt' | 'activeMs' | 'status' | 'errors' | 'evidence' | 'notions' | 'chapterId'>>;
+
+export function startActivity(input: NewActivity): Activity {
+  const now = Date.now();
+  const a: Activity = {
+    errors: [],
+    evidence: [],
+    notions: [],
+    chapterId: null,
+    activeMs: 0,
+    status: 'in_progress',
+    endedAt: null,
+    startedAt: now,
+    ...input,
+    id: input.id ?? newActivityId(now),
+    studentId: getIdentity().studentId,
+    updatedAt: now,
+  };
+  // Même identifiant déjà présent (double appui, reprise) : pas de doublon.
+  if (activities.some((x) => x.id === a.id)) return activities.find((x) => x.id === a.id)!;
+  commit([...activities, a], [a.id]);
+  return a;
+}
+
+export function updateActivity(id: string, patch: Partial<Activity> | ((a: Activity) => Partial<Activity>)) {
+  const cur = getActivity(id);
+  if (!cur) return;
+  const p = typeof patch === 'function' ? patch(cur) : patch;
+  const next = { ...cur, ...p, id: cur.id, studentId: cur.studentId, updatedAt: Date.now() };
+  commit(activities.map((a) => (a.id === id ? next : a)), [id]);
+}
+
+export function addActiveTime(id: string, ms: number) {
+  if (ms <= 0) return;
+  updateActivity(id, (a) => ({ activeMs: a.activeMs + ms }));
+}
+
+export function completeActivity(id: string, patch: Partial<Activity> = {}) {
+  updateActivity(id, { ...patch, status: 'completed', endedAt: Date.now(), resume: undefined });
+}
+
+export function pauseActivity(id: string, resume?: Record<string, unknown>) {
+  updateActivity(id, (a) => ({ status: a.status === 'completed' ? 'completed' : 'paused', resume: resume ?? a.resume }));
+}
+
+/** Classement confirmé (ou corrigé) par l'élève. */
+export function confirmClassification(id: string, subjectId: SubjectId, chapterId: string | null, notions?: string[]) {
+  updateActivity(id, (a) => ({
+    subjectId,
+    chapterId,
+    notions: notions ?? (a.subjectId === subjectId && a.chapterId === chapterId ? a.notions : []),
+    classification: { ...a.classification, source: 'student', status: 'confirmed' } satisfies Classification,
+  }));
+}
+
+export function deleteActivity(id: string) {
+  updateActivity(id, { deleted: true });
+}
+
+/** Enregistre en une fois une activité déjà terminée (ex. essai MHÉVORA LAB). */
+export function recordActivity(input: NewActivity & { startedAt: number; endedAt: number }) {
+  return startActivity({ ...input, status: 'completed' });
+}
+
+/* ---------- Synchronisation ---------- */
+
+let syncTimer: ReturnType<typeof setTimeout> | null = null;
+let syncing = false;
+function scheduleSync(delay = 5000) {
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => void syncNow(), delay);
+}
+
+/** Envoie les activités modifiées puis récupère celles des autres appareils de l'élève. */
+export async function syncNow(): Promise<{ pushed: number; pulled: number } | null> {
+  if (syncing) return null;
+  syncing = true;
+  try {
+    const ids = [...dirty];
+    const toPush = activities.filter((a) => ids.includes(a.id));
+    let pushed = 0;
+    if (toPush.length) {
+      const accepted = await pushActivities(toPush);
+      if (accepted === null) return null;
+      for (const id of accepted) {
+        // Une activité modifiée pendant l'envoi reste à renvoyer.
+        const sent = toPush.find((a) => a.id === id);
+        if (sent && getActivity(id)?.updatedAt === sent.updatedAt) dirty.delete(id);
+      }
+      pushed = accepted.length;
+    }
+    const pulled = await pullActivities(lastPull);
+    if (pulled) {
+      const { merged, changed } = mergeActivities(activities, pulled.activities.filter((a) => !dirty.has(a.id)));
+      lastPull = pulled.serverTime;
+      if (changed) activities = merged;
+      emit();
+    }
+    persist();
+    return { pushed, pulled: pulled?.activities.length ?? 0 };
+  } finally {
+    syncing = false;
+  }
+}
+
+/** Pour les tests et la déconnexion : remet le journal en mémoire à zéro (le stockage n'est pas effacé). */
+export function __resetForTests(list: Activity[] = []) {
+  activities = list;
+  dirty = new Set();
+  emit();
+}

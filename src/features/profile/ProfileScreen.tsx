@@ -18,7 +18,7 @@ import { formatMinutes } from '@/utils/format';
 import { CorrectionSheet } from './CorrectionSheet';
 import { PROFILE_HEADER_HEIGHT, ProfileHeader } from './ProfileHeader';
 
-const KIND_ICON: Record<ActivityEvent['kind'], keyof typeof Ionicons.glyphMap> = { lesson: 'book-outline', lab: 'flask-outline', challenge: 'trophy-outline', exercise: 'create-outline' };
+const KIND_ICON: Record<ActivityEvent['kind'], keyof typeof Ionicons.glyphMap> = { lesson: 'book-outline', lab: 'flask-outline', challenge: 'trophy-outline', exercise: 'create-outline', question: 'chatbubble-ellipses-outline', document: 'document-attach-outline', correction: 'checkmark-done-outline', flashcards: 'albums-outline', quiz: 'help-circle-outline' };
 
 export function ProfileScreen() {
   const student = mockStudent;

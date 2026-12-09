@@ -2,7 +2,9 @@ import type { Lesson } from '../types';
 
 export const lessonDosageAcideBase: Lesson = {
   id: 'pct-dosage-acide-base',
-  subjectId: 'pct',
+  subjectId: 'chimie',
+  chapterId: 'acide-base',
+  notionIds: ['dosage', 'ph'],
   chapter: 'Réactions acido-basiques',
   notion: 'Dosage d’un acide fort par une base forte',
   title: 'Le dosage acido-basique',

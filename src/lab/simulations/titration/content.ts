@@ -7,11 +7,13 @@ import type { CurriculumLink } from '../../core/types';
 export const SIMULATION_ID = 'pct-dosage-acide-fort-base-forte';
 
 export const CURRICULUM: CurriculumLink = {
-  subjectId: 'pct',
+  subjectId: 'chimie',
   classLevels: ['Première', 'Terminale'],
   series: ['C', 'D', 'TI'],
   chapter: 'Réactions acido-basiques',
   notion: 'Dosage d’un acide fort par une base forte',
+  chapterId: 'acide-base',
+  notionIds: ['dosage', 'ph'],
   competencies: [
     { id: 'pct.dosage.materiel', label: 'Choisir le matériel adapté' },
     { id: 'pct.dosage.montage', label: 'Réaliser le montage' },

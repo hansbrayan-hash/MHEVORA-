@@ -22,6 +22,9 @@ export interface Lesson {
   subjectId: SubjectId;
   chapter: string;
   notion: string;
+  /** Identifiants du programme pour le suivi (src/content/programme.ts). */
+  chapterId?: string;
+  notionIds?: string[];
   title: string;
   minutes: number;
   blocks: LessonBlock[];

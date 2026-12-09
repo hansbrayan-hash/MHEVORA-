@@ -1,5 +1,8 @@
 import { palette } from '@/theme';
 import type { ClassLevel, Series, Subject, SubjectId } from '@/types/education';
+import { TERMINALE_C } from './subjects';
+
+export * from './subjects';
 
 export const CLASS_LEVELS: ClassLevel[] = ['Seconde', 'Première', 'Terminale'];
 
@@ -12,6 +15,9 @@ export const SERIES: { id: Series; label: string; description: string }[] = [
 export const SUBJECTS: Record<SubjectId, Subject> = {
   maths: { id: 'maths', name: 'Mathématiques', shortName: 'Maths', icon: 'calculator-outline', tint: palette.sky600, tintSoft: palette.sky100 },
   pct: { id: 'pct', name: 'Physique-Chimie', shortName: 'PCT', icon: 'flask-outline', tint: palette.orange600, tintSoft: palette.orange100 },
+  physique: { id: 'physique', name: 'Physique', shortName: 'Physique', icon: 'magnet-outline', tint: palette.orange600, tintSoft: palette.orange100 },
+  chimie: { id: 'chimie', name: 'Chimie', shortName: 'Chimie', icon: 'flask-outline', tint: '#C4572B', tintSoft: '#FBE6DC' },
+  ecm: { id: 'ecm', name: 'Éducation à la citoyenneté et à la morale', shortName: 'ECM', icon: 'people-outline', tint: '#4F7A3A', tintSoft: '#E8F1E2' },
   svt: { id: 'svt', name: 'Sciences de la Vie et de la Terre', shortName: 'SVT', icon: 'leaf-outline', tint: '#2F9E76', tintSoft: '#E1F4EC' },
   informatique: { id: 'informatique', name: 'Informatique', shortName: 'Info', icon: 'code-slash-outline', tint: '#6B63D9', tintSoft: '#ECEBFB' },
   francais: { id: 'francais', name: 'Français', shortName: 'Français', icon: 'book-outline', tint: '#C2654A', tintSoft: '#F8E7E1' },
@@ -30,6 +36,7 @@ const CORE_BY_SERIES: Record<Series, SubjectId[]> = {
 const COMMON: SubjectId[] = ['francais', 'anglais', 'histoire-geo'];
 
 export function getSubjectsFor(classLevel: ClassLevel, series: Series): Subject[] {
+  if (classLevel === 'Terminale' && series === 'C') return TERMINALE_C.map((id) => SUBJECTS[id]);
   const ids = [...CORE_BY_SERIES[series], ...COMMON];
   if (classLevel === 'Terminale') ids.push('philosophie');
   return ids.map((id) => SUBJECTS[id]);

@@ -32,7 +32,7 @@ export interface Competency {
 export interface ActivityEvent {
   id: string;
   at: number; // horodatage ms
-  kind: 'lesson' | 'lab' | 'challenge' | 'exercise';
+  kind: 'lesson' | 'lab' | 'challenge' | 'exercise' | 'question' | 'document' | 'correction' | 'flashcards' | 'quiz';
   subjectId: SubjectId;
   title: string;
   detail: string;

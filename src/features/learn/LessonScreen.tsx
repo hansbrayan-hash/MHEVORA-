@@ -11,18 +11,26 @@ import { getLesson, type LessonBlock } from '@/content';
 import { colors, palette, radius, spacing } from '@/theme';
 import { LabBlockCard } from './components/LabBlockCard';
 import { LibrarySection } from '@/features/library/LibrarySection';
+import { useTrackedActivity } from '@/tracking/useTrackedActivity';
+import { completeActivity, useActivity } from '@/tracking/store';
+import { Button } from '@/components/ui';
 
 export function LessonScreen({ id }: { id: string }) {
   const insets = useSafeAreaInsets();
   const lesson = getLesson(id);
   const [contentH, setContentH] = useState(1);
   const { height: viewportH } = useWindowDimensions();
+  // Consultation de cours : enregistrée dans le journal (temps réel), sans valoir preuve de compétence.
+  const tracked = useTrackedActivity(
+    lesson ? { kind: 'lesson', refId: lesson.id, subjectId: lesson.subjectId, chapterId: lesson.chapterId ?? null, notions: lesson.notionIds ?? [], title: lesson.title, classification: { source: 'catalog', confidence: 1, status: 'confirmed' } } : null,
+  );
+  const activity = useActivity(tracked.id);
   if (!lesson) return <EmptyState icon="alert-circle-outline" title="Cours introuvable" description="Ce cours n’existe pas ou n’est pas encore disponible." />;
   const subject = SUBJECTS[lesson.subjectId];
   const barTop = insets.top + spacing.sm;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }} onTouchStart={tracked.onInteraction}>
       <MotionScrollView
         contentContainerStyle={{ paddingTop: barTop + 56, paddingBottom: insets.bottom + spacing.xxxl, paddingHorizontal: spacing.xl, gap: spacing.lg }}
         overlay={(y) => <ReadingBar y={y} top={barTop} title={lesson.title} tint={subject.tint} track={subject.tintSoft} scrollable={Math.max(1, contentH - viewportH)} />}
@@ -44,6 +52,13 @@ export function LessonScreen({ id }: { id: string }) {
               </ScrollReveal>
             ),
           )}
+          <ScrollReveal>
+            {activity?.status === 'completed' ? (
+              <Chip label="Cours lu · enregistré dans ta progression" color={colors.success} background={colors.successSoft} />
+            ) : (
+              <Button label="J’ai terminé ce cours" icon="checkmark-circle-outline" variant="secondary" onPress={() => tracked.id && completeActivity(tracked.id)} />
+            )}
+          </ScrollReveal>
           <ScrollReveal>
             <LibrarySection title="Pour s’entraîner" filter={{ subject: lesson.subjectId }} limit={4} />
           </ScrollReveal>
