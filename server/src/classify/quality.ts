@@ -2,13 +2,15 @@ import { createHash } from 'node:crypto';
 import type { Authority } from '../sources.ts';
 import type { DetectedMetadata, DocumentMetadata } from './classifier.ts';
 import type { PdfAnalysis } from '../extract/pdf.ts';
+import type { DocumentAnalysis } from '../extract/document.ts';
 
 export type FlagCode =
   | 'not_a_pdf' | 'truncated' | 'encrypted' | 'no_pages' | 'no_text_layer' | 'unreadable_text' | 'too_short'
   | 'duplicate_exact' | 'duplicate_near'
   | 'classification_conflict' | 'low_confidence'
   | 'unverified_official_claim' | 'unknown_source' | 'third_party_source' | 'official_domain_unverified'
-  | 'rights_unknown' | 'source_site_anomaly';
+  | 'rights_unknown' | 'source_site_anomaly'
+  | 'ocr_used' | 'ocr_low_confidence' | 'illegible_pages' | 'missing_pages' | 'exercise_gap' | 'continuation_missing' | 'points_incomplete' | 'ocr_unavailable';
 
 export interface Flag {
   code: FlagCode;
@@ -28,6 +30,31 @@ const PDF_FLAGS: Record<string, Flag> = {
 export function pdfFlags(a: PdfAnalysis): Flag[] {
   const flags = a.issues.map((i) => PDF_FLAGS[i]).filter(Boolean);
   if (a.valid && a.pages === 1 && a.text.length < 400 && !a.issues.includes('no_text_layer')) flags.push({ code: 'too_short', severity: 'warning', message: 'Document très court : peut-être incomplet (une seule page, peu de texte).' });
+  return flags;
+}
+
+/**
+ * Contrôles issus de l'analyse renforcée : remplacent les alertes « sans texte » / « illisible » du lecteur intégré
+ * quand Poppler ou l'OCR ont réellement obtenu un texte lisible ; signalent les documents incomplets.
+ */
+export function analysisFlags(a: DocumentAnalysis): Flag[] {
+  const solved = new Set<string>();
+  const readablePages = a.pages.filter((p) => !p.blank && !p.illegible).length;
+  if (readablePages && a.readability >= 0.45) solved.add('no_text_layer').add('unreadable_text');
+  const flags = pdfFlags(a.structure).filter((f) => !solved.has(f.code));
+  // Nombre de pages : celui de Poppler fait foi quand il existe.
+  if (a.pages.length && flags.some((f) => f.code === 'no_pages')) flags.splice(flags.findIndex((f) => f.code === 'no_pages'), 1);
+  const ocr = a.pages.filter((p) => p.method === 'ocr');
+  if (ocr.length) {
+    const conf = Math.round(ocr.reduce((s, p) => s + (p.ocrConfidence ?? 0), 0) / ocr.length);
+    flags.push({ code: 'ocr_used', severity: 'info', message: `${ocr.length} page(s) lue(s) par reconnaissance de caractères (confiance moyenne ${conf} %) : formules à relire.` });
+    if (conf < 70) flags.push({ code: 'ocr_low_confidence', severity: 'warning', message: `Reconnaissance peu sûre (confiance ${conf} %) : scan flou ou manuscrit, texte à vérifier.` });
+  }
+  const illegible = a.pages.filter((p) => p.illegible).map((p) => p.page);
+  if (illegible.length) flags.push({ code: 'illegible_pages', severity: illegible.length === a.pages.length ? 'blocking' : 'warning', message: `Page(s) illisible(s) : ${illegible.join(', ')}.` });
+  for (const c of a.completeness) flags.push({ code: c.code, severity: 'warning', message: c.message });
+  const unreadScan = a.pages.filter((p) => p.blank).length === a.pages.length && !a.tools.tesseract;
+  if (unreadScan) flags.push({ code: 'ocr_unavailable', severity: 'warning', message: 'Document scanné : OCR non installé sur le serveur, contenu non lu.' });
   return flags;
 }
 

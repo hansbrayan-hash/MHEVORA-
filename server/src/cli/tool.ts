@@ -22,7 +22,7 @@ const db = openDatabase(resolve(cfg.dataDir, 'mhevora.db'));
 seedSources(db);
 
 if (cmd === 'reclassify') {
-  console.log(`${reclassifyPending(db, new FileStore(cfg.dataDir))} document(s) en attente reclassé(s).`);
+  console.log(`${await reclassifyPending(db, new FileStore(cfg.dataDir))} document(s) en attente reclassé(s).`);
 } else if (cmd === 'resume' && arg) {
   const id = Number(arg);
   db.prepare("UPDATE tasks SET status = 'pending', attempts = 0 WHERE job_id = ? AND status IN ('failed','running')").run(id);

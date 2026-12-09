@@ -66,3 +66,43 @@ npm run library -- bilan               # validés / en attente / manquants par m
 ```
 
 Derrière un proxy : préfixer avec `NODE_USE_ENV_PROXY=1`. Un objectif n'est jamais rempli artificiellement : les manquants sont comptés sur les documents validés par un administrateur.
+
+## Lecture des PDF (moteur renforcé)
+
+Chaque PDF est lu page par page, en choisissant la meilleure méthode pour chaque page :
+
+1. **Poppler** (`pdftotext -layout`) : texte avec sa mise en page (colonnes, alignements, formules en Unicode : x², √, ∫, Δ, uₙ…).
+2. **Lecteur intégré** (sans outil externe) si Poppler est absent ou moins bon sur une page.
+3. **OCR Tesseract** (français + anglais, 300 dpi) pour les pages scannées, vides, illisibles ou portant seulement un filigrane (CamScanner…).
+   Le texte OCR n'est gardé que s'il est meilleur ; sa confiance est mesurée.
+
+Nettoyage : lettres mathématiques Unicode, ligatures, police Symbol mal encodée, filigranes de scanner.
+Détection : pages blanches, pages **illisibles** (encre présente mais aucun texte fiable), documents **incomplets** (« page 2 sur 3 » avec 2 pages, exercice sauté, « tournez la page » en dernière page, barème inférieur à 20), lignes de formules.
+Classement : matière, classe, série, chapitres, séquence (« Évaluation N°3 », « Évaluation n°1 du 2e trimestre » → séquence 3, « SEQ4 », « Deuxième séquence »…), type d'évaluation.
+
+L'analyse détaillée est enregistrée dans `document_analyses` et `document_pages` ; la fiche du document validée par l'administrateur n'est jamais modifiée.
+
+Installation des outils (Debian/Ubuntu) — sans eux, le serveur fonctionne avec le lecteur intégré, sans OCR :
+
+```
+sudo apt-get install poppler-utils tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng
+```
+
+Sous Windows : installer Poppler et Tesseract (avec le français) puis ajouter leurs dossiers `bin` au PATH.
+
+```
+npm run library -- analyze all                  # relit tous les PDF enregistrés et compare avec l'ancienne lecture
+npm run library -- analyze 12 40 58             # seulement certains documents
+npm run library -- import-batch ./lot           # import massif d'un dossier de PDF
+npm run library -- import-batch lot.jsonl       # manifeste : {"path":"a.pdf","url":"https://…","referrer":"https://…"} par ligne
+```
+
+Import massif : analyse en parallèle, doublons écartés par empreinte (relancer reprend là où l'import s'est arrêté), journal JSONL dans `data/imports/`. Un fichier sans URL d'origine garde une provenance `local:` et le signalement « source inconnue » ; tout reste en attente de validation.
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `OCR_ENABLED` | `1` | `0` pour désactiver l'OCR |
+| `OCR_MAX_PAGES` | `30` | pages passées à l'OCR au maximum par document |
+| `OCR_DPI` | `300` | résolution du rendu pour l'OCR |
+| `IMPORT_CONCURRENCY` | min(4, processeurs − 1) | documents analysés en parallèle à l'import |
+| `MHEVORA_DISABLE_TOOLS` | — | `1` simule l'absence de Poppler/Tesseract (tests) |

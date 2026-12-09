@@ -121,12 +121,29 @@ export function classify(input: ClassifyInput): DetectedMetadata {
   }
 
   /* Séquence / trimestre */
-  const seq = find(/\b(premiere|1ere|1re|deuxieme|2eme|2e|troisieme|3eme|3e|quatrieme|4eme|4e|cinquieme|5eme|5e|sixieme|6eme|6e)\s+sequence\b|\b(?:sequence|evaluation sequentielle)\s*(?:n\s*°?\s*|no\s*)?([1-6])\b/i, strong, head);
+  const seq = find(/\b(premiere|1ere|1re|deuxieme|2eme|2e|troisieme|3eme|3e|quatrieme|4eme|4e|cinquieme|5eme|5e|sixieme|6eme|6e)\s+(?:sequence|evaluation sequentielle)\b|\b(?:sequence|seq|evaluation sequentielle)\s*(?:n\s*[°º]?\s*|no\s*|numero\s*)?([1-6])\b/i, strong, head);
+  const setSeq = (n: number, conf: number, ev: string) => {
+    d.sequence = { value: n, confidence: conf, evidence: ev };
+    d.trimester = { value: trimesterOfSequence(n), confidence: 0.7, evidence: 'déduit de la séquence' };
+  };
   if (seq) {
     const n = seq.m[2] ? Number(seq.m[2]) : ORD[seq.m[1].toLowerCase()];
-    if (n) {
-      d.sequence = { value: n, confidence: seq.strong ? 0.9 : 0.75, evidence: seq.ev };
-      d.trimester = { value: trimesterOfSequence(n), confidence: 0.7, evidence: 'déduit de la séquence' };
+    if (n) setSeq(n, seq.strong ? 0.9 : 0.75, seq.ev);
+  }
+  if (!d.sequence.value) {
+    // « Évaluation n°1 du 2e trimestre » : deux évaluations par trimestre → séquence (t − 1) × 2 + n.
+    const evTri = find(/\bevaluation\s*(?:n\s*[°º]?\s*|no\s*|numero\s*)?([12])\s+(?:du\s+)?(?:(premier|1er|deuxieme|2eme|2e|second|troisieme|3eme|3e)\s+trimestre|trimestre\s*([1-3]))\b/i, strong, head);
+    if (evTri) {
+      const t = evTri.m[3] ? Number(evTri.m[3]) : ({ premier: 1, '1er': 1, second: 2 } as Record<string, number>)[evTri.m[2].toLowerCase()] ?? ORD[evTri.m[2].toLowerCase()];
+      if (t) setSeq((t - 1) * 2 + Number(evTri.m[1]), evTri.strong ? 0.85 : 0.7, evTri.ev);
+    }
+  }
+  if (!d.sequence.value) {
+    // « Évaluation N°3 », « 3e évaluation » (numérotation annuelle des six évaluations).
+    const ev = find(/\b(premiere|1ere|1re|deuxieme|2eme|2e|troisieme|3eme|3e|quatrieme|4eme|4e|cinquieme|5eme|5e|sixieme|6eme|6e)\s+evaluation\b|\bevaluation\s*(?:n\s*[°º]?\s*|no\s*|numero\s*)([1-6])\b/i, strong, head);
+    if (ev) {
+      const n = ev.m[2] ? Number(ev.m[2]) : ORD[ev.m[1].toLowerCase()];
+      if (n) setSeq(n, ev.strong ? 0.75 : 0.6, ev.ev);
     }
   }
   const tri = find(/\b(premier|1er|deuxieme|2eme|2e|troisieme|3eme|3e)\s+trimestre\b|\btrimestre\s*([1-3])\b/i, strong, head);
@@ -142,7 +159,7 @@ export function classify(input: ClassifyInput): DetectedMetadata {
     [/\bepreuves? zero\b/i, 'epreuve_zero'],
     [/\b(examen|bacc?|baccalaureat|probatoire|bepc) blancs?\b/i, 'examen_blanc'],
     [/\bcomposition\b|\bevaluation trimestrielle\b/i, 'composition_trimestrielle'],
-    [/\bsequence\b|\bevaluation sequentielle\b|\bevaluation sommative\b|\bdevoir surveille\b/i, 'epreuve_sequence'],
+    [/\bsequence\b|\bseq\s*[1-6]\b|\bevaluation sequentielle\b|\bevaluation sommative\b|\bdevoir surveille\b|\bevaluation\s*(?:n\s*[°º]?\s*|no\s*|numero\s*)[1-6]\b|\b(?:premiere|deuxieme|troisieme|quatrieme|cinquieme|sixieme|[1-6]e(?:me)?|1re|1ere)\s+evaluation\b/i, 'epreuve_sequence'],
     [/\b(anciennes epreuves|collection d epreuves|recueil d epreuves|annales)\b/i, 'autre'],
     [/\b(travaux diriges|fiche de td|\btd\b)/i, 'fiche_td'],
     [/\b(fascicules?|cours|lecons?|resumes? de cours)\b/i, 'cours'],

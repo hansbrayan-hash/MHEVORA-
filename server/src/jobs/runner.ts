@@ -254,7 +254,7 @@ export class JobRunner {
         }
         if (this.budgetReached(jobId)) return { skipped: true, reason: `Limite de ${this.cfg.maxDocumentsPerJob} documents atteinte` };
         const res = await fetcher.get(p.url, { accept: ['application/pdf'] });
-        const out = ingestPdf({ db, store: this.store, jobId, criteria }, res, { referrer: p.referrer, linkText: p.linkText });
+        const out = await ingestPdf({ db, store: this.store, jobId, criteria, analyze: this.cfg.analyze }, res, { referrer: p.referrer, linkText: p.linkText });
         if (out.kind === 'duplicate') log(db, jobId, 'info', `Doublon exact du document #${out.documentId} : ${p.url}`);
         else log(db, jobId, 'info', `Document #${out.documentId} téléchargé (${Math.round(res.body.length / 1024)} Ko)`, { url: res.finalUrl, flags: out.flags.map((f) => f.code) });
         return { ...out, bytes: res.body.length };

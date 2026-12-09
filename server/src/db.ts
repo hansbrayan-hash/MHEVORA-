@@ -174,6 +174,42 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (class_level, series, subject_group, sequence)
   );
   `,
+  // 3. Lecture documentaire renforcée (Poppler + OCR) : résultats par page, sans modifier les documents existants.
+  `
+  CREATE TABLE document_analyses (
+    document_id INTEGER PRIMARY KEY REFERENCES documents(id),
+    engine TEXT NOT NULL,
+    analyzed_at TEXT NOT NULL,
+    pages INTEGER NOT NULL,
+    methods TEXT NOT NULL,
+    readability REAL NOT NULL,
+    ocr_pages INTEGER NOT NULL,
+    ocr_confidence INTEGER,
+    formula_lines INTEGER NOT NULL,
+    illegible_pages TEXT NOT NULL,
+    completeness TEXT NOT NULL,
+    flags TEXT NOT NULL,
+    detected TEXT NOT NULL,
+    metadata TEXT NOT NULL,
+    text TEXT NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    warnings TEXT NOT NULL
+  );
+
+  CREATE TABLE document_pages (
+    document_id INTEGER NOT NULL REFERENCES documents(id),
+    page INTEGER NOT NULL,
+    method TEXT NOT NULL CHECK (method IN ('native','poppler','ocr','none')),
+    layout TEXT NOT NULL,
+    chars INTEGER NOT NULL,
+    readability REAL NOT NULL,
+    ocr_confidence INTEGER,
+    formula_lines INTEGER NOT NULL,
+    blank INTEGER NOT NULL,
+    illegible INTEGER NOT NULL,
+    PRIMARY KEY (document_id, page)
+  );
+  `,
 ];
 
 export type DB = DatabaseSync;

@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -29,6 +30,10 @@ export interface Config {
   userAgent: string;
   /** Vrai si les requêtes sortent par un proxy (la résolution DNS est alors faite par le proxy). */
   behindProxy: boolean;
+  /** Lecture des PDF : OCR (si Tesseract est installé), limite de pages passées à l'OCR, résolution. */
+  analyze: { ocr: boolean; maxOcrPages: number; ocrDpi: number };
+  /** Imports massifs : nombre de documents analysés en parallèle. */
+  importConcurrency: number;
 }
 
 export function loadConfig(overrides: Partial<Config> = {}): Config {
@@ -46,6 +51,8 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     perHostDelayMs: num(process.env.PER_HOST_DELAY_MS, 2000),
     userAgent: 'MHEVORA-Collector/0.1 (collecte pedagogique; respecte robots.txt)',
     behindProxy: Boolean(process.env.HTTPS_PROXY || process.env.https_proxy),
+    analyze: { ocr: process.env.OCR_ENABLED !== '0', maxOcrPages: num(process.env.OCR_MAX_PAGES, 30), ocrDpi: num(process.env.OCR_DPI, 300) },
+    importConcurrency: Math.max(1, num(process.env.IMPORT_CONCURRENCY, Math.max(1, Math.min(4, availableParallelism() - 1)))),
     ...overrides,
   };
 }
