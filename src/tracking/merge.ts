@@ -44,3 +44,23 @@ export function activeDelta(lastTick: number, now: number, lastInteraction: numb
 }
 
 export const newActivityId = (now = Date.now()) => `act_${now.toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+
+/**
+ * Données enregistrées par les premières versions : la « PCT » regroupait physique et chimie.
+ * - un dosage acido-basique (LAB, cours, questionnaire) relève sans ambiguïté de la chimie ;
+ * - pour le reste, MHÉVORA ne devine pas : l'activité repasse « à ranger » et l'élève choisit entre physique et chimie.
+ * Renvoie null si l'activité n'a pas besoin d'être convertie.
+ */
+export function migrateLegacy(a: Activity): Activity | null {
+  if (a.subjectId !== 'pct') return null;
+  const ref = `${a.refId ?? ''} ${a.chapterId ?? ''} ${a.title}`.toLowerCase();
+  if (/dosage|titrage|acide-base|acido/.test(ref)) return { ...a, subjectId: 'chimie', updatedAt: Math.max(a.updatedAt + 1, Date.now()) };
+  return {
+    ...a,
+    subjectId: null,
+    chapterId: null,
+    notions: [],
+    classification: { source: 'auto', confidence: 0, status: 'pending', candidates: [{ subjectId: 'physique', chapterId: null, score: 1 }, { subjectId: 'chimie', chapterId: null, score: 1 }] },
+    updatedAt: Math.max(a.updatedAt + 1, Date.now()),
+  };
+}

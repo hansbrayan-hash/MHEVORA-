@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Button, Card, EmptyState, IconBadge } from '@/components/ui';
 import { getSimulation, LAB_MODES, type AttemptReport, type LabMode } from '@/lab';
@@ -15,12 +15,27 @@ const isMode = (m: unknown): m is LabMode => m === 'demo' || m === 'guided' || m
 export function LabScreen({ id, mode }: { id: string; mode?: string }) {
   const insets = useSafeAreaInsets();
   const sim = getSimulation(id);
+  // Temps passé hors de l'application (écran éteint, autre appli) : exclu du temps de travail enregistré.
+  const away = useRef({ total: 0, since: null as number | null });
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      const a = away.current;
+      if (state === 'active' && a.since !== null) {
+        a.total += Date.now() - a.since;
+        a.since = null;
+      } else if (state !== 'active' && a.since === null) a.since = Date.now();
+    });
+    return () => sub.remove();
+  }, []);
   const exit = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), []);
   const onComplete = useCallback(
     (r: AttemptReport) => {
       saveReport(r);
       // Journal pédagogique unique : l'essai alimente l'historique, les statistiques et les compétences.
-      if (sim) recordActivity(activityFromLabReport(r, sim));
+      if (sim) {
+        recordActivity(activityFromLabReport(r, sim, away.current.total));
+        away.current.total = 0;
+      }
     },
     [sim],
   );

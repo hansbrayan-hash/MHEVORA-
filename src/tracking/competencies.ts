@@ -44,60 +44,91 @@ const day = (t: number) => {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
 
+/** Une preuve, ramenée à ce qui compte pour la validation. */
+export interface EvidenceItem {
+  outcome: 'success' | 'partial' | 'failure';
+  /** Réussite autonome et constatée par MHÉVORA (ni guidée, ni auto-déclarée). */
+  verified: boolean;
+  /** Situation : support précis (tel quiz, tel exercice, telle simulation). */
+  context: string;
+  at: number;
+}
+
+const value = (o: string) => (o === 'success' ? 1 : o === 'partial' ? 0.5 : 0);
+
+/**
+ * Règle de validation pédagogique, commune aux compétences et aux notions :
+ * plusieurs réussites autonomes, dans des situations différentes, à des jours différents,
+ * la dernière évaluation réussie et un taux récent suffisant.
+ */
+export function judgeEvidence(raw: EvidenceItem[]) {
+  const items = [...raw].sort((x, y) => x.at - y.at);
+  let wSum = 0;
+  let w = 0;
+  for (const it of items) {
+    const weight = it.verified || it.outcome !== 'success' ? 1 : 0.3; // une réussite non vérifiée pèse peu
+    wSum += value(it.outcome) * weight;
+    w += weight;
+  }
+  const wins = items.filter((i) => i.verified && i.outcome === 'success');
+  // Refaire le même quiz ne compte qu'une fois comme situation.
+  const contexts = new Set(wins.map((i) => i.context)).size;
+  const days = new Set(wins.map((i) => day(i.at))).size;
+  const last = items[items.length - 1];
+  const recent = items.slice(-5);
+  const recentRate = recent.length ? recent.reduce((s, i) => s + value(i.outcome), 0) / recent.length : 0;
+  const missing: string[] = [];
+  if (wins.length < CONFIRMATION_RULES.successes) missing.push(`${CONFIRMATION_RULES.successes - wins.length} réussite(s) autonome(s) de plus`);
+  if (contexts < CONFIRMATION_RULES.contexts) missing.push('une réussite dans une autre situation (autre exercice, quiz ou LAB)');
+  if (days < CONFIRMATION_RULES.days) missing.push('une réussite un autre jour');
+  if (last && last.outcome !== 'success') missing.push('réussir la prochaine évaluation (la dernière n’est pas réussie)');
+  else if (recentRate < 0.75) missing.push('un taux de réussite récent d’au moins 75 %');
+  return {
+    confirmed: items.length > 0 && missing.length === 0,
+    level: w ? Math.round((wSum / w) * 100) / 100 : null,
+    successes: wins.length,
+    attempts: items.length,
+    failures: items.filter((i) => i.outcome === 'failure').length,
+    contexts,
+    days,
+    recentRate,
+    last: last ?? null,
+    missing,
+  };
+}
+
 export function evaluateCompetencies(activities: Activity[]): CompetencyState[] {
-  type Acc = { label: string; subjectId: SubjectId; items: { outcome: 'success' | 'partial' | 'failure'; verified: boolean; context: string; at: number }[] };
+  type Acc = { label: string; subjectId: SubjectId; items: EvidenceItem[] };
   const acc = new Map<string, Acc>();
   for (const a of activities) {
     if (a.deleted || !a.subjectId || a.classification.status !== 'confirmed') continue;
     if (!EVALUATIVE_KINDS.includes(a.kind)) continue;
     for (const e of a.evidence) {
       const entry = acc.get(e.competencyId) ?? { label: competencyLabel(e.competencyId) ?? e.label, subjectId: a.subjectId, items: [] };
-      entry.items.push({
-        outcome: e.outcome,
-        // Une réussite n'est vérifiée que si elle est autonome et constatée par MHÉVORA (pas auto-déclarée).
-        verified: e.independent && !e.selfReported,
-        context: `${a.kind}:${a.refId ?? a.id}`,
-        at: e.at,
-      });
+      entry.items.push(evidenceItem(a, e));
       acc.set(e.competencyId, entry);
     }
   }
   return [...acc.entries()].map(([id, e]) => {
-    const items = [...e.items].sort((x, y) => x.at - y.at);
-    const value = (o: string) => (o === 'success' ? 1 : o === 'partial' ? 0.5 : 0);
-    let wSum = 0;
-    let w = 0;
-    for (const it of items) {
-      const weight = it.verified || it.outcome !== 'success' ? 1 : 0.3; // une réussite non vérifiée pèse peu
-      wSum += value(it.outcome) * weight;
-      w += weight;
-    }
-    const wins = items.filter((i) => i.verified && i.outcome === 'success');
-    // Situation = support précis (tel exercice, tel quiz, telle simulation) : refaire le même quiz ne compte qu'une fois.
-    const contexts = new Set(wins.map((i) => i.context)).size;
-    const days = new Set(wins.map((i) => day(i.at))).size;
-    const last = items[items.length - 1];
-    const recent = items.slice(-5);
-    const recentRate = recent.reduce((s, i) => s + value(i.outcome), 0) / recent.length;
-    const missing: string[] = [];
-    if (wins.length < CONFIRMATION_RULES.successes) missing.push(`${CONFIRMATION_RULES.successes - wins.length} réussite(s) autonome(s) de plus`);
-    if (contexts < CONFIRMATION_RULES.contexts) missing.push('une réussite dans une autre situation (autre exercice, quiz ou LAB)');
-    if (days < CONFIRMATION_RULES.days) missing.push('une réussite un autre jour');
-    if (last && last.outcome !== 'success') missing.push('réussir la prochaine évaluation (la dernière n’est pas réussie)');
-    else if (recentRate < 0.75) missing.push('un taux de réussite récent d’au moins 75 %');
+    const j = judgeEvidence(e.items);
     return {
       id,
       label: e.label,
       subjectId: e.subjectId,
-      status: missing.length ? 'in_progress' : 'confirmed',
-      level: w ? Math.round((wSum / w) * 100) / 100 : null,
-      successes: wins.length,
-      attempts: items.length,
-      contexts,
-      days,
-      lastOutcome: last?.outcome ?? null,
-      lastAt: last?.at ?? null,
-      missing,
+      status: j.confirmed ? 'confirmed' : 'in_progress',
+      level: j.level,
+      successes: j.successes,
+      attempts: j.attempts,
+      contexts: j.contexts,
+      days: j.days,
+      lastOutcome: j.last?.outcome ?? null,
+      lastAt: j.last?.at ?? null,
+      missing: j.missing,
     } satisfies CompetencyState;
   });
+}
+
+/** Une réussite n'est vérifiée que si elle est autonome et constatée par MHÉVORA (pas auto-déclarée). */
+export function evidenceItem(a: Activity, e: Activity['evidence'][number]): EvidenceItem {
+  return { outcome: e.outcome, verified: e.independent && !e.selfReported, context: `${a.kind}:${a.refId ?? a.id}`, at: e.at };
 }

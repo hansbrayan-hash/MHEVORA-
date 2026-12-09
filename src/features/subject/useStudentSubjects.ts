@@ -1,8 +1,7 @@
-import { getSubjectsFor } from '@/constants/curriculum';
-import { mockStudent } from '@/data/mock/home';
+import { useStudentProfile } from '@/services/studentProfile';
 import type { SubjectId } from '@/types/education';
 
-/** Matières de l'élève (Terminale C : les 8 espaces de travail). */
+/** Matières de l'élève : la configuration centrale (Terminale C, 8 matières). */
 export function useStudentSubjects(): SubjectId[] {
-  return getSubjectsFor(mockStudent.classLevel, mockStudent.series).map((s) => s.id);
+  return useStudentProfile().subjects;
 }

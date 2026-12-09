@@ -12,7 +12,7 @@ export const PROFILE_HEADER_HEIGHT = 300;
  * En-tête du profil : le fond défile plus lentement que le contenu (profondeur), l'avatar rétrécit
  * et s'estompe pendant que la barre compacte prend le relais. Tiré vers le bas, le fond s'agrandit.
  */
-export function ProfileHeader({ student, y, mastery, top }: { student: Student; y: SharedValue<number>; mastery: number; top: number }) {
+export function ProfileHeader({ student, y, mastery, top, activities, isDemo }: { student: Student; y: SharedValue<number>; mastery: number; top: number; activities: number; isDemo: boolean }) {
   const bg = useAnimatedStyle(() => ({
     transform: [
       { translateY: y.value < 0 ? y.value : y.value * 0.5 },
@@ -46,7 +46,8 @@ export function ProfileHeader({ student, y, mastery, top }: { student: Student; 
         </Reveal>
         <Reveal index={2} style={styles.badges}>
           <View style={styles.badge}><AppText variant="caption" tint={palette.sky800} style={styles.badgeText}>{student.educationSystem}</AppText></View>
-          <View style={[styles.badge, { backgroundColor: palette.orange50 }]}><AppText variant="caption" tint={palette.orange600} style={styles.badgeText}>{student.xp.toLocaleString('fr-FR')} XP</AppText></View>
+          <View style={[styles.badge, { backgroundColor: palette.orange50 }]}><AppText variant="caption" tint={palette.orange600} style={styles.badgeText}>{activities} activité{activities > 1 ? 's' : ''}</AppText></View>
+          {isDemo ? <View style={[styles.badge, { backgroundColor: palette.white }]}><AppText variant="caption" tint={palette.orange600} style={styles.badgeText}>Compte de démonstration</AppText></View> : null}
         </Reveal>
       </Animated.View>
       <View style={styles.curve} />

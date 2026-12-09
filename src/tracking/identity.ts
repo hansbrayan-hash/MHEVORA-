@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
 import { API_URL } from '@/services/libraryService';
 
 /**
@@ -19,7 +20,9 @@ const listeners = new Set<() => void>();
 export const getIdentity = () => identity;
 export function onIdentityChange(l: () => void) {
   listeners.add(l);
-  return () => listeners.delete(l);
+  return () => {
+    listeners.delete(l);
+  };
 }
 
 let loading: Promise<Identity> | null = null;
@@ -64,4 +67,9 @@ export async function register(): Promise<boolean> {
 
 export function authHeaders(): Record<string, string> | null {
   return identity.token ? { Authorization: `Bearer ${identity.token}` } : null;
+}
+
+/** Identité de l'appareil (inscrit ou non auprès du serveur), mise à jour en direct. */
+export function useIdentity(): Identity {
+  return useSyncExternalStore(onIdentityChange, getIdentity, getIdentity);
 }

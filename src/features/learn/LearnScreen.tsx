@@ -1,18 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { AppText, Card, IconBadge, PressableScale, Screen, SectionHeader, Segmented } from '@/components/ui';
-import { getSubjectsFor, SUBJECTS, subjectCovers } from '@/constants/curriculum';
+import { SUBJECTS, subjectCovers } from '@/constants/curriculum';
 import { getLesson } from '@/content';
 import { PROGRAMME_TLE, type ChapterPlan } from '@/content/programme';
-import { mockStudent } from '@/data/mock/home';
 import { LibrarySection } from '@/features/library/LibrarySection';
-import { latest } from '@/features/progress/model';
 import { listSimulations } from '@/lab';
 import { ProgressRing, Reveal, ScrollReveal, useReduceMotion } from '@/motion';
-import { useProgress } from '@/services/progressService';
+import { useStudentProfile } from '@/services/studentProfile';
+import { computeStats } from '@/tracking/stats';
+import { useActivities } from '@/tracking/store';
 import { colors, motion, palette, radius, shadows, spacing } from '@/theme';
 import type { SubjectId } from '@/types/education';
 
@@ -22,15 +22,16 @@ import type { SubjectId } from '@/types/education';
  * un chapitre s'ouvre en place (les suivants se décalent en douceur) — on ne perd jamais le fil.
  */
 export function LearnScreen() {
-  const subjects = getSubjectsFor(mockStudent.classLevel, mockStudent.series);
+  const profile = useStudentProfile();
+  const subjects = profile.subjects.map((id) => SUBJECTS[id]);
   const [subjectId, setSubjectId] = useState<SubjectId>(subjects[0]?.id ?? 'maths');
   const subject = SUBJECTS[subjectId];
   const reduced = useReduceMotion();
-  const progress = useProgress();
-  const mastery = progress.mastery.find((m) => m.subjectId === subjectId);
+  const activities = useActivities();
+  // Même valeur que l'espace matière et la Progression : maîtrise des compétences évaluées (null = pas encore évaluée).
+  const mastery = useMemo(() => computeStats(activities, { subjectId }).mastery, [activities, subjectId]);
   const chapters = PROGRAMME_TLE[subjectId] ?? [];
-  const available = chapters.filter((c) => c.lessonIds.length).length;
-  const sims = listSimulations().filter((s) => subjectCovers(subjectId, s.curriculum.subjectId));
+  const available = chapters.filter((c) => chapterContent(subjectId, c).ready).length;
 
   const enter = (i: number) => (reduced ? undefined : FadeInDown.duration(motion.duration.slow).delay(i * motion.stagger));
   const layout = reduced ? undefined : LinearTransition.springify().damping(22).stiffness(200);
@@ -69,13 +70,13 @@ export function LearnScreen() {
       <Animated.View key={subjectId} entering={reduced ? undefined : FadeIn.duration(motion.duration.base)} exiting={reduced ? undefined : FadeOut.duration(motion.duration.fast)}>
         <Animated.View entering={enter(0)} style={[styles.hero, { backgroundColor: subject.tintSoft }]}>
           <View style={{ flex: 1, gap: spacing.xs }}>
-            <AppText variant="overline" tint={subject.tint}>Terminale {mockStudent.series}</AppText>
+            <AppText variant="overline" tint={subject.tint}>{profile.classLabel}</AppText>
             <AppText variant="title">{subject.name}</AppText>
             <AppText variant="caption" color="textSecondary">
-              {chapters.length ? `${chapters.length} chapitres · ${available} avec leçon disponible` : 'Contenus en préparation'}
+              {chapters.length ? `${chapters.length} chapitres · ${available} avec contenu disponible` : 'Contenus en préparation'}
             </AppText>
           </View>
-          <ProgressRing value={mastery ? latest(mastery) : 0} size={76} stroke={7} colors={[subject.tint, subject.tint]} track={palette.white} delay={200}>
+          <ProgressRing value={mastery ?? 0} size={76} stroke={7} colors={[subject.tint, subject.tint]} track={palette.white} delay={200}>
             <IconBadge name={subject.icon} color={subject.tint} background="transparent" size={40} />
           </ProgressRing>
         </Animated.View>
@@ -83,15 +84,15 @@ export function LearnScreen() {
         {chapters.length ? (
           <View style={styles.section}>
             <SectionHeader title="Chapitres" />
+            <PlanNotice />
             <View style={styles.timeline}>
               <View style={[styles.rail, { backgroundColor: subject.tintSoft }]} />
               {chapters.map((c, i) => (
                 <Animated.View key={c.id} entering={enter(i + 1)} layout={layout}>
-                  <ChapterRow chapter={c} index={i} tint={subject.tint} tintSoft={subject.tintSoft} />
+                  <ChapterRow subjectId={subjectId} chapter={c} index={i} tint={subject.tint} tintSoft={subject.tintSoft} />
                 </Animated.View>
               ))}
             </View>
-            <AppText variant="caption" color="textMuted" style={{ marginTop: spacing.sm }}>Plan indicatif, en attente des programmes officiels validés.</AppText>
           </View>
         ) : (
           <Animated.View entering={enter(1)}>
@@ -102,40 +103,42 @@ export function LearnScreen() {
           </Animated.View>
         )}
 
-        {sims.length ? (
-          <ScrollReveal style={styles.section}>
-            <SectionHeader title="MHÉVORA LAB" />
-            <View style={{ gap: spacing.md }}>
-              {sims.map((sim) => (
-                <PressableScale key={sim.id} onPress={() => router.push({ pathname: '/lab/[id]', params: { id: sim.id } })} accessibilityLabel={sim.title}>
-                  <View style={styles.labCard}>
-                    <IconBadge name={sim.icon} color={colors.accentDark} background={palette.white} size={48} />
-                    <View style={{ flex: 1 }}>
-                      <AppText variant="overline" tint={colors.accentDark}>Simulation · {sim.estimatedMinutes} min</AppText>
-                      <AppText variant="bodyStrong">{sim.title}</AppText>
-                      <AppText variant="caption" color="textSecondary">{sim.curriculum.notion}</AppText>
-                    </View>
-                    <Ionicons name="arrow-forward-circle" size={28} color={colors.accent} />
-                  </View>
-                </PressableScale>
-              ))}
-            </View>
-          </ScrollReveal>
-        ) : null}
       </Animated.View>
 
       <ScrollReveal style={styles.section}>
-        <LibrarySection title={`Bibliothèque · ${subject.shortName}`} filter={{ classLevel: mockStudent.classLevel, series: mockStudent.series, subject: subjectId }} />
+        <LibrarySection title={`Bibliothèque · ${subject.shortName}`} filter={{ classLevel: profile.student.classLevel, series: profile.student.series, subject: subjectId }} />
       </ScrollReveal>
     </Screen>
   );
 }
 
-export function ChapterRow({ chapter, index, tint, tintSoft }: { chapter: ChapterPlan; index: number; tint: string; tintSoft: string }) {
+/** Plan de chapitres : signalé comme indicatif tant que le programme officiel n'est pas validé. */
+export function PlanNotice() {
+  return (
+    <View style={styles.notice}>
+      <Ionicons name="information-circle-outline" size={16} color={colors.textSecondary} />
+      <AppText variant="caption" color="textSecondary" style={{ flex: 1 }}>
+        Plan indicatif MHÉVORA : le programme officiel n’est pas encore validé. Seuls les chapitres marqués « disponible » contiennent des cours ou des simulations.
+      </AppText>
+    </View>
+  );
+}
+
+/**
+ * Contenu réel d'un chapitre : leçons rédigées et simulations MHÉVORA LAB qui modélisent une de ses notions.
+ * Une simulation n'apparaît que dans le chapitre qu'elle illustre (jamais ajoutée « pour la forme »).
+ */
+export function chapterContent(subjectId: SubjectId, chapter: ChapterPlan) {
+  const lessons = chapter.lessonIds.map(getLesson).filter((l) => !!l);
+  const sims = listSimulations().filter((s) => s.curriculum.chapterId === chapter.id && subjectCovers(subjectId, s.curriculum.subjectId));
+  return { lessons, sims, ready: lessons.length > 0 || sims.length > 0 };
+}
+
+export function ChapterRow({ subjectId, chapter, index, tint, tintSoft }: { subjectId: SubjectId; chapter: ChapterPlan; index: number; tint: string; tintSoft: string }) {
   const [open, setOpen] = useState(false);
   const reduced = useReduceMotion();
-  const lessons = chapter.lessonIds.map(getLesson).filter((l) => !!l);
-  const ready = lessons.length > 0;
+  const { lessons, sims, ready } = chapterContent(subjectId, chapter);
+  const parts = [lessons.length ? `${lessons.length} cours` : null, sims.length ? `${sims.length} simulation${sims.length > 1 ? 's' : ''} LAB` : null].filter(Boolean);
   return (
     <View style={styles.chapter}>
         <View style={[styles.node, { backgroundColor: ready ? tint : colors.surface, borderColor: ready ? tint : colors.border }]}>
@@ -146,7 +149,7 @@ export function ChapterRow({ chapter, index, tint, tintSoft }: { chapter: Chapte
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
               <AppText variant="bodyStrong" tint={ready ? colors.text : colors.textSecondary}>{chapter.title}</AppText>
-              <AppText variant="caption" tint={ready ? tint : colors.textMuted}>{ready ? `${lessons.length} leçon${lessons.length > 1 ? 's' : ''} disponible${lessons.length > 1 ? 's' : ''}` : 'Bientôt'}</AppText>
+              <AppText variant="caption" tint={ready ? tint : colors.textMuted}>{ready ? `Disponible · ${parts.join(' · ')}` : 'Bientôt'}</AppText>
             </View>
             {ready ? <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={tint} /> : <Ionicons name="time-outline" size={16} color={colors.textMuted} />}
           </View>
@@ -162,6 +165,23 @@ export function ChapterRow({ chapter, index, tint, tintSoft }: { chapter: Chapte
                         <AppText variant="caption" color="textSecondary">{l!.notion} · ≈ {l!.minutes} min · {l!.blocks.filter((b) => b.type === 'lab').length} activité(s) LAB</AppText>
                       </View>
                       <Ionicons name="play-circle" size={26} color={tint} />
+                    </View>
+                  </PressableScale>
+                </Animated.View>
+              ))
+            : null}
+          {open
+            ? sims.map((sim, i) => (
+                <Animated.View key={sim.id} entering={reduced ? undefined : FadeInDown.duration(motion.duration.base).delay((lessons.length + i) * motion.stagger)}>
+                  <PressableScale onPress={() => router.push({ pathname: '/lab/[id]', params: { id: sim.id } })} accessibilityLabel={`Simulation ${sim.title}`}>
+                    <View style={styles.labCard}>
+                      <Ionicons name={sim.icon as keyof typeof Ionicons.glyphMap} size={18} color={colors.accentDark} />
+                      <View style={{ flex: 1 }}>
+                        <AppText variant="overline" tint={colors.accentDark}>MHÉVORA LAB · {sim.estimatedMinutes} min</AppText>
+                        <AppText variant="bodyStrong">{sim.title}</AppText>
+                        <AppText variant="caption" color="textSecondary">{sim.curriculum.notion}</AppText>
+                      </View>
+                      <Ionicons name="arrow-forward-circle" size={26} color={colors.accent} />
                     </View>
                   </PressableScale>
                 </Animated.View>
@@ -187,5 +207,6 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   gridItem: { width: '48%', flexGrow: 1 },
   space: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg },
-  labCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: palette.orange50, borderWidth: 1, borderColor: palette.orange100 },
+  labCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: palette.orange50, borderWidth: 1, borderColor: palette.orange100 },
+  notice: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', backgroundColor: palette.beige100, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md },
 });

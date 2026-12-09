@@ -7,11 +7,11 @@ import { AppText, Button, Card, EmptyState, IconBadge, PressableScale, Screen, S
 import { SUBJECTS, subjectCovers } from '@/constants/curriculum';
 import { practiceFor } from '@/content/practice';
 import { chaptersOf } from '@/content/programme';
-import { mockStudent } from '@/data/mock/home';
-import { ChapterRow } from '@/features/learn/LearnScreen';
+import { ChapterRow, PlanNotice } from '@/features/learn/LearnScreen';
 import { LibrarySection } from '@/features/library/LibrarySection';
 import { listSimulations } from '@/lab';
 import { ProgressRing, Reveal, useReduceMotion } from '@/motion';
+import { useStudentProfile } from '@/services/studentProfile';
 import { colors, motion, palette, radius, spacing } from '@/theme';
 import { computeStats } from '@/tracking/stats';
 import { useActivities } from '@/tracking/store';
@@ -33,6 +33,7 @@ export const isWorkspaceTab = (t: unknown): t is WorkspaceTab => TABS.some((x) =
 /** Espace de travail d'une matière : tout ce que l'élève y fait est rattaché à cette matière et suivi. */
 export function SubjectWorkspace({ subjectId, initialTab = 'apprendre' }: { subjectId: SubjectId; initialTab?: WorkspaceTab }) {
   const subject = SUBJECTS[subjectId];
+  const profile = useStudentProfile();
   const [tab, setTab] = useState<WorkspaceTab>(initialTab);
   const reduced = useReduceMotion();
   const activities = useActivities();
@@ -51,7 +52,7 @@ export function SubjectWorkspace({ subjectId, initialTab = 'apprendre' }: { subj
       <Reveal index={1}>
         <View style={[styles.hero, { backgroundColor: subject.tintSoft }]}>
           <View style={{ flex: 1, gap: spacing.xs }}>
-            <AppText variant="overline" tint={subject.tint}>{mockStudent.classLevel} {mockStudent.series}</AppText>
+            <AppText variant="overline" tint={subject.tint}>{profile.classLabel}</AppText>
             <AppText variant="title">{subject.name}</AppText>
             <AppText variant="caption" color="textSecondary">
               {stats.activities ? `${stats.activities} activité${stats.activities > 1 ? 's' : ''} · ${stats.minutes} min · ${stats.confirmed.length} compétence${stats.confirmed.length > 1 ? 's' : ''} confirmée${stats.confirmed.length > 1 ? 's' : ''}` : 'Aucune activité pour l’instant'}
@@ -89,50 +90,34 @@ export function SubjectWorkspace({ subjectId, initialTab = 'apprendre' }: { subj
 
 function LearnTab({ subjectId }: { subjectId: SubjectId }) {
   const subject = SUBJECTS[subjectId];
+  const profile = useStudentProfile();
   const reduced = useReduceMotion();
   const chapters = chaptersOf(subjectId);
-  const sims = listSimulations().filter((s) => subjectCovers(subjectId, s.curriculum.subjectId));
   return (
     <View style={{ gap: spacing.xxl }}>
       {chapters.length ? (
         <View>
           <SectionHeader title="Chapitres" />
+          <PlanNotice />
           <View style={styles.timeline}>
             <View style={[styles.rail, { backgroundColor: subject.tintSoft }]} />
             {chapters.map((c, i) => (
               <Animated.View key={c.id} entering={reduced ? undefined : FadeInDown.duration(motion.duration.slow).delay(i * motion.stagger)}>
-                <ChapterRow chapter={c} index={i} tint={subject.tint} tintSoft={subject.tintSoft} />
+                <ChapterRow subjectId={subjectId} chapter={c} index={i} tint={subject.tint} tintSoft={subject.tintSoft} />
               </Animated.View>
             ))}
           </View>
-          <AppText variant="caption" color="textMuted" style={{ marginTop: spacing.sm }}>Plan indicatif, en attente des programmes officiels validés.</AppText>
         </View>
       ) : (
         <EmptyState icon="construct-outline" title="Contenus en préparation" description={`Les leçons de ${subject.name.toLowerCase()} sont en cours de rédaction.`} />
       )}
-      {sims.length ? (
-        <View style={{ gap: spacing.md }}>
-          <SectionHeader title="MHÉVORA LAB" />
-          {sims.map((sim) => (
-            <PressableScale key={sim.id} onPress={() => router.push({ pathname: '/lab/[id]', params: { id: sim.id } })} accessibilityLabel={sim.title}>
-              <View style={styles.labCard}>
-                <IconBadge name={sim.icon} color={colors.accentDark} background={palette.white} size={44} />
-                <View style={{ flex: 1 }}>
-                  <AppText variant="bodyStrong">{sim.title}</AppText>
-                  <AppText variant="caption" color="textSecondary">{sim.curriculum.notion}</AppText>
-                </View>
-                <Ionicons name="arrow-forward-circle" size={26} color={colors.accent} />
-              </View>
-            </PressableScale>
-          ))}
-        </View>
-      ) : null}
-      <LibrarySection title={`Bibliothèque · ${subject.shortName}`} filter={{ classLevel: mockStudent.classLevel, series: mockStudent.series, subject: subjectId }} />
+      <LibrarySection title={`Bibliothèque · ${subject.shortName}`} filter={{ classLevel: profile.student.classLevel, series: profile.student.series, subject: subjectId }} />
     </View>
   );
 }
 
 function ExamsTab({ subjectId, items, onImport }: { subjectId: SubjectId; items: ReturnType<typeof useActivities>; onImport: () => void }) {
+  const profile = useStudentProfile();
   return (
     <View style={{ gap: spacing.lg }}>
       <Card variant="muted" style={{ gap: spacing.sm }}>
@@ -141,7 +126,7 @@ function ExamsTab({ subjectId, items, onImport }: { subjectId: SubjectId; items:
         <Button label="Importer dans « Poser une question »" icon="cloud-upload-outline" variant="secondary" onPress={onImport} />
       </Card>
       <History title="Mes épreuves et documents" items={items} empty={`Aucune épreuve de ${SUBJECTS[subjectId].name.toLowerCase()} importée.`} />
-      <LibrarySection title="Épreuves de la bibliothèque" filter={{ classLevel: mockStudent.classLevel, series: mockStudent.series, subject: subjectId }} />
+      <LibrarySection title="Épreuves de la bibliothèque" filter={{ classLevel: profile.student.classLevel, series: profile.student.series, subject: subjectId }} />
     </View>
   );
 }
@@ -204,6 +189,5 @@ const styles = StyleSheet.create({
   section: { marginTop: spacing.xl },
   timeline: { gap: spacing.md },
   rail: { position: 'absolute', left: 15, top: 16, bottom: 16, width: 2, borderRadius: 1 },
-  labCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: palette.orange50, borderWidth: 1, borderColor: palette.orange100 },
   practice: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
 });

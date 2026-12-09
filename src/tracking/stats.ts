@@ -1,7 +1,9 @@
+import { isStudentSubject, TERMINALE_C } from '@/constants/subjects';
 import { findChapter } from '@/content/programme';
 import { addDays, isoDay, type DayActivity } from '@/features/progress/model';
 import type { SubjectId } from '@/types/education';
 import { evaluateCompetencies, type CompetencyState } from './competencies';
+import { evaluateNotions, type NotionState } from './notions';
 import type { Activity, ActivityKind } from './types';
 
 /**
@@ -30,6 +32,17 @@ export interface Stats {
   resumable: Activity[];
   /** Activités dont la matière doit être confirmée par l'élève. */
   pendingClassification: Activity[];
+  /** Dossier pédagogique : état de chaque notion travaillée (découverte → maîtrisée). */
+  notionStates: NotionState[];
+  /** Évolution mensuelle (6 derniers mois, du plus ancien au plus récent). */
+  months: { month: string; label: string; minutes: number; activities: number; successRate: number | null }[];
+  /**
+   * Vue générale uniquement : synthèse par matière de l'élève. Chaque activité compte dans UNE seule matière ;
+   * celles qui restent à ranger (matière incertaine) sont comptées à part, jamais attribuées au hasard.
+   * minutes générales = somme des matières + à ranger.
+   */
+  bySubject: { subjectId: SubjectId; minutes: number; activities: number; mastery: number | null; confirmed: number }[];
+  unclassified: { minutes: number; activities: number };
 }
 
 const MAX_MINUTES_PER_ACTIVITY = 240;
@@ -105,9 +118,51 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
     .filter((a) => a.kind === 'correction' && a.followUpOf)
     .map((a) => ({ activityId: a.id, title: a.title, before: byId.get(a.followUpOf!)?.result?.score ?? null, after: a.result?.score ?? null }));
 
+  // Évolution mensuelle.
+  const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(today.getFullYear(), today.getMonth() - 5 + i, 1);
+    return { month: monthKey(d), label: d.toLocaleDateString('fr-FR', { month: 'short' }), minutes: 0, activities: 0, ok: 0, total: 0 };
+  });
+  for (const a of counted) {
+    const m = months.find((x) => x.month === monthKey(new Date(a.startedAt)));
+    if (!m) continue;
+    m.minutes += minutesOf(a);
+    m.activities++;
+    for (const e of a.evidence) {
+      m.total++;
+      m.ok += e.outcome === 'success' ? 1 : e.outcome === 'partial' ? 0.5 : 0;
+    }
+  }
+
+  // Synthèse par matière (vue générale) : partition exacte des activités comptées.
+  const bySubject: Stats['bySubject'] = [];
+  const unclassified = { minutes: 0, activities: 0 };
+  if (!opts.subjectId) {
+    const acc = new Map<SubjectId, { minutes: number; activities: number }>(TERMINALE_C.map((id) => [id, { minutes: 0, activities: 0 }]));
+    for (const a of counted) {
+      const bucket = a.classification.status === 'confirmed' && isStudentSubject(a.subjectId) ? acc.get(a.subjectId) : undefined;
+      const target = bucket ?? unclassified;
+      target.minutes += minutesOf(a);
+      target.activities++;
+    }
+    for (const [subjectId, v] of acc) {
+      const own = competencies.filter((c) => c.subjectId === subjectId && c.level !== null);
+      bySubject.push({
+        subjectId,
+        minutes: Math.round(v.minutes),
+        activities: v.activities,
+        mastery: own.length ? Math.round((own.reduce((x, c) => x + (c.level ?? 0), 0) / own.length) * 100) / 100 : null,
+        confirmed: own.filter((c) => c.status === 'confirmed').length,
+      });
+    }
+    unclassified.minutes = Math.round(unclassified.minutes);
+  }
+
   const assessed = competencies.filter((c) => c.level !== null);
   return {
-    minutes: Math.round(counted.reduce((s, a) => s + minutesOf(a), 0)),
+    // Vue générale : exactement la somme des matières et des activités à ranger (aucun double compte, même à l'arrondi).
+    minutes: opts.subjectId ? Math.round(counted.reduce((s, a) => s + minutesOf(a), 0)) : bySubject.reduce((s, b) => s + b.minutes, 0) + unclassified.minutes,
     activities: counted.length,
     byKind,
     days: [...dayMap.entries()].map(([date, minutes]) => ({ date, minutes: Math.round(minutes) })),
@@ -123,5 +178,9 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
     resumable: activities.filter((a) => (a.status === 'in_progress' || a.status === 'paused') && a.resume).sort((a, b) => b.updatedAt - a.updatedAt),
     // Les brouillons non envoyés ne sont pas « à confirmer » : seulement les questions et documents soumis.
     pendingClassification: live.filter((a) => a.classification.status === 'pending' && a.status === 'completed'),
+    notionStates: evaluateNotions(activities).filter((n) => !opts.subjectId || n.subjectId === opts.subjectId),
+    months: months.map((m) => ({ month: m.month, label: m.label, minutes: Math.round(m.minutes), activities: m.activities, successRate: m.total ? Math.round((m.ok / m.total) * 100) / 100 : null })),
+    bySubject,
+    unclassified,
   };
 }

@@ -7,11 +7,14 @@ import { RegularityGrid } from '@/components/charts/RegularityGrid';
 import { TAB_BAR_HEIGHT } from '@/components/navigation/TabBar';
 import { AppText, Card, Chip, PressableScale, SectionHeader, Segmented, Toggle } from '@/components/ui';
 import { SUBJECTS } from '@/constants/curriculum';
-import { mockStudent } from '@/data/mock/home';
-import { currentStreak, groupByDay, minutesThisWeek, overallMastery, regularityGrid, regularityRate, totalMinutes, type ActivityEvent } from '@/features/progress/model';
+import { currentStreak, groupByDay, minutesThisWeek, overallMastery, regularityGrid, regularityRate, type ActivityEvent } from '@/features/progress/model';
 import { AnimatedNumber, MotionScrollView, Reveal, ScrollReveal, setPreferences, useReduceMotion, usePreferences, WEEKLY_GOAL_CHOICES, type MotionPreference } from '@/motion';
 import { CORRECTABLE_FIELDS, useCorrectionRequests, type CorrectableField } from '@/services/accountService';
 import { useProgress } from '@/services/progressService';
+import { useStudentProfile } from '@/services/studentProfile';
+import { API_URL } from '@/services/libraryService';
+import { useIdentity } from '@/tracking/identity';
+import { useSyncState } from '@/tracking/store';
 import { useScrollContext } from '@/motion/MotionScrollView';
 import { colors, motion, palette, radius, shadows, spacing } from '@/theme';
 import { formatMinutes } from '@/utils/format';
@@ -21,7 +24,10 @@ import { PROFILE_HEADER_HEIGHT, ProfileHeader } from './ProfileHeader';
 const KIND_ICON: Record<ActivityEvent['kind'], keyof typeof Ionicons.glyphMap> = { lesson: 'book-outline', lab: 'flask-outline', challenge: 'trophy-outline', exercise: 'create-outline', question: 'chatbubble-ellipses-outline', document: 'document-attach-outline', correction: 'checkmark-done-outline', flashcards: 'albums-outline', quiz: 'help-circle-outline' };
 
 export function ProfileScreen() {
-  const student = mockStudent;
+  const profile = useStudentProfile();
+  const student = profile.student;
+  const device = useIdentity();
+  const sync = useSyncState();
   const insets = useSafeAreaInsets();
   const data = useProgress();
   const prefs = usePreferences();
@@ -30,7 +36,8 @@ export function ProfileScreen() {
   const [sheet, setSheet] = useState<{ open: boolean; field?: CorrectableField }>({ open: false });
   const [showAll, setShowAll] = useState(false);
 
-  const total = totalMinutes(data.days);
+  const total = data.stats.minutes;
+  const activeDays30 = Math.round(regularityRate(data.days, data.today, 30) * 30);
   const week = minutesThisWeek(data.days, data.today);
   const streak = currentStreak(data.days, data.today);
   const acquired = data.competencies.filter((c) => c.acquired);
@@ -53,11 +60,11 @@ export function ProfileScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_HEIGHT + spacing.xxl }}
         overlay={(y) => <CompactName y={y} top={insets.top} name={`${student.firstName} ${student.lastName}`} />}
       >
-        <HeaderWithScroll student={student} mastery={overallMastery(data.mastery)} top={insets.top} />
+        <HeaderWithScroll student={student} mastery={overallMastery(data.mastery)} top={insets.top} activities={data.stats.activities} isDemo={profile.isDemo} />
 
         <View style={styles.body}>
           <Reveal index={3} style={styles.stats}>
-            <StatTile icon="time-outline" tint={colors.primaryDark} bg={colors.primarySoft} label="Temps total (12 sem.)">
+            <StatTile icon="time-outline" tint={colors.primaryDark} bg={colors.primarySoft} label="Temps total">
               <AnimatedNumber value={total} format="minutes" variant="subtitle" delay={400} />
             </StatTile>
             <StatTile icon="today-outline" tint={palette.sky600} bg={palette.sky50} label="Cette semaine">
@@ -75,7 +82,7 @@ export function ProfileScreen() {
             <SectionHeader title="Régularité" />
             <Card style={{ gap: spacing.md }}>
               <AppText variant="caption" color="textSecondary">
-                {Math.round(regularityRate(data.days, data.today, 30) * 30)} jours actifs sur les 30 derniers · objectif {formatMinutes(prefs.weeklyGoalMinutes)} par semaine
+                {activeDays30} jour{activeDays30 > 1 ? 's' : ''} actif{activeDays30 > 1 ? 's' : ''} sur les 30 derniers · objectif {formatMinutes(prefs.weeklyGoalMinutes)} par semaine
               </AppText>
               <RegularityGrid grid={regularityGrid(data.days, data.today, 12)} cell={15} />
             </Card>
@@ -83,6 +90,11 @@ export function ProfileScreen() {
 
           <ScrollReveal style={styles.section}>
             <SectionHeader title="Compétences acquises" />
+            {!acquired.length ? (
+              <AppText variant="caption" color="textSecondary">
+                Aucune compétence confirmée pour l’instant. Une compétence est confirmée après plusieurs réussites autonomes, dans des situations différentes : continue à t’entraîner, rien n’est compté comme un échec tant que tu ne l’as pas travaillée.
+              </AppText>
+            ) : null}
             <View style={styles.chips}>
               {acquired.map((c, i) => (
                 <Reveal key={c.id} index={i} from="none" scale>
@@ -97,6 +109,9 @@ export function ProfileScreen() {
 
           <ScrollReveal style={styles.section}>
             <SectionHeader title="Historique" actionLabel={groups.length > 2 ? (showAll ? 'Réduire' : 'Tout voir') : undefined} onAction={() => setShowAll((s) => !s)} />
+            {!groups.length ? (
+              <AppText variant="caption" color="textSecondary">Ton historique commencera avec ta première activité : une question, un cours, un questionnaire ou une simulation.</AppText>
+            ) : null}
             <Animated.View layout={reduced ? undefined : LinearTransition.duration(motion.duration.base)} style={{ gap: spacing.lg }}>
               {visibleGroups.map((g, gi) => (
                 <Animated.View key={g.label} entering={reduced || gi < 2 ? undefined : FadeInDown.duration(motion.duration.base)} style={{ gap: spacing.sm }}>
@@ -125,6 +140,14 @@ export function ProfileScreen() {
 
           <ScrollReveal style={styles.section}>
             <SectionHeader title="Informations scolaires" />
+            {profile.isDemo ? (
+              <View style={styles.demoNote}>
+                <Ionicons name="flask-outline" size={16} color={palette.orange600} />
+                <AppText variant="caption" style={{ flex: 1 }}>
+                  Compte de démonstration : ce nom et cet établissement sont fictifs. La classe ({profile.classLabel}) détermine tes matières. Les vrais comptes élèves, vérifiés par l’établissement, ne sont pas encore ouverts.
+                </AppText>
+              </View>
+            ) : null}
             <Card style={{ gap: 0, paddingVertical: spacing.sm }}>
               {identity.map((it, i) => (
                 <View key={it.field} style={[styles.idRow, i < identity.length - 1 && styles.idBorder]}>
@@ -138,7 +161,7 @@ export function ProfileScreen() {
               ))}
             </Card>
             <AppText variant="caption" color="textSecondary" style={{ marginVertical: spacing.md }}>
-              Ces informations sont vérifiées et ne peuvent pas être modifiées depuis l’application. Une erreur ? Fais une demande : l’administration la vérifiera.
+              {profile.isDemo ? 'Ces informations ne se modifient pas depuis l’application. Avec un vrai compte, une erreur se signale par une demande que l’administration vérifie.' : 'Ces informations sont vérifiées et ne peuvent pas être modifiées depuis l’application. Une erreur ? Fais une demande : l’administration la vérifiera.'}
             </AppText>
             <PressableScale onPress={() => setSheet({ open: true })} style={styles.correctBtn} accessibilityLabel="Demander une correction">
               <Ionicons name="create-outline" size={18} color={colors.primaryDark} />
@@ -161,6 +184,7 @@ export function ProfileScreen() {
 
           <ScrollReveal style={styles.section}>
             <SectionHeader title="Préférences" />
+            <AppText variant="caption" color="textSecondary" style={{ marginBottom: spacing.md }}>Enregistrées sur ce téléphone uniquement (elles ne sont pas envoyées au serveur).</AppText>
             <Card style={{ gap: spacing.xl }}>
               <View style={{ gap: spacing.sm }}>
                 <PrefLabel icon="sparkles-outline" title="Animations" text={prefs.motion === 'system' ? 'Suit le réglage d’accessibilité du téléphone.' : prefs.motion === 'reduced' ? 'Mouvements réduits : fondus courts uniquement.' : 'Toutes les animations, même si le téléphone demande de les réduire.'} />
@@ -191,8 +215,13 @@ export function ProfileScreen() {
 
           <ScrollReveal style={styles.section}>
             <SectionHeader title="Compte" />
-            <Card variant="outline" style={styles.prefRow}>
-              <PrefLabel icon="shield-checkmark-outline" title="Compte de démonstration" text="Les comptes élèves (connexion sécurisée, synchronisation) arriveront avec le serveur MHÉVORA. Tes préférences sont enregistrées sur ce téléphone." />
+            <Card variant="outline" style={{ gap: spacing.lg }}>
+              <PrefLabel icon="flask-outline" title="Compte de démonstration" text="Aucune connexion élève n’existe encore : l’identité affichée est fictive. Ton travail, lui, est réel et enregistré sur ce téléphone." />
+              <PrefLabel
+                icon={!API_URL ? 'cloud-offline-outline' : sync.failed ? 'cloud-offline-outline' : device.token ? 'cloud-done-outline' : 'cloud-upload-outline'}
+                title="Sauvegarde du journal"
+                text={syncText(!!API_URL, !!device.token, sync)}
+              />
             </Card>
           </ScrollReveal>
         </View>
@@ -204,7 +233,7 @@ export function ProfileScreen() {
 }
 
 /** L'en-tête a besoin de la position de défilement : lue via le contexte du MotionScrollView. */
-function HeaderWithScroll(props: { student: typeof mockStudent; mastery: number; top: number }) {
+function HeaderWithScroll(props: { student: ReturnType<typeof useStudentProfile>['student']; mastery: number; top: number; activities: number; isDemo: boolean }) {
   return <ScrollAware render={(y) => <ProfileHeader {...props} y={y} />} />;
 }
 
@@ -223,6 +252,14 @@ function CompactName({ y, top, name }: { y: SharedValue<number>; top: number; na
       <AppText variant="bodyStrong" align="center">{name}</AppText>
     </Animated.View>
   );
+}
+
+function syncText(configured: boolean, registered: boolean, sync: ReturnType<typeof useSyncState>) {
+  if (!configured) return 'Serveur MHÉVORA non configuré dans cette version : tes activités restent sur ce téléphone.';
+  if (!registered) return 'Ce téléphone n’est pas encore inscrit auprès du serveur : tes activités sont gardées ici et seront envoyées dès que la connexion sera possible.';
+  const pending = sync.pending ? `${sync.pending} activité${sync.pending > 1 ? 's' : ''} en attente d’envoi. ` : 'Tout est sauvegardé. ';
+  const last = sync.lastSyncAt ? `Dernière synchronisation : ${new Date(sync.lastSyncAt).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : 'Pas encore synchronisé.';
+  return `${sync.failed ? 'Serveur injoignable pour le moment, nouvel essai automatique. ' : ''}${pending}${last} Sur le serveur, ce journal n’est lisible qu’avec la clé secrète de ce téléphone.`;
 }
 
 function StatTile({ icon, tint, bg, label, children }: { icon: keyof typeof Ionicons.glyphMap; tint: string; bg: string; label: string; children: React.ReactNode }) {
@@ -264,6 +301,7 @@ const styles = StyleSheet.create({
   idBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   correctBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingVertical: spacing.md },
   request: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: palette.beige100, borderRadius: radius.md, padding: spacing.md },
+  demoNote: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, backgroundColor: palette.orange50, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md, borderWidth: 1, borderColor: palette.orange100 },
   prefRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   compact: { position: 'absolute', top: 0, left: 0, right: 0, paddingBottom: spacing.md, backgroundColor: 'rgba(251,248,243,0.97)', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 });

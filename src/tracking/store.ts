@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import type { SubjectId } from '@/types/education';
-import { mergeActivities, newActivityId } from './merge';
+import { mergeActivities, migrateLegacy, newActivityId } from './merge';
 import { getIdentity, onIdentityChange } from './identity';
 import { pullActivities, pushActivities } from './api';
 import type { Activity, Classification } from './types';
@@ -35,6 +35,7 @@ function commit(next: Activity[], changedIds: string[]) {
   activities = next;
   for (const id of changedIds) dirty.add(id);
   emit();
+  setSyncState({});
   persist();
   scheduleSync();
 }
@@ -55,7 +56,19 @@ export async function loadActivities() {
     /* journal illisible : on repart du journal en mémoire, sans rien écraser sur le serveur */
   }
   onIdentityChange(adoptIdentity);
+  migrateAll();
   scheduleSync(1500);
+}
+
+/** Conversion des anciennes données (ex. matière « PCT ») : rien n'est supprimé, la conversion est synchronisée. */
+function migrateAll() {
+  const ids: string[] = [];
+  const next = activities.map((a) => {
+    const m = migrateLegacy(a);
+    if (m) ids.push(a.id);
+    return m ?? a;
+  });
+  if (ids.length) commit(next, ids);
 }
 
 /** Les activités créées avant l'inscription du téléphone reviennent à l'élève inscrit. */
@@ -149,6 +162,33 @@ export function recordActivity(input: NewActivity & { startedAt: number; endedAt
 
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
 let syncing = false;
+
+/** État de la sauvegarde serveur, affiché dans le profil (ce qui est sur le téléphone / ce qui est sur le serveur). */
+export interface SyncState {
+  /** Activités enregistrées sur le téléphone mais pas encore envoyées au serveur. */
+  pending: number;
+  /** Dernière synchronisation réussie (ms), null si jamais. */
+  lastSyncAt: number | null;
+  /** La dernière tentative a échoué (serveur injoignable ou appareil non inscrit). */
+  failed: boolean;
+}
+let syncState: SyncState = { pending: 0, lastSyncAt: null, failed: false };
+const syncListeners = new Set<() => void>();
+function setSyncState(patch: Partial<SyncState>) {
+  syncState = { ...syncState, pending: dirty.size, ...patch };
+  syncListeners.forEach((l) => l());
+}
+export const getSyncState = () => syncState;
+export function useSyncState(): SyncState {
+  return useSyncExternalStore(
+    (l) => {
+      syncListeners.add(l);
+      return () => syncListeners.delete(l);
+    },
+    getSyncState,
+    getSyncState,
+  );
+}
 function scheduleSync(delay = 5000) {
   if (syncTimer) clearTimeout(syncTimer);
   syncTimer = setTimeout(() => void syncNow(), delay);
@@ -164,7 +204,10 @@ export async function syncNow(): Promise<{ pushed: number; pulled: number } | nu
     let pushed = 0;
     if (toPush.length) {
       const accepted = await pushActivities(toPush);
-      if (accepted === null) return null;
+      if (accepted === null) {
+        setSyncState({ failed: true });
+        return null;
+      }
       for (const id of accepted) {
         // Une activité modifiée pendant l'envoi reste à renvoyer.
         const sent = toPush.find((a) => a.id === id);
@@ -178,8 +221,10 @@ export async function syncNow(): Promise<{ pushed: number; pulled: number } | nu
       lastPull = pulled.serverTime;
       if (changed) activities = merged;
       emit();
+      migrateAll();
     }
     persist();
+    setSyncState(pulled ? { lastSyncAt: Date.now(), failed: false } : { failed: true });
     return { pushed, pulled: pulled?.activities.length ?? 0 };
   } finally {
     syncing = false;

@@ -1,17 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { RegularityGrid } from '@/components/charts/RegularityGrid';
 import { AppText, Card, PressableScale, ProgressBar, Screen, SectionHeader } from '@/components/ui';
 import { SUBJECTS } from '@/constants/curriculum';
 import { ActivityRow } from '@/features/subject/ActivityRow';
 import { StatsPanel } from '@/features/subject/StatsPanel';
-import { useStudentSubjects } from '@/features/subject/useStudentSubjects';
 import { AnimatedNumber, ProgressRing, Reveal, ScrollReveal } from '@/motion';
 import { useProgress } from '@/services/progressService';
 import { colors, palette, radius, spacing } from '@/theme';
-import { computeStats } from '@/tracking/stats';
 import { currentStreak, minutesThisWeek, regularityGrid, regularityRate } from './model';
 
 /**
@@ -21,8 +18,6 @@ import { currentStreak, minutesThisWeek, regularityGrid, regularityRate } from '
 export function ProgressScreen() {
   const data = useProgress();
   const { stats, today, activities } = data;
-  const subjects = useStudentSubjects();
-  const perSubject = useMemo(() => subjects.map((id) => ({ id, s: computeStats(activities, { subjectId: id, today }) })), [subjects, activities, today]);
   const weekMinutes = minutesThisWeek(stats.days, today);
   const streak = currentStreak(stats.days, today);
   const rate30 = regularityRate(stats.days, today, 30);
@@ -82,7 +77,8 @@ export function ProgressScreen() {
       <ScrollReveal style={styles.section}>
         <SectionHeader title="Mes matières" />
         <Card style={{ gap: spacing.lg }}>
-          {perSubject.map(({ id, s }, i) => {
+          {stats.bySubject.map((s, i) => {
+            const id = s.subjectId;
             const sub = SUBJECTS[id];
             return (
               <PressableScale key={id} onPress={() => router.push({ pathname: '/matiere/[id]', params: { id, tab: 'progression' } })} accessibilityLabel={`Progression en ${sub.name}`}>
@@ -100,7 +96,12 @@ export function ProgressScreen() {
               </PressableScale>
             );
           })}
-          <AppText variant="caption" color="textMuted">« — » : aucune évaluation encore dans cette matière (ce n’est pas un échec).</AppText>
+          {stats.unclassified.activities ? (
+            <AppText variant="caption" color="textSecondary">
+              + {stats.unclassified.activities} activité{stats.unclassified.activities > 1 ? 's' : ''} à ranger ({stats.unclassified.minutes} min) : comptée{stats.unclassified.activities > 1 ? 's' : ''} dans le total, pas encore dans une matière.
+            </AppText>
+          ) : null}
+          <AppText variant="caption" color="textMuted">Les 8 matières de Terminale C. « — » : aucune évaluation encore dans cette matière (ce n’est pas un échec). Le total général est exactement la somme des matières et des activités à ranger.</AppText>
         </Card>
       </ScrollReveal>
 

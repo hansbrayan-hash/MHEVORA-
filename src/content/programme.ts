@@ -127,3 +127,37 @@ export function competencyLabel(id: string): string | null {
   for (const chapters of Object.values(PROGRAMME_TLE)) for (const c of chapters ?? []) for (const x of c.competencies ?? []) if (x.id === id) return x.label;
   return null;
 }
+
+/**
+ * Notion entraînée par chaque compétence évaluable : relie une preuve (réponse à un questionnaire,
+ * étape de simulation…) à la notion du programme qu'elle met en jeu. Une compétence absente de cette table
+ * reste rattachée aux notions de l'activité elle-même.
+ */
+export const COMPETENCY_NOTIONS: Record<string, string[]> = {
+  'maths.suites.recurrence': ['recurrence'],
+  'maths.suites.limite': ['limite-suite', 'suites-arith-geo'],
+  'maths.complexes.forme': ['forme-algebrique', 'forme-exponentielle'],
+  'maths.complexes.equation': ['equations-complexes'],
+  'maths.derivation.calcul': ['derivee'],
+  'maths.derivation.variations': ['derivee', 'etude-fonction'],
+  'pct.dosage.equivalence': ['dosage'],
+  'pct.dosage.calcul': ['dosage'],
+  'pct.dosage.lecture': ['dosage'],
+  'pct.dosage.indicateur': ['dosage', 'ph'],
+  'pct.dosage.materiel': ['dosage'],
+  'pct.dosage.montage': ['dosage'],
+  'pct.dosage.protocole': ['dosage'],
+  'physique.cinematique.equations': ['mruv'],
+  'philo.dissertation.problematique': ['dissertation'],
+  'philo.dissertation.plan': ['dissertation'],
+  'anglais.grammar.tenses': ['tenses'],
+  'info.algo.ecrire': ['algorithme'],
+  'hg.reperes.cameroun': ['cameroun-independance'],
+  'ecm.institutions.connaitre': ['institutions'],
+};
+
+/** Libellé et chapitre d'une notion d'une matière (null si inconnue). */
+export function findNotion(subjectId: SubjectId, notionId: string): { label: string; chapterId: string } | null {
+  for (const c of chaptersOf(subjectId)) for (const n of c.notions ?? []) if (n.id === notionId) return { label: n.label, chapterId: c.id };
+  return null;
+}

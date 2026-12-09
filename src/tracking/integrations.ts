@@ -7,7 +7,8 @@ import type { NewActivity } from './store';
  * - Guidé : preuves enregistrées mais non autonomes (indices disponibles).
  * - Pratique : preuves autonomes.
  */
-export function activityFromLabReport(r: AttemptReport, sim: Pick<SimulationDefinition, 'id' | 'title' | 'curriculum'>): NewActivity & { startedAt: number; endedAt: number } {
+/** `pausedMs` : temps passé hors de l'application pendant l'essai (non compté comme travail). */
+export function activityFromLabReport(r: AttemptReport, sim: Pick<SimulationDefinition, 'id' | 'title' | 'curriculum'>, pausedMs = 0): NewActivity & { startedAt: number; endedAt: number } {
   const evaluated = r.mode !== 'demo';
   return {
     id: `lab_${sim.id}_${r.startedAt}`,
@@ -19,7 +20,7 @@ export function activityFromLabReport(r: AttemptReport, sim: Pick<SimulationDefi
     title: sim.title,
     startedAt: r.startedAt,
     endedAt: r.finishedAt,
-    activeMs: Math.max(0, r.finishedAt - r.startedAt),
+    activeMs: Math.max(0, r.finishedAt - r.startedAt - pausedMs),
     classification: { source: 'catalog', confidence: 1, status: 'confirmed' },
     result: evaluated ? { score: r.score, correct: r.steps.filter((s) => s.passed).length, total: r.steps.length, note: r.mode === 'guided' ? 'Mode guidé' : 'Mode pratique' } : { note: 'Démonstration' },
     errors: r.mistakes.map((m) => ({ code: `lab.${m.code}`, label: m.title, competencyId: m.competencyId, severity: m.severity })),

@@ -4,20 +4,31 @@ import { MasteryLine } from '@/components/charts/MasteryLine';
 import { WeekBars } from '@/components/charts/WeekBars';
 import { AppText, Card, ProgressBar, SectionHeader } from '@/components/ui';
 import { SUBJECTS } from '@/constants/curriculum';
-import { chaptersOf } from '@/content/programme';
 import { lastDays } from '@/features/progress/model';
 import { AnimatedNumber, Reveal, ScrollReveal, usePreferences } from '@/motion';
 import { masteryHistory } from '@/services/progressService';
 import { colors, palette, radius, spacing } from '@/theme';
 import type { CompetencyState } from '@/tracking/competencies';
+import { NOTION_STATUS_LABEL, type NotionState, type NotionStatus } from '@/tracking/notions';
 import type { Stats } from '@/tracking/stats';
 import { ACTIVITY_KIND_LABEL, type ActivityKind } from '@/tracking/types';
 import type { SubjectId } from '@/types/education';
 
-const notionLabel = (subjectId: SubjectId | undefined, id: string) => {
-  const subjects = subjectId ? [subjectId] : (Object.keys(SUBJECTS) as SubjectId[]);
-  for (const s of subjects) for (const c of chaptersOf(s)) for (const n of c.notions ?? []) if (n.id === id) return n.label;
-  return id;
+/** Ordre d'affichage du dossier : d'abord ce qui est acquis, puis ce qui demande de l'attention. */
+const NOTION_ORDER: NotionStatus[] = ['mastered', 'difficulty', 'practiced', 'studied', 'discovered'];
+const NOTION_HELP: Record<NotionStatus, string> = {
+  mastered: 'Réussie seule, plusieurs fois, dans des situations différentes.',
+  difficulty: 'Plusieurs essais encore fragiles : à reprendre calmement.',
+  practiced: 'Déjà mise en œuvre dans un exercice, un questionnaire ou une simulation.',
+  studied: 'Vue dans un cours ou une démonstration, pas encore évaluée.',
+  discovered: 'Rencontrée dans une question ou un document.',
+};
+const NOTION_TONE: Record<NotionStatus, { bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap }> = {
+  mastered: { bg: colors.successSoft, fg: colors.success, icon: 'checkmark-circle' },
+  difficulty: { bg: palette.orange100, fg: palette.orange600, icon: 'alert-circle' },
+  practiced: { bg: colors.primarySoft, fg: colors.primaryDark, icon: 'create-outline' },
+  studied: { bg: colors.surfaceMuted, fg: colors.textSecondary, icon: 'book-outline' },
+  discovered: { bg: colors.surfaceMuted, fg: colors.textMuted, icon: 'eye-outline' },
 };
 
 /**
@@ -52,6 +63,9 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
           <Kpi label="activités" tint={tint}>
             <AnimatedNumber value={stats.activities} variant="subtitle" />
           </Kpi>
+          <Kpi label="notions maîtrisées" tint={tint}>
+            <AnimatedNumber value={stats.notionStates.filter((n) => n.status === 'mastered').length} variant="subtitle" />
+          </Kpi>
           <Kpi label="compétences confirmées" tint={tint}>
             <AnimatedNumber value={stats.confirmed.length} variant="subtitle" />
           </Kpi>
@@ -74,6 +88,13 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
               <AppText variant="caption" color="textSecondary">{ACTIVITY_KIND_LABEL[k]}</AppText>
             </View>
           ))}
+        </Card>
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <SectionHeader title="Évolution sur 6 mois" />
+        <Card>
+          <MonthBars months={stats.months} tint={tint} tintSoft={tintSoft} />
         </Card>
       </ScrollReveal>
 
@@ -148,18 +169,66 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
         </ScrollReveal>
       ) : null}
 
-      {stats.notions.length ? (
-        <ScrollReveal>
-          <SectionHeader title="Notions travaillées souvent" />
-          <Card style={styles.wrap}>
-            {stats.notions.slice(0, 10).map((n) => (
-              <View key={n.id} style={[styles.notion, { backgroundColor: tintSoft }]}>
-                <AppText variant="caption" tint={tint} style={{ fontWeight: '700' }}>{notionLabel(subjectId, n.id)} · {n.count}</AppText>
-              </View>
-            ))}
-          </Card>
-        </ScrollReveal>
-      ) : null}
+      <ScrollReveal>
+        <SectionHeader title="Dossier : mes notions" />
+        <Card style={{ gap: spacing.md }}>
+          {stats.notionStates.length ? (
+            NOTION_ORDER.map((status) => {
+              const list = stats.notionStates.filter((n) => n.status === status);
+              if (!list.length) return null;
+              return <NotionGroup key={status} status={status} list={list} showSubject={!subjectId} />;
+            })
+          ) : (
+            <AppText variant="caption" color="textSecondary">
+              Les notions apparaîtront dès qu’une activité sera reliée à un chapitre. Rien n’est compté tant que tu ne l’as pas travaillé.
+            </AppText>
+          )}
+          <AppText variant="caption" color="textMuted">
+            Une question ou la lecture d’un cours fait découvrir ou étudier une notion, sans la valider. Elle est maîtrisée après plusieurs réussites autonomes dans des situations différentes.
+          </AppText>
+        </Card>
+      </ScrollReveal>
+    </View>
+  );
+}
+
+function NotionGroup({ status, list, showSubject }: { status: NotionStatus; list: NotionState[]; showSubject: boolean }) {
+  const tone = NOTION_TONE[status];
+  return (
+    <View style={{ gap: spacing.xs }}>
+      <View style={styles.row}>
+        <Ionicons name={tone.icon} size={16} color={tone.fg} />
+        <AppText variant="overline" tint={tone.fg}>{NOTION_STATUS_LABEL[status]} · {list.length}</AppText>
+      </View>
+      <AppText variant="caption" color="textMuted">{NOTION_HELP[status]}</AppText>
+      <View style={styles.wrap}>
+        {list.slice(0, 12).map((n) => (
+          <View key={n.key} style={[styles.notion, { backgroundColor: tone.bg }]}>
+            <AppText variant="caption" tint={tone.fg} style={{ fontWeight: '700' }}>
+              {showSubject ? `${SUBJECTS[n.subjectId].shortName} · ` : ''}{n.label}
+              {n.attempts ? ` · ${n.successes}/${n.attempts}` : ''}
+            </AppText>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function MonthBars({ months, tint, tintSoft }: { months: Stats['months']; tint: string; tintSoft: string }) {
+  const max = Math.max(1, ...months.map((m) => m.minutes));
+  return (
+    <View style={styles.months}>
+      {months.map((m) => (
+        <View key={m.month} style={styles.month}>
+          <AppText variant="caption" color="textSecondary">{m.minutes ? `${m.minutes}′` : m.activities ? `${m.activities} act.` : ''}</AppText>
+          <View style={[styles.monthTrack, { backgroundColor: tintSoft }]}>
+            <View style={[styles.monthFill, { backgroundColor: tint, height: `${Math.max(m.activities ? 6 : 0, (m.minutes / max) * 100)}%` }]} />
+          </View>
+          <AppText variant="caption" style={{ fontWeight: '600' }}>{m.label.replace('.', '')}</AppText>
+          <AppText variant="caption" color="textMuted">{m.successRate == null ? '—' : `${Math.round(m.successRate * 100)} %`}</AppText>
+        </View>
+      ))}
     </View>
   );
 }
@@ -203,5 +272,9 @@ const styles = StyleSheet.create({
   notion: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  months: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xs },
+  month: { flex: 1, alignItems: 'center', gap: 4 },
+  monthTrack: { width: 18, height: 72, borderRadius: radius.sm, justifyContent: 'flex-end', overflow: 'hidden' },
+  monthFill: { width: '100%', borderRadius: radius.sm },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
 });
