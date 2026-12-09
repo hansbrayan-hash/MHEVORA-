@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { useReduceMotion } from '@/motion';
 
@@ -19,8 +19,10 @@ const BG_BASE = ['#07080C', '#020306'] as const;
 const BG_STEPS = [
   ['#2E3D52', '#141C28'] as const, // 1re barre : gris-bleu
   ['#1E6FA6', '#0B2C4A'] as const, // 2e barre : bleu
-  ['#8A4A1C', '#3B3F55', '#1F5A88'] as const, // 3e barre : orange en haut, bleu clair en bas, comme la barre
+  // Fond final équilibré, dans l'ordre des barres du bas vers le haut : gris-bleu (1re), bleu (2e), orange (3e et flamme).
+  ['#8A4A1C', '#1E6FA6', '#2E3D52'] as const,
 ];
+const BG_FINAL_LOCATIONS = [0.05, 0.5, 0.95] as const;
 
 // Géométrie du logo (repère 1024 de l'icône), réduite à l'échelle K.
 const K = 0.44;
@@ -36,7 +38,8 @@ const MARK_W = (762 - ORIGIN.x) * K;
 const MARK_H = (BOTTOM - ORIGIN.y) * K;
 
 // Rythme : chaque barre prend son temps (montée lente, pause avant la suivante).
-const T = { barStart: 400, bar: 900, barGap: 850, flame: 2700, letters: 3300, letterGap: 85, tagline: 4500, tagGap: 60, hold: 6800, out: 450 };
+const T = { barStart: 400, bar: 900, barGap: 850, flame: 2700, letters: 3300, letterGap: 85, glow: 3500, embers: 3800, tagline: 4500, tagGap: 60, wings: 5300, shine: 5700, hold: 7900, out: 450 };
+const EMBERS = 12;
 
 export function IntroSplash({ onDone }: { onDone: () => void }) {
   const reduced = useReduceMotion();
@@ -46,6 +49,9 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
   const letters = useSharedValue(0);
   const line = useSharedValue(0);
   const tagline = useSharedValue(0);
+  const wings = useSharedValue(0);
+  const shine = useSharedValue(-2);
+  const glow = useSharedValue(0);
   const screen = useSharedValue(1);
   const finished = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -66,6 +72,8 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
       letters.value = NAME.length;
       line.value = 1;
       tagline.value = TAGLINE.length;
+      wings.value = 1;
+      glow.value = 1;
       timer.current = setTimeout(() => finish(250), 1300);
     } else {
       const ease = Easing.out(Easing.cubic);
@@ -76,6 +84,11 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
       letters.value = withDelay(T.letters, withTiming(NAME.length, { duration: NAME.length * T.letterGap + 260, easing: Easing.linear }));
       line.value = withDelay(T.letters + NAME.length * T.letterGap, withTiming(1, { duration: 520, easing: ease }));
       tagline.value = withDelay(T.tagline, withTiming(TAGLINE.length, { duration: TAGLINE.length * T.tagGap + 200, easing: Easing.linear }));
+      wings.value = withDelay(T.wings, withTiming(1, { duration: 700, easing: ease }));
+      // Reflet lumineux qui traverse MHÉVORA, deux fois.
+      shine.value = withDelay(T.shine, withSequence(withTiming(NAME.length + 2, { duration: 1100, easing: Easing.inOut(Easing.quad) }), withTiming(-2, { duration: 0 }), withDelay(500, withTiming(NAME.length + 2, { duration: 1100, easing: Easing.inOut(Easing.quad) }))));
+      // Halo doux derrière le texte, qui respire.
+      glow.value = withDelay(T.glow, withSequence(withTiming(1, { duration: 900 }), withRepeat(withSequence(withTiming(0.6, { duration: 1300 }), withTiming(1, { duration: 1300 })), -1)));
       timer.current = setTimeout(() => finish(T.out), T.hold);
     }
     return () => {
@@ -96,6 +109,9 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
   const blueAura = useAnimatedStyle(() => ({ opacity: bars[1].value * (1 - 0.6 * bars[2].value) }));
   const warmAura = useAnimatedStyle(() => ({ opacity: Math.max(bars[2].value * 0.4, halo.value * 0.6) }));
   const lineStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: line.value }], opacity: line.value }));
+  const wingL = useAnimatedStyle(() => ({ transform: [{ scaleX: wings.value }], opacity: wings.value }));
+  const wingR = useAnimatedStyle(() => ({ transform: [{ scaleX: wings.value }], opacity: wings.value }));
+  const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value, transform: [{ scale: 0.9 + 0.1 * glow.value }] }));
 
   const flameSize = 150 * FLAME.scale * K;
   const haloSize = 340 * K;
@@ -106,7 +122,7 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
         <LinearGradient colors={BG_BASE} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         {BG_STEPS.map((c, i) => (
           <Animated.View key={i} style={[StyleSheet.absoluteFill, [bg1, bg2, bg3][i]]}>
-            <LinearGradient colors={c} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={c} locations={i === 2 ? BG_FINAL_LOCATIONS : undefined} start={{ x: 0, y: 0 }} end={i === 2 ? { x: 0, y: 1 } : { x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />
           </Animated.View>
         ))}
         <View style={styles.center}>
@@ -166,16 +182,38 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
           </View>
 
           <View style={styles.word}>
+            <Animated.View pointerEvents="none" style={[styles.wordFx, glowStyle]}>
+              <Svg width={WORD_FX.w} height={WORD_FX.h}>
+                <Defs>
+                  <RadialGradient id="wordGlow" rx="50%" ry="50%">
+                    <Stop offset="0" stopColor="#FFE3C4" stopOpacity={0.22} />
+                    <Stop offset="1" stopColor="#FFE3C4" stopOpacity={0} />
+                  </RadialGradient>
+                </Defs>
+                <Circle cx="50%" cy="50%" r="50%" fill="url(#wordGlow)" />
+              </Svg>
+            </Animated.View>
+            {!reduced && (
+              <View pointerEvents="none" style={styles.wordFx}>
+                {Array.from({ length: EMBERS }, (_, i) => (
+                  <Ember key={i} index={i} />
+                ))}
+              </View>
+            )}
             <View style={styles.letters}>
               {NAME.split('').map((ch, i) => (
-                <Letter key={i} ch={ch} index={i} progress={letters} />
+                <Letter key={i} ch={ch} index={i} progress={letters} shine={shine} />
               ))}
             </View>
             <Animated.View style={[styles.line, lineStyle]} />
-            <View style={[styles.letters, styles.taglineRow]}>
-              {TAGLINE.split('').map((ch, i) => (
-                <Letter key={i} ch={ch} index={i} progress={tagline} small />
-              ))}
+            <View style={styles.taglineRow}>
+              <Animated.View style={[styles.wing, { transformOrigin: 'right' }, wingL]} />
+              <View style={styles.letters}>
+                {TAGLINE.split('').map((ch, i) => (
+                  <Letter key={i} ch={ch} index={i} progress={tagline} small />
+                ))}
+              </View>
+              <Animated.View style={[styles.wing, { transformOrigin: 'left' }, wingR]} />
             </View>
           </View>
         </View>
@@ -206,11 +244,37 @@ function Bar({ p, spec }: { p: SharedValue<number>; spec: (typeof BARS)[number] 
   );
 }
 
-function Letter({ ch, index, progress, small = false }: { ch: string; index: number; progress: SharedValue<number>; small?: boolean }) {
+const WORD_FX = { w: 320, h: 200 };
+
+/** Petite braise qui s'élève autour du nom, en boucle. */
+function Ember({ index }: { index: number }) {
+  const p = useSharedValue(0);
+  // Positions et rythmes fixes (pas d'aléatoire) : l'animation est la même à chaque ouverture.
+  const x = ((index * 47) % 260) - 130;
+  const size = 4 + (index % 3) * 1.5;
+  const dur = 2600 + (index % 4) * 450;
+  useEffect(() => {
+    p.value = withDelay(T.embers + index * 260, withRepeat(withTiming(1, { duration: dur, easing: Easing.out(Easing.quad) }), -1, false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const style = useAnimatedStyle(() => ({
+    opacity: Math.sin(p.value * Math.PI) * 0.95,
+    transform: [{ translateY: -p.value * 120 }, { translateX: Math.sin(p.value * 6.28 + index) * 9 }, { scale: 1 - 0.5 * p.value }],
+  }));
+  return <Animated.View style={[styles.ember, { left: WORD_FX.w / 2 + x, top: WORD_FX.h - 30 - (index % 5) * 8, width: size, height: size, borderRadius: size }, style]} />;
+}
+
+function Letter({ ch, index, progress, small = false, shine }: { ch: string; index: number; progress: SharedValue<number>; small?: boolean; shine?: SharedValue<number> }) {
   // Chaque lettre « s'écrit » quand la progression l'atteint : fondu, petite montée, léger redressement.
+  // Puis un reflet lumineux la traverse : elle se dore et se soulève légèrement.
   const style = useAnimatedStyle(() => {
     const t = Math.max(0, Math.min(1, progress.value - index));
-    return { opacity: t, transform: [{ translateY: (1 - t) * 10 }, { skewX: `${(1 - t) * -12}deg` }] };
+    const b = shine ? Math.max(0, 1 - Math.abs(shine.value - index - 1) / 1.4) : 0;
+    return {
+      opacity: t,
+      color: small ? '#FFC48F' : interpolateColor(b, [0, 1], ['#FFFFFF', '#FFD3A1']),
+      transform: [{ translateY: (1 - t) * 10 - 4 * b }, { skewX: `${(1 - t) * -12}deg` }, { scale: 1 + 0.1 * b }],
+    };
   });
   return <Animated.Text style={[small ? styles.tagLetter : styles.letter, style]}>{ch}</Animated.Text>;
 }
@@ -224,7 +288,10 @@ const styles = StyleSheet.create({
   word: { marginTop: 44, alignItems: 'center' },
   letters: { flexDirection: 'row', paddingLeft: 7 },
   letter: { color: '#FFFFFF', fontSize: 34, fontWeight: '800', letterSpacing: 7 },
-  taglineRow: { marginTop: 18, paddingLeft: 5 },
-  tagLetter: { color: '#FFC48F', fontSize: 15, fontWeight: '700', letterSpacing: 5 },
+  taglineRow: { marginTop: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  wing: { width: 34, height: 1.5, borderRadius: 1, backgroundColor: '#FFC48F' },
+  wordFx: { position: 'absolute', width: WORD_FX.w, height: WORD_FX.h, left: '50%', marginLeft: -WORD_FX.w / 2, top: -60 },
+  ember: { position: 'absolute', backgroundColor: '#FFC48F', shadowColor: '#FFAD66', shadowOpacity: 0.9, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
+  tagLetter: { color: '#FFC48F', fontSize: 15, fontWeight: '700', letterSpacing: 5, paddingLeft: 0 },
   line: { marginTop: 10, height: 3, width: 120, borderRadius: 2, backgroundColor: '#FFAD66', transformOrigin: 'left' },
 });
