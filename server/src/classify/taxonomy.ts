@@ -16,7 +16,7 @@ export const SUBJECTS = {
   chimie: { label: 'Chimie', patterns: [/\bchimie\b/i] },
   svt: { label: 'SVT (SVTEEHB)', patterns: [/\bSVT(EEHB)?\b/i, /sciences de la vie/i, /biologie/i] },
   informatique: { label: 'Informatique', patterns: [/informatique/i] },
-  francais: { label: 'Français', patterns: [/\bfran[çc]ais\b/i] },
+  francais: { label: 'Langue française et littérature', patterns: [/\bfran[çc]ais\b/i, /\blangue fran[çc]aise\b/i, /\blitt[ée]rature\b/i] },
   anglais: { label: 'Anglais', patterns: [/\banglais\b/i, /\benglish\b/i] },
   philosophie: { label: 'Philosophie', patterns: [/philosophie/i, /\bphilo\b/i] },
   histoire: { label: 'Histoire', patterns: [/\bhistoire\b/i] },

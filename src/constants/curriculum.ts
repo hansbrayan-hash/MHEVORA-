@@ -14,13 +14,14 @@ export const SERIES: { id: Series; label: string; description: string }[] = [
 
 export const SUBJECTS: Record<SubjectId, Subject> = {
   maths: { id: 'maths', name: 'Mathématiques', shortName: 'Maths', icon: 'calculator-outline', tint: palette.sky600, tintSoft: palette.sky100 },
+  // Ancienne matière regroupée : n'est plus proposée, gardée pour lire les données déjà enregistrées.
   pct: { id: 'pct', name: 'Physique-Chimie', shortName: 'PCT', icon: 'flask-outline', tint: palette.orange600, tintSoft: palette.orange100 },
   physique: { id: 'physique', name: 'Physique', shortName: 'Physique', icon: 'magnet-outline', tint: palette.orange600, tintSoft: palette.orange100 },
   chimie: { id: 'chimie', name: 'Chimie', shortName: 'Chimie', icon: 'flask-outline', tint: '#C4572B', tintSoft: '#FBE6DC' },
   ecm: { id: 'ecm', name: 'Éducation à la citoyenneté et à la morale', shortName: 'ECM', icon: 'people-outline', tint: '#4F7A3A', tintSoft: '#E8F1E2' },
   svt: { id: 'svt', name: 'Sciences de la Vie et de la Terre', shortName: 'SVT', icon: 'leaf-outline', tint: '#2F9E76', tintSoft: '#E1F4EC' },
   informatique: { id: 'informatique', name: 'Informatique', shortName: 'Info', icon: 'code-slash-outline', tint: '#6B63D9', tintSoft: '#ECEBFB' },
-  francais: { id: 'francais', name: 'Français', shortName: 'Français', icon: 'book-outline', tint: '#C2654A', tintSoft: '#F8E7E1' },
+  francais: { id: 'francais', name: 'Langue française et littérature', shortName: 'Langue & Litt.', icon: 'book-outline', tint: '#C2654A', tintSoft: '#F8E7E1' },
   anglais: { id: 'anglais', name: 'Anglais', shortName: 'Anglais', icon: 'chatbubbles-outline', tint: palette.sky800, tintSoft: palette.sky50 },
   philosophie: { id: 'philosophie', name: 'Philosophie', shortName: 'Philo', icon: 'bulb-outline', tint: '#A0783C', tintSoft: palette.beige100 },
   'histoire-geo': { id: 'histoire-geo', name: 'Histoire-Géographie', shortName: 'Histoire-Géo', icon: 'earth-outline', tint: '#3C8DA0', tintSoft: '#E2F2F5' },
@@ -28,9 +29,9 @@ export const SUBJECTS: Record<SubjectId, Subject> = {
 
 /** Matières principales par série (les matières communes sont ajoutées ensuite). */
 const CORE_BY_SERIES: Record<Series, SubjectId[]> = {
-  C: ['maths', 'pct', 'svt'],
-  D: ['svt', 'maths', 'pct'],
-  TI: ['informatique', 'maths', 'pct'],
+  C: ['maths', 'physique', 'chimie', 'svt'],
+  D: ['svt', 'maths', 'physique', 'chimie'],
+  TI: ['informatique', 'maths', 'physique', 'chimie'],
 };
 
 const COMMON: SubjectId[] = ['francais', 'anglais', 'histoire-geo'];

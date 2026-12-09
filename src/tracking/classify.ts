@@ -35,7 +35,7 @@ const SUBJECT_NAMES: Partial<Record<SubjectId, string[]>> = {
   'histoire-geo': ['histoire', 'geographie', 'histoire-geo'],
   ecm: [' ecm ', 'education a la citoyennete', 'citoyennete'],
   anglais: ['anglais', 'english'],
-  francais: ['francais'],
+  francais: ['francais', 'langue francaise', 'litterature', 'litteraire'],
   svt: ['svt', 'biologie', 'sciences de la vie'],
 };
 

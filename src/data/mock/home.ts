@@ -27,7 +27,7 @@ export const mockContinueLesson: Lesson = {
 
 export const mockDailyChallenge: DailyChallenge = {
   id: 'ch_2026_12_07',
-  subjectId: 'pct',
+  subjectId: 'physique',
   title: 'Défi du jour',
   description: 'Mouvement rectiligne uniformément varié : trouve la méthode avant le résultat.',
   xpReward: 50,
@@ -35,7 +35,7 @@ export const mockDailyChallenge: DailyChallenge = {
 
 export const mockSubjectProgress: SubjectProgress[] = [
   { subjectId: 'maths', mastery: 0.68, chaptersDone: 6, chaptersTotal: 11 },
-  { subjectId: 'pct', mastery: 0.47, chaptersDone: 4, chaptersTotal: 10 },
+  { subjectId: 'physique', mastery: 0.47, chaptersDone: 4, chaptersTotal: 10 },
   { subjectId: 'svt', mastery: 0.55, chaptersDone: 5, chaptersTotal: 9 },
   { subjectId: 'francais', mastery: 0.72, chaptersDone: 5, chaptersTotal: 8 },
   { subjectId: 'anglais', mastery: 0.81, chaptersDone: 7, chaptersTotal: 9 },

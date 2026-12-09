@@ -39,6 +39,15 @@ test('chimie, physique, philosophie, histoire, anglais, informatique', () => {
   assert.equal(classifyText('Écrire un algorithme avec une boucle tant que puis une requête SQL SELECT', C).subjectId, 'informatique');
 });
 
+test('Langue française et littérature reconnue, distincte de la philosophie', () => {
+  const r = classifyText('Faites le commentaire composé de ce poème : relevez les figures de style (métaphore, anaphore)', C);
+  assert.equal(r.subjectId, 'francais');
+  assert.equal(r.chapterId, 'commentaire-compose');
+  assert.equal(classifyText('Contraction de texte : résumez ce texte au quart, puis discussion', C).chapterId, 'contraction-discussion');
+  assert.equal(classifyText('Comment trouver la problématique d’une dissertation de philosophie sur la liberté ?', C).subjectId, 'philosophie');
+  assert.ok(C.subjects.includes('physique') && C.subjects.includes('chimie') && !C.subjects.includes('pct'));
+});
+
 test('identification incertaine : confirmation demandée, rien d’inventé', () => {
   const vague = classifyText('Je ne comprends pas cet exercice, aide-moi', C);
   assert.equal(vague.needsConfirmation, true);
