@@ -108,6 +108,42 @@ export const PHASE1_REFERENCES: CurriculumReference[] = [
       }[subject],
     }),
   ),
+  ...(
+    [
+      ['mathematiques', 'C', 'Mathématiques Terminale S', 'Tegninko V., Sienlinou D. et al.', 'NMI', 5500, 'Le « S » désigne les séries scientifiques (C, D, E). L’éditeur NMI publie aussi la collection « L’Excellence en Mathématiques » (Tegninko co-auteur).'],
+      ['physique', 'C', 'Physique, Chimie, Technologie Terminale', 'Nsa, Peha, Heumou, Kesso', 'Wisdom', 4500, 'Manuel commun Physique-Chimie-Technologie. La librairie e-Clik vend l’édition 3e du même auteur et éditeur ; édition Terminale non trouvée en vente en ligne.'],
+      ['informatique', null, 'Informatique Terminale', 'Jean Paul Paul, Wida Orpa', 'Eclosion', 4000, 'Aucune page éditeur ni vendeur trouvée pour l’édition Terminale.'],
+      ['philosophie', null, 'Philosophie Terminale', 'Foumane Josué D. et al.', 'Mondoux', 4500, 'Aucune page éditeur ni sommaire trouvés en ligne.'],
+      ['histoire', null, 'Histoire Terminale', 'N’Gouo, Ekani, Mbarga', 'Hatier-ERA', 4500, null],
+      ['geographie', null, 'Géographie Terminale', 'Etame, Nnanga, Kouotchou', 'EDICEF-ERA', 4800, null],
+      ['ecm', null, 'Éducation à la citoyenneté et à la morale (Terminale)', 'Kouna Bah Jean Didier et al.', 'Mondoux', 3500, 'Des épreuves citent « Émergeons en Éducation à la citoyenneté Tles », J. D. Kouna Bah et al., Yaoundé, Mondoux, 2021 : probablement le même ouvrage, à confirmer.'],
+      ['anglais', null, 'Interactions in English (Terminale)', 'Dorothy Forbin et al.', 'Cambridge', 4500, 'Aucune page éditeur trouvée en ligne.'],
+    ] as const
+  ).map(
+    ([subject, series, title, authors, publisher, price, note]): CurriculumReference => ({
+      key: `manuel-2025-2026-tle-${subject}`,
+      kind: 'manuel',
+      classLevel: 'Tle',
+      series,
+      subject,
+      schoolYear: '2025-2026',
+      title,
+      authors,
+      publisher,
+      priceFcfa: price,
+      officialReference: 'Liste officielle des manuels scolaires 2025/2026, ESG 1er et 2nd cycles (MINESEC)',
+      issuer: 'MINESEC',
+      sourceUrl: 'https://kamerpower.com/fr/liste-officielle-des-manuels-scolaires-2015-2016-cameroun-minesec-minedub',
+      reliability: 'officiel_copie_non_verifiee',
+      notes: [
+        'Recopié par Kamerpower (site tiers) depuis la liste officielle 2025-2026 ; à confirmer sur la liste signée 2026-2027.',
+        'Manuel commercial protégé par le droit d’auteur : aucune copie gratuite et légale trouvée, rien n’a été téléchargé.',
+        note,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    }),
+  ),
   {
     key: 'progressions-tle-c',
     kind: 'progression',
