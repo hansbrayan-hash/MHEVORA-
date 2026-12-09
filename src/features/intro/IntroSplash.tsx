@@ -7,13 +7,20 @@ import { useReduceMotion } from '@/motion';
 
 /**
  * Animation d'ouverture MHÉVORA : les trois barres s'allument l'une après l'autre
- * (de l'ombre à la flamme), la flamme apparaît, puis le nom s'écrit lettre par lettre, suivi de « JUST WAKE UP ».
+ * (de l'ombre à la flamme) et le fond évolue avec elles : noir, puis bleu nuit, puis chaleur de braise.
+ * La flamme apparaît, puis le nom s'écrit lettre par lettre, suivi de « JUST WAKE UP ».
  * Toucher l'écran la passe. Version courte et sans mouvement si l'élève réduit les animations.
  */
 
 const NAME = 'MHÉVORA';
 const TAGLINE = 'JUST WAKE UP';
-const NIGHT = ['#1B3A5C', '#0B1626'] as const;
+// Fond : une couche par étape, qui s'allume avec la barre correspondante.
+const BG_BASE = ['#07080C', '#020306'] as const;
+const BG_STEPS = [
+  ['#121826', '#04060B'] as const, // 1re barre : le noir se lève à peine
+  ['#14365C', '#050C18'] as const, // 2e barre : bleu nuit
+  ['#0C1A2E', '#140C10', '#3A1A08'] as const, // 3e barre : la braise monte du bas
+];
 
 // Géométrie du logo (repère 1024 de l'icône), réduite à l'échelle K.
 const K = 0.44;
@@ -28,7 +35,8 @@ const FLAME = { cx: 702, cy: 225, scale: 0.95 };
 const MARK_W = (762 - ORIGIN.x) * K;
 const MARK_H = (BOTTOM - ORIGIN.y) * K;
 
-const T = { bar: 380, barGap: 300, flame: 1050, letters: 1450, letterGap: 85, tagline: 2600, tagGap: 60, hold: 4400, out: 380 };
+// Rythme : chaque barre prend son temps (montée lente, pause avant la suivante).
+const T = { barStart: 400, bar: 900, barGap: 850, flame: 2700, letters: 3300, letterGap: 85, tagline: 4500, tagGap: 60, hold: 6800, out: 450 };
 
 export function IntroSplash({ onDone }: { onDone: () => void }) {
   const reduced = useReduceMotion();
@@ -61,7 +69,8 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
       timer.current = setTimeout(() => finish(250), 1300);
     } else {
       const ease = Easing.out(Easing.cubic);
-      bars.forEach((b, i) => (b.value = withDelay(150 + i * T.barGap, withTiming(1, { duration: T.bar, easing: ease }))));
+      const slow = Easing.inOut(Easing.cubic);
+      bars.forEach((b, i) => (b.value = withDelay(T.barStart + i * T.barGap, withTiming(1, { duration: T.bar, easing: slow }))));
       flame.value = withDelay(T.flame, withSpring(1, { damping: 11, stiffness: 140 }));
       halo.value = withDelay(T.flame, withSequence(withTiming(1, { duration: 500 }), withTiming(0.75, { duration: 700 })));
       letters.value = withDelay(T.letters, withTiming(NAME.length, { duration: NAME.length * T.letterGap + 260, easing: Easing.linear }));
@@ -81,6 +90,11 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
     transform: [{ translateY: (1 - flame.value) * 18 }, { scale: 0.4 + 0.6 * flame.value }],
   }));
   const haloStyle = useAnimatedStyle(() => ({ opacity: halo.value, transform: [{ scale: 0.7 + 0.3 * halo.value }] }));
+  const bg1 = useAnimatedStyle(() => ({ opacity: bars[0].value }));
+  const bg2 = useAnimatedStyle(() => ({ opacity: bars[1].value }));
+  const bg3 = useAnimatedStyle(() => ({ opacity: bars[2].value }));
+  const blueAura = useAnimatedStyle(() => ({ opacity: bars[1].value * (1 - 0.6 * bars[2].value) }));
+  const warmAura = useAnimatedStyle(() => ({ opacity: Math.max(bars[2].value * 0.6, halo.value * 0.9) }));
   const lineStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: line.value }], opacity: line.value }));
 
   const flameSize = 150 * FLAME.scale * K;
@@ -89,18 +103,36 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.root, screenStyle]} accessibilityLabel="MHÉVORA, just wake up" accessibilityRole="image">
       <Pressable style={StyleSheet.absoluteFill} onPress={() => finish(220)}>
-        <LinearGradient colors={NIGHT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={BG_BASE} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        {BG_STEPS.map((c, i) => (
+          <Animated.View key={i} style={[StyleSheet.absoluteFill, [bg1, bg2, bg3][i]]}>
+            <LinearGradient colors={c} start={{ x: 0, y: 0 }} end={i === 2 ? { x: 0, y: 1 } : { x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          </Animated.View>
+        ))}
         <View style={styles.center}>
           <View style={{ width: MARK_W, height: MARK_H }}>
-            <Svg width={MARK_W * 2.4} height={MARK_W * 2.4} style={{ position: 'absolute', left: -MARK_W * 0.7, top: MARK_H * 0.5 - MARK_W * 1.2 }}>
-              <Defs>
-                <RadialGradient id="aura">
-                  <Stop offset="0" stopColor="#43A9EA" stopOpacity={0.35} />
-                  <Stop offset="1" stopColor="#43A9EA" stopOpacity={0} />
-                </RadialGradient>
-              </Defs>
-              <Circle cx="50%" cy="50%" r="50%" fill="url(#aura)" />
-            </Svg>
+            <Animated.View style={[styles.abs, { left: -MARK_W * 0.7, top: MARK_H * 0.5 - MARK_W * 1.2 }, blueAura]}>
+              <Svg width={MARK_W * 2.4} height={MARK_W * 2.4}>
+                <Defs>
+                  <RadialGradient id="blueAura">
+                    <Stop offset="0" stopColor="#43A9EA" stopOpacity={0.35} />
+                    <Stop offset="1" stopColor="#43A9EA" stopOpacity={0} />
+                  </RadialGradient>
+                </Defs>
+                <Circle cx="50%" cy="50%" r="50%" fill="url(#blueAura)" />
+              </Svg>
+            </Animated.View>
+            <Animated.View style={[styles.abs, { left: -MARK_W * 0.7, top: MARK_H * 0.5 - MARK_W * 1.2 }, warmAura]}>
+              <Svg width={MARK_W * 2.4} height={MARK_W * 2.4}>
+                <Defs>
+                  <RadialGradient id="warmAura">
+                    <Stop offset="0" stopColor="#FF9A4D" stopOpacity={0.35} />
+                    <Stop offset="1" stopColor="#FF9A4D" stopOpacity={0} />
+                  </RadialGradient>
+                </Defs>
+                <Circle cx="50%" cy="50%" r="50%" fill="url(#warmAura)" />
+              </Svg>
+            </Animated.View>
 
             {BARS.map((b, i) => (
               <Bar key={b.x} p={bars[i]} spec={b} />
@@ -184,7 +216,7 @@ function Letter({ ch, index, progress, small = false }: { ch: string; index: num
 }
 
 const styles = StyleSheet.create({
-  root: { zIndex: 100, elevation: 100, backgroundColor: NIGHT[1] },
+  root: { zIndex: 100, elevation: 100, backgroundColor: BG_BASE[1] },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   abs: { position: 'absolute' },
   bar: { overflow: 'hidden' },
