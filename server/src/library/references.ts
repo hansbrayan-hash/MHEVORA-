@@ -136,7 +136,7 @@ export const PHASE1_REFERENCES: CurriculumReference[] = [
       sourceUrl: 'https://kamerpower.com/fr/liste-officielle-des-manuels-scolaires-2015-2016-cameroun-minesec-minedub',
       reliability: 'officiel_copie_non_verifiee',
       notes: [
-        'Recopié par Kamerpower (site tiers) depuis la liste officielle 2025-2026 ; à confirmer sur la liste signée 2026-2027.',
+        'Liste 2025-2026 recopiée par Kamerpower (site tiers). REMPLACÉE pour 2026-2027 : voir les références « manuel-2026-2027 ».',
         'Manuel commercial protégé par le droit d’auteur : aucune copie gratuite et légale trouvée, rien n’a été téléchargé.',
         note,
       ]
@@ -165,11 +165,58 @@ export const PHASE1_REFERENCES: CurriculumReference[] = [
     schoolYear: '2026-2027',
     title: 'Liste officielle des manuels scolaires de l’ESG (1er et 2nd cycles), année 2026-2027',
     officialReference: 'Décision N°02/26/MINESEC/CAB du 9 juin 2026',
-    issuer: 'MINESEC — Cabinet du ministre',
-    sourceUrl: 'https://www.lebledparle.com/rentree-scolaire-2026-2027-le-minesec-publie-la-liste-officielle-des-manuels-de-6e/',
-    reliability: 'annonce_presse',
+    issuer: 'MINESEC — Cabinet du ministre (signée par la ministre Pauline Nalova Lyonga)',
+    sourceUrl: 'https://drive.usercontent.google.com/download?id=1dbp4TcRha7rAJw-dnue7s_hcyC2k-z3F&export=download',
+    reliability: 'officiel_copie_non_verifiee',
     notes:
-      'Existence et référence confirmées par la presse (Lebledparle, 11/06/2026). Le site du MINESEC est en panne (erreur PHP sur la page « Manuels scolaires »). Une copie PDF est relayée par Cameroon Desks via Google Drive : non téléchargée, non vérifiée. Les titres de Terminale C ne sont donc pas encore connus.',
+      'Scan de 7 pages relayé par Cameroon Desks (Google Drive), téléchargé avec l’accord de l’administrateur le 09/12/2026. Il porte la référence, la date, la signature et le sceau de la ministre, et concorde avec la presse (Lebledparle, 11/06/2026). Hébergé par un tiers et le site du MINESEC étant en panne : à confirmer auprès du MINESEC avant de le marquer officiel. Document scanné sans texte : titres relevés à la lecture (page 6 et 7).',
+  },
+  ...(
+    [
+      ['mathematiques', 'C', 'Emergeons en Mathématiques', 'Pokam, Talla Nde et Ndjip N.', 'Mondoux', 6000, 'Terminales C et E.'],
+      ['physique', 'C', 'L’Excellence en Physique', 'Ango Y., Tagni J. et autres', 'NMI', 6500, 'Terminales C, D, E et TI.'],
+      ['chimie', 'C', 'Chimie Terminales C, D et E', 'Ango Y., Abega F. et autres', 'NMI', 5500, 'Terminales C, D, E et TI.'],
+      ['informatique', 'C', 'A la conquête de l’Informatique, 7', 'Wambo, Momnougui et T.', 'R. Lustral', 3900, 'Terminales C, D, E et TI.'],
+      ['philosophie', 'C', 'Emergeons en Philosophie. Tles C et D', 'Nguekack, Eboni et Ambomo', 'Mondoux', 5000, 'Manuel des Terminales C et D.'],
+      ['philosophie', null, 'De la médiocrité à l’excellence (essai)', 'Ebénézer Njoh Mouelle', 'CLE', 3000, 'Essai philosophique au programme des Terminales.'],
+      ['philosophie', null, 'Essai sur la problématique philosophique en … (titre tronqué sur la liste)', 'Marcien Towa', 'CLE', 1800, 'Essai philosophique au programme des Terminales ; titre complet à confirmer.'],
+      ['histoire', null, 'Histoire Tle', 'Kouna Bah, Ayuk Ayuk et al.', 'Mondoux', 5000, null],
+      ['ecm', null, 'Education à la citoyenneté et à la morale', 'Kouna Bah Jean D. et autres', 'Mondoux', 3900, null],
+      ['anglais', null, 'Interaction in English', 'Dorothy Forbin and others', 'Cambridge', 5000, null],
+      ['francais', null, 'Langue et méthode au 2nd cycle', 'Lessomo Edene et autres', 'Afric’Educ', 5000, 'Hors des 8 matières de la collection.'],
+    ] as const
+  ).map(
+    ([subject, series, title, authors, publisher, price, note], i): CurriculumReference => ({
+      key: `manuel-2026-2027-tle-${subject}-${i}`,
+      kind: 'manuel',
+      classLevel: 'Tle',
+      series,
+      subject,
+      schoolYear: '2026-2027',
+      title,
+      authors,
+      publisher,
+      priceFcfa: price,
+      officialReference: 'Décision N°02/26/MINESEC/CAB du 9 juin 2026',
+      issuer: 'MINESEC',
+      sourceUrl: 'https://drive.usercontent.google.com/download?id=1dbp4TcRha7rAJw-dnue7s_hcyC2k-z3F&export=download',
+      reliability: 'officiel_copie_non_verifiee',
+      notes: [note, 'Manuel commercial protégé par le droit d’auteur : référencé seulement, jamais téléchargé sans autorisation de l’éditeur.'].filter(Boolean).join(' '),
+    }),
+  ),
+  {
+    key: 'manuel-2026-2027-tle-geographie',
+    kind: 'manuel',
+    classLevel: 'Tle',
+    series: null,
+    subject: 'geographie',
+    schoolYear: '2026-2027',
+    title: 'Géographie Terminale : manuel en cours de production par le MINESEC',
+    officialReference: 'Décision N°02/26/MINESEC/CAB du 9 juin 2026',
+    issuer: 'MINESEC',
+    sourceUrl: 'https://drive.usercontent.google.com/download?id=1dbp4TcRha7rAJw-dnue7s_hcyC2k-z3F&export=download',
+    reliability: 'officiel_copie_non_verifiee',
+    notes: 'Aucun manuel de géographie inscrit pour 2026-2027 : la liste indique « manuel en cours de production par le MINESEC ».',
   },
 ];
 
@@ -178,7 +225,10 @@ export function upsertReference(db: DB, r: CurriculumReference) {
   db.prepare(
     `INSERT INTO curriculum_references (key, kind, class_level, series, subject, school_year, title, authors, publisher, isbn, price_fcfa, official_reference, issuer, source_url, source_domain, reliability, notes, found_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(key) DO NOTHING`,
+     ON CONFLICT(key) DO UPDATE SET kind=excluded.kind, series=excluded.series, subject=excluded.subject, school_year=excluded.school_year, title=excluded.title, authors=excluded.authors,
+       publisher=excluded.publisher, isbn=excluded.isbn, price_fcfa=excluded.price_fcfa, official_reference=excluded.official_reference, issuer=excluded.issuer, source_url=excluded.source_url,
+       source_domain=excluded.source_domain, reliability=excluded.reliability, notes=excluded.notes
+     WHERE curriculum_references.status = 'a_verifier'`,
   ).run(r.key, r.kind, r.classLevel, r.series, r.subject, r.schoolYear, r.title, r.authors ?? null, r.publisher ?? null, r.isbn ?? null, r.priceFcfa ?? null, r.officialReference ?? null, r.issuer ?? null, r.sourceUrl, domain, r.reliability, r.notes, now());
 }
 
