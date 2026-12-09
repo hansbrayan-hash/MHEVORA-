@@ -31,10 +31,11 @@ export const DOC_TYPES = {
   cours: 'Cours / fascicule',
   fiche_td: 'Fiche de travaux dirigés',
   epreuve_sequence: 'Épreuve de séquence',
-  composition_trimestrielle: 'Composition trimestrielle',
+  composition_trimestrielle: 'Composition périodique (trimestrielle)',
   examen_blanc: 'Examen blanc',
   epreuve_zero: 'Épreuve zéro',
   epreuve_officielle: 'Épreuve d’examen officiel',
+  corrige: 'Corrigé (document séparé)',
   autre: 'Autre',
 } as const;
 export type DocType = keyof typeof DOC_TYPES;

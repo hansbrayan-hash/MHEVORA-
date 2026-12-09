@@ -137,6 +137,43 @@ const MIGRATIONS: string[] = [
     at TEXT NOT NULL
   );
   `,
+  // 2. Bibliothèque documentaire : références officielles (programmes, manuels) et objectifs de collecte.
+  `
+  CREATE TABLE curriculum_references (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key TEXT NOT NULL UNIQUE,
+    kind TEXT NOT NULL CHECK (kind IN ('programme','progression','manuel','liste_manuels')),
+    class_level TEXT NOT NULL,
+    series TEXT,
+    subject TEXT,
+    school_year TEXT,
+    title TEXT NOT NULL,
+    authors TEXT,
+    publisher TEXT,
+    isbn TEXT,
+    price_fcfa INTEGER,
+    official_reference TEXT,
+    issuer TEXT,
+    source_url TEXT,
+    source_domain TEXT,
+    document_id INTEGER REFERENCES documents(id),
+    reliability TEXT NOT NULL CHECK (reliability IN ('officiel_verifie','officiel_copie_non_verifiee','annonce_presse','non_officiel','introuvable')),
+    status TEXT NOT NULL DEFAULT 'a_verifier' CHECK (status IN ('a_verifier','valide','rejete')),
+    notes TEXT,
+    found_at TEXT NOT NULL,
+    verified_by TEXT,
+    verified_at TEXT
+  );
+
+  CREATE TABLE collection_targets (
+    class_level TEXT NOT NULL,
+    series TEXT NOT NULL,
+    subject_group TEXT NOT NULL,
+    sequence INTEGER NOT NULL CHECK (sequence BETWEEN 1 AND 6),
+    target INTEGER NOT NULL CHECK (target >= 0),
+    PRIMARY KEY (class_level, series, subject_group, sequence)
+  );
+  `,
 ];
 
 export type DB = DatabaseSync;

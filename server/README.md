@@ -53,3 +53,16 @@ Le serveur écoute par défaut sur `127.0.0.1` uniquement. Pour que le télépho
 
 `server/data/` (ignoré par Git) : base `mhevora.db` et fichiers `files/<ab>/<sha256>.pdf`. Chaque document conserve son URL d’origine,
 la page où le lien a été trouvé et la date de collecte.
+
+## Bibliothèque documentaire (Terminale C)
+
+Organisation : Terminale C → matière → séquence → sujets → document. Catégories séparées : évaluations de séquence, compositions périodiques, examens blancs, examens officiels, corrigés.
+
+```
+npm run library -- init                # objectifs (8 matières × 6 séquences × 10 = 480) et références de la phase 1
+npm run library -- references          # programmes, progressions, listes de manuels + niveau de fiabilité
+npm run library -- import-references   # télécharge réellement les références officielles accessibles
+npm run library -- bilan               # validés / en attente / manquants par matière et séquence
+```
+
+Derrière un proxy : préfixer avec `NODE_USE_ENV_PROXY=1`. Un objectif n'est jamais rempli artificiellement : les manquants sont comptés sur les documents validés par un administrateur.

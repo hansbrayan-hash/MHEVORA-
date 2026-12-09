@@ -89,3 +89,8 @@ test('séries collées et baccalauréat blanc', () => {
   const b = classify({ url: 'https://x.cm/b.pdf', title: 'Lycée Classique d’Edéa-BACCALAUREAT BLANC-Session : MAI 2021 Série : C', text: '' });
   assert.equal(b.docType.value, 'examen_blanc');
 });
+
+test('apostrophe typographique : « Programme d’études » reconnu comme programme', () => {
+  const d = classify({ url: 'https://files.minesec.gov.cm/x.pdf', linkText: 'Programme d’études des classes terminales de l’ESG — Histoire', text: '' });
+  assert.equal(d.docType.value, 'programme_officiel');
+});

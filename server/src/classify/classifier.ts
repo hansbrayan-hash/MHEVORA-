@@ -34,7 +34,7 @@ const none = <T>(): Field<T> => ({ value: null, confidence: 0, evidence: null })
 
 /** Normalise : sans accents, séparateurs → espaces (pour les URL et noms de fichiers), « TERMINALEC » → « TERMINALE C ». */
 export function norm(s: string): string {
-  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/%20|[_+\-./]/g, ' ')
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/%20|[_+\-./'’ʼ`]/g, ' ')
     .replace(/\b(terminales?|tles?|premieres?)(c|d|e|ti)\b/gi, '$1 $2').replace(/\s+/g, ' ').trim();
 }
 
