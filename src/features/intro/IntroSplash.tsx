@@ -1,0 +1,187 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useRef } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import { useReduceMotion } from '@/motion';
+
+/**
+ * Animation d'ouverture MHÉVORA : les trois barres s'allument l'une après l'autre
+ * (de l'ombre à la flamme), la flamme apparaît, puis le nom s'écrit lettre par lettre.
+ * Toucher l'écran la passe. Version courte et sans mouvement si l'élève réduit les animations.
+ */
+
+const NAME = 'MHÉVORA';
+const NIGHT = ['#1B3A5C', '#0B1626'] as const;
+
+// Géométrie du logo (repère 1024 de l'icône), réduite à l'échelle K.
+const K = 0.44;
+const ORIGIN = { x: 262, y: 110 };
+const BARS = [
+  { x: 262, h: 170, colors: ['#34475F', '#22344B'] as const, locations: undefined, border: true },
+  { x: 452, h: 290, colors: ['#6CC0F2', '#2A8DD0'] as const, locations: undefined, border: false },
+  { x: 642, h: 390, colors: ['#FFC48F', '#FFD9B3', '#6CC0F2'] as const, locations: [0, 0.45, 1] as const, border: false },
+];
+const BOTTOM = 780;
+const FLAME = { cx: 702, cy: 225, scale: 0.95 };
+const MARK_W = (762 - ORIGIN.x) * K;
+const MARK_H = (BOTTOM - ORIGIN.y) * K;
+
+const T = { bar: 380, barGap: 300, flame: 1050, letters: 1450, letterGap: 85, hold: 3050, out: 380 };
+
+export function IntroSplash({ onDone }: { onDone: () => void }) {
+  const reduced = useReduceMotion();
+  const bars = [useSharedValue(0), useSharedValue(0), useSharedValue(0)];
+  const flame = useSharedValue(0);
+  const halo = useSharedValue(0);
+  const letters = useSharedValue(0);
+  const line = useSharedValue(0);
+  const screen = useSharedValue(1);
+  const finished = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const finish = (fadeMs: number) => {
+    if (finished.current) return;
+    finished.current = true;
+    if (timer.current) clearTimeout(timer.current);
+    screen.value = withTiming(0, { duration: fadeMs, easing: Easing.out(Easing.quad) });
+    timer.current = setTimeout(onDone, fadeMs + 20);
+  };
+
+  useEffect(() => {
+    if (reduced) {
+      bars.forEach((b) => (b.value = 1));
+      flame.value = 1;
+      halo.value = 1;
+      letters.value = NAME.length;
+      line.value = 1;
+      timer.current = setTimeout(() => finish(250), 900);
+    } else {
+      const ease = Easing.out(Easing.cubic);
+      bars.forEach((b, i) => (b.value = withDelay(150 + i * T.barGap, withTiming(1, { duration: T.bar, easing: ease }))));
+      flame.value = withDelay(T.flame, withSpring(1, { damping: 11, stiffness: 140 }));
+      halo.value = withDelay(T.flame, withSequence(withTiming(1, { duration: 500 }), withTiming(0.75, { duration: 700 })));
+      letters.value = withDelay(T.letters, withTiming(NAME.length, { duration: NAME.length * T.letterGap + 260, easing: Easing.linear }));
+      line.value = withDelay(T.letters + NAME.length * T.letterGap, withTiming(1, { duration: 520, easing: ease }));
+      timer.current = setTimeout(() => finish(T.out), T.hold);
+    }
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced]);
+
+  const screenStyle = useAnimatedStyle(() => ({ opacity: screen.value }));
+  const flameStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(1, flame.value * 1.4),
+    transform: [{ translateY: (1 - flame.value) * 18 }, { scale: 0.4 + 0.6 * flame.value }],
+  }));
+  const haloStyle = useAnimatedStyle(() => ({ opacity: halo.value, transform: [{ scale: 0.7 + 0.3 * halo.value }] }));
+  const lineStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: line.value }], opacity: line.value }));
+
+  const flameSize = 150 * FLAME.scale * K;
+  const haloSize = 340 * K;
+
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, styles.root, screenStyle]} accessibilityLabel="MHÉVORA" accessibilityRole="image">
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => finish(220)}>
+        <LinearGradient colors={NIGHT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <View style={styles.center}>
+          <View style={{ width: MARK_W, height: MARK_H }}>
+            <Svg width={MARK_W * 2.4} height={MARK_W * 2.4} style={{ position: 'absolute', left: -MARK_W * 0.7, top: MARK_H * 0.5 - MARK_W * 1.2 }}>
+              <Defs>
+                <RadialGradient id="aura">
+                  <Stop offset="0" stopColor="#43A9EA" stopOpacity={0.35} />
+                  <Stop offset="1" stopColor="#43A9EA" stopOpacity={0} />
+                </RadialGradient>
+              </Defs>
+              <Circle cx="50%" cy="50%" r="50%" fill="url(#aura)" />
+            </Svg>
+
+            {BARS.map((b, i) => (
+              <Bar key={b.x} p={bars[i]} spec={b} />
+            ))}
+
+            <Animated.View style={[styles.abs, { width: haloSize, height: haloSize, left: (FLAME.cx - ORIGIN.x) * K - haloSize / 2, top: (FLAME.cy - ORIGIN.y) * K - haloSize / 2 }, haloStyle]}>
+              <Svg width={haloSize} height={haloSize}>
+                <Defs>
+                  <RadialGradient id="halo">
+                    <Stop offset="0" stopColor="#FFAD66" stopOpacity={0.55} />
+                    <Stop offset="1" stopColor="#FFAD66" stopOpacity={0} />
+                  </RadialGradient>
+                </Defs>
+                <Circle cx="50%" cy="50%" r="50%" fill="url(#halo)" />
+              </Svg>
+            </Animated.View>
+
+            <Animated.View style={[styles.abs, { width: flameSize, height: flameSize * 1.4, left: (FLAME.cx - ORIGIN.x) * K - flameSize / 2, top: (FLAME.cy - ORIGIN.y) * K - flameSize * 0.72 }, flameStyle]}>
+              <Svg width={flameSize} height={flameSize * 1.4} viewBox="-70 -104 140 204">
+                <Defs>
+                  <SvgGradient id="fl" x1="0" y1="0" x2="0" y2="1">
+                    <Stop offset="0" stopColor="#FFC48F" />
+                    <Stop offset="0.55" stopColor="#FFAD66" />
+                    <Stop offset="1" stopColor="#E9853A" />
+                  </SvgGradient>
+                </Defs>
+                <Path d="M0 -100 C 20 -60 62 -30 62 22 C 62 66 34 96 0 96 C -34 96 -62 66 -62 22 C -62 -6 -46 -28 -30 -44 C -28 -18 -16 -6 -2 -2 C 4 -36 -2 -70 0 -100 Z" fill="url(#fl)" />
+                <Path d="M0 -6 C 10 14 28 30 28 52 C 28 72 15 84 0 84 C -15 84 -28 72 -28 52 C -28 36 -14 22 0 -6 Z" fill="#FFF1D6" opacity={0.9} />
+              </Svg>
+            </Animated.View>
+          </View>
+
+          <View style={styles.word}>
+            <View style={styles.letters}>
+              {NAME.split('').map((ch, i) => (
+                <Letter key={i} ch={ch} index={i} progress={letters} />
+              ))}
+            </View>
+            <Animated.View style={[styles.line, lineStyle]} />
+          </View>
+        </View>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function Bar({ p, spec }: { p: SharedValue<number>; spec: (typeof BARS)[number] }) {
+  const w = 120 * K;
+  const h = spec.h * K;
+  // La barre monte depuis le bas puis passe de l'ombre à sa couleur.
+  const grow = useAnimatedStyle(() => ({ transform: [{ scaleY: 0.08 + 0.92 * p.value }], opacity: Math.min(1, p.value * 3) }));
+  const dim = useAnimatedStyle(() => ({ opacity: spec.border ? 0 : 1 - p.value }));
+  return (
+    <Animated.View
+      style={[
+        styles.abs,
+        styles.bar,
+        { left: (spec.x - ORIGIN.x) * K, top: (BOTTOM - spec.h - ORIGIN.y) * K, width: w, height: h, borderRadius: w / 2, transformOrigin: 'bottom' },
+        spec.border && styles.barBorder,
+        grow,
+      ]}
+    >
+      <LinearGradient colors={spec.colors} locations={spec.locations} style={StyleSheet.absoluteFill} />
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#22344B' }, dim]} />
+    </Animated.View>
+  );
+}
+
+function Letter({ ch, index, progress }: { ch: string; index: number; progress: SharedValue<number> }) {
+  // Chaque lettre « s'écrit » quand la progression l'atteint : fondu, petite montée, léger redressement.
+  const style = useAnimatedStyle(() => {
+    const t = Math.max(0, Math.min(1, progress.value - index));
+    return { opacity: t, transform: [{ translateY: (1 - t) * 10 }, { skewX: `${(1 - t) * -12}deg` }] };
+  });
+  return <Animated.Text style={[styles.letter, style]}>{ch}</Animated.Text>;
+}
+
+const styles = StyleSheet.create({
+  root: { zIndex: 100, elevation: 100, backgroundColor: NIGHT[1] },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  abs: { position: 'absolute' },
+  bar: { overflow: 'hidden' },
+  barBorder: { borderWidth: 1.5, borderColor: '#4B5F78' },
+  word: { marginTop: 44, alignItems: 'center' },
+  letters: { flexDirection: 'row', paddingLeft: 7 },
+  letter: { color: '#FFFFFF', fontSize: 34, fontWeight: '800', letterSpacing: 7 },
+  line: { marginTop: 10, height: 3, width: 120, borderRadius: 2, backgroundColor: '#FFAD66', transformOrigin: 'left' },
+});

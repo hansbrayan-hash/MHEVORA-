@@ -1,9 +1,10 @@
 import '@/lab'; // enregistre les simulations MHÉVORA LAB
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { IntroSplash } from '@/features/intro/IntroSplash';
 import { loadPreferences, useReduceMotion } from '@/motion';
 import { loadCorrections, retryPendingUploads } from '@/services/accountService';
 import { loadIdentity } from '@/tracking/identity';
@@ -12,6 +13,8 @@ import { colors } from '@/theme';
 
 export default function RootLayout() {
   const reduced = useReduceMotion();
+  // Animation d'ouverture : une fois par lancement de l'application.
+  const [intro, setIntro] = useState(true);
   useEffect(() => {
     loadPreferences();
     loadCorrections();
@@ -24,7 +27,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <StatusBar style="dark" />
+        <StatusBar style={intro ? 'light' : 'dark'} />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: reduced ? 'fade' : 'slide_from_right', animationDuration: 320 }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="lecon/[id]" />
@@ -34,6 +37,7 @@ export default function RootLayout() {
           <Stack.Screen name="activite/[id]" />
           <Stack.Screen name="lab/[id]" options={{ presentation: 'fullScreenModal', animation: reduced ? 'fade' : 'slide_from_bottom', gestureEnabled: false }} />
         </Stack>
+        {intro && <IntroSplash onDone={() => setIntro(false)} />}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
