@@ -14,12 +14,12 @@ import { useReduceMotion } from '@/motion';
 
 const NAME = 'MHÉVORA';
 const TAGLINE = 'JUST WAKE UP';
-// Fond : une couche par étape, qui s'allume avec la barre correspondante.
+// Fond : une couche par barre, de la même couleur que la barre qui s'allume (en plus sombre, pour garder le contraste).
 const BG_BASE = ['#07080C', '#020306'] as const;
 const BG_STEPS = [
-  ['#121826', '#04060B'] as const, // 1re barre : le noir se lève à peine
-  ['#14365C', '#050C18'] as const, // 2e barre : bleu nuit
-  ['#0C1A2E', '#140C10', '#3A1A08'] as const, // 3e barre : la braise monte du bas
+  ['#2E3D52', '#141C28'] as const, // 1re barre : gris-bleu
+  ['#1E6FA6', '#0B2C4A'] as const, // 2e barre : bleu
+  ['#8A4A1C', '#3B3F55', '#1F5A88'] as const, // 3e barre : orange en haut, bleu clair en bas, comme la barre
 ];
 
 // Géométrie du logo (repère 1024 de l'icône), réduite à l'échelle K.
@@ -94,7 +94,7 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
   const bg2 = useAnimatedStyle(() => ({ opacity: bars[1].value }));
   const bg3 = useAnimatedStyle(() => ({ opacity: bars[2].value }));
   const blueAura = useAnimatedStyle(() => ({ opacity: bars[1].value * (1 - 0.6 * bars[2].value) }));
-  const warmAura = useAnimatedStyle(() => ({ opacity: Math.max(bars[2].value * 0.6, halo.value * 0.9) }));
+  const warmAura = useAnimatedStyle(() => ({ opacity: Math.max(bars[2].value * 0.4, halo.value * 0.6) }));
   const lineStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: line.value }], opacity: line.value }));
 
   const flameSize = 150 * FLAME.scale * K;
@@ -106,7 +106,7 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
         <LinearGradient colors={BG_BASE} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         {BG_STEPS.map((c, i) => (
           <Animated.View key={i} style={[StyleSheet.absoluteFill, [bg1, bg2, bg3][i]]}>
-            <LinearGradient colors={c} start={{ x: 0, y: 0 }} end={i === 2 ? { x: 0, y: 1 } : { x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={c} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />
           </Animated.View>
         ))}
         <View style={styles.center}>
