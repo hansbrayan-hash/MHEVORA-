@@ -35,7 +35,7 @@ const none = <T>(): Field<T> => ({ value: null, confidence: 0, evidence: null })
 /** Normalise : sans accents, séparateurs → espaces (pour les URL et noms de fichiers), « TERMINALEC » → « TERMINALE C ». */
 export function norm(s: string): string {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/%20|[_+\-./'’ʼ`]/g, ' ')
-    .replace(/\b(terminales?|tles?|premieres?)(c|d|e|ti)\b/gi, '$1 $2').replace(/\s+/g, ' ').trim();
+    .replace(/\b(terminales?|tles?|premieres?|1eres?)(a\d?|cg|c|d|e|ti|f\d?)\b/gi, '$1 $2').replace(/\s+/g, ' ').trim();
 }
 
 function snippet(text: string, idx: number, len: number) {
@@ -78,7 +78,7 @@ export function classify(input: ClassifyInput): DetectedMetadata {
   }
 
   /* Classe */
-  const cls = find(/\b(terminales?|tles?|premieres?|1ere|1re|secondes?|2nde|troisieme|3eme|quatrieme|4eme|cinquieme|5eme|sixieme|6eme)\b(?=\s*(?:[ACDE]|TI|serie|scientifique|litteraire|\d|$|[^a-z]))/i, strong, head);
+  const cls = find(/\b(terminales?|tles?|premieres?|1ere|1re|secondes?|2nde|troisieme|3eme|quatrieme|4eme|cinquieme|5eme|sixieme|6eme)\b(?=\s*(?:[ACDEF]|TI|serie|scientifique|litteraire|\d|$|[^a-z]))/i, strong, head);
   const clsMap: [RegExp, ClassLevel][] = [[/^t/i, 'Tle'], [/^(prem|1)/i, '1ere'], [/^(sec|2)/i, '2nde'], [/^(troi|3)/i, '3e'], [/^(quat|4)/i, '4e'], [/^(cinq|5)/i, '5e'], [/^(six|6)/i, '6e']];
   if (cls) {
     const v = clsMap.find(([re]) => re.test(cls.m[1]))![1];

@@ -55,6 +55,8 @@ export interface AnalyzeOptions {
 }
 
 const OCR_MIN_CONFIDENCE = 55;
+/** Délai maximal d'OCR d'une page (une page normale prend 2 à 10 s). */
+const OCR_PAGE_TIMEOUT_MS = 60_000;
 const LEGIBLE = 0.4;
 const THIN_PAGE_CHARS = 80;
 /** Au-delà de 1 % de pixels sombres, une page sans texte reconnu n'est pas considérée comme blanche. */
@@ -134,7 +136,16 @@ export async function analyzeDocument(buf: Buffer, opts: AnalyzeOptions = {}): P
           continue;
         }
         try {
-          const ocr = await ocrPage(file, dir, pg.page, { dpi: opts.ocrDpi ?? 300, langs, timeoutMs });
+          const dpi = opts.ocrDpi ?? 300;
+          const pageTimeout = Math.min(timeoutMs, OCR_PAGE_TIMEOUT_MS);
+          let ocr: Awaited<ReturnType<typeof ocrPage>>;
+          try {
+            ocr = await ocrPage(file, dir, pg.page, { dpi, langs, timeoutMs: pageTimeout });
+          } catch (first) {
+            // Page très lourde (photo, grand format) : deuxième essai à résolution réduite.
+            warnings.push(`OCR page ${pg.page} à ${dpi} dpi : ${(first as Error).message.split('\n')[0].slice(0, 120)} ; nouvel essai à 150 dpi.`);
+            ocr = await ocrPage(file, dir, pg.page, { dpi: 150, langs, timeoutMs: pageTimeout });
+          }
           result.ocrPages++;
           const text = cleanText(ocr.text);
           const r = pageLegibility(text);
@@ -148,7 +159,9 @@ export async function analyzeDocument(buf: Buffer, opts: AnalyzeOptions = {}): P
             Object.assign(pg, { method: 'ocr', blank: false, ocrConfidence: ocr.confidence, readability: 0 });
           } else if (pg.blank) pg.ocrConfidence = ocr.confidence;
         } catch (e) {
-          warnings.push(`OCR page ${pg.page} : ${(e as Error).message.split('\n')[0]}`);
+          warnings.push(`OCR page ${pg.page} : ${(e as Error).message.split('\n')[0].slice(0, 160)}`);
+          // Page sans texte que l'OCR n'a pas pu lire : contenu inconnu, donc signalée comme non lue (pas « blanche »).
+          if (pg.blank) Object.assign(pg, { blank: false, readability: 0 });
         }
       }
       if (result.ocrSkipped) warnings.push(`${result.ocrSkipped} page(s) non passée(s) à l’OCR (limite de ${max} pages par document).`);
@@ -180,6 +193,7 @@ function pickLangs(available: string[]): string {
 /** Rendu d'une page en image (Poppler) puis reconnaissance (Tesseract) : texte en lignes + confiance moyenne. */
 async function ocrPage(file: string, dir: string, page: number, o: { dpi: number; langs: string; timeoutMs: number }): Promise<{ text: string; confidence: number; ink: number }> {
   const prefix = join(dir, `p${page}`);
+  for (const f of readdirSync(dir)) if (f.startsWith(`p${page}-`)) rmSync(join(dir, f), { force: true });
   // PGM (niveaux de gris bruts) : lu directement par Tesseract et facile à mesurer (taux d'encre).
   await run('pdftoppm', ['-r', String(o.dpi), '-gray', '-f', String(page), '-l', String(page), file, prefix], { timeoutMs: o.timeoutMs });
   const img = readdirSync(dir).find((f) => f.startsWith(`p${page}-`) && f.endsWith('.pgm'));

@@ -206,3 +206,11 @@ test('import massif : provenance gardée, doublons écartés, reprise sans réim
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('classes collées au nom de série : TLeC, TLeA4, TLeF3, TLeCG', () => {
+  const c = (title: string) => classify({ url: 'https://ex.test/doc.pdf', title, text: '' });
+  assert.deepEqual(c('MATHEMATIQUES-SEQUENCE 1-CLASSE DE TLeA4').series.value, ['A']);
+  assert.equal(c('MATHEMATIQUES-SEQUENCE 2-TLeF3/MVT').classLevel.value, 'Tle');
+  assert.equal(c('MATHEMATIQUES-SEQUENCE 2-TLeC').classLevel.value, 'Tle');
+  assert.deepEqual(c('MATHEMATIQUES-SEQUENCE 2-TLeC').series.value, ['C']);
+});
