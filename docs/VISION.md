@@ -29,6 +29,12 @@ comprendre ses erreurs, s'entraîner et retrouver une progression pédagogique q
 7. **Modèle économique** : essai gratuit, abonnements et paiements Mobile Money.
 8. **Lancement** : tests avec de vrais élèves, corrections, version Android distribuable.
 
+## Idées mises de côté (à reprendre plus tard)
+
+- **Mode anti-distraction (choix B)** : bloquer les autres applications (WhatsApp, TikTok…) pendant une
+  session de travail. Nécessite des autorisations Android spéciales et une vraie version Android
+  (pas Expo Go) : à envisager avec le chantier 8.
+
 ## La méthode
 
 - **Un chantier à la fois.** Terminer le chantier en cours avant d'avancer, selon les priorités fixées
