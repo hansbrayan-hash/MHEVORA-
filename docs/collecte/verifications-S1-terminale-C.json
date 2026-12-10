@@ -1,0 +1,19 @@
+{
+  "_note": "Vérifications humaines de l'audit S1 Terminale C (10/12/2026). Lues par la page de consultation. Ne remplace pas la validation dans l'administration.",
+  "confirmed": {
+    "232": "Lu sur le PDF : « EVALUATION N°1 », « CLASSE : TC & TD », année 2023-2024.",
+    "234": "Lu sur le PDF : « EVALUATION N°1 », « Tle C/D », année 2023/2024.",
+    "240": "Lu sur le PDF : « EVALUATION N°01 », « ECM TleACD ». Le PDF indique 2022-2023, le site annonce 2023/2024."
+  },
+  "doubtful": {
+    "237": "Le site dit « séquence N°1 » mais le PDF dit « Évaluation de la première mensualité » : non compté."
+  },
+  "duplicates": [
+    { "ids": [196, 197, 198], "note": "Mêmes questions : sujet réutilisé (Père Monti 2024, Mongo Beti 2025)." },
+    { "ids": [155, 156], "note": "Deux scans du même sujet." },
+    { "ids": [189, 190], "note": "Deux scans du même sujet." },
+    { "ids": [123, 126], "note": "Même sujet publié deux fois." },
+    { "ids": [139, 229], "note": "#229 = sujet seul ; #139 = même sujet avec corrigé (gardé)." },
+    { "ids": [203, 208], "note": "Même sujet dans deux établissements." }
+  ]
+}
