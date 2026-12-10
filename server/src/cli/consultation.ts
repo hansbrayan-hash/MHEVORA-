@@ -79,6 +79,7 @@ const items = rows.map((r) => {
   if (gap.length) badges.push({ cls: 'gap', text: 'Pages manquantes ?', tip: gap.map((f) => f.message ?? f.code).join(' ; ') });
   if (verifs.confirmed?.[r.id]) badges.push({ cls: 'human', text: 'Classement confirmé par lecture', tip: verifs.confirmed[r.id] });
   if (r.status === 'pending_review') badges.push({ cls: 'todo', text: 'À valider' });
+  else if (r.status === 'accepted') badges.push({ cls: 'human', text: 'Validée (non publiée)' });
   return {
     id: r.id, subject, title: cleanTitle(r.title), school: sch, year: y.value, yearDerived: y.derived, sequence: r.m.sequence ?? seq,
     series: (r.m.series as string[]).join(', ') || '?', pages: r.pages, kb: Math.round(r.size_bytes / 1024), corrige: !!r.m.hasCorrection,
@@ -120,7 +121,7 @@ h2{font-size:17px;margin:26px 0 4px;scroll-margin-top:150px}h3{font-size:14px;co
 @media (max-width:700px){header{position:static}h2{scroll-margin-top:10px}}
 </style></head><body>
 <header><h1>Épreuves S${seq} · Terminale ${esc(values.series!)} (${distinct} épreuves distinctes, ${items.length} fichiers)</h1>
-<div class="sub">Consultation hors ligne générée le ${new Date().toLocaleDateString('fr-FR')} · aucune épreuve n’est encore validée · copies des fichiers originaux</div>
+<div class="sub">Consultation hors ligne générée le ${new Date().toLocaleDateString('fr-FR')} · statuts de validation au moment de la génération · copies des fichiers originaux</div>
 <div class="tools"><input type="search" id="q" placeholder="Rechercher (établissement, année, titre…)">
 <label><input type="checkbox" id="hideDup"> Masquer les doublons</label>
 <label><input type="checkbox" id="onlyIssues"> Seulement flous / pages manquantes / doublons</label></div>
@@ -151,5 +152,5 @@ document.querySelectorAll('[data-year],[data-subject]').forEach(s=>s.classList.t
 [q,hd,oi].forEach(e=>e.addEventListener('input',f));
 </script></body></html>`;
 writeFileSync(join(out, 'index.html'), html);
-writeFileSync(join(out, 'LISEZ-MOI.txt'), `Consultation hors ligne des épreuves ${label}.\r\n\r\n1. Décompressez tout le dossier (ne pas ouvrir index.html depuis l'intérieur du zip).\r\n2. Ouvrez index.html avec votre navigateur.\r\n3. Les PDF sont aussi rangés par matière dans le dossier "pdf" (utile sur téléphone).\r\n\r\nCopies des fichiers collectés ; aucune épreuve n'est encore validée ; droits de réutilisation non vérifiés.\r\n`);
+writeFileSync(join(out, 'LISEZ-MOI.txt'), `Consultation hors ligne des épreuves ${label}.\r\n\r\n1. Décompressez tout le dossier (ne pas ouvrir index.html depuis l'intérieur du zip).\r\n2. Ouvrez index.html avec votre navigateur.\r\n3. Les PDF sont aussi rangés par matière dans le dossier "pdf" (utile sur téléphone).\r\n\r\nCopies des fichiers collectés ; statuts de validation affichés sur la page ; droits de réutilisation non vérifiés.\r\n`);
 console.log(`${items.length} fichier(s) (${distinct} épreuves distinctes) copiés dans ${out}`);
