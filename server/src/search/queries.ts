@@ -10,7 +10,9 @@ export interface JobCriteria extends Criteria {
   scope?: 'subject' | 'school_year' | 'sequence';
 }
 
-const SHORT_SUBJECT: Partial<Record<SubjectId, string>> = { mathematiques: 'maths', physique: 'physique', chimie: 'chimie', svt: 'SVT', informatique: 'informatique' };
+const SHORT_SUBJECT: Partial<Record<SubjectId, string>> = { mathematiques: 'maths', physique: 'physique', chimie: 'chimie', svt: 'SVT', informatique: 'informatique', ecm: 'ECM', 'langue-francaise': 'langue française', litterature: 'littérature' };
+/** Nom utilisé en tête des titres des sites camerounais (« ECM-COLLEGE …-SEQUENCE 1 »). */
+const TITLE_SUBJECT: Partial<Record<SubjectId, string>> = { ecm: 'ecm', 'langue-francaise': 'langue francaise' };
 const EXAM_OF: Partial<Record<ClassLevel, string>> = { Tle: 'bac', '1ere': 'probatoire', '3e': 'BEPC' };
 
 /** Requêtes courtes pour la recherche interne d'un site WordPress (moteur peu tolérant). */
@@ -25,7 +27,7 @@ export function siteQueries(c: JobCriteria): string[] {
   } else {
     if (cls) q.add(`${subj} ${cls} ${c.series ?? ''}`.replace(/\s+/g, ' ').trim());
     // Forme courte utilisée dans les titres des sites camerounais : « MATHEMATIQUES … TLeC », « SEQUENCE 2 ».
-    const full = c.subject ? norm(SUBJECTS[c.subject as SubjectId].label).toLowerCase().split(' ')[0] : '';
+    const full = c.subject ? (TITLE_SUBJECT[c.subject as SubjectId] ?? norm(SUBJECTS[c.subject as SubjectId].label).toLowerCase().split(' ')[0]) : '';
     const shortCls = c.classLevel === 'Tle' ? 'tle' : cls;
     if (full && shortCls) q.add(`${full} ${shortCls} ${c.series ?? ''}`.replace(/\s+/g, ' ').trim());
     if (full && shortCls && c.sequence) q.add(`${full} sequence ${c.sequence} ${shortCls}${c.series ?? ''}`.trim());

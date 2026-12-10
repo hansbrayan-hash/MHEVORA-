@@ -22,7 +22,7 @@ export const SUBJECTS = {
   philosophie: { label: 'Philosophie', patterns: [/philosophie/i, /\bphilo\b/i] },
   histoire: { label: 'Histoire', patterns: [/\bhistoire\b/i] },
   geographie: { label: 'Géographie', patterns: [/g[ée]ographie/i] },
-  ecm: { label: 'Éducation à la citoyenneté', patterns: [/\bECM\b/, /citoyennet[ée]/i] },
+  ecm: { label: 'Éducation à la citoyenneté', patterns: [/\bECM\b/i, /citoyennet[ée]/i] },
 } as const;
 export type SubjectId = keyof typeof SUBJECTS;
 
