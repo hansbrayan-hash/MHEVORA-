@@ -1,6 +1,6 @@
 # Audit de la collecte S1 — Terminale C
 
-Audit réalisé le 10/12/2026 22:20:51 (heure de Douala), à partir de la base du serveur et des fichiers réellement présents sur le disque. Aucune collecte lancée pendant l’audit.
+Audit réalisé le 10/12/2026 22:39:20 (heure de Douala), à partir de la base du serveur et des fichiers réellement présents sur le disque. Aucune collecte lancée pendant l’audit.
 
 **Règle appliquée :** une épreuve n’est comptée comme récupérée que si son fichier PDF est présent sur le serveur, intact (taille identique, signature PDF), avec au moins une page et sans défaut bloquant. Un lien simplement repéré sur un site n’est jamais compté.
 
@@ -8,23 +8,28 @@ Audit réalisé le 10/12/2026 22:20:51 (heure de Douala), à partir de la base d
 
 ## 1, 2 et 6. Épreuves par matière
 
-| Matière | S1 Terminale C classées | PDF récupérés et exploitables | Problème de fichier | Épreuves distinctes (doublons retirés) | Objectif 10 |
-|---|---|---|---|---|---|
-| Mathématiques | 13 | 13 | 0 | 13 | atteint |
-| Physique | 10 | 10 | 0 | 9 | **manque 1** |
-| Chimie | 15 | 15 | 0 | 15 | atteint |
-| Informatique | 12 | 12 | 0 | 12 | atteint |
-| Philosophie | 8 | 8 | 0 | 8 | **manque 2** |
-| Langue française | 10 | 10 | 0 | 9 | **manque 1** |
-| Littérature | 11 | 11 | 0 | 11 | atteint |
-| Histoire-Géographie | 14 | 14 | 0 | 14 | atteint |
-| ECM | 8 | 8 | 0 | 8 | **manque 2** |
-| Anglais | 14 | 14 | 0 | 13 | atteint |
-| **Total** | **115** | **115** | **0** | **112** | |
+| Matière | S1 Terminale C | dont confirmées par lecture humaine | PDF récupérés et exploitables | Épreuves distinctes (doublons retirés) | dont ajoutées par le complément | Objectif 10 |
+|---|---|---|---|---|---|---|
+| Mathématiques | 13 | 0 | 13 | 13 |  | atteint |
+| Physique | 12 | 0 | 12 | 10 | +2 | atteint |
+| Chimie | 15 | 0 | 15 | 14 |  | atteint |
+| Informatique | 12 | 0 | 12 | 11 |  | atteint |
+| Philosophie | 10 | 1 | 10 | 10 | +2 | atteint |
+| Langue française | 12 | 1 | 12 | 11 | +2 | atteint |
+| Littérature | 11 | 0 | 11 | 11 |  | atteint |
+| Histoire-Géographie | 14 | 0 | 14 | 14 |  | atteint |
+| ECM | 12 | 1 | 12 | 11 | +4 | atteint |
+| Anglais | 14 | 0 | 14 | 13 |  | atteint |
+| **Total** | **125** | **3** | **125** | **118** | **+10** | |
 
 Histoire-Géographie regroupe les épreuves d’histoire et de géographie (une seule matière dans l’application) : 9 d’histoire, 5 de géographie.
 
-**Matières sous 10 épreuves distinctes :** Philosophie (8), ECM (8), Physique (9), Langue française (9).
+**Matières sous 10 épreuves distinctes :** aucune — objectif de 10 atteint partout.
+
+Épreuves confirmées par lecture humaine (classement automatique incomplet, comptées) :
+- #232 PHILOSOPHIE-COLLEGE PRIVE MONGO BETI-EVALUATION 1-2023/2024-TERMINALES CD-Professeur: – SUJETE… — Lu sur le PDF : « EVALUATION N°1 », « CLASSE : TC & TD », année 2023-2024, publiée le 9 oct. 2023.
+- #234 LANGUE FRANÇAISE-COLLEGE PRIVE MONGO BETI-EVALUATION 1-2023/2024-TERMINALE CD-Professeur : NOA… — Lu sur le PDF : « EVALUATION N°1 », « Tle C/D », année 2023/2024, publiée le 9 oct. 2023.
+- #240 ECM-COLLEGE PRIVE MONGO BETI-EVALUATION 1-2023/2024-TERMINALE ACD-Professeur : Mme DIWONGUI – … — Lu sur le PDF : « EVALUATION N°01 », « ECM TleACD », Mme DIWONGUI. Attention : le PDF indique 2022-2023 alors que le site annonce 2023/2024.
 
 Exploitables mais avec une alerte de qualité à vérifier à la validation :
 - #125 CHIMIE-INSTITUT BILINGUE EMAUS-SEQUENCE 1-CLASSE DE TLeCD-OCTOBRE 2026 — Exercice(s) 1 absent(s) alors que l’exercice 3 est présent : pages manquantes ?
@@ -36,28 +41,56 @@ Exploitables mais avec une alerte de qualité à vérifier à la validation :
 - #216 CHIMIE THEORIQUE-COLLEGE PRIVÉ BILINGUE LAROUSSE-TLeCD-SEQUENCE 1-OCTOBRE 2024 — Exercice(s) 1 absent(s) alors que l’exercice 3 est présent : pages manquantes ?
 - #224 (ANGLAIS+CORRIGÉ)-COLLEGE MONGO BETI-2022/2023-SEQUENCE 1-CLASSE DE TLeACD — Page(s) illisible(s) : 4.
 - #227 (ANGLAIS+CORRIGÉ)-COLLEGE MONGO BETI-2024/2025-SEQUENCE 1-CLASSE DE TLeACD — Page(s) illisible(s) : 4.
+- #231 PHYSIQUE-COLLEGE PRIVE LAÏC MONGO BETI-TERMINALE C-SEQUENCE N°1-ANNEE SCOLAIRE 2022-2023-PROFE… — Exercice(s) 2 absent(s) alors que l’exercice 3 est présent : pages manquantes ?
+- #239 PHYSIQUE-COLLEGE PRIVE LES PHARAONS-SEQUENCE N°1-CLASSE DE Tle C,D-ANNEE SCOLAIRE 2022-2023-Ex… — Exercice(s) 1 absent(s) alors que l’exercice 3 est présent : pages manquantes ?
+
+## Complément ciblé du 10 décembre 2026
+
+Recherche limitée aux matières en manque (Physique, Philosophie, Langue française, ECM), sur des pages repérées une à une et absentes de la base. Sources officielles d’abord : le site du MINESEC affiche toujours une erreur PHP et un script de « cloaking » (site probablement compromis) ; celui de l’Office du Bac (obc.cm) est injoignable. Aucune épreuve officielle n’a donc pu être récupérée. Toutes les nouvelles épreuves viennent de **sujetexa.com, site tiers non officiel** ; **droits de réutilisation non vérifiés**.
+
+| # | Matière | Épreuve | Lecture du PDF | Verdict |
+|---|---|---|---|---|
+| 231 | Physique | PHYSIQUE-COLLEGE PRIVE LAÏC MONGO BETI-TERMINALE C-SEQUENCE N°1-ANNEE SCOL… | 3 p., PDF valide ; séq. 1, classe Tle, séries C | comptée |
+| 232 | Philosophie | PHILOSOPHIE-COLLEGE PRIVE MONGO BETI-EVALUATION 1-2023/2024-TERMINALES CD-… | 1 p., PDF valide ; séq. ?, classe ?, séries CD | comptée (confirmée par lecture) |
+| 233 | Philosophie | PHILOSOPHIE-COLLÈGE VOGT-TERMINALES C/D/TI-ANNÉE SCOLAIRE 2021-2022-CONTRO… | 1 p., PDF valide ; séq. 1, classe Tle, séries CDTI | comptée |
+| 234 | Langue française | LANGUE FRANÇAISE-COLLEGE PRIVE MONGO BETI-EVALUATION 1-2023/2024-TERMINALE… | 2 p., PDF valide ; séq. ?, classe Tle, séries CD | comptée (confirmée par lecture) |
+| 235 | Langue française | LANGUE FRANÇAISE-COLLÈGE PRIVÉ MONGO BETI-ÉVALUATION N°1-TERMINALE C/D-ANN… | 1 p., PDF valide ; séq. 1, classe Tle, séries CD | comptée |
+| 236 | ECM | ECM-COLLEGE PRIVE LAÏC MONGO BETI-TERMINALE A,C,D-SEQUENCE N°1-ANNEE SCOLA… | 2 p., PDF valide ; séq. 1, classe Tle, séries ACD | comptée |
+| 237 | ECM | ECM-COLLEGE PRIVE LES PHARAONS-SEQUENCE N°1-CLASSE DE TLe ACD-ANNEE SCOLAI… | 2 p., PDF valide ; séq. 1, classe ?, séries ACD | non comptée (séquence douteuse) |
+| 238 | ECM | ECM-COLLÈGE PRIVE MONTESQUIEU-2023/2024-SEQUENCE N°1-TLeACD | 2 p., PDF valide ; séq. 1, classe Tle, séries ACD | comptée |
+| 239 | Physique | PHYSIQUE-COLLEGE PRIVE LES PHARAONS-SEQUENCE N°1-CLASSE DE Tle C,D-ANNEE S… | 1 p., PDF valide ; séq. 1, classe Tle, séries CD | comptée |
+| 240 | ECM | ECM-COLLEGE PRIVE MONGO BETI-EVALUATION 1-2023/2024-TERMINALE ACD-Professe… | 2 p., PDF valide ; séq. ?, classe Tle, séries ACD | comptée (confirmée par lecture) |
+| 241 | ECM | ECM-COLLÈGE PRIVÉ MONGO BETI-ÉVALUATION N°1-TERMINALE A/C/D-ANNÉE SCOLAIRE… | 2 p., PDF valide ; séq. 1, classe Tle, séries ACD | comptée |
+
+Pages candidates non visitées, car l’objectif était atteint : ECM Collège Larousse, Terminale A/C/D, évaluation n°1, 2021-2022.
 
 ## 3. Doublons
 
 - **Doublons exacts (même fichier, octet pour octet)** : un fichier identique n’est stocké qu’une fois. 0 épreuve(s) S1 ont été trouvées à plusieurs adresses :
 - **Quasi-doublons (contenu presque identique, fichier différent)** : 0
-- **Même épreuve publiée deux fois (scans différents)** : 3 paires, vérifiées en comparant le texte des deux fichiers (87 à 91 % de mots identiques, mêmes exercices). Ce sont de **vrais doublons** : une seule épreuve à garder par paire à la validation.
-  - #155, #156 (texte identique à 91 %) : LANGUE FRANÇAISE-COLLÈGE PRIVE BILINGUE MONTESQUIEU-SEQUENCE 1-TLeCD-OCTOBRE 2025
-  - #189, #190 (88 %) : ANGLAIS-COLLEGE PRIVE MONGO BETI-SEQUENCE 1-TLeACD-OCTOBRE 2025
-  - #196, #197 (87 %) : PHYSIQUE-COLLEGE PRIVE MONGO BETI-SEQUENCE 1-TLeC-OCTOBRE 2025
+- **Même sujet en plusieurs exemplaires (scans différents ou sujet réutilisé)** : 6 groupe(s), repérés par l’empreinte de texte du serveur puis vérifiés en comparant le texte dans l’ordre. Un seul exemplaire par groupe est compté ; les autres restent en base (rien n’est supprimé), à trancher à la validation.
+  - #196, #197, #198 — Physique : mêmes questions (gravitation, loi de Coulomb, vrai/faux, condensateur). #198 vient du collège Père Monti (oct. 2024), #196 et #197 de Mongo Beti (oct. 2025) : même sujet réutilisé. Texte identique à 86–95 %.
+  - #155, #156 — Langue française Montesquieu : deux scans du même sujet (Iphigénie). 91 %.
+  - #189, #190 — Anglais Mongo Beti : deux scans du même sujet. 88–90 %.
+  - #123, #126 — Chimie La Prévoyance : même sujet publié deux fois (« octobre 2026 » et « 2025/2026 »). 95 %.
+  - #139, #229 — Informatique Larousse : #229 est le sujet seul, #139 le même sujet avec son corrigé (on garde #139).
+  - #203, #208 — ECM : même sujet chez MCD d’Eloundem II et Montesquieu (oct. 2024). 87 %.
+- Ressemblances partielles examinées et jugées NON doublons (un texte ou un document d’appui commun, mais des questions différentes) : #124/#129 (Chimie), #145/#148 (Philosophie), #207/#208 (ECM).
+- Les épreuves ajoutées par le complément (#231 et suivantes) ont toutes été comparées aux épreuves existantes : aucune ressemblance au-delà de 20 %.
 
 ## 4. Classe ou série incertaine
 
-Lecture humaine des 8 cas (titre et première page) :
-- **Pas Terminale C, à juste titre écartés** : #91 (TLe CG, série technique), #110 (TLe IH, technique), #111 (TLe F et MVT, technique), #192 (T F8A, technique), #211 (« PACD » = Première A, C, D ; le document dit « 1èreACD »).
-- **Probablement Terminale C mais non comptée** : #133 Informatique « TERMINALE CD » (le classeur n’a pas reconnu « Terminale » suivi de « CD »). Ne change rien à l’Informatique (déjà 12).
-- **Vraiment incertain** : #222 Histoire « Tles » sans série. Peut servir à toutes les terminales ; non compté.
-- **Comptée avec réserve** : #181 Anglais, scan très flou (reconnaissance 0 %), la classe n’a été lue que dans le titre.
+Lecture humaine des cas restants :
+- **Pas Terminale C, à juste titre écartés** : #91 (TLe CG, technique), #110 (TLe IH, technique), #111 (TLe F et MVT, technique), #192 (T F8A, technique), #211 (« PACD » = Première A, C, D).
+- **Probablement Terminale C mais non comptée** : #133 Informatique « TERMINALE CD » (classe non lue). Sans effet : l’Informatique dépasse déjà 10.
+- **Vraiment incertain** : #222 Histoire « Tles » sans série.
+- **Comptée avec réserve** : #181 Anglais, scan très flou.
 
-8 document(s) de séquence 1, dans une des 10 matières, dont la classe ou la série n’est pas établie avec certitude. Ils ne sont **pas** comptés dans le tableau ci-dessus, sauf mention « comptée ».
+9 document(s) de séquence 1, dans une des 10 matières, dont la classe ou la série n’est pas établie avec certitude. Ils ne sont **pas** comptés dans le tableau ci-dessus, sauf mention « comptée ».
 
 | # | Matière | Titre | Classe | Séries | Motif |
 |---|---|---|---|---|---|
+| 237 | ECM | ECM-COLLEGE PRIVE LES PHARAONS-SEQUENCE N°1-CLASSE DE TLe ACD-ANNEE S… | ? | ACD | Le titre du site dit « séquence N°1 », mais le PDF dit « Évaluation de la première mensualité » (Terminales ACD, 2022/2023) : une mensualité n’est pas forcément la séquence 1. |
 | 91 | Mathématiques | MATHEMATIQUES GENERALES-LYCEE TECHNIQUE DE MEIGANGA-TLeCG-2026/2027-S… | ? | ? | classe non lue ; série non lue |
 | 110 | Mathématiques | MATHEMATIQUES-COLLEGE PRIVE LAIC BILINGUE MEUKOUONTCHOU-SEQUENCE 1-TL… | Tle | ? | série non lue |
 | 111 | Mathématiques | MATHEMATIQUES-COLLEGE PRIVÉ LAÏC «LE PENTAGONE»-SEQUENCE 1-TLeF et MV… | Tle | ? | série non lue |
@@ -71,7 +104,7 @@ Lecture humaine des 8 cas (titre et première page) :
 
 | Site | Épreuves S1 Terminale C | Statut du site | Droits |
 |---|---|---|---|
-| sujetexa.com | 115 | site tiers (non officiel) | unknown |
+| sujetexa.com | 125 | site tiers (non officiel) | unknown |
 
 Aucune épreuve S1 ne provient d’un site officiel : les sites du MINESEC et de l’Office du Bac étaient en panne ou injoignables pendant la collecte.
 
@@ -130,7 +163,7 @@ Aucune épreuve S1 ne provient d’un site officiel : les sites du MINESEC et de
   - Page d’origine : https://sujetexa.com/index.php/2025/11/03/mathematiques-cetig-sacre-coeur-de-mokolo-sequence-1-tlec-octobre-2025-examinateur-m-nkoue-bika-fabrice/
   - Séries : C · Année : 2025-2026 · Corrigé : non · Collecté le 2026-12-10
 
-### Physique (10)
+### Physique (12)
 
 - **#191** PHYSIQUE-LYCEE CLASSIQUE ET MODERNE DE SANGMELIMA-SEQUENCE 1-TLeC-OCTOBRE 2026
   - Fichier : https://sujetexa.com/wp-content/uploads/2026/10/DOC-20261005-WA0222.pdf — PDF récupéré, 3 p., 876 Ko
@@ -172,6 +205,14 @@ Aucune épreuve S1 ne provient d’un site officiel : les sites du MINESEC et de
   - Fichier : https://sujetexa.com/wp-content/uploads/2020/01/coll_jean_tabi_physique_mini_sess_TC_seq1_2019.pdf — PDF récupéré, 2 p., 352 Ko
   - Page d’origine : https://sujetexa.com/index.php/2020/01/26/physique-college-jean-tabi-terminale-c-devoir-harmonise-seq1-2019/
   - Séries : C · Année : 2018-2019 · Corrigé : non · Collecté le 2026-12-10
+- **#231** PHYSIQUE-COLLEGE PRIVE LAÏC MONGO BETI-TERMINALE C-SEQUENCE N°1-ANNEE SCOLAIRE 2022-2023-PROFESSEUR : M. BESS…
+  - Fichier : https://sujetexa.com/wp-content/uploads/2022/10/no2_27_oct_2022_sujetexa.com_.pdf — PDF récupéré, 3 p., 401 Ko
+  - Page d’origine : https://sujetexa.com/index.php/2022/10/27/physique-college-prive-laic-mongo-beti-terminale-c-sequence-n1-annee-scolaire-2022-2023-professeur-m-bessomo-eric/
+  - Séries : C · Année : 2022-2023 · Corrigé : non · Collecté le 2026-12-10
+- **#239** PHYSIQUE-COLLEGE PRIVE LES PHARAONS-SEQUENCE N°1-CLASSE DE Tle C,D-ANNEE SCOLAIRE 2022-2023-Examinateur : – S…
+  - Fichier : https://sujetexa.com/wp-content/uploads/2022/11/no10_02_nov_2022_sujetexa.com_.pdf — PDF récupéré, 1 p., 290 Ko
+  - Page d’origine : https://sujetexa.com/index.php/2022/11/03/physique-college-prive-les-pharaons-sequence-n1-classe-de-tle-cd-annee-scolaire-2022-2023-examinateur/
+  - Séries : C, D · Année : 2022-2023 · Corrigé : non · Collecté le 2026-12-10
 
 ### Chimie (15)
 
@@ -287,7 +328,7 @@ Aucune épreuve S1 ne provient d’un site officiel : les sites du MINESEC et de
   - Page d’origine : https://sujetexa.com/index.php/2024/10/15/informatique-college-mongo-beti-sequence-1-octobre-2024-tlecd-professeur-biem-kit-makongo-emmanuel/
   - Séries : C, D · Année : 2024-2025 · Corrigé : non · Collecté le 2026-12-10
 
-### Philosophie (8)
+### Philosophie (10)
 
 - **#143** PHILOSOPHIE-COLLÈGE VOGT-TERMINALE C/D/TI-CONTROLE SÉQUENCE N°1-ANNÉE SCOLAIRE 2020/2021
   - Fichier : https://sujetexa.com/wp-content/uploads/2021/09/coll_vogt_philo_seq1_TC_TD_TI_2020_sujetexa.com_.pdf — PDF récupéré, 1 p., 668 Ko
@@ -321,8 +362,16 @@ Aucune épreuve S1 ne provient d’un site officiel : les sites du MINESEC et de
   - Fichier : https://sujetexa.com/wp-content/uploads/2024/10/no11_14_oct_2024_sujetexa.com_.pdf — PDF récupéré, 1 p., 225 Ko
   - Page d’origine : https://sujetexa.com/index.php/2024/10/15/philosophie-college-mongo-beti-sequence-1-octobre-2024-tlecd-professeur-asseyi/
   - Séries : C, D · Année : 2024-2025 · Corrigé : non · Collecté le 2026-12-10
+- **#233** PHILOSOPHIE-COLLÈGE VOGT-TERMINALES C/D/TI-ANNÉE SCOLAIRE 2021-2022-CONTROLE-DATE: 21 SEPTEMBRE 2021-SITUATIO…
+  - Fichier : https://sujetexa.com/wp-content/uploads/2021/11/coll_vogt_TC-TD-TTI_philo_seq1_09_oct_2021_sujetexa.com_.pdf — PDF récupéré, 1 p., 283 Ko
+  - Page d’origine : https://sujetexa.com/index.php/2021/11/20/philosophie-college-vogt-terminales-c-d-ti-annee-scolaire-2021-2022-controle-date-21-septembre-2021-situation-n1/
+  - Séries : C, D, TI · Année : 2021-2022 · Corrigé : non · Collecté le 2026-12-10
+- **#232** PHILOSOPHIE-COLLEGE PRIVE MONGO BETI-EVALUATION 1-2023/2024-TERMINALES CD-Professeur: – SUJETEXA
+  - Fichier : https://sujetexa.com/wp-content/uploads/2023/10/no2_09_oct_2023_sujetexa.com_.pdf — PDF récupéré, 1 p., 202 Ko
+  - Page d’origine : https://sujetexa.com/index.php/2023/10/09/philosophie-college-prive-mongo-beti-evaluation-1-2023-2024-terminales-cd-professeur/
+  - Séries : C, D · Année : 2023-2024 · Corrigé : non · Collecté le 2026-12-10
 
-### Langue française (10)
+### Langue française (12)
 
 - **#151** langue française collège vogt   terminale C D contrôle seq1-2020
   - Fichier : https://sujetexa.com/wp-content/uploads/2020/02/coll_vogt_langue_seq1_TC-TD-TI_2020.pdf — PDF récupéré, 1 p., 325 Ko
@@ -364,6 +413,14 @@ Aucune épreuve S1 ne provient d’un site officiel : les sites du MINESEC et de
   - Fichier : https://sujetexa.com/wp-content/uploads/2023/03/no16_19_mars_2023_sujetexa.com_.pdf — PDF récupéré, 2 p., 322 Ko
   - Page d’origine : https://sujetexa.com/index.php/2023/03/19/langue-francaise-lycee-de-nkolmesseng-tlecd-seq1-2022-2023/
   - Séries : C, D · Année : 2022-2023 · Corrigé : non · Collecté le 2026-12-10
+- **#235** LANGUE FRANÇAISE-COLLÈGE PRIVÉ MONGO BETI-ÉVALUATION N°1-TERMINALE C/D-ANNÉE SCOLAIRE 2021-2022-PROFESSEUR: M…
+  - Fichier : https://sujetexa.com/wp-content/uploads/2021/10/coll_mongo_beti_TC_TD_langue_seq1_2021-2022_sujetexa.com_.pdf — PDF récupéré, 1 p., 435 Ko
+  - Page d’origine : https://sujetexa.com/index.php/2021/10/14/langue-francaise-college-prive-mongo-beti-evaluation-n1-terminale-c-d-annee-scolaire-2021-2022-professeur-mbouombouo/
+  - Séries : C, D · Année : 2021-2022 · Corrigé : non · Collecté le 2026-12-10
+- **#234** LANGUE FRANÇAISE-COLLEGE PRIVE MONGO BETI-EVALUATION 1-2023/2024-TERMINALE CD-Professeur : NOA MBALLA FRANCOI…
+  - Fichier : https://sujetexa.com/wp-content/uploads/2023/10/no6_09_oct_2023_sujetexa.com_.pdf — PDF récupéré, 2 p., 246 Ko
+  - Page d’origine : https://sujetexa.com/index.php/2023/10/09/langue-francaise-college-prive-mongo-beti-evaluation-1-2023-2024-terminale-cd-professeur-noa-mballa-francois/
+  - Séries : C, D · Année : 2023-2024 · Corrigé : non · Collecté le 2026-12-10
 
 ### Littérature (11)
 
@@ -471,7 +528,7 @@ Aucune épreuve S1 ne provient d’un site officiel : les sites du MINESEC et de
   - Page d’origine : https://sujetexa.com/index.php/2022/11/20/histoire-college-prive-larousse-classe-tlea4cd-sequence-1-annee-scolaire-2022-2023-examinateur-m-mbakop-nana/
   - Séries : A, C, D · Année : 2022-2023 · Corrigé : non · Collecté le 2026-12-10
 
-### ECM (8)
+### ECM (12)
 
 - **#203** ECM-COLLEGE POLYVALENT BILINGUE MCD D’ELOUNDEM II-TERMINALE A,C,D-SEQUENCE 1-Examinateur : Mr Dzouali Nelson
   - Fichier : https://sujetexa.com/wp-content/uploads/2022/11/4_5775970279922601462.pdf — PDF récupéré, 2 p., 967 Ko
@@ -505,6 +562,22 @@ Aucune épreuve S1 ne provient d’un site officiel : les sites du MINESEC et de
   - Fichier : https://sujetexa.com/wp-content/uploads/2022/11/no12_19_nov_2022_sujetexa.com_.pdf — PDF récupéré, 2 p., 337 Ko
   - Page d’origine : https://sujetexa.com/index.php/2022/11/20/ecm-college-prive-larousse-classe-tle-a4cd-sequence-1-annee-scolaire-2022-2023-examinateur-m-mbakop-nana/
   - Séries : A, C, D · Année : 2022-2023 · Corrigé : non · Collecté le 2026-12-10
+- **#236** ECM-COLLEGE PRIVE LAÏC MONGO BETI-TERMINALE A,C,D-SEQUENCE N°1-ANNEE SCOLAIRE 2022-2023-PROFESSEUR : ESSAMA R…
+  - Fichier : https://sujetexa.com/wp-content/uploads/2022/10/no11_27_oct_2022_sujetexa.com_.pdf — PDF récupéré, 2 p., 331 Ko
+  - Page d’origine : https://sujetexa.com/index.php/2022/10/27/ecm-college-prive-laic-mongo-beti-terminale-acd-sequence-n1-annee-scolaire-2022-2023-professeur-essama-roland-patrick/
+  - Séries : A, C, D · Année : 2022-2023 · Corrigé : non · Collecté le 2026-12-10
+- **#238** ECM-COLLÈGE PRIVE MONTESQUIEU-2023/2024-SEQUENCE N°1-TLeACD – SUJETEXA
+  - Fichier : https://sujetexa.com/wp-content/uploads/2023/10/no14_17_oct_2023_sujetexa.com_.pdf — PDF récupéré, 2 p., 322 Ko
+  - Page d’origine : https://sujetexa.com/index.php/2023/10/17/ecm-college-prive-montesquieu-2023-2024-sequence-n1-tleacd/
+  - Séries : A, C, D · Année : 2023-2024 · Corrigé : non · Collecté le 2026-12-10
+- **#241** ECM-COLLÈGE PRIVÉ MONGO BETI-ÉVALUATION N°1-TERMINALE A/C/D-ANNÉE SCOLAIRE 2021-20-PROFESSEUR:ESSAMA ROLAND P…
+  - Fichier : https://sujetexa.com/wp-content/uploads/2021/10/coll_mongo_beti_TA_TC-TD_ecm_seq1_2021-2022_sujetexa.com_.pdf — PDF récupéré, 2 p., 753 Ko
+  - Page d’origine : https://sujetexa.com/index.php/2021/10/13/ecm-college-prive-mongo-beti-evaluation-n1-terminale-a-c-d-annee-scolaire-2021-2022-professeuressama-roland-patrick/
+  - Séries : A, C, D · Année : 2021-2022 · Corrigé : non · Collecté le 2026-12-10
+- **#240** ECM-COLLEGE PRIVE MONGO BETI-EVALUATION 1-2023/2024-TERMINALE ACD-Professeur : Mme DIWONGUI – SUJETEXA
+  - Fichier : https://sujetexa.com/wp-content/uploads/2023/10/no21_09_oct_2023_sujetexa.com_.pdf — PDF récupéré, 2 p., 286 Ko
+  - Page d’origine : https://sujetexa.com/index.php/2023/10/09/ecm-college-prive-mongo-beti-evaluation-1-2023-2024-terminale-acd-professeur-mme-diwongui/
+  - Séries : A, C, D · Année : 2023-2024 · Corrigé : non · Collecté le 2026-12-10
 
 ### Anglais (14)
 
@@ -569,5 +642,5 @@ Aucune épreuve S1 ne provient d’un site officiel : les sites du MINESEC et de
 
 2 lien(s) repéré(s) pendant les recherches S1 sans téléchargement du fichier (Google Drive, Scribd, page sans PDF…). Ils ne sont comptés nulle part dans ce rapport.
 
-- ECM-COLLEGE POLYVALENT BILINGUE MCD D’ELOUNDEM II-TERMINALE A,C,D-SEQUENCE 1-Ex… — https://drive.google.com/file/d/1uZLVw6T3-I0U4A0A79psJJal2sx1vIgk/view?usp=sharing — Lien Google Drive : téléchargement automatique non effectué, à vérifier manuellement
+- ECM-COLLÈGE PRIVÉ MONGO BETI-ÉVALUATION N°1-TERMINALE A/C/D-ANNÉE SCOLAIRE 2021… — https://drive.google.com/file/d/1uZLVw6T3-I0U4A0A79psJJal2sx1vIgk/view?usp=sharing — Lien Google Drive : téléchargement automatique non effectué, à vérifier manuellement
 - FASCICULE DE PHYSIQUE CHIMIE-TERMINALE C,D,E-Rédigé par un collectif d’Encadreu… — https://drive.google.com/file/d/1bmCTYrJ7rTS5w9632U9nepKp6jDqcePg/view?usp=sharing — Lien Google Drive : téléchargement automatique non effectué, à vérifier manuellement
