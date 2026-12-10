@@ -38,5 +38,13 @@ Fonctionnalités réelles montrables : accueil, 10 matières de Terminale C, esp
 ## 4. Éléments manquants ou à décider
 
 - **Musique** : pas de bibliothèque musicale libre disponible hors ligne → composition originale synthétisée. Possible de la remplacer par un morceau libre de droits que le propriétaire fournit.
-- **Profil affiché** : l'accueil montre le compte de démonstration fictif « Aïcha » (aucun vrai élève) avec le badge « Démo », et des compteurs à zéro (0 %, 0 min).
+- **Profil affiché** (option B retenue) : compte de démonstration fictif « Aïcha » (aucun vrai élève, badge « Démo »), rempli par une **vraie utilisation** de l'application (questionnaires réellement faits : maths 4/5, chimie 5/5, physique 3/4, philo 3/3). Les chiffres affichés (1 %, 3 min, 75 %, 100 %) sont ceux que l'application calcule elle-même.
 - Le PC du propriétaire n'est pas utilisé : la production se fait dans l'environnement de travail ; le MP4 final est livré en fichier.
+
+## 5. Résultat (10/12/2026)
+
+- **Vidéo** : `mhevora-ad-01.mp4` — 23 s, 1080 × 1920, 30 i/s (690 images), H.264 + AAC 48 kHz, ~7,7 Mo, volume ≈ −13 LUFS (standard réseaux sociaux), crête −1,4 dB.
+- **Déroulé** : 0–4 s apparition du téléphone + vraie animation d'ouverture ; 4–9 s accueil réel puis les 10 matières ; 9–16 s MHÉVORA LAB, vrai dosage en démonstration (virage de couleur) puis vrai bilan (courbe, équivalence pH = 7) ; 16–23 s logo, MHÉVORA, « Comprendre. Maîtriser. Progresser. », « Terminale C · Cameroun ».
+- **Son** : `audio/compose.py` (musique originale + effets, générés par calcul, aucune œuvre protégée).
+- **Refaire la vidéo** : `capture/` (captures Playwright de l'app web : `capture.cjs`, `usage.cjs`, `keyframes.cjs`), `scenes/ad.html` (composition et caméra), `scenes/render.cjs` (rendu image par image), puis ffmpeg (commande dans `scenes/LISEZ-MOI.txt`).
+- Aucun fichier de l'application n'a été modifié.

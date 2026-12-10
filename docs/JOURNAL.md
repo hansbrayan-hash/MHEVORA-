@@ -130,6 +130,18 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 
 ---
 
+## Étape 13 — Collecte S2 lancée (10 décembre 2026)
+
+- Reconnaissance des titres corrigée avant la S2 : « SÉQUENCE N°2 », « Évaluation 2 », « TERMINALE ACD » sont maintenant bien lus (2 tests ajoutés, serveur 65/65).
+- Collecte S2 de Terminale C : 126 PDF réellement téléchargés (n° 242 à 367), reclassement fait.
+- **Reste à faire** : audit S2 (doublons, cas incertains, n° 364 = bac du Sénégal à écarter), complément ciblé si une matière a moins de 10 épreuves, page de consultation, validation par le propriétaire.
+
+## Étape 14 — Première publicité (10 décembre 2026)
+
+- Dossier indépendant `marketing/mhevora-ad-01` ; aucun fichier de l'application modifié.
+- Vraies captures de l'application (version web) avec un profil de démonstration fictif « Aïcha », rempli par une vraie utilisation (option B choisie par le propriétaire).
+- Vidéo `mhevora-ad-01.mp4` : 23 s, 1080 × 1920, 30 i/s, musique originale générée par calcul (aucune œuvre protégée), aucun service payant. Détails dans `marketing/mhevora-ad-01/PLAN.md`.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
@@ -139,5 +151,5 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 ## Prochaines étapes possibles (rien n'est lancé sans accord)
 
 1. Collecte de la **S2** de Terminale C, avec la même méthode : collecte, audit, complément, consultation, validation.
-2. Corriger la reconnaissance des titres « Évaluation N°1 » avant la S2.
+2. ~~Corriger la reconnaissance des titres « Évaluation N°1 » avant la S2.~~ Fait (étape 13).
 3. Héberger le serveur de façon durable, pour ne pas dépendre du serveur de travail temporaire.

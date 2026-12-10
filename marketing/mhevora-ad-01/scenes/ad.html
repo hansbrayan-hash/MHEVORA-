@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MHÉVORA — publicité n°1 (composition)</title>
+<!--
+  Composition 1080 × 1920 rendue image par image (render.cjs appelle window.render(t)).
+  Les écrans affichés dans le téléphone sont des captures réelles de l'application (version web),
+  passées en paramètre : ?raw=<dossier des captures>&lab=<nombre d'images du titrage>.
+-->
+<style>
+  @font-face { font-family: 'InterLocal'; src: local('Inter'); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #FBF8F3; }
+  body { font-family: 'Inter Display', 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+  #bg { position: absolute; inset: 0; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+  #stage { position: absolute; inset: 0; perspective: 2600px; perspective-origin: 540px 900px; }
+  #phone { position: absolute; left: 50%; top: 0; width: 672px; height: 1453px; margin-left: -336px; margin-top: -726px;
+    border-radius: 104px; background: linear-gradient(160deg, #2b3a4f, #0e1826 55%, #233247); padding: 16px; box-sizing: border-box;
+    transform-style: preserve-3d; }
+  #phone::before { content: ''; position: absolute; inset: 3px; border-radius: 101px; border: 2px solid rgba(255,255,255,.14); pointer-events: none; }
+  #shadow { position: absolute; left: 50%; width: 760px; height: 140px; margin-left: -380px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(19,36,58,.34), rgba(19,36,58,0)); filter: blur(18px); }
+  #screen { position: relative; width: 640px; height: 1421px; border-radius: 88px; overflow: hidden; background: #FBF8F3; }
+  #screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #island { position: absolute; top: 22px; left: 50%; width: 150px; height: 40px; margin-left: -75px; border-radius: 22px; background: #070d16; z-index: 5; }
+  #glare { position: absolute; inset: -40%; background: linear-gradient(115deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.38) 50%, rgba(255,255,255,0) 60%); z-index: 6; mix-blend-mode: screen; }
+  #dim { position: absolute; inset: 0; background: #0b1626; z-index: 4; }
+  .side { position: absolute; width: 6px; border-radius: 3px; background: #1b2738; }
+  .cap { position: absolute; left: 90px; right: 90px; text-align: center; }
+  .over { font: 600 27px/1 'Inter', sans-serif; letter-spacing: .24em; color: #E9853A; text-transform: uppercase; }
+  .title { font: 700 76px/1.06 'Inter Display', 'Inter', sans-serif; letter-spacing: -.025em; color: #13243A; margin-top: 22px; }
+  .title span { display: block; }
+  .soft { color: #2A8DD0; }
+  .line { display: block; will-change: transform, opacity, filter; }
+  #callout { position: absolute; left: 50%; transform: translateX(-50%); padding: 18px 30px; border-radius: 999px; background: rgba(255,255,255,.92);
+    box-shadow: 0 18px 50px rgba(19,36,58,.16); font: 600 34px/1 'Inter', sans-serif; color: #13243A; white-space: nowrap; }
+  #callout b { color: #3DB88B; }
+  #end { position: absolute; inset: 0; }
+  #logo { position: absolute; left: 50%; top: 520px; width: 520px; height: 520px; margin-left: -260px; }
+  #word { position: absolute; left: 0; right: 0; top: 1060px; text-align: center; font: 800 112px/1 'Inter Display', 'Inter', sans-serif; letter-spacing: .2em; color: #13243A; padding-left: .2em; }
+  #rule { position: absolute; left: 50%; top: 1210px; height: 6px; width: 260px; margin-left: -130px; border-radius: 3px; background: linear-gradient(90deg, #FFC48F, #E9853A); transform-origin: center; }
+  #sign { position: absolute; left: 0; right: 0; top: 1270px; text-align: center; font: 600 50px/1.25 'Inter Display', 'Inter', sans-serif; color: #34475F; letter-spacing: -.01em; }
+  #sign span { display: inline-block; margin: 0 10px; }
+  #sign span:nth-child(2) { color: #2A8DD0; }
+  #sign span:nth-child(3) { color: #E9853A; }
+  #tag { position: absolute; left: 0; right: 0; top: 1420px; text-align: center; font: 600 26px/1 'Inter', sans-serif; letter-spacing: .26em; color: #66768A; text-transform: uppercase; }
+  .dot { position: absolute; border-radius: 50%; }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 60%, rgba(19,36,58,.10)); pointer-events: none; }
+  #flash { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="blob" id="b1" style="width:900px;height:900px;background:#B9DFF8;"></div>
+  <div class="blob" id="b2" style="width:760px;height:760px;background:#FFE9D2;"></div>
+  <div class="blob" id="b3" style="width:620px;height:620px;background:#DDEFFC;"></div>
+  <div class="blob" id="b4" style="width:520px;height:520px;background:#FFC48F;opacity:.45"></div>
+</div>
+<div id="dots"></div>
+
+<div id="stage">
+  <div id="shadow"></div>
+  <div id="phone">
+    <div class="side" style="left:-5px;top:300px;height:90px"></div>
+    <div class="side" style="left:-5px;top:420px;height:150px"></div>
+    <div class="side" style="right:-5px;top:380px;height:200px"></div>
+    <div id="screen">
+      <img id="imgA" alt=""><img id="imgB" alt="">
+      <div id="dim"></div>
+      <div id="island"></div>
+      <div id="glare"></div>
+    </div>
+  </div>
+</div>
+
+<div class="cap" id="cap1" style="top:190px">
+  <div class="title"><span class="line">Découvre une autre</span><span class="line"><span class="soft" style="display:inline">façon d’apprendre.</span></span></div>
+</div>
+<div class="cap" id="cap2" style="top:150px">
+  <div class="over line">Terminale C</div>
+  <div class="title" style="font-size:70px"><span class="line">Tes 10 matières,</span><span class="line">au même endroit.</span></div>
+</div>
+<div class="cap" id="cap3" style="top:110px">
+  <div class="over line">MHÉVORA LAB</div>
+  <div class="title" style="font-size:66px"><span class="line">Le dosage acide–base,</span><span class="line">en simulation.</span></div>
+</div>
+<div id="callout">Équivalence repérée · <b>pH = 7</b></div>
+
+<div id="end">
+  <svg id="logo" viewBox="0 0 1024 1024">
+    <defs>
+      <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".55" stop-color="#FFAD66"/><stop offset="1" stop-color="#E9853A"/></linearGradient>
+      <linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34475F"/><stop offset="1" stop-color="#22344B"/></linearGradient>
+      <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC0F2"/><stop offset="1" stop-color="#2A8DD0"/></linearGradient>
+      <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".45" stop-color="#FFD9B3"/><stop offset="1" stop-color="#6CC0F2"/></linearGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#FFAD66" stop-opacity=".55"/><stop offset="1" stop-color="#FFAD66" stop-opacity="0"/></radialGradient>
+      <radialGradient id="aura"><stop offset="0" stop-color="#43A9EA" stop-opacity=".35"/><stop offset="1" stop-color="#43A9EA" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle id="aura" cx="560" cy="560" r="440" fill="url(#aura)"/>
+    <g id="bar1"><rect x="262" y="610" width="120" height="170" rx="60" fill="url(#d1)"/></g>
+    <g id="bar2"><rect x="452" y="490" width="120" height="290" rx="60" fill="url(#f2)"/></g>
+    <g id="bar3"><rect x="642" y="390" width="120" height="390" rx="60" fill="url(#f3)"/></g>
+    <circle id="halo" cx="702" cy="225" r="170" fill="url(#halo)"/>
+    <g id="flame" transform="translate(702 225)">
+      <g id="flameIn">
+        <path d="M0 -100 C 20 -60 62 -30 62 22 C 62 66 34 96 0 96 C -34 96 -62 66 -62 22 C -62 -6 -46 -28 -30 -44 C -28 -18 -16 -6 -2 -2 C 4 -36 -2 -70 0 -100 Z" fill="url(#fl)"/>
+        <path d="M0 -6 C 10 14 28 30 28 52 C 28 72 15 84 0 84 C -15 84 -28 72 -28 52 C -28 36 -14 22 0 -6 Z" fill="#FFF1D6" opacity=".9"/>
+      </g>
+    </g>
+  </svg>
+  <div id="word">MHÉVORA</div>
+  <div id="rule"></div>
+  <div id="sign"><span>Comprendre.</span><span>Maîtriser.</span><span>Progresser.</span></div>
+  <div id="tag">Terminale C · Cameroun</div>
+</div>
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<script>
+const Q = new URLSearchParams(location.search);
+const RAW = Q.get('raw');
+const LAB_N = Number(Q.get('lab') || 300);      // images du titrage (pas de 0,1 s)
+const LAB_TOTAL = Number(Q.get('labTotal') || LAB_N + 75);
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  lin: (x) => x,
+  out: (x) => 1 - Math.pow(1 - x, 3),
+  inOut: (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  expo: (x) => (x === 1 ? 1 : 1 - Math.pow(2, -10 * x)),
+  back: (x) => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+/** Interpolation par images clés : [[t, v, easing], …] */
+function kf(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e] = keys[i]; const [t0, v0] = keys[i - 1];
+    if (t <= t1) return lerp(v0, v1, (E[e] || E.inOut)(clamp((t - t0) / (t1 - t0))));
+  }
+  return keys[keys.length - 1][1];
+}
+const pad = (n) => String(n).padStart(4, '0');
+const src = (kind, i) => `file://${RAW}/${kind}/f${pad(i)}.jpg`;
+
+// Points lumineux (déterministes).
+const DOTS = Array.from({ length: 26 }, (_, i) => {
+  const r = (k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  return { x: r(1) * 1080, y: r(2) * 1920, s: 4 + r(3) * 9, sp: 14 + r(4) * 30, ph: r(5) * 6.28, c: r(6) > .5 ? '#FFAD66' : '#6CC0F2' };
+});
+const dotsEl = $('dots');
+DOTS.forEach((d) => { const e = document.createElement('div'); e.className = 'dot'; e.style.width = e.style.height = d.s + 'px'; e.style.background = d.c; dotsEl.appendChild(e); d.el = e; });
+
+/** Image d'écran (réelle) à l'instant t : [type, index, poids] pour les deux calques. */
+function screenAt(t) {
+  const intro = (tt) => ['intro', clamp(Math.floor((tt - 0.75) * 27), 0, 58)]; // ouverture réelle, puis image finale tenue
+  const home = (tt) => ['home', clamp(30 + Math.floor((tt - 4.0) * 30), 0, 239)];
+  const lab = (tt) => tt < 14.6
+    ? ['lab', clamp(Math.floor(((tt - 9.0) / 5.6) * (LAB_N - 1)), 0, LAB_N - 1)]
+    : ['lab', clamp(LAB_N + 6 + Math.floor((tt - 14.6) * 30), 0, LAB_TOTAL - 1)];
+  const X = (a, b, t0, t1) => ({ A: a, B: b, k: E.inOut(clamp((t - t0) / (t1 - t0))) });
+  if (t < 3.85) return { A: intro(t), B: null, k: 0 };
+  if (t < 4.15) return X(intro(t), home(t), 3.85, 4.15);
+  if (t < 8.9) return { A: home(t), B: null, k: 0 };
+  if (t < 9.15) return X(home(t), lab(t), 8.9, 9.15);
+  if (t < 14.45) return { A: lab(t), B: null, k: 0 };
+  if (t < 14.75) return X(['lab', LAB_N - 1], lab(14.75), 14.45, 14.75);
+  return { A: lab(t), B: null, k: 0 };
+}
+
+window.render = function (t) {
+  // Fond : taches de couleur qui dérivent, passage plus lumineux pour la fin.
+  $('b1').style.transform = `translate(${-260 + Math.sin(t * .23) * 80}px, ${-180 + Math.cos(t * .19) * 60}px)`;
+  $('b2').style.transform = `translate(${520 + Math.cos(t * .21) * 70}px, ${1180 + Math.sin(t * .17) * 90}px)`;
+  $('b3').style.transform = `translate(${480 + Math.sin(t * .15) * 60}px, ${-120 + Math.cos(t * .25) * 50}px)`;
+  $('b4').style.transform = `translate(${-200 + Math.cos(t * .2) * 50}px, ${1350 + Math.sin(t * .22) * 60}px)`;
+  document.body.style.background = `rgb(${Math.round(kf(t, [[15.6, 251], [16.6, 247, 'out']]))},${Math.round(kf(t, [[15.6, 248], [16.6, 251, 'out']]))},${Math.round(kf(t, [[15.6, 243], [16.6, 255, 'out']]))})`;
+  DOTS.forEach((d) => {
+    const y = ((d.y - t * d.sp) % 1920 + 1920) % 1920;
+    d.el.style.transform = `translate(${d.x + Math.sin(t * .8 + d.ph) * 14}px, ${y}px)`;
+    d.el.style.opacity = (0.18 + 0.22 * Math.sin(t * 1.3 + d.ph) ** 2) * kf(t, [[0, 0], [1.2, 1], [22, 1]]);
+  });
+
+  // Caméra virtuelle : position, rotation et échelle du téléphone.
+  const S = 1453; // hauteur du téléphone
+  const scale = kf(t, [[0, .56], [2.3, .86, 'out'], [3.9, .87], [4.5, 1.0, 'inOut'], [8.8, 1.03, 'lin'], [9.6, 1.15, 'inOut'], [13.9, 1.19, 'lin'], [14.6, .95, 'inOut'], [15.9, .96], [17.0, .55, 'inOut']]);
+  const focus = kf(t, [[9.0, .5], [9.6, .45, 'inOut'], [13.9, .46, 'lin'], [14.6, .5, 'inOut']]); // point de l'écran visé
+  const cy = kf(t, [[0, 1900], [2.3, 1185, 'out'], [3.9, 1180], [4.5, 1135, 'inOut'], [8.8, 1130], [9.6, 1118, 'inOut'], [13.9, 1112], [14.6, 1125, 'inOut'], [15.9, 1120], [17.0, 1480, 'inOut']]);
+  const y = cy - (focus - .5) * 1421 * scale;
+  const ry = kf(t, [[0, -38], [2.3, -7, 'out'], [3.9, -4], [4.5, -5, 'inOut'], [8.8, 4, 'lin'], [9.6, -2, 'inOut'], [13.9, 1.5, 'lin'], [14.6, 0, 'inOut'], [17, 10, 'inOut']]);
+  const rx = kf(t, [[0, 32], [2.3, 4, 'out'], [3.9, 2], [8.8, 3], [9.6, 1.5], [14.6, 2], [17, 14, 'inOut']]);
+  const rz = kf(t, [[0, -9], [2.3, 0, 'out'], [17, -3]]);
+  const phone = $('phone');
+  phone.style.transform = `translate3d(0, ${y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${scale})`;
+  phone.style.opacity = kf(t, [[0, 0], [0.5, 1, 'out'], [16.4, 1], [17.1, 0, 'inOut']]);
+  phone.style.filter = `blur(${kf(t, [[0, 14], [1.4, 0, 'out'], [16.3, 0], [17.1, 10, 'inOut']])}px)`;
+  const sh = $('shadow');
+  sh.style.top = (y + S * scale / 2 - 40) + 'px';
+  sh.style.transform = `scale(${scale * 1.05}, ${scale})`;
+  sh.style.opacity = kf(t, [[0, 0], [1.6, 1], [9.4, 1], [9.6, 0], [14.3, 0], [14.7, 1], [16.3, 1], [17, 0]]);
+
+  // Écran : captures réelles, allumage, reflet.
+  const sc = screenAt(t);
+  const A = $('imgA'), B = $('imgB');
+  const sA = src(sc.A[0], sc.A[1]); if (A.dataset.s !== sA) { A.src = sA; A.dataset.s = sA; }
+  if (sc.B) { const sB = src(sc.B[0], sc.B[1]); if (B.dataset.s !== sB) { B.src = sB; B.dataset.s = sB; } B.style.opacity = sc.k; B.style.display = 'block'; }
+  else B.style.display = 'none';
+  const zoomBlur = Math.max(kf(t, [[3.8, 0], [4.0, 6], [4.2, 0]]), kf(t, [[8.85, 0], [9.02, 8], [9.25, 0]]), kf(t, [[14.4, 0], [14.6, 6], [14.8, 0]]));
+  A.style.filter = B.style.filter = `blur(${zoomBlur}px)`;
+  $('dim').style.opacity = kf(t, [[0, 1], [0.75, 1], [1.25, 0, 'out']]);
+  $('glare').style.transform = `translateX(${kf(t, [[1.8, -120], [3.1, 120, 'inOut'], [15.1, 120], [15.11, -120], [16.2, 120, 'inOut']])}%)`;
+  $('glare').style.opacity = kf(t, [[1.7, 0], [1.9, 1], [3.0, 1], [3.2, 0], [15.0, 0], [15.2, .8], [16.1, .8], [16.3, 0]]);
+
+  // Textes : apparition ligne par ligne (glissé + flou), sortie vers le haut.
+  const caption = (id, tin, tout) => {
+    const lines = [...$(id).querySelectorAll('.line')];
+    lines.forEach((l, i) => {
+      const a = E.out(clamp((t - tin - i * .12) / .7));
+      const b = E.inOut(clamp((t - tout - i * .05) / .45));
+      l.style.opacity = a * (1 - b);
+      l.style.transform = `translateY(${(1 - a) * 46 - b * 40}px)`;
+      l.style.filter = `blur(${(1 - a) * 12 + b * 10}px)`;
+    });
+  };
+  caption('cap1', 2.0, 3.55);
+  caption('cap2', 4.35, 8.45);
+  caption('cap3', 9.45, 14.0);
+  const co = $('callout');
+  const ca = E.back(clamp((t - 14.85) / .5)), cb = E.inOut(clamp((t - 15.75) / .35));
+  co.style.top = '170px';
+  co.style.opacity = clamp(ca) * (1 - cb);
+  co.style.transform = `translateX(-50%) translateY(${(1 - clamp(ca)) * 30}px) scale(${.9 + .1 * ca})`;
+
+  // Fin : logo réel animé (barres qui montent, flamme), nom, trait, signature.
+  const end = $('end');
+  end.style.opacity = kf(t, [[16.2, 0], [16.6, 1, 'out']]);
+  const bar = (id, t0, x) => { const k = E.back(clamp((t - t0) / .55)); $(id).setAttribute('transform', `translate(0 780) scale(1 ${Math.max(0.001, k)}) translate(0 -780)`); $(id).style.opacity = clamp(k * 3); };
+  bar('bar1', 16.35); bar('bar2', 16.55); bar('bar3', 16.75);
+  const fk = E.back(clamp((t - 17.1) / .6));
+  const flick = 1 + Math.sin(t * 9) * .02 + Math.sin(t * 13.7) * .015;
+  $('flameIn').setAttribute('transform', `scale(${Math.max(.001, fk * .95 * flick)})`);
+  $('halo').style.opacity = clamp(fk) * (.6 + .1 * Math.sin(t * 3));
+  $('logo').style.transform = `translateY(${kf(t, [[16.2, 40], [17.4, 0, 'out'], [23, -14, 'lin']])}px) scale(${kf(t, [[16.2, .92], [17.4, 1, 'out'], [23, 1.03, 'lin']])})`;
+  const w = E.out(clamp((t - 17.55) / .9));
+  $('word').style.opacity = w; $('word').style.letterSpacing = `${lerp(.42, .2, w)}em`; $('word').style.filter = `blur(${(1 - w) * 10}px)`;
+  $('rule').style.transform = `scaleX(${E.inOut(clamp((t - 18.1) / .6))})`;
+  [...$('sign').children].forEach((s, i) => {
+    const k = E.out(clamp((t - 18.6 - i * .42) / .6));
+    s.style.opacity = k; s.style.transform = `translateY(${(1 - k) * 28}px)`; s.style.filter = `blur(${(1 - k) * 8}px)`;
+  });
+  const tg = E.out(clamp((t - 20.3) / .8));
+  $('tag').style.opacity = tg * .9; $('tag').style.transform = `translateY(${(1 - tg) * 16}px)`;
+
+  $('flash').style.opacity = Math.max(kf(t, [[15.95, 0], [16.15, .55, 'out'], [16.6, 0, 'inOut']]), kf(t, [[22.4, 0], [23, 0]]));
+};
+window.render(0);
+</script>
+</body>
+</html>

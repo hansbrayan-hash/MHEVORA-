@@ -1,0 +1,10 @@
+Refaire la vidéo (depuis marketing/mhevora-ad-01) :
+1. Lancer l'app web :  CI=1 BROWSER=none npx expo start --web --port 8091
+2. Captures réelles :  node capture/capture.cjs ...   (dossiers raw/home, raw/lab, raw/intro)
+3. Rendu des images :  node scenes/render.cjs <raw> <images> 0 690
+4. Son :               python3 audio/compose.py <dossier>   (musique.wav + effets.wav)
+5. Assemblage :
+ffmpeg -framerate 30 -i <images>/f%04d.jpg -i musique.wav -i effets.wav \
+  -filter_complex "[1:a]volume=-1dB[m];[2:a]volume=-5dB[e];[m][e]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]" \
+  -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -r 30 \
+  -c:a aac -b:a 192k -movflags +faststart -t 23 mhevora-ad-01.mp4
