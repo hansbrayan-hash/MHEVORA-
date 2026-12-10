@@ -98,7 +98,7 @@ export function relevance(text: string, c: JobCriteria): number {
   if (c.series) {
     // Séries citées après « série », « Tle », « bac »… : si elles n'incluent pas la série cherchée, le document est hors sujet.
     const named = [...t.matchAll(/\b(?:series?|seri|terminales?|tles?|bacc?|baccalaureat|probatoire|premieres?)\s+((?:(?:a\d?|abi|c|d|e|ti)(?:\s*(?:et|,|\/|\s)\s*)?)+)\b/g)]
-      .flatMap((m) => m[1].match(/\bti\b|\babi\b|\ba\d?\b|\b[cde]\b/g) ?? [])
+      .flatMap((m) => m[1].match(/ti|abi|a\d?|[cde]/g) ?? [])
       .map((x) => (x.startsWith('a') ? 'a' : x));
     const want = c.series.toLowerCase();
     if (named.length && !named.includes(want)) return 0;

@@ -36,3 +36,14 @@ test('séries collées à la classe (« TLeA4 », « TLeC ») reconnues', () => 
   assert.ok(relevance('MATHEMATIQUES-COLLEGE JEAN TABI-SEQUENCE 1-CLASSE DE TLeC-OCTOBRE 2026', C) > 3);
   assert.ok(relevance('MATHEMATIQUES-COLLEGE LA PREVOYANCE-SEQUENCE 1-CLASSE DE TLeC/D-OCTOBRE 2026', C) > 3);
 });
+
+test('séries collées multiples (« TLeCD », « TLeACD ») : la série C est reconnue', async () => {
+  const { classify } = await import('../src/classify/classifier.ts');
+  const series = (t: string) => classify({ url: 'https://x.test/a.pdf', title: t, text: t } as never).series.value;
+  assert.deepEqual(series('ANGLAIS-COLLEGE LA PREVOYANCE-SEQUENCE 1-CLASSE DE TLeACD-OCTOBRE 2026'), ['A', 'C', 'D']);
+  assert.deepEqual(series('LITTERATURE-COLLEGE MONTESQUIEU-SEQUENCE 1-TLeCD-OCTOBRE 2024'), ['C', 'D']);
+  assert.deepEqual(series('MATHEMATIQUES-COLLEGE X-SEQUENCE 1-TLeA4-OCTOBRE 2026'), ['A']);
+  const S1 = { kind: 'documents' as const, classLevel: 'Tle', series: 'C', subject: 'anglais', sequence: 1 };
+  assert.ok(relevance('ANGLAIS-COLLEGE LA PREVOYANCE-SEQUENCE 1-CLASSE DE TLeACD-OCTOBRE 2026', S1) > 3);
+  assert.equal(relevance('ANGLAIS-LYCEE-SEQUENCE 1-TLeAD-2026', S1), 0);
+});

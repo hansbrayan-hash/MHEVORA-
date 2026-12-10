@@ -92,7 +92,8 @@ export function classify(input: ClassifyInput): DetectedMetadata {
   const seriesRe = /\b(?:(?:series?|terminales?|premieres?|1ere|1re|secondes?|2nde|bac(?:c|calaureat)?|probatoire)\s+|tles?\s*)((?:(?:A\d?|C|D|E|TI)(?:\s*(?:et|&|,|\/|\s)\s*)?)+)\b/i;
   const ser = find(seriesRe, strong, head);
   if (ser) {
-    const found = [...new Set((ser.m[1].toUpperCase().match(/\bTI\b|\bA\d?\b|\b[CDE]\b/g) ?? []).map((x) => (x.startsWith('A') ? 'A' : x)))] as Series[];
+    // Séries collées (« CD », « ACD ») découpées lettre par lettre.
+    const found = [...new Set((ser.m[1].toUpperCase().match(/TI|A\d?|[CDE]/g) ?? []).map((x) => (x.startsWith('A') ? 'A' : x)))] as Series[];
     if (found.length) d.series = { value: found, confidence: ser.strong ? 0.85 : 0.65, evidence: ser.ev };
   }
 
