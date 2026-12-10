@@ -78,10 +78,11 @@ export function classify(input: ClassifyInput): DetectedMetadata {
   }
 
   /* Classe */
-  const cls = find(/\b(terminales?|tles?(?=(?:[acde]\d?|ti)\b)|tles?|premieres?|1ere|1re|secondes?|2nde|troisieme|3eme|quatrieme|4eme|cinquieme|5eme|sixieme|6eme)\b(?=\s*(?:[ACDEF]|TI|serie|scientifique|litteraire|\d|$|[^a-z]))/i, strong, head);
+  // « TLeCD » (séries collées) = Terminale ; « première séquence », « la première borne » ne désignent pas la classe de Première.
+  const cls = find(/\b(?:(terminales?|tles?|premieres?(?!\s+(?:seq|trim|eval|partie|question|exercice))|1ere(?!\s+seq)|1re(?!\s+seq)|secondes?|2nde|troisieme|3eme|quatrieme|4eme|cinquieme|5eme|sixieme|6eme)\b(?=\s*(?:[ACDEF]\d?\b|TI\b|serie|scientifique|litteraire|\d|$|[^a-z\s]))|(tles?)(?=(?:a\d?|c|d|e|f\d?|ti|ih|mvt|cg|ses)+\b))/i, strong, head);
   const clsMap: [RegExp, ClassLevel][] = [[/^t/i, 'Tle'], [/^(prem|1)/i, '1ere'], [/^(sec|2)/i, '2nde'], [/^(troi|3)/i, '3e'], [/^(quat|4)/i, '4e'], [/^(cinq|5)/i, '5e'], [/^(six|6)/i, '6e']];
   if (cls) {
-    const v = clsMap.find(([re]) => re.test(cls.m[1]))![1];
+    const v = clsMap.find(([re]) => re.test(cls.m[1] ?? cls.m[2]))![1];
     d.classLevel = { value: v, confidence: cls.strong ? 0.9 : 0.7, evidence: cls.ev };
   } else if (d.exam.value) {
     d.classLevel = { value: d.exam.value === 'bac' ? 'Tle' : d.exam.value === 'probatoire' ? '1ere' : '3e', confidence: 0.6, evidence: d.exam.evidence };

@@ -47,3 +47,13 @@ test('séries collées multiples (« TLeCD », « TLeACD ») : la série C est r
   assert.ok(relevance('ANGLAIS-COLLEGE LA PREVOYANCE-SEQUENCE 1-CLASSE DE TLeACD-OCTOBRE 2026', S1) > 3);
   assert.equal(relevance('ANGLAIS-LYCEE-SEQUENCE 1-TLeAD-2026', S1), 0);
 });
+
+test('classe : « TLeCD » = Terminale ; « première séquence » ou « la première borne » ne sont pas la classe de Première', async () => {
+  const { classify } = await import('../src/classify/classifier.ts');
+  const cls = (title: string, text = '') => classify({ url: 'https://x.test/a.pdf', title, text } as never).classLevel.value;
+  assert.equal(cls('PHILOSOPHIE-COLLEGE PRIVE MONGO BETI-SEQUENCE 1-TLeCD-OCTOBRE 2025', 'Délégation régionale du Mfoundi Epreuve de la Premiere Sequence ! College Mongo Beti'), 'Tle');
+  assert.equal(cls('LANGUE FRANÇAISE-COLLEGE MONTESQUIEU-SEQUENCE 1-TLeCD-OCTOBRE 2026', 'pour l Installation de la premiere borne fontaine'), 'Tle');
+  assert.equal(cls('Epreuve', 'Classe : Première C. Première séquence.'), '1ere');
+  assert.equal(cls('Mathématiques Terminale C séquence 1'), 'Tle');
+  assert.equal(cls('Composition', 'Epreuve de la premiere sequence de physique'), null);
+});
