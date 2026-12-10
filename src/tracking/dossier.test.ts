@@ -70,7 +70,7 @@ test('vue générale = somme exacte des matières + activités à ranger', () =>
   const sum = all.bySubject.reduce((s, b) => s + b.minutes, 0) + all.unclassified.minutes;
   assert.equal(all.minutes, sum);
   assert.equal(all.bySubject.reduce((s, b) => s + b.activities, 0) + all.unclassified.activities, all.activities);
-  assert.equal(all.bySubject.length, 9);
+  assert.equal(all.bySubject.length, 10);
   assert.equal(all.unclassified.activities, 1);
   for (const b of all.bySubject) {
     const own = computeStats(list, { subjectId: b.subjectId, today: new Date(T0) });
@@ -129,10 +129,14 @@ test('LAB : le temps passé hors de l’application n’est pas compté comme tr
   assert.equal(activityFromLabReport(report, sim, 15 * 60_000).activeMs, 5 * 60_000);
 });
 
-test('ancien identifiant « francais » : converti en « langue-francaise » sans perte', () => {
-  const old = act({ id: 'fr', kind: 'question', subjectId: 'francais' as never, chapterId: 'dissertation' });
-  const m = migrateLegacy(old)!;
-  assert.equal(m.subjectId, 'langue-francaise');
-  assert.equal(m.chapterId, 'dissertation');
-  assert.equal(migrateLegacy(m), null);
+test('ancienne matière « français » : littérature et langue française séparées, sans perte', () => {
+  const comm = migrateLegacy(act({ id: 'c', kind: 'question', subjectId: 'francais' as never, chapterId: 'commentaire-compose' }))!;
+  assert.equal(comm.subjectId, 'litterature');
+  assert.equal(comm.chapterId, 'commentaire-compose');
+  const contr = migrateLegacy(act({ id: 'k', kind: 'question', subjectId: 'francais' as never, chapterId: 'contraction-discussion' }))!;
+  assert.equal(contr.subjectId, 'langue-francaise');
+  const diss = migrateLegacy(act({ id: 'd', kind: 'question', subjectId: 'langue-francaise', chapterId: 'dissertation-litteraire' }))!;
+  assert.equal(diss.subjectId, 'litterature');
+  assert.equal(migrateLegacy(comm), null);
+  assert.equal(migrateLegacy(contr), null);
 });

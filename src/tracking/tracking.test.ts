@@ -39,14 +39,17 @@ test('chimie, physique, philosophie, histoire, anglais, informatique', () => {
   assert.equal(classifyText('Écrire un algorithme avec une boucle tant que puis une requête SQL SELECT', C).subjectId, 'informatique');
 });
 
-test('configuration centrale : 9 matières de Terminale C, physique et chimie séparées, Langue française et littérature incluse', async () => {
+test('configuration centrale : 10 matières de Terminale C ; physique/chimie et langue française/littérature séparées', async () => {
   const { SUBJECTS } = await import('@/constants/curriculum').catch(() => ({ SUBJECTS: null as never }));
-  assert.deepEqual(C.subjects, ['maths', 'physique', 'chimie', 'informatique', 'philosophie', 'langue-francaise', 'histoire-geo', 'ecm', 'anglais']);
-  assert.ok(!C.subjects.includes('pct') && !C.subjects.includes('svt'));
-  assert.ok(!C.subjects.includes('francais' as never), 'plus aucune matière « francais »');
-  if (SUBJECTS) assert.equal(SUBJECTS['langue-francaise'].name, 'Langue française et littérature');
-  // Un commentaire composé est reconnu comme Langue française et littérature.
-  assert.equal(classifyText('Faites le commentaire composé de ce poème : relevez les figures de style (métaphore, anaphore)', C).subjectId, 'langue-francaise');
+  assert.deepEqual(C.subjects, ['maths', 'physique', 'chimie', 'informatique', 'philosophie', 'langue-francaise', 'litterature', 'histoire-geo', 'ecm', 'anglais']);
+  assert.ok(!C.subjects.includes('pct') && !C.subjects.includes('svt') && !C.subjects.includes('francais' as never));
+  if (SUBJECTS) {
+    assert.equal(SUBJECTS['langue-francaise'].name, 'Langue française');
+    assert.equal(SUBJECTS.litterature.name, 'Littérature');
+  }
+  // Commentaire composé → Littérature ; contraction de texte → Langue française.
+  assert.equal(classifyText('Faites le commentaire composé de ce poème : relevez les figures de style (métaphore, anaphore)', C).subjectId, 'litterature');
+  assert.equal(classifyText('Faites la contraction de ce texte au quart de sa longueur, puis la discussion', C).subjectId, 'langue-francaise');
   // Une matière hors configuration n'est jamais proposée, même si le texte la nomme.
   assert.notEqual(classifyText('Expliquez la photosynthèse et la mitose dans la cellule végétale', C).subjectId, 'svt');
 });

@@ -21,7 +21,8 @@ export const SUBJECTS: Record<SubjectId, Subject> = {
   ecm: { id: 'ecm', name: 'Éducation à la citoyenneté et à la morale', shortName: 'ECM', icon: 'people-outline', tint: '#4F7A3A', tintSoft: '#E8F1E2' },
   svt: { id: 'svt', name: 'Sciences de la Vie et de la Terre', shortName: 'SVT', icon: 'leaf-outline', tint: '#2F9E76', tintSoft: '#E1F4EC' },
   informatique: { id: 'informatique', name: 'Informatique', shortName: 'Info', icon: 'code-slash-outline', tint: '#6B63D9', tintSoft: '#ECEBFB' },
-  'langue-francaise': { id: 'langue-francaise', name: 'Langue française et littérature', shortName: 'Langue & Litt.', icon: 'book-outline', tint: '#C2654A', tintSoft: '#F8E7E1' },
+  'langue-francaise': { id: 'langue-francaise', name: 'Langue française', shortName: 'Langue fr.', icon: 'text-outline', tint: '#C2654A', tintSoft: '#F8E7E1' },
+  litterature: { id: 'litterature', name: 'Littérature', shortName: 'Littérature', icon: 'library-outline', tint: '#8E5A86', tintSoft: '#F3E6F0' },
   anglais: { id: 'anglais', name: 'Anglais', shortName: 'Anglais', icon: 'chatbubbles-outline', tint: palette.sky800, tintSoft: palette.sky50 },
   philosophie: { id: 'philosophie', name: 'Philosophie', shortName: 'Philo', icon: 'bulb-outline', tint: '#A0783C', tintSoft: palette.beige100 },
   'histoire-geo': { id: 'histoire-geo', name: 'Histoire-Géographie', shortName: 'Histoire-Géo', icon: 'earth-outline', tint: '#3C8DA0', tintSoft: '#E2F2F5' },
@@ -34,7 +35,7 @@ const CORE_BY_SERIES: Record<Series, SubjectId[]> = {
   TI: ['informatique', 'maths', 'physique', 'chimie'],
 };
 
-const COMMON: SubjectId[] = ['langue-francaise', 'anglais', 'histoire-geo'];
+const COMMON: SubjectId[] = ['langue-francaise', 'litterature', 'anglais', 'histoire-geo'];
 
 export function getSubjectsFor(classLevel: ClassLevel, series: Series): Subject[] {
   if (classLevel === 'Terminale' && series === 'C') return TERMINALE_C.map((id) => SUBJECTS[id]);

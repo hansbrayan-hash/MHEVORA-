@@ -261,6 +261,12 @@ const MIGRATIONS: string[] = [
   UPDATE student_activities SET subject = 'langue-francaise' WHERE subject = 'francais';
   UPDATE student_activities SET data = replace(data, '"subjectId":"francais"', '"subjectId":"langue-francaise"') WHERE data LIKE '%"subjectId":"francais"%';
   `,
+  // La littérature devient une matière distincte de la langue française : les activités des chapitres littéraires y passent.
+  `
+  UPDATE student_activities
+     SET subject = 'litterature', data = replace(data, '"subjectId":"langue-francaise"', '"subjectId":"litterature"')
+   WHERE subject = 'langue-francaise' AND chapter IN ('dissertation-litteraire', 'commentaire-compose', 'oeuvres', 'litterature-africaine');
+  `,
 ];
 
 export type DB = DatabaseSync;

@@ -1,4 +1,5 @@
 import type { Activity } from './types';
+import type { SubjectId } from '@/types/education';
 
 /**
  * Fusion du journal local et du journal serveur (synchronisation, plusieurs appareils).
@@ -52,14 +53,22 @@ export const newActivityId = (now = Date.now()) => `act_${now.toString(36)}_${Ma
  * Renvoie null si l'activité n'a pas besoin d'être convertie.
  */
 export function migrateLegacy(a: Activity): Activity | null {
-  // Ancien identifiant « francais » → « langue-francaise » (même matière, nouveau nom technique).
+  // Ancienne matière unique « français / langue française et littérature » : la littérature est désormais
+  // une matière à part. Un chapitre littéraire va en Littérature ; le reste en Langue française.
   const OLD_FR = 'francais' as string;
+  const LITERARY = ['dissertation-litteraire', 'commentaire-compose', 'oeuvres', 'litterature-africaine'];
+  const target = (chapterId: string | null) => (chapterId && LITERARY.includes(chapterId) ? 'litterature' : 'langue-francaise') as SubjectId;
   const candidates = a.classification.candidates;
-  if ((a.subjectId as string) === OLD_FR || candidates?.some((c) => (c.subjectId as string) === OLD_FR)) {
+  const moved = (a.subjectId as string) === OLD_FR || (a.subjectId === 'langue-francaise' && !!a.chapterId && LITERARY.includes(a.chapterId));
+  const movedCandidates = candidates?.some((c) => (c.subjectId as string) === OLD_FR || (c.subjectId === 'langue-francaise' && !!c.chapterId && LITERARY.includes(c.chapterId)));
+  if (moved || movedCandidates) {
     return {
       ...a,
-      subjectId: (a.subjectId as string) === OLD_FR ? 'langue-francaise' : a.subjectId,
-      classification: { ...a.classification, candidates: candidates?.map((c) => ((c.subjectId as string) === OLD_FR ? { ...c, subjectId: 'langue-francaise' } : c)) },
+      subjectId: moved ? target(a.chapterId) : a.subjectId,
+      classification: {
+        ...a.classification,
+        candidates: candidates?.map((c) => ((c.subjectId as string) === OLD_FR || c.subjectId === 'langue-francaise' ? { ...c, subjectId: target(c.chapterId) } : c)),
+      },
       updatedAt: Math.max(a.updatedAt + 1, Date.now()),
     };
   }

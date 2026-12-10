@@ -10,6 +10,7 @@ export type SubjectId =
   | 'svt'
   | 'informatique'
   | 'langue-francaise'
+  | 'litterature'
   | 'anglais'
   | 'philosophie'
   | 'histoire-geo';

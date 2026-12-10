@@ -8,8 +8,8 @@ import type { SubjectId } from '@/types/education';
  */
 export const STUDENT_CLASS = { classLevel: 'Terminale', series: 'C', label: 'Terminale C' } as const;
 
-/** 9 matières. */
-export const TERMINALE_C: SubjectId[] = ['maths', 'physique', 'chimie', 'informatique', 'philosophie', 'langue-francaise', 'histoire-geo', 'ecm', 'anglais'];
+/** 10 matières. La langue française et la littérature sont deux matières distinctes. */
+export const TERMINALE_C: SubjectId[] = ['maths', 'physique', 'chimie', 'informatique', 'philosophie', 'langue-francaise', 'litterature', 'histoire-geo', 'ecm', 'anglais'];
 
 export const isStudentSubject = (s: SubjectId | null | undefined): s is SubjectId => !!s && TERMINALE_C.includes(s);
 

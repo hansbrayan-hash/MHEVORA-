@@ -101,7 +101,7 @@ export function ProgressScreen() {
               + {stats.unclassified.activities} activité{stats.unclassified.activities > 1 ? 's' : ''} à ranger ({stats.unclassified.minutes} min) : comptée{stats.unclassified.activities > 1 ? 's' : ''} dans le total, pas encore dans une matière.
             </AppText>
           ) : null}
-          <AppText variant="caption" color="textMuted">Les 9 matières de Terminale C. « — » : aucune évaluation encore dans cette matière (ce n’est pas un échec). Le total général est exactement la somme des matières et des activités à ranger.</AppText>
+          <AppText variant="caption" color="textMuted">Les 10 matières de Terminale C. « — » : aucune évaluation encore dans cette matière (ce n’est pas un échec). Le total général est exactement la somme des matières et des activités à ranger.</AppText>
         </Card>
       </ScrollReveal>
 
