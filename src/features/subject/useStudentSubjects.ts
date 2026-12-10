@@ -1,7 +1,7 @@
 import { useStudentProfile } from '@/services/studentProfile';
 import type { SubjectId } from '@/types/education';
 
-/** Matières de l'élève : la configuration centrale (Terminale C, 8 matières). */
+/** Matières de l'élève : la configuration centrale (Terminale C, 9 matières). */
 export function useStudentSubjects(): SubjectId[] {
   return useStudentProfile().subjects;
 }

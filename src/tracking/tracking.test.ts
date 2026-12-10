@@ -39,14 +39,15 @@ test('chimie, physique, philosophie, histoire, anglais, informatique', () => {
   assert.equal(classifyText('Écrire un algorithme avec une boucle tant que puis une requête SQL SELECT', C).subjectId, 'informatique');
 });
 
-test('configuration centrale : 8 matières de Terminale C, physique et chimie séparées', () => {
-  assert.deepEqual(C.subjects, ['maths', 'physique', 'chimie', 'informatique', 'philosophie', 'histoire-geo', 'ecm', 'anglais']);
-  assert.ok(!C.subjects.includes('pct') && !C.subjects.includes('francais') && !C.subjects.includes('svt'));
+test('configuration centrale : 9 matières de Terminale C, physique et chimie séparées, Langue française et littérature incluse', async () => {
+  const { SUBJECTS } = await import('@/constants/curriculum').catch(() => ({ SUBJECTS: null as never }));
+  assert.deepEqual(C.subjects, ['maths', 'physique', 'chimie', 'informatique', 'philosophie', 'francais', 'histoire-geo', 'ecm', 'anglais']);
+  assert.ok(!C.subjects.includes('pct') && !C.subjects.includes('svt'));
+  if (SUBJECTS) assert.equal(SUBJECTS.francais.name, 'Langue française et littérature');
+  // Un commentaire composé est reconnu comme Langue française et littérature.
+  assert.equal(classifyText('Faites le commentaire composé de ce poème : relevez les figures de style (métaphore, anaphore)', C).subjectId, 'francais');
   // Une matière hors configuration n'est jamais proposée, même si le texte la nomme.
-  const r = classifyText('Faites le commentaire composé de ce poème : relevez les figures de style (métaphore, anaphore)', C);
-  assert.notEqual(r.subjectId, 'francais');
-  // Pour une autre classe qui l'enseigne, la Langue française et littérature reste reconnue.
-  assert.equal(classifyText('Faites le commentaire composé de ce poème : relevez les figures de style', { subjects: ['francais', 'philosophie'] }).subjectId, 'francais');
+  assert.notEqual(classifyText('Expliquez la photosynthèse et la mitose dans la cellule végétale', C).subjectId, 'svt');
 });
 
 test('identification incertaine : confirmation demandée, rien d’inventé', () => {

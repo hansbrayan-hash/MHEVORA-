@@ -70,7 +70,7 @@ test('vue générale = somme exacte des matières + activités à ranger', () =>
   const sum = all.bySubject.reduce((s, b) => s + b.minutes, 0) + all.unclassified.minutes;
   assert.equal(all.minutes, sum);
   assert.equal(all.bySubject.reduce((s, b) => s + b.activities, 0) + all.unclassified.activities, all.activities);
-  assert.equal(all.bySubject.length, 8);
+  assert.equal(all.bySubject.length, 9);
   assert.equal(all.unclassified.activities, 1);
   for (const b of all.bySubject) {
     const own = computeStats(list, { subjectId: b.subjectId, today: new Date(T0) });
