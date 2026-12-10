@@ -43,3 +43,5 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Project vision
 
 Before starting any new work on MHÉVORA, read `docs/VISION.md`: it holds the product vision, the ordered list of work streams ("chantiers"), the working method (one stream at a time, reuse what exists, never destroy data, real features over mock-ups) and the permanent rules.
+
+The step-by-step history of what has been done, and the current state of each work stream, is in `docs/JOURNAL.md`: read it too, and add an entry there after each significant step.

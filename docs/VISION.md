@@ -59,6 +59,10 @@ Exigences (détail, audit et plan : `docs/SECURITE.md`) :
 7. **Modèle économique** : essai gratuit, abonnements et paiements Mobile Money.
 8. **Lancement** : tests avec de vrais élèves, corrections, version Android distribuable.
 
+**État au 10/12/2026** (détail étape par étape dans `docs/JOURNAL.md`) : chantier 1 terminé ;
+chantier 2 en cours (S1 de Terminale C collectée, auditée et validée : 118 épreuves, droits non vérifiés,
+donc non publiées) ; S2 non commencée.
+
 ## Idées mises de côté (à reprendre plus tard)
 
 - **Mode anti-distraction (choix B)** : bloquer les autres applications (WhatsApp, TikTok…) pendant une
@@ -100,5 +104,10 @@ Exigences (détail, audit et plan : `docs/SECURITE.md`) :
 - **Profil élève** : `src/services/studentProfile.ts` (compte de démonstration tant que les vrais comptes
   n'existent pas).
 - **Serveur** : `server/` (Node 22, SQLite) — bibliothèque documentaire et sauvegarde du journal.
+- **Collecte par séquence** : `cd server && npm run pilot -- --class Tle --series C --subject <matière> --sequence <n>`.
+  Rapports d'audit et vérifications humaines dans `docs/collecte/`.
+- **Consultation hors ligne** : `cd server && npm run consultation -- --sequence 1 --class Tle --series C
+  --verifs ../docs/collecte/verifications-S1-terminale-C.json` (copie les PDF, ne modifie rien).
+- **Sauvegarde** : `cd server && npm run backup` (avec test de restauration).
 - **Tests** : `npm test` et `npx tsc --noEmit` (application) ; `cd server && npm test` et
   `npx tsc --noEmit -p .` (serveur).

@@ -1,0 +1,143 @@
+# MHÉVORA — Journal du projet, étape par étape
+
+Ce journal raconte ce qui a été fait, dans l'ordre, et où en est chaque chantier.
+Il complète `docs/VISION.md` (la vision et les règles) et `docs/SECURITE.md` (l'audit de sécurité).
+Dernière mise à jour : **10 décembre 2026**.
+
+---
+
+## Où en est-on (résumé)
+
+| Chantier | État |
+|---|---|
+| 1. Interface et stabilité | **Terminé** (validé par le propriétaire le 10/12/2026) |
+| 2. Bibliothèque documentaire | **En cours** : S1 de Terminale C collectée, auditée et validée (118 épreuves) ; S2 non commencée |
+| 3. Moteur pédagogique | Pas commencé (premières bases : questions libres, suggestions de quiz) |
+| 4. Dossier pédagogique | Bien avancé : journal d'activités unique, compétences, notions, statistiques réelles |
+| 5. MHÉVORA LAB | Une simulation réelle (dosage acide fort – base forte) |
+| 6. Comptes et administration | Pas commencé (compte de démonstration ; interface d'administration de la collecte existe) |
+| 7. Modèle économique | Pas commencé |
+| 8. Lancement | Pas commencé |
+| Pilier sécurité (transversal) | Audit fait, 15 tests d'attaque, corrections appliquées ; reste à faire listé dans `docs/SECURITE.md` |
+
+**Tests au 10/12/2026 :** application 63/63, serveur 63/63, vérification des types sans erreur (application et serveur).
+
+---
+
+## Étape 1 — Démarrage de l'application (7 décembre 2026)
+
+- Création du projet Expo (React Native) : navigation à 4 onglets (Accueil, Apprendre, Progression, Profil), thème visuel, premier écran d'accueil.
+
+## Étape 2 — Premières fondations (8 décembre 2026)
+
+- **MHÉVORA LAB** : architecture des simulations et première vraie simulation, le dosage acide fort – base forte.
+- **Agent de collecte documentaire** côté serveur (Node 22, SQLite) et bibliothèque dans l'application.
+- **Animations** : transitions, révélations au défilement, graphiques animés, option « animations réduites » ; refonte des 4 onglets.
+
+## Étape 3 — Bibliothèque et lecture des documents (9 décembre 2026)
+
+- Références officielles de Terminale C, objectifs de collecte, liste officielle des manuels 2026-2027, import manuel de fichiers.
+- Collecte améliorée : recherche paginée sur les sites, téléchargement au fil de l'exploration, bilan de chaque lot.
+- Lecture des PDF renforcée : texte, OCR pour les scans (Poppler + Tesseract), formules, contrôle de complétude (pages ou exercices manquants), import massif.
+
+## Étape 4 — Suivi pédagogique et identité (9 décembre 2026)
+
+- **Journal d'activités unique** (`src/tracking/`) : espaces matières, questions libres, statistiques. Règle : jamais de second système de statistiques.
+- Logo MHÉVORA et animation d'ouverture (« JUST WAKE UP »).
+
+## Étape 5 — Mise en cohérence du chantier 1 (9-10 décembre 2026)
+
+- Accueil, Profil et Progression branchés sur les **données réelles** de l'élève (plus de faux chiffres ; ce qui reste de démonstration est marqué « Démo »).
+- Dossier pédagogique : état de chaque notion, évolution sur 6 mois, suggestion de quiz (reprendre une faiblesse, découvrir, réviser).
+- LAB : le temps passé hors de l'application n'est plus compté.
+- **Matières de Terminale C** harmonisées partout. À ta demande :
+  - « Français » supprimé ;
+  - **Langue française** et **Littérature** séparées (deux matières distinctes) ;
+  - au total **10 matières** : Mathématiques, Physique, Chimie, Informatique, Philosophie, Langue française, Littérature, Histoire-Géographie, ECM, Anglais.
+- Les anciennes données « français » sont converties automatiquement, sans perte (application et serveur).
+- Vérifié dans un navigateur : aucune erreur.
+- **Le chantier 1 est déclaré terminé par le propriétaire.**
+
+## Étape 6 — Vision et méthode écrites (10 décembre 2026)
+
+- `docs/VISION.md` : la vision, les 8 chantiers dans l'ordre, la méthode (un chantier à la fois, ne jamais repartir de zéro, ne jamais détruire de données) et les règles permanentes.
+- Idée mise de côté : le **mode anti-distraction** (blocage des autres applications), à reprendre au chantier 8.
+
+## Étape 7 — Pilier sécurité (10 décembre 2026)
+
+- Audit réel par **15 tests d'attaque automatiques** (A1 à A15), dans `server/test/security.test.ts`.
+- Corrections appliquées :
+  - blocage après 10 essais de mot de passe administrateur erronés ;
+  - limite d'inscriptions ;
+  - contrôle du vrai type des fichiers envoyés (PDF, PNG, JPEG) ;
+  - fichiers et base lisibles seulement par le serveur ;
+  - journal des tentatives refusées.
+- **Sauvegarde** avec test de restauration automatique (`npm run backup`).
+- Tout est détaillé dans `docs/SECURITE.md`, y compris ce qui reste à faire : vrais comptes, chiffrement sur le téléphone, droit à l'effacement, protection des mineurs à vérifier avec un juriste, sauvegardes hors du serveur…
+
+## Étape 8 — Collecte S1 de Terminale C (10 décembre 2026)
+
+Ta consigne : « quand je dis S1, tu cherches toutes les épreuves de S1 de chaque matière, 10 par matière ».
+
+- Ajout de la recherche **par séquence** (`npm run pilot -- … --sequence 1`).
+- Plusieurs corrections du classement automatique après vérification des résultats réels :
+  - ne garder que les titres qui nomment la bonne séquence ;
+  - écarter les séries techniques (F, CG, IH, MVT…) ;
+  - reconnaître « TLeCD » et « TLeACD » comme Terminale ;
+  - ne plus confondre « première séquence » avec la classe de Première ;
+  - requêtes adaptées pour l'ECM, la Langue française et la Littérature.
+- Sites officiels essayés en premier :
+  - le site du **MINESEC** est en panne et probablement compromis ;
+  - celui de l'**Office du Bac** est injoignable ;
+  - toutes les épreuves viennent donc de **sujetexa.com** (site non officiel).
+
+## Étape 9 — Audit de la collecte S1 (10 décembre 2026)
+
+Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
+
+- Règle appliquée : une épreuve n'est comptée que si son PDF est **réellement présent**, intact, lisible et sans défaut bloquant. Un simple lien n'est jamais compté.
+- Premier bilan : 115 épreuves, dont 3 doublons ; il manquait 6 épreuves (Physique 1, Philosophie 2, Langue française 1, ECM 2).
+
+## Étape 10 — Complément ciblé (10 décembre 2026)
+
+- Recherche limitée aux 4 matières en manque, page par page, sans collecte générale.
+- **11 PDF récupérés**, tous vérifiés en lisant leur contenu ; 10 comptés, 1 écarté (ECM « première mensualité », séquence douteuse).
+- Vérification plus fine des doublons : 6 groupes en tout. Par exemple, un même sujet de Physique réutilisé par deux écoles.
+- Vérifications humaines enregistrées dans `docs/collecte/verifications-S1-terminale-C.json`.
+
+**Résultat : 118 épreuves distinctes, au moins 10 par matière.**
+
+| Matière | Épreuves | Matière | Épreuves |
+|---|---|---|---|
+| Mathématiques | 13 | Langue française | 11 |
+| Physique | 10 | Littérature | 11 |
+| Chimie | 14 | Histoire-Géographie | 14 |
+| Informatique | 11 | ECM | 11 |
+| Philosophie | 10 | Anglais | 13 |
+
+## Étape 11 — Page de consultation (10 décembre 2026)
+
+- Nouvelle commande `npm run consultation` (dans `server/`) : elle crée un dossier hors ligne avec une page `index.html` et une **copie** de chaque PDF, rangée par matière.
+- La page classe les épreuves par matière, année et établissement. Chaque épreuve peut être ouverte ou téléchargée.
+- Des étiquettes signalent les doublons, les scans flous, les pages manquantes et le statut de validation.
+- Les fichiers originaux ne sont jamais modifiés (vérifié par empreinte avant et après).
+- Livrée en zip (47 Mo) : à décompresser sur le PC, puis ouvrir `index.html`.
+
+## Étape 12 — Décisions du propriétaire (10 décembre 2026)
+
+- **Validation** : les 118 épreuves sont acceptées. Cela passe par l'administration du serveur et chaque validation est inscrite au journal d'audit. Les 7 doublons restent « à valider ».
+- **Droits** : laissés **« non vérifiés »**. Conséquence : le serveur interdit leur publication, donc elles **n'apparaissent pas dans l'application** pour les élèves.
+
+---
+
+## Points d'attention
+
+- **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
+- La recherche automatique ignore encore les épreuves intitulées « Évaluation N°1 » au lieu de « Séquence 1 ». Elles ont été récupérées à la main pendant le complément. À corriger avant la S2, si le propriétaire est d'accord.
+- Aucune épreuve officielle (MINESEC, Office du Bac) n'a pu être récupérée : leurs sites étaient en panne pendant toute la collecte.
+
+## Prochaines étapes possibles (rien n'est lancé sans accord)
+
+1. Collecte de la **S2** de Terminale C, avec la même méthode : collecte, audit, complément, consultation, validation.
+2. Corriger la reconnaissance des titres « Évaluation N°1 » avant la S2.
+3. Héberger le serveur de façon durable, pour ne pas dépendre du serveur de travail temporaire.
