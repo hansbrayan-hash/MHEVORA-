@@ -33,6 +33,8 @@ export function siteQueries(c: JobCriteria): string[] {
     if (full && shortCls && c.sequence) q.add(`${full} sequence ${c.sequence} ${shortCls}${c.series ?? ''}`.trim());
     if (exam) q.add(`${exam} ${c.series ?? ''} ${subj}`.replace(/\s+/g, ' ').trim());
     if (c.sequence) q.add(`séquence ${c.sequence} ${subj} ${cls}`.trim());
+    // Beaucoup d'établissements titrent « Évaluation N°2 » au lieu de « Séquence 2 ».
+    if (full && shortCls && c.sequence) q.add(`${full} evaluation ${c.sequence} ${cls}`.trim());
     if (c.schoolYear) q.add(`${subj} ${cls} ${c.schoolYear}`.trim());
   }
   return [...q].filter(Boolean);
@@ -61,7 +63,10 @@ export function relevance(text: string, c: JobCriteria): number {
   const t = norm(text)
     .toLowerCase()
     .replace(/\btles?((?:[acde]\d?|ti)(?:\/(?:[acde]\d?|ti))*)\b/g, 'tle $1')
-    .replace(/\b(premiere|1ere|1re|deuxieme|2eme|2e|troisieme|3eme|3e|quatrieme|4eme|4e|cinquieme|5eme|5e|sixieme|6eme|6e)\s+seq(?:uence)?\b/g, (_, o: string) => `sequence ${ORD[o]}`);
+    .replace(/\b(premiere|1ere|1re|deuxieme|2eme|2e|troisieme|3eme|3e|quatrieme|4eme|4e|cinquieme|5eme|5e|sixieme|6eme|6e)\s+(?:seq(?:uence)?|evaluation)\b/g, (_, o: string) => `sequence ${ORD[o]}`)
+    // « SÉQUENCE N°2 », « SEQUENCE N° 02 », « Évaluation N°2 », « Évaluation sommative 2 » : l'évaluation numérotée
+    // remplace la séquence dans beaucoup d'établissements (l'« évaluation trimestrielle » n'est pas concernée).
+    .replace(/\b(?:seq(?:uence)?|evaluation(?:\s+(?:sommative|sequentielle))?)\s*(?:n\s*[°º]?\s*|no\s*|numero\s*)?0?([1-6])\b/g, 'sequence $1');
   let score = 1;
   // Séries collées à « Tle » (« TLeCD », « TLeF », « TLeIH », « TLeMVT ») : séries générales découpées,
   // séries techniques (F, IH, MVT, CG…) hors sujet quand une série générale est demandée.

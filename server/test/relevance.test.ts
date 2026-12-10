@@ -57,3 +57,14 @@ test('classe : « TLeCD » = Terminale ; « première séquence » ou « la prem
   assert.equal(cls('Mathématiques Terminale C séquence 1'), 'Tle');
   assert.equal(cls('Composition', 'Epreuve de la premiere sequence de physique'), null);
 });
+
+test('séquence numérotée « N°2 » et évaluation numérotée reconnues', () => {
+  const S2 = { kind: 'documents' as const, classLevel: 'Tle', series: 'C', subject: 'ecm', sequence: 2 };
+  assert.ok(relevance('ECM-COLLEGE PRIVE LES PHARAONS-SEQUENCE N°2-CLASSE DE TLe ACD-2022-2023', S2) > 1);
+  assert.ok(relevance('ECM-COLLEGE PRIVE MONGO BETI-EVALUATION 2-2023/2024-TERMINALE ACD', S2) > 1);
+  assert.ok(relevance('ECM-COLLÈGE PRIVÉ MONGO BETI-ÉVALUATION N°2-TERMINALE A/C/D', S2) > 1);
+  assert.ok(relevance('ECM-LYCEE X-SEQUENCE N° 02-TLeACD', S2) > 1);
+  assert.ok(relevance('ECM-LYCEE X-DEUXIEME EVALUATION-TERMINALE A C D', S2) > 1);
+  assert.equal(relevance('ECM-COLLEGE PRIVE MONGO BETI-EVALUATION N°1-TERMINALE ACD', S2), 0);
+  assert.equal(relevance('ECM-Institut MESSA-Tle C/D-Evaluation trimestrielle N°2-(Novembre 2021)', S2), 0);
+});
