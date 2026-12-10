@@ -22,8 +22,13 @@ test('séquence demandée : une autre séquence est écartée, « 1ère séquenc
   assert.ok(relevance('Maths Tle C S1 2023', S1) > 3);
   assert.equal(relevance('Épreuve de mathématiques séquence 2 Tle C', S1), 0);
   assert.equal(relevance('Deuxième séquence maths terminale C', S1), 0);
-  // Séquence non précisée : gardé (classement après téléchargement).
-  assert.ok(relevance('Épreuve de mathématiques Tle C 2024', S1) > 1);
+  // Séquence non nommée (bac blanc, cours…) : écartée quand une séquence précise est demandée.
+  assert.equal(relevance('Épreuve de mathématiques Tle C 2024', S1), 0);
+  assert.equal(relevance('MATHEMATIQUES-COLLEGE ADONAÏ-BAC BLANC N°1-TLeC-DECEMBRE 2025', S1), 0);
+  // Séries techniques collées écartées ; « TLeCD » contient bien la C.
+  assert.equal(relevance('MATHEMATIQUES-COLLEGE MEUKOUONTCHOU-SEQUENCE 1-TLeIH-2025/2026', S1), 0);
+  assert.equal(relevance('MATHEMATIQUES-LE PENTAGONE-SEQUENCE 1-TLeF et MVT-OCTOBRE 2025', S1), 0);
+  assert.ok(relevance('MATHEMATIQUES-LYCEE DE MOKOLO-SEQUENCE 1-TLeCD-OCTOBRE 2025', S1) > 3);
 });
 
 test('séries collées à la classe (« TLeA4 », « TLeC ») reconnues', () => {

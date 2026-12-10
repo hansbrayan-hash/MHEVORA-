@@ -61,11 +61,25 @@ export function relevance(text: string, c: JobCriteria): number {
     .replace(/\btles?((?:[acde]\d?|ti)(?:\/(?:[acde]\d?|ti))*)\b/g, 'tle $1')
     .replace(/\b(premiere|1ere|1re|deuxieme|2eme|2e|troisieme|3eme|3e|quatrieme|4eme|4e|cinquieme|5eme|5e|sixieme|6eme|6e)\s+seq(?:uence)?\b/g, (_, o: string) => `sequence ${ORD[o]}`);
   let score = 1;
+  // Séries collées à « Tle » (« TLeCD », « TLeF », « TLeIH », « TLeMVT ») : séries générales découpées,
+  // séries techniques (F, IH, MVT, CG…) hors sujet quand une série générale est demandée.
+  if (c.series) {
+    const want = c.series.toLowerCase();
+    for (const m of norm(text).toLowerCase().matchAll(/\btle([a-z]{1,4}\d?)\b/g)) {
+      const tok = m[1];
+      if (tok === 's') continue;
+      const general = tok.match(/^(?:(?:a\d?|c|d|e|ti))+$/) ? tok.match(/ti|a\d?|[cde]/g)!.map((x) => (x.startsWith('a') ? 'a' : x)) : null;
+      if (!general || !general.includes(want)) return 0;
+    }
+    // « Tle F », « Tle IH », « Tle MVT » (séparés) : séries de l'enseignement technique.
+    if (/\b(?:tles?|terminales?)\s+(?:f\d?|ih|mvt|cg|acc|aca|ese|ma|sh|ses|stt|ind)\b/.test(norm(text).toLowerCase())) return 0;
+  }
   if (c.sequence) {
     // Séquence nommée dans l'intitulé : une autre séquence est hors sujet ; la bonne est un indice fort.
     const named = [...t.matchAll(/\b(?:sequence|seq)\s*(?:n\s*o?\s*)?([1-6])\b|\bs([1-6])\b/g)].map((m) => Number(m[1] ?? m[2]));
-    if (named.length && !named.includes(c.sequence)) return 0;
-    if (named.includes(c.sequence)) score += 2;
+    // Recherche d'une séquence précise : l'intitulé doit la nommer (sinon : bac blanc, cours, séquence inconnue).
+    if (!named.includes(c.sequence)) return 0;
+    score += 2;
   }
   if (c.subject) {
     const s = SUBJECTS[c.subject as SubjectId];
