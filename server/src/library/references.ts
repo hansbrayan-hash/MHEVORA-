@@ -183,7 +183,7 @@ export const PHASE1_REFERENCES: CurriculumReference[] = [
       ['histoire', null, 'Histoire Tle', 'Kouna Bah, Ayuk Ayuk et al.', 'Mondoux', 5000, null],
       ['ecm', null, 'Education à la citoyenneté et à la morale', 'Kouna Bah Jean D. et autres', 'Mondoux', 3900, null],
       ['anglais', null, 'Interaction in English', 'Dorothy Forbin and others', 'Cambridge', 5000, null],
-      ['francais', null, 'Langue et méthode au 2nd cycle', 'Lessomo Edene et autres', 'Afric’Educ', 5000, 'Hors des 8 matières de la collection.'],
+      ['langue-francaise', null, 'Langue et méthode au 2nd cycle', 'Lessomo Edene et autres', 'Afric’Educ', 5000, null],
     ] as const
   ).map(
     ([subject, series, title, authors, publisher, price, note], i): CurriculumReference => ({

@@ -37,7 +37,7 @@ export const mockSubjectProgress: SubjectProgress[] = [
   { subjectId: 'maths', mastery: 0.68, chaptersDone: 6, chaptersTotal: 11 },
   { subjectId: 'physique', mastery: 0.47, chaptersDone: 4, chaptersTotal: 10 },
   { subjectId: 'svt', mastery: 0.55, chaptersDone: 5, chaptersTotal: 9 },
-  { subjectId: 'francais', mastery: 0.72, chaptersDone: 5, chaptersTotal: 8 },
+  { subjectId: 'langue-francaise', mastery: 0.72, chaptersDone: 5, chaptersTotal: 8 },
   { subjectId: 'anglais', mastery: 0.81, chaptersDone: 7, chaptersTotal: 9 },
   { subjectId: 'philosophie', mastery: 0.34, chaptersDone: 2, chaptersTotal: 7 },
 ];

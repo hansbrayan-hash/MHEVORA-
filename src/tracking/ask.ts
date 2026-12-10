@@ -20,7 +20,7 @@ export interface PickedFile {
 /** Matières du serveur (bibliothèque) → matières de l'application. */
 const SERVER_SUBJECT: Record<string, SubjectId> = {
   mathematiques: 'maths', physique: 'physique', chimie: 'chimie', informatique: 'informatique', philosophie: 'philosophie',
-  histoire: 'histoire-geo', geographie: 'histoire-geo', ecm: 'ecm', anglais: 'anglais', francais: 'francais', svt: 'svt',
+  histoire: 'histoire-geo', geographie: 'histoire-geo', ecm: 'ecm', anglais: 'anglais', 'langue-francaise': 'langue-francaise', svt: 'svt',
 };
 export const fromServerSubject = (s: string | null | undefined): SubjectId | null => (s ? SERVER_SUBJECT[s] ?? null : null);
 

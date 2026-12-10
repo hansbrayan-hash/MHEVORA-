@@ -9,7 +9,7 @@ export type SubjectId =
   | 'ecm'
   | 'svt'
   | 'informatique'
-  | 'francais'
+  | 'langue-francaise'
   | 'anglais'
   | 'philosophie'
   | 'histoire-geo';

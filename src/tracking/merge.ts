@@ -52,6 +52,17 @@ export const newActivityId = (now = Date.now()) => `act_${now.toString(36)}_${Ma
  * Renvoie null si l'activité n'a pas besoin d'être convertie.
  */
 export function migrateLegacy(a: Activity): Activity | null {
+  // Ancien identifiant « francais » → « langue-francaise » (même matière, nouveau nom technique).
+  const OLD_FR = 'francais' as string;
+  const candidates = a.classification.candidates;
+  if ((a.subjectId as string) === OLD_FR || candidates?.some((c) => (c.subjectId as string) === OLD_FR)) {
+    return {
+      ...a,
+      subjectId: (a.subjectId as string) === OLD_FR ? 'langue-francaise' : a.subjectId,
+      classification: { ...a.classification, candidates: candidates?.map((c) => ((c.subjectId as string) === OLD_FR ? { ...c, subjectId: 'langue-francaise' } : c)) },
+      updatedAt: Math.max(a.updatedAt + 1, Date.now()),
+    };
+  }
   if (a.subjectId !== 'pct') return null;
   const ref = `${a.refId ?? ''} ${a.chapterId ?? ''} ${a.title}`.toLowerCase();
   if (/dosage|titrage|acide-base|acido/.test(ref)) return { ...a, subjectId: 'chimie', updatedAt: Math.max(a.updatedAt + 1, Date.now()) };

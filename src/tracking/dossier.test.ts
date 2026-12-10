@@ -128,3 +128,11 @@ test('LAB : le temps passé hors de l’application n’est pas compté comme tr
   assert.equal(activityFromLabReport(report, sim).activeMs, 20 * 60_000);
   assert.equal(activityFromLabReport(report, sim, 15 * 60_000).activeMs, 5 * 60_000);
 });
+
+test('ancien identifiant « francais » : converti en « langue-francaise » sans perte', () => {
+  const old = act({ id: 'fr', kind: 'question', subjectId: 'francais' as never, chapterId: 'dissertation' });
+  const m = migrateLegacy(old)!;
+  assert.equal(m.subjectId, 'langue-francaise');
+  assert.equal(m.chapterId, 'dissertation');
+  assert.equal(migrateLegacy(m), null);
+});

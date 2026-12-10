@@ -255,6 +255,12 @@ const MIGRATIONS: string[] = [
     UNIQUE (student_id, sha256)
   );
   `,
+  // La matière « francais » s'appelle désormais « langue-francaise » (Langue française et littérature).
+  `
+  UPDATE curriculum_references SET subject = 'langue-francaise', key = replace(key, '-tle-francais-', '-tle-langue-francaise-') WHERE subject = 'francais';
+  UPDATE student_activities SET subject = 'langue-francaise' WHERE subject = 'francais';
+  UPDATE student_activities SET data = replace(data, '"subjectId":"francais"', '"subjectId":"langue-francaise"') WHERE data LIKE '%"subjectId":"francais"%';
+  `,
 ];
 
 export type DB = DatabaseSync;

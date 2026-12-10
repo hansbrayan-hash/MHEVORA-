@@ -154,7 +154,7 @@ export function classify(input: ClassifyInput): DetectedMetadata {
 
   /* Type de document (ordre = priorité) */
   const types: [RegExp, DocType][] = [
-    [/\bprogrammes? (officiels?|d etudes?|de (math|physique|chimie|svt|francais|anglais|philosophie|informatique|histoire))|\bcurriculum\b|\bprogramme apc\b/i, 'programme_officiel'],
+    [/\bprogrammes? (officiels?|d etudes?|de (math|physique|chimie|svt|francais|langue francaise|litterature|anglais|philosophie|informatique|histoire))|\bcurriculum\b|\bprogramme apc\b/i, 'programme_officiel'],
     [/\bprogressions?\b/i, 'progression'],
     [/\bepreuves? zero\b/i, 'epreuve_zero'],
     [/\b(examen|bacc?|baccalaureat|probatoire|bepc) blancs?\b/i, 'examen_blanc'],

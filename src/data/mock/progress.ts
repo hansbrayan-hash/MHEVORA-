@@ -24,7 +24,7 @@ export const mockMastery: SubjectMastery[] = [
   { subjectId: 'maths', history: [{ label: 'Séq. 1', value: 0.52 }, { label: 'Séq. 2', value: 0.61 }, { label: 'Séq. 3', value: 0.68 }] },
   { subjectId: 'pct', history: [{ label: 'Séq. 1', value: 0.38 }, { label: 'Séq. 2', value: 0.44 }, { label: 'Séq. 3', value: 0.47 }] },
   { subjectId: 'svt', history: [{ label: 'Séq. 1', value: 0.49 }, { label: 'Séq. 2', value: 0.58 }, { label: 'Séq. 3', value: 0.55 }] },
-  { subjectId: 'francais', history: [{ label: 'Séq. 1', value: 0.66 }, { label: 'Séq. 2', value: 0.69 }, { label: 'Séq. 3', value: 0.72 }] },
+  { subjectId: 'langue-francaise', history: [{ label: 'Séq. 1', value: 0.66 }, { label: 'Séq. 2', value: 0.69 }, { label: 'Séq. 3', value: 0.72 }] },
   { subjectId: 'anglais', history: [{ label: 'Séq. 1', value: 0.74 }, { label: 'Séq. 2', value: 0.78 }, { label: 'Séq. 3', value: 0.81 }] },
   { subjectId: 'philosophie', history: [{ label: 'Séq. 1', value: 0.21 }, { label: 'Séq. 2', value: 0.29 }, { label: 'Séq. 3', value: 0.34 }] },
 ];
@@ -35,7 +35,7 @@ export const mockCompetencies: Competency[] = [
   { id: 'maths.complexes.forme', label: 'Passer d’une forme algébrique à une forme exponentielle', subjectId: 'maths', level: 0.64, acquired: false, source: 'exercices' },
   { id: 'pct.cinematique.mruv', label: 'Exploiter les équations du MRUV', subjectId: 'pct', level: 0.58, acquired: false, source: 'exercices' },
   { id: 'svt.genetique.brassage', label: 'Expliquer le brassage génétique', subjectId: 'svt', level: 0.77, acquired: true, source: 'exercices' },
-  { id: 'francais.dissertation.plan', label: 'Construire un plan de dissertation', subjectId: 'francais', level: 0.8, acquired: true, source: 'exercices' },
+  { id: 'langue-francaise.dissertation.plan', label: 'Construire un plan de dissertation', subjectId: 'langue-francaise', level: 0.8, acquired: true, source: 'exercices' },
 ];
 
 export function mockEvents(today: Date): ActivityEvent[] {
@@ -45,6 +45,6 @@ export function mockEvents(today: Date): ActivityEvent[] {
     { id: 'e2', at: at(1, 18, 10), kind: 'challenge', subjectId: 'pct', title: 'Défi du jour : MRUV', detail: 'Méthode trouvée en 3 indices', score: 70 },
     { id: 'e3', at: at(1, 17, 20), kind: 'exercise', subjectId: 'maths', title: 'Raisonnement par récurrence', detail: '5 exercices', score: 84 },
     { id: 'e4', at: at(2, 19, 0), kind: 'lesson', subjectId: 'svt', title: 'Brassage interchromosomique', detail: 'Leçon terminée' },
-    { id: 'e5', at: at(3, 16, 45), kind: 'exercise', subjectId: 'francais', title: 'Plan dialectique', detail: '2 sujets', score: 78 },
+    { id: 'e5', at: at(3, 16, 45), kind: 'exercise', subjectId: 'langue-francaise', title: 'Plan dialectique', detail: '2 sujets', score: 78 },
   ];
 }
