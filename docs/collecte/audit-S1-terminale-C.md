@@ -644,3 +644,8 @@ Aucune épreuve S1 ne provient d’un site officiel : les sites du MINESEC et de
 
 - ECM-COLLÈGE PRIVÉ MONGO BETI-ÉVALUATION N°1-TERMINALE A/C/D-ANNÉE SCOLAIRE 2021… — https://drive.google.com/file/d/1uZLVw6T3-I0U4A0A79psJJal2sx1vIgk/view?usp=sharing — Lien Google Drive : téléchargement automatique non effectué, à vérifier manuellement
 - FASCICULE DE PHYSIQUE CHIMIE-TERMINALE C,D,E-Rédigé par un collectif d’Encadreu… — https://drive.google.com/file/d/1bmCTYrJ7rTS5w9632U9nepKp6jDqcePg/view?usp=sharing — Lien Google Drive : téléchargement automatique non effectué, à vérifier manuellement
+
+## Décisions du propriétaire
+
+- **10/12/2026 — Validation :** les 118 épreuves distinctes sont acceptées après consultation de la collection (statut « accepted », tracé dans le journal d'audit). Les 7 doublons restent « à valider ».
+- **10/12/2026 — Droits :** les droits de réutilisation restent **« non vérifiés »**. Conséquence : aucune de ces épreuves ne peut être publiée, et elles n'apparaissent donc pas dans l'application tant que ce statut ne change pas (règle appliquée par le serveur).
