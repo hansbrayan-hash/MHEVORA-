@@ -1,6 +1,6 @@
 /**
  * Recherche pilote RÉELLE en ligne de commande (mêmes services que l'interface d'administration).
- * Exemple : npm run pilot -- --class Tle --series C --subject mathematiques [--kind programme] [--max 15]
+ * Exemple : npm run pilot -- --class Tle --series C --subject mathematiques [--kind programme] [--max 15] [--sequence 1]
  */
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
@@ -11,7 +11,7 @@ import { JobRunner, createJob } from '../jobs/runner.ts';
 import type { JobCriteria } from '../search/queries.ts';
 import { acquireRunnerLock } from '../jobs/lock.ts';
 
-const { values } = parseArgs({ options: { class: { type: 'string', default: 'Tle' }, series: { type: 'string', default: 'C' }, subject: { type: 'string', default: 'mathematiques' }, year: { type: 'string' }, kind: { type: 'string', default: 'documents' }, max: { type: 'string' } } });
+const { values } = parseArgs({ options: { class: { type: 'string', default: 'Tle' }, series: { type: 'string', default: 'C' }, subject: { type: 'string', default: 'mathematiques' }, year: { type: 'string' }, kind: { type: 'string', default: 'documents' }, max: { type: 'string' }, sequence: { type: 'string' } } });
 const cfg = loadConfig(values.max ? { maxDocumentsPerJob: Number(values.max) } : {});
 if (!acquireRunnerLock(cfg.dataDir)) {
   console.error('Un autre processus (serveur ou pilote) exécute déjà les recherches : arrêtez-le avant de lancer le pilote.');
@@ -19,7 +19,7 @@ if (!acquireRunnerLock(cfg.dataDir)) {
 }
 const db = openDatabase(resolve(cfg.dataDir, 'mhevora.db'));
 seedSources(db);
-const criteria: JobCriteria = { kind: values.kind === 'programme' ? 'programme' : 'documents', system: 'cameroun_francophone', scope: 'subject', classLevel: values.class, series: values.series || undefined, subject: values.subject, schoolYear: values.year };
+const criteria: JobCriteria = { kind: values.kind === 'programme' ? 'programme' : 'documents', system: 'cameroun_francophone', scope: 'subject', classLevel: values.class, series: values.series || undefined, subject: values.subject, schoolYear: values.year, ...(values.sequence ? { sequence: Number(values.sequence), scope: 'sequence' as const } : {}) };
 const runner = new JobRunner(db, cfg);
 const id = createJob(db, cfg, criteria, 'pilot-cli');
 console.log(`Recherche pilote n° ${id} :`, criteria, `| moteur web : ${cfg.searchProvider === 'none' || (!cfg.braveApiKey && !cfg.googleCseKey) ? 'aucun (sources connues seulement)' : cfg.searchProvider}`);

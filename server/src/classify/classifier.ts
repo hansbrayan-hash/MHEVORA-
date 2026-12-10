@@ -78,7 +78,7 @@ export function classify(input: ClassifyInput): DetectedMetadata {
   }
 
   /* Classe */
-  const cls = find(/\b(terminales?|tles?|premieres?|1ere|1re|secondes?|2nde|troisieme|3eme|quatrieme|4eme|cinquieme|5eme|sixieme|6eme)\b(?=\s*(?:[ACDEF]|TI|serie|scientifique|litteraire|\d|$|[^a-z]))/i, strong, head);
+  const cls = find(/\b(terminales?|tles?(?=(?:[acde]\d?|ti)\b)|tles?|premieres?|1ere|1re|secondes?|2nde|troisieme|3eme|quatrieme|4eme|cinquieme|5eme|sixieme|6eme)\b(?=\s*(?:[ACDEF]|TI|serie|scientifique|litteraire|\d|$|[^a-z]))/i, strong, head);
   const clsMap: [RegExp, ClassLevel][] = [[/^t/i, 'Tle'], [/^(prem|1)/i, '1ere'], [/^(sec|2)/i, '2nde'], [/^(troi|3)/i, '3e'], [/^(quat|4)/i, '4e'], [/^(cinq|5)/i, '5e'], [/^(six|6)/i, '6e']];
   if (cls) {
     const v = clsMap.find(([re]) => re.test(cls.m[1]))![1];
@@ -88,7 +88,8 @@ export function classify(input: ClassifyInput): DetectedMetadata {
   }
 
   /* Séries : « série C », « Tle C », « C et D », « C/E », « D & TI » */
-  const seriesRe = /\b(?:series?|terminales?|tles?|premieres?|1ere|1re|secondes?|2nde|bac(?:c|calaureat)?|probatoire)\s+((?:(?:A\d?|C|D|E|TI)(?:\s*(?:et|&|,|\/|\s)\s*)?)+)/i;
+  // « TLeC », « TLeA4 » (collés) sont aussi reconnus.
+  const seriesRe = /\b(?:(?:series?|terminales?|premieres?|1ere|1re|secondes?|2nde|bac(?:c|calaureat)?|probatoire)\s+|tles?\s*)((?:(?:A\d?|C|D|E|TI)(?:\s*(?:et|&|,|\/|\s)\s*)?)+)\b/i;
   const ser = find(seriesRe, strong, head);
   if (ser) {
     const found = [...new Set((ser.m[1].toUpperCase().match(/\bTI\b|\bA\d?\b|\b[CDE]\b/g) ?? []).map((x) => (x.startsWith('A') ? 'A' : x)))] as Series[];

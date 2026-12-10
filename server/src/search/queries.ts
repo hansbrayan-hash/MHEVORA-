@@ -54,8 +54,19 @@ export function webQueries(c: JobCriteria, officialDomains: string[]): string[] 
  * des documents manifestement hors sujet. Retourne 0 si une contradiction nette est détectée.
  */
 export function relevance(text: string, c: JobCriteria): number {
-  const t = norm(text).toLowerCase();
+  // « 1ère séquence », « deuxième séquence »… : ramenés à « sequence N » (sinon « premiere » serait lu comme la classe de Première).
+  const ORD: Record<string, string> = { premiere: '1', '1ere': '1', '1re': '1', deuxieme: '2', '2eme': '2', '2e': '2', troisieme: '3', '3eme': '3', '3e': '3', quatrieme: '4', '4eme': '4', '4e': '4', cinquieme: '5', '5eme': '5', '5e': '5', sixieme: '6', '6eme': '6', '6e': '6' };
+  const t = norm(text)
+    .toLowerCase()
+    .replace(/\btles?((?:[acde]\d?|ti)(?:\/(?:[acde]\d?|ti))*)\b/g, 'tle $1')
+    .replace(/\b(premiere|1ere|1re|deuxieme|2eme|2e|troisieme|3eme|3e|quatrieme|4eme|4e|cinquieme|5eme|5e|sixieme|6eme|6e)\s+seq(?:uence)?\b/g, (_, o: string) => `sequence ${ORD[o]}`);
   let score = 1;
+  if (c.sequence) {
+    // Séquence nommée dans l'intitulé : une autre séquence est hors sujet ; la bonne est un indice fort.
+    const named = [...t.matchAll(/\b(?:sequence|seq)\s*(?:n\s*o?\s*)?([1-6])\b|\bs([1-6])\b/g)].map((m) => Number(m[1] ?? m[2]));
+    if (named.length && !named.includes(c.sequence)) return 0;
+    if (named.includes(c.sequence)) score += 2;
+  }
   if (c.subject) {
     const s = SUBJECTS[c.subject as SubjectId];
     const hit = s.patterns.some((re) => re.test(t));

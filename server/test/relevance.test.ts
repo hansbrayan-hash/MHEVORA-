@@ -14,3 +14,20 @@ test('pertinence : série, classe et matière contradictoires écartées', () =>
   assert.equal(relevance('Maths probatoire C 2021', C), 0);
   assert.ok(relevance('Annales de travaux dirigés de maths terminales CD', C) > 1);
 });
+
+test('séquence demandée : une autre séquence est écartée, « 1ère séquence » n’est pas lue comme la classe de Première', () => {
+  const S1 = { kind: 'documents' as const, classLevel: 'Tle', series: 'C', subject: 'mathematiques', sequence: 1 };
+  assert.ok(relevance('Épreuve de mathématiques séquence 1 Tle C 2024', S1) > 3);
+  assert.ok(relevance('1ère séquence mathématiques terminale C', S1) > 3);
+  assert.ok(relevance('Maths Tle C S1 2023', S1) > 3);
+  assert.equal(relevance('Épreuve de mathématiques séquence 2 Tle C', S1), 0);
+  assert.equal(relevance('Deuxième séquence maths terminale C', S1), 0);
+  // Séquence non précisée : gardé (classement après téléchargement).
+  assert.ok(relevance('Épreuve de mathématiques Tle C 2024', S1) > 1);
+});
+
+test('séries collées à la classe (« TLeA4 », « TLeC ») reconnues', () => {
+  assert.equal(relevance('MATHEMATIQUES-COLLEGE MONGO BETI-SEQUENCE 1-CLASSE DE TLeA4-OCTOBRE 2026', C), 0);
+  assert.ok(relevance('MATHEMATIQUES-COLLEGE JEAN TABI-SEQUENCE 1-CLASSE DE TLeC-OCTOBRE 2026', C) > 3);
+  assert.ok(relevance('MATHEMATIQUES-COLLEGE LA PREVOYANCE-SEQUENCE 1-CLASSE DE TLeC/D-OCTOBRE 2026', C) > 3);
+});
