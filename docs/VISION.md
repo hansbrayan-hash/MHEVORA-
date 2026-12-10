@@ -10,6 +10,36 @@ d'apprentissage adapté au système scolaire camerounais** (sous-système franco
 **Objectif final :** un élève doit pouvoir apprendre, poser ses propres questions, importer ses épreuves,
 comprendre ses erreurs, s'entraîner et retrouver une progression pédagogique qui évolue avec lui.
 
+## Pilier transversal : la sécurité et la protection des données
+
+La sécurité n'est pas une fonctionnalité à ajouter avant le lancement : elle est intégrée dès maintenant dans
+l'architecture et dans **chaque** chantier (bibliothèque, IA, statistiques, comptes, administration, documents,
+paiements, LAB). Objectif : protéger les données des élèves, même avec des milliers d'utilisateurs.
+
+Exigences (détail, audit et plan : `docs/SECURITE.md`) :
+1. **Comptes** : authentification sécurisée, mots de passe protégés, sessions sûres, récupération de compte,
+   protection contre les tentatives répétées, accès selon les rôles.
+2. **Données des élèves** : un élève ne voit ni ne modifie jamais les données d'un autre ; protection côté serveur ;
+   autorisations vérifiées à chaque opération sensible ; informations scolaires, historiques, statistiques et
+   documents personnels privés.
+3. **Base et serveur** : permissions strictes, politiques au niveau des données quand la technologie le permet,
+   API protégées, données reçues validées, modifications et suppressions protégées, sauvegardes régulières
+   avec restauration testée.
+4. **Documents et importations** : types et tailles vérifiés, fichiers dangereux détectés, espaces privés,
+   consultation et téléchargement contrôlés, documents privés jamais exposés directement.
+5. **Intelligence artificielle** : documents et textes importés traités comme non fiables ; instructions
+   malveillantes sans effet ; aucune donnée transmise à un autre compte ; clés protégées ; abus limités.
+6. **Administration** : accès réservé, permissions vérifiées à chaque opération, actions sensibles journalisées,
+   protection renforcée de la validation, modification et suppression.
+7. **Serveur** : HTTPS obligatoire en production ; protection contre les injections et attaques courantes ;
+   limitation des requêtes abusives ; erreurs sans détail technique ; aucun secret dans le code public ou l'application.
+8. **Confidentialité** : collecter le strict nécessaire, règles de conservation et de suppression, procédure
+   d'incident, protection renforcée des élèves mineurs.
+9. **Audit** : avant tout nouveau système d'authentification ou de stockage, examiner l'existant, identifier les
+   failles et faire des vérifications concrètes (accès aux données d'un autre élève, administration, fichiers
+   importés, API, sessions, permissions de la base, exposition des secrets), puis documenter les résultats.
+   Ne jamais se contenter de déclarer le système sécurisé.
+
 ## Les chantiers (dans l'ordre)
 
 1. **Interface et stabilité** : finaliser les quatre onglets (Accueil, Apprendre, Progression, Profil),
@@ -43,6 +73,9 @@ comprendre ses erreurs, s'entraîner et retrouver une progression pédagogique q
   composants fonctionnels. Ne jamais recommencer le projet. Ne détruire aucune donnée.
 - **Du réel, pas des maquettes.** Privilégier les fonctionnalités réellement opérationnelles.
 - **Tester et relier.** Chaque fonctionnalité est testée et reliée correctement au reste de l'application.
+- **Sécurité dès la conception.** Toute fonction touchant aux comptes, données d'élèves, fichiers ou à
+  l'administration est livrée avec ses tests d'attaque (`server/test/security.test.ts`). Un mécanisme sensible
+  n'est jamais modifié sans l'avoir compris et sans tests.
 - **Demander avant toute opération importante**, une seule question à la fois.
 
 ## Règles permanentes

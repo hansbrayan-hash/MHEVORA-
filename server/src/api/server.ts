@@ -11,7 +11,8 @@ import type { JobCriteria } from '../search/queries.ts';
 import type { Flag } from '../classify/quality.ts';
 import type { FileStore } from '../storage/files.ts';
 import { HttpError, readJson, send, SECURITY_HEADERS } from './http.ts';
-import { studentApi } from '../student/api.ts';
+import { registrationLimiter, studentApi } from '../student/api.ts';
+import { RateLimiter } from '../security/rateLimit.ts';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const ADMIN_DIR = resolve(import.meta.dirname, '..', '..', 'admin');
@@ -60,6 +61,9 @@ function validateCriteria(b: Record<string, unknown>): JobCriteria {
 
 export function createApi(deps: { db: DB; cfg: Config; runner: JobRunner; store: FileStore }) {
   const { db, cfg, runner, store } = deps;
+  // Anti force brute : 10 jetons administrateur erronés en 15 minutes bloquent l'adresse 15 minutes.
+  const adminFailures = new RateLimiter(10, 15 * 60_000);
+  const registrations = registrationLimiter();
 
   const getDoc = (id: number) => {
     const r = db.prepare('SELECT * FROM documents WHERE id = ?').get(id) as Record<string, unknown> | undefined;
@@ -217,9 +221,15 @@ export function createApi(deps: { db: DB; cfg: Config; runner: JobRunner; store:
       if (path === '/admin' || path.startsWith('/admin/')) return staticAdmin(res, path);
       if (path === '/api/health') return send(res, 200, { ok: true, searchProvider: cfg.searchProvider });
       if (path.startsWith('/api/library')) return library(req, res, path.split('/').slice(3).filter(Boolean), url);
-      if (path.startsWith('/api/student/')) return await studentApi({ db, cfg }, req, res, path.split('/').slice(3).filter(Boolean), url);
+      if (path.startsWith('/api/student/')) return await studentApi({ db, cfg, registrations }, req, res, path.split('/').slice(3).filter(Boolean), url);
       if (path.startsWith('/api/admin/')) {
-        if (!isAdmin(req, cfg.adminToken)) throw new HttpError(401, 'Accès réservé à l’administrateur');
+        const ip = req.socket.remoteAddress ?? '?';
+        if (adminFailures.blocked(ip)) throw new HttpError(429, 'Trop de tentatives : réessayez dans 15 minutes.');
+        if (!isAdmin(req, cfg.adminToken)) {
+          adminFailures.hit(ip);
+          audit(db, `ip:${ip}`, 'admin.auth_failed', path);
+          throw new HttpError(401, 'Accès réservé à l’administrateur');
+        }
         return await admin(req, res, path.split('/').slice(3).filter(Boolean), url);
       }
       throw new HttpError(404, 'Route inconnue');

@@ -7,6 +7,7 @@ import { audit, now, type DB } from '../db.ts';
 import { HttpError, readBody, readJson, send, SECURITY_HEADERS } from '../api/http.ts';
 import { analyzeDocument, ocrImage } from '../extract/document.ts';
 import { classify } from '../classify/classifier.ts';
+import { RateLimiter } from '../security/rateLimit.ts';
 import { authenticate, listActivities, registerStudent, studentSummary, upsertActivities } from './store.ts';
 
 /**
@@ -22,15 +23,14 @@ const MAX_UPLOAD = 15 * 1024 * 1024;
 const UPLOAD_TYPES: Record<string, 'pdf' | 'jpg' | 'png'> = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png' };
 const SUBMISSION_KINDS = ['exercise_photo', 'draft_photo', 'pdf', 'exam'] as const;
 
-/** Limite d'inscriptions par adresse (évite la création massive de comptes). */
-const registrations = new Map<string, number[]>();
-function allowRegistration(ip: string) {
-  const t = Date.now();
-  const list = (registrations.get(ip) ?? []).filter((x) => t - x < 3600_000);
-  if (list.length >= 20) return false;
-  list.push(t);
-  registrations.set(ip, list);
-  return true;
+/** Limite d'inscriptions par adresse (évite la création massive de comptes) : 20 par heure. */
+export const registrationLimiter = () => new RateLimiter(20, 3600_000);
+
+/** Signature réelle du fichier : le type annoncé par l'appareil ne suffit pas (une page web déguisée en photo est refusée). */
+function matchesSignature(body: Buffer, ext: 'pdf' | 'jpg' | 'png') {
+  if (ext === 'pdf') return body.subarray(0, 5).toString('latin1') === '%PDF-';
+  if (ext === 'png') return body.length > 8 && body.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  return body.length > 3 && body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff;
 }
 
 function studentFilePath(dataDir: string, studentId: string, sha: string, ext: string) {
@@ -41,8 +41,9 @@ function studentFilePath(dataDir: string, studentId: string, sha: string, ext: s
   return abs;
 }
 
-export async function studentApi(deps: { db: DB; cfg: Config }, req: IncomingMessage, res: ServerResponse, parts: string[], url: URL) {
+export async function studentApi(deps: { db: DB; cfg: Config; registrations?: RateLimiter }, req: IncomingMessage, res: ServerResponse, parts: string[], url: URL) {
   const { db, cfg } = deps;
+  const registrations = (deps.registrations ??= registrationLimiter());
   const m = req.method;
   const [a, b, c] = parts;
   const cors = { 'Access-Control-Allow-Origin': '*' };
@@ -53,7 +54,7 @@ export async function studentApi(deps: { db: DB; cfg: Config }, req: IncomingMes
   }
 
   if (a === 'register' && m === 'POST') {
-    if (!allowRegistration(req.socket.remoteAddress ?? '?')) throw new HttpError(429, 'Trop d’inscriptions depuis cet appareil, réessaie plus tard.');
+    if (!registrations.hit(req.socket.remoteAddress ?? '?')) throw new HttpError(429, 'Trop d’inscriptions depuis cet appareil, réessaie plus tard.');
     const body = await readJson(req, 4096);
     const out = registerStudent(db, typeof body.localId === 'string' ? body.localId : null);
     audit(db, out.studentId, 'student.register', out.studentId);
@@ -83,7 +84,7 @@ export async function studentApi(deps: { db: DB; cfg: Config }, req: IncomingMes
     const filename = decodeURIComponent(String(req.headers['x-filename'] ?? '')).replace(/[^\p{L}\p{N} ._()-]/gu, '').slice(0, 120) || null;
     const body = await readBody(req, MAX_UPLOAD);
     if (!body.length) throw new HttpError(400, 'Fichier vide');
-    if (ext === 'pdf' && body.subarray(0, 5).toString('latin1') !== '%PDF-') throw new HttpError(415, 'Ce fichier n’est pas un PDF valide.');
+    if (!matchesSignature(body, ext)) throw new HttpError(415, ext === 'pdf' ? 'Ce fichier n’est pas un PDF valide.' : 'Ce fichier n’est pas une image JPEG ou PNG valide.');
     const sha = createHash('sha256').update(body).digest('hex');
 
     // Même fichier déjà envoyé par cet élève : analyse existante, pas de doublon.
@@ -92,8 +93,9 @@ export async function studentApi(deps: { db: DB; cfg: Config }, req: IncomingMes
 
     const analysis = await analyzeSubmission(body, mime, ext, filename, cfg);
     const abs = studentFilePath(cfg.dataDir, studentId, sha, ext);
-    mkdirSync(resolve(abs, '..'), { recursive: true });
-    if (!existsSync(abs)) writeFileSync(abs, body, { mode: 0o640 });
+    // Espace privé de l'élève : lisible uniquement par le compte du serveur.
+    mkdirSync(resolve(abs, '..'), { recursive: true, mode: 0o700 });
+    if (!existsSync(abs)) writeFileSync(abs, body, { mode: 0o600 });
     const id = `sub_${randomUUID()}`;
     db.prepare('INSERT INTO student_submissions (id, student_id, activity_id, kind, mime, filename, sha256, size_bytes, storage_path, analysis, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
       id, studentId, activityId, kind, mime, filename, sha, body.length, `${studentId}/${sha}.${ext}`, JSON.stringify(analysis), now(),

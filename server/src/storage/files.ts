@@ -6,7 +6,7 @@ export class FileStore {
   readonly root: string;
   constructor(dataDir: string) {
     this.root = resolve(dataDir, 'files');
-    mkdirSync(this.root, { recursive: true });
+    mkdirSync(this.root, { recursive: true, mode: 0o700 });
   }
 
   pathFor(sha: string, ext: 'pdf'): string {
@@ -18,7 +18,7 @@ export class FileStore {
     const rel = this.pathFor(sha, 'pdf');
     const abs = this.absolute(rel);
     mkdirSync(resolve(abs, '..'), { recursive: true });
-    if (!existsSync(abs)) writeFileSync(abs, body, { flag: 'wx', mode: 0o640 });
+    if (!existsSync(abs)) writeFileSync(abs, body, { flag: 'wx', mode: 0o600 });
     return rel;
   }
 

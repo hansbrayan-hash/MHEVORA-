@@ -13,6 +13,7 @@
     "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 \"test/**/*.test.ts\"",
     "tool": "node --disable-warning=ExperimentalWarning src/cli/tool.ts",
     "typecheck": "tsc --noEmit -p .",
-    "library": "node --disable-warning=ExperimentalWarning src/cli/library.ts"
+    "library": "node --disable-warning=ExperimentalWarning src/cli/library.ts",
+    "backup": "node --disable-warning=ExperimentalWarning src/cli/backup.ts"
   }
 }
