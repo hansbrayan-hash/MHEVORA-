@@ -68,3 +68,13 @@ test('séquence numérotée « N°2 » et évaluation numérotée reconnues', ()
   assert.equal(relevance('ECM-COLLEGE PRIVE MONGO BETI-EVALUATION N°1-TERMINALE ACD', S2), 0);
   assert.equal(relevance('ECM-Institut MESSA-Tle C/D-Evaluation trimestrielle N°2-(Novembre 2021)', S2), 0);
 });
+
+test('classement : « Terminale ACD » et « Évaluation 2 » sans « N° »', async () => {
+  const { classify } = await import('../src/classify/classifier.ts');
+  const doc = (title: string) => classify({ url: 'https://x.test/a.pdf', title, text: '' } as never);
+  assert.equal(doc('GÉOGRAPHIE-COLLÈGE PRIVÉ MONGO BETI-TERMINALE ACD-SÉQUENCE N°2-:2021').classLevel.value, 'Tle');
+  assert.equal(doc('INFORMATIQUE-GROUPE SCHOOLEXAMS.FR-SEQUENCE N°1-TERMINALE CD-2023/2024').classLevel.value, 'Tle');
+  assert.equal(doc('PHYSIQUE-COLLEGE BILINGUE LE PETIT ROUSSEAU-Evaluation 2-TERMINALE C-Nov 2022').sequence.value, 2);
+  assert.equal(doc('INFORMATIQUE-COLLEGE BENIGNA-2022-2023-EVALUATION 2-CLASSE DE : TERMINALE C').sequence.value, 2);
+  assert.equal(doc('Physique Terminale C durée de l evaluation 2 heures').sequence.value, null);
+});

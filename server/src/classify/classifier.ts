@@ -79,7 +79,7 @@ export function classify(input: ClassifyInput): DetectedMetadata {
 
   /* Classe */
   // « TLeCD » (séries collées) = Terminale ; « première séquence », « la première borne » ne désignent pas la classe de Première.
-  const cls = find(/\b(?:(terminales?|tles?|premieres?(?!\s+(?:seq|trim|eval|partie|question|exercice))|1ere(?!\s+seq)|1re(?!\s+seq)|secondes?|2nde|troisieme|3eme|quatrieme|4eme|cinquieme|5eme|sixieme|6eme)\b(?=\s*(?:[ACDEF]\d?\b|TI\b|serie|scientifique|litteraire|\d|$|[^a-z\s]))|(tles?)(?=(?:a\d?|c|d|e|f\d?|ti|ih|mvt|cg|ses)+\b))/i, strong, head);
+  const cls = find(/\b(?:(terminales?|tles?|premieres?(?!\s+(?:seq|trim|eval|partie|question|exercice))|1ere(?!\s+seq)|1re(?!\s+seq)|secondes?|2nde|troisieme|3eme|quatrieme|4eme|cinquieme|5eme|sixieme|6eme)\b(?=\s*(?:[ACDEF]\d?\b|(?:[ACDE]\d?){2,4}\b|TI\b|serie|scientifique|litteraire|\d|$|[^a-z\s]))|(tles?)(?=(?:a\d?|c|d|e|f\d?|ti|ih|mvt|cg|ses)+\b))/i, strong, head);
   const clsMap: [RegExp, ClassLevel][] = [[/^t/i, 'Tle'], [/^(prem|1)/i, '1ere'], [/^(sec|2)/i, '2nde'], [/^(troi|3)/i, '3e'], [/^(quat|4)/i, '4e'], [/^(cinq|5)/i, '5e'], [/^(six|6)/i, '6e']];
   if (cls) {
     const v = clsMap.find(([re]) => re.test(cls.m[1] ?? cls.m[2]))![1];
@@ -143,7 +143,7 @@ export function classify(input: ClassifyInput): DetectedMetadata {
   }
   if (!d.sequence.value) {
     // « Évaluation N°3 », « 3e évaluation » (numérotation annuelle des six évaluations).
-    const ev = find(/\b(premiere|1ere|1re|deuxieme|2eme|2e|troisieme|3eme|3e|quatrieme|4eme|4e|cinquieme|5eme|5e|sixieme|6eme|6e)\s+evaluation\b|\bevaluation\s*(?:n\s*[°º]?\s*|no\s*|numero\s*)([1-6])\b/i, strong, head);
+    const ev = find(/\b(premiere|1ere|1re|deuxieme|2eme|2e|troisieme|3eme|3e|quatrieme|4eme|4e|cinquieme|5eme|5e|sixieme|6eme|6e)\s+evaluation\b|\bevaluation\s*(?:n\s*[°º]?\s*|no\s*|numero\s*)?0?([1-6])\b(?!\s*(?:h\b|heures?|pts?\b|points?|min))/i, strong, head);
     if (ev) {
       const n = ev.m[2] ? Number(ev.m[2]) : ORD[ev.m[1].toLowerCase()];
       if (n) setSeq(n, ev.strong ? 0.75 : 0.6, ev.ev);
