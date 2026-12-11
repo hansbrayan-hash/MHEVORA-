@@ -157,6 +157,18 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 - Logos complets avec le nom (carré et horizontal, fond nuit, clair ou bleu) : `marketing/mhevora-film-01/graphiques/logo/`.
 - Aucun fichier de l'application n'a été modifié.
 
+## Étape 17 — Vidéos 02, 03 et 04, textes seuls, sans voix (11 décembre 2026)
+
+- **Demande** : produire les vidéos suivantes comme la version sans voix du film 01. Les phrases de la voix off deviennent des textes à l'écran.
+- **Vidéo 02 « J'ai pourtant révisé… »** (`marketing/mhevora-video-02/`, 35 s) : un exercice de suites où la formule apprise par cœur bloque. La méthode « je compte les termes » débloque l'élève.
+- **Vidéo 03 « Concrètement, MHÉVORA, c'est quoi ? »** (`marketing/mhevora-video-03/`, 40 s) :
+  - uniquement des captures de la vraie application : accueil, matières, chapitres, question avec correction, LAB dosage en mode Guidée ;
+  - un vrai « Arrêt parfait » obtenu en s'arrêtant au virage de couleur ;
+  - la capture du LAB est déterministe (horloge figée).
+- **Vidéo 04 « Connaître la formule ne suffit pas »** (`marketing/mhevora-video-04/`, 35 s) : tangente à f(x) = x ln x au point d'abscisse 1. Méthode en 3 questions, calculs vérifiés : T : y = x − 1.
+- **Musique** : originale, créée par synthèse, sans œuvre protégée. Aucun service payant, aucune donnée réelle d'élève, aucun fichier de l'application modifié.
+- Chaque dossier contient la vidéo, `LEGENDE.txt`, `LISEZ-MOI.md`, `CONTROLE-QUALITE.md` et un storyboard.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
