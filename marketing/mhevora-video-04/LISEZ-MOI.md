@@ -1,6 +1,6 @@
 # MHÉVORA — Vidéo 04 « Connaître la formule ne suffit pas »
 
-- **Vidéo finale** : `mhevora-video-04.mp4`. Durée 62,9 s, format 1080 × 1920 (9:16), 30 images/s. **Il n'y a pas de voix off** : les phrases de la voix off du script apparaissent en texte à l'écran.
+- **Vidéo finale** : `mhevora-video-04.mp4`. Durée 48,1 s, format 1080 × 1920 (9:16), 30 images/s. **Il n'y a pas de voix off** : les phrases de la voix off du script apparaissent en texte à l'écran.
 - **Légende TikTok** : `LEGENDE.txt`.
 - **Storyboard** : `storyboard/`, avec des images tirées du rendu final.
 - **Contrôle qualité** : `CONTROLE-QUALITE.md`.

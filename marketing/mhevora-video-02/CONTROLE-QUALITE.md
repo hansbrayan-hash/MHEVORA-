@@ -31,7 +31,7 @@ ffmpeg -framerate 30 -i frames/f%04d.jpg -i mix.wav -c:v libx264 -preset slow -c
 3. Le murmure et les soupirs sont suggérés par le visage et un souffle discret, sans voix.
 4. Les écrans de l'application sont brefs, comme demandé. Leur texte est petit sur un téléphone.
 
-## Rythme de lecture (nouvelle version, durée 44,8 s)
+## Rythme de lecture (nouvelle version, durée 39,4 s)
 
 Demande : « je n'arrive pas à lire », car les textes passaient trop vite.
 
@@ -44,3 +44,7 @@ Rendu :
 LECTURE=1 node scenes/render.cjs …
 ```
 Le fichier `lecture.json` est écrit à côté des images. On s'en sert pour ralentir `musique.wav` et `ambiance.wav` avant le mixage.
+- **Réglage final** : la première version lente (3 mots/s) était trop lente et endormante. On a gardé un réglage intermédiaire :
+  - 3,5 mots par seconde + 0,6 s par texte ;
+  - un ralenti jamais plus fort que la moitié de la vitesse normale ;
+  - les moments sans texte légèrement accélérés (×1,12) pour garder de l'énergie.

@@ -3,7 +3,7 @@
 ## Fichier
 
 - Fichier : `mhevora-video-04.mp4`
-- Durée : 62,9 s
+- Durée : 48,1 s
 - Image : 1080 × 1920 (9:16), 30 images/s, H.264 (crf 18), yuv420p
 - Son : AAC 192 kb/s, −13,6 LUFS intégrés, crête −1,5 dBFS (norme réseaux sociaux)
 - **Aucune voix off**. Les phrases prévues pour la voix apparaissent en texte à l'écran.
@@ -34,7 +34,7 @@ ffmpeg -i musique.wav -i ambiance.wav -filter_complex "[0]volume=0dB[m];[1]volum
 ffmpeg -framerate 30 -i frames/f%04d.jpg -i mix.wav -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -movflags +faststart -t 35 mhevora-video-04.mp4
 ```
 
-## Rythme de lecture (nouvelle version, durée 62,9 s)
+## Rythme de lecture (nouvelle version, durée 48,1 s)
 
 Demande : « je n'arrive pas à lire », car les textes passaient trop vite.
 
@@ -47,3 +47,7 @@ Rendu :
 LECTURE=1 node scenes/render.cjs …
 ```
 Le fichier `lecture.json` est écrit à côté des images. On s'en sert pour ralentir `musique.wav` et `ambiance.wav` avant le mixage.
+- **Réglage final** : la première version lente (3 mots/s) était trop lente et endormante. On a gardé un réglage intermédiaire :
+  - 3,5 mots par seconde + 0,6 s par texte ;
+  - un ralenti jamais plus fort que la moitié de la vitesse normale ;
+  - les moments sans texte légèrement accélérés (×1,12) pour garder de l'énergie.

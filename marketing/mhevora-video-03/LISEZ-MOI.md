@@ -1,6 +1,6 @@
 # MHÉVORA — Vidéo 03 « Concrètement, MHÉVORA, c'est quoi ? »
 
-- **Vidéo finale** : `mhevora-video-03.mp4`. Durée 54,1 s, format 1080 × 1920 (9:16), 30 images/s. **Il n'y a pas de voix off** : les phrases de la voix off apparaissent en sous-titres et en titres.
+- **Vidéo finale** : `mhevora-video-03.mp4`. Durée 46,2 s, format 1080 × 1920 (9:16), 30 images/s. **Il n'y a pas de voix off** : les phrases de la voix off apparaissent en sous-titres et en titres.
 - **Légende TikTok** : `LEGENDE.txt`.
 - **Storyboard** : `storyboard/`. **Contrôle qualité** : `CONTROLE-QUALITE.md`.
 
