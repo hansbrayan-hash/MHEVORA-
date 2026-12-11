@@ -3,7 +3,7 @@
 ## Fichier
 
 - Fichier : `mhevora-video-03.mp4`
-- Durée : 40,0 s
+- Durée : 54,1 s
 - Image : 1080 × 1920 (9:16), 30 images/s, H.264 (crf 18)
 - Son : AAC 192 kb/s, −13,4 LUFS, crête −1,5 dBFS
 - **Aucune voix off** : uniquement des textes à l'écran.
@@ -33,3 +33,17 @@
 ffmpeg -i musique.wav -i ambiance.wav -filter_complex "[0]volume=0dB[m];[1]volume=-6dB[a];[m][a]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11" -ar 48000 mix.wav
 ffmpeg -framerate 30 -i frames/f%04d.jpg -i mix.wav -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -movflags +faststart -t 40 mhevora-video-03.mp4
 ```
+
+## Rythme de lecture (nouvelle version, durée 54,1 s)
+
+Demande : « je n'arrive pas à lire », car les textes passaient trop vite.
+
+- Chaque texte reste à l'écran au moins 0,9 s + 1 s pour 3 mots (`outils/lecture.cjs`).
+- Seuls ces moments sont ralentis. Le reste garde sa vitesse.
+- Le son est ralenti exactement pareil, sans changer sa hauteur (`outils/ralentir_son.py`).
+
+Rendu :
+```
+LECTURE=1 node scenes/render.cjs …
+```
+Le fichier `lecture.json` est écrit à côté des images. On s'en sert pour ralentir `musique.wav` et `ambiance.wav` avant le mixage.

@@ -30,3 +30,17 @@ ffmpeg -framerate 30 -i frames/f%04d.jpg -i mix.wav -c:v libx264 -preset slow -c
 2. Le personnage reste dessiné simplement : mains simples, page qui tourne sans courbure.
 3. Le murmure et les soupirs sont suggérés par le visage et un souffle discret, sans voix.
 4. Les écrans de l'application sont brefs, comme demandé. Leur texte est petit sur un téléphone.
+
+## Rythme de lecture (nouvelle version, durée 44,8 s)
+
+Demande : « je n'arrive pas à lire », car les textes passaient trop vite.
+
+- Chaque texte reste à l'écran au moins 0,9 s + 1 s pour 3 mots (`outils/lecture.cjs`).
+- Seuls ces moments sont ralentis. Le reste garde sa vitesse.
+- Le son est ralenti exactement pareil, sans changer sa hauteur (`outils/ralentir_son.py`).
+
+Rendu :
+```
+LECTURE=1 node scenes/render.cjs …
+```
+Le fichier `lecture.json` est écrit à côté des images. On s'en sert pour ralentir `musique.wav` et `ambiance.wav` avant le mixage.
