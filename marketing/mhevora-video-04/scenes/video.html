@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MHÉVORA — vidéo 04 « Connaître la formule ne suffit pas » (composition)</title>
+<!--
+  35 s, 1080 × 1920, rendu image par image (render.cjs appelle window.render(t)). Sans voix : textes à l'écran.
+  Mini-cours : tangente à la courbe de f(x) = x ln x au point d'abscisse 1 (vérifié : T : y = x − 1).
+  Personnage dessiné et fictif (eleve.js, repris du film 01).
+-->
+<style>
+  @font-face { font-family: 'Caveat'; src: url('../fonts/caveat-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+  @font-face { font-family: 'Caveat'; src: url('../fonts/caveat-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #22344F; }
+  body { font-family: 'Inter Display', 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+  #world { position: absolute; inset: 0; overflow: hidden; }
+  .L { position: absolute; left: 0; top: 0; width: 1600px; height: 2200px; transform-origin: 0 0; }
+  #grade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 60% 45%, rgba(0,0,0,0) 45%, rgba(8,14,26,.42)); }
+  #faceLight { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 105%, rgba(170,215,250,.55), rgba(170,215,250,0) 60%); mix-blend-mode: screen; opacity: 0; }
+  #dim { position: absolute; inset: 0; background: #0D1828; opacity: 0; pointer-events: none; }
+  /* téléphone réel (écrans capturés) */
+  #stage { position: absolute; inset: 0; perspective: 2600px; perspective-origin: 540px 900px; }
+  #phone { position: absolute; left: 50%; top: 0; width: 672px; height: 1453px; margin-left: -336px; margin-top: -726px;
+    border-radius: 104px; background: linear-gradient(160deg, #2b3a4f, #0e1826 55%, #233247); padding: 16px; box-sizing: border-box; }
+  #phone::before { content: ''; position: absolute; inset: 3px; border-radius: 101px; border: 2px solid rgba(255,255,255,.14); }
+  #screen { position: relative; width: 640px; height: 1421px; border-radius: 88px; overflow: hidden; background: #FBF8F3; }
+  #screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #island { position: absolute; top: 22px; left: 50%; width: 150px; height: 40px; margin-left: -75px; border-radius: 22px; background: #070d16; z-index: 5; }
+  #glare { position: absolute; inset: -40%; background: linear-gradient(115deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.22) 50%, rgba(255,255,255,0) 58%); z-index: 6; mix-blend-mode: screen; }
+  #tap { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; background: rgba(42,141,208,.25); border: 4px solid rgba(42,141,208,.6); z-index: 7; opacity: 0; }
+  #hold { position: absolute; left: -140px; top: 700px; width: 960px; height: 1300px; pointer-events: none; z-index: 8; overflow: visible; }
+  #holdBack { position: absolute; left: -140px; top: 700px; width: 960px; height: 1300px; pointer-events: none; z-index: -1; overflow: visible; }
+  #labTag { position: absolute; left: 50%; top: 285px; z-index: 3; transform: translateX(-50%); padding: 12px 24px; border-radius: 999px; background: rgba(255,255,255,.92);
+    font: 600 30px/1 'Inter', sans-serif; color: #34475F; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.18); opacity: 0; }
+  #labTag b { color: #E9853A; }
+  /* textes */
+  #title { position: absolute; left: 70px; right: 70px; top: 190px; text-align: center; font: 700 58px/1.12 'Inter Display', 'Inter', sans-serif; letter-spacing: -.02em; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.45); }
+  #title .k { display: inline-block; }
+  #title.big { font-size: 66px; }
+  #title em { font-style: normal; color: #FFC48F; }
+  #band { position: absolute; left: 0; right: 0; top: 1240px; height: 680px; background: linear-gradient(180deg, rgba(8,14,26,0), rgba(8,14,26,.55) 45%, rgba(8,14,26,.7)); opacity: 0; pointer-events: none; }
+  #inner { position: absolute; left: 80px; right: 80px; top: 1440px; text-align: center; font: italic 500 50px/1.3 'Inter', sans-serif; color: #FFF6EC; letter-spacing: -.01em; text-shadow: 0 3px 18px rgba(0,0,0,.6); }
+  /* fin */
+  #beige { position: absolute; inset: 0; background: #FBF8F3; opacity: 0; }
+  #end { position: absolute; inset: 0; opacity: 0; }
+  #endBlob1, #endBlob2 { position: absolute; border-radius: 50%; filter: blur(100px); }
+  #logo { position: absolute; left: 50%; top: 300px; width: 440px; height: 440px; margin-left: -220px; }
+  #word { position: absolute; left: 0; right: 0; top: 760px; text-align: center; font: 800 96px/1 'Inter Display', 'Inter', sans-serif; letter-spacing: .2em; color: #13243A; padding-left: .2em; }
+  #words { position: absolute; left: 0; right: 0; top: 930px; text-align: center; }
+  #words div { font: 800 64px/1.18 'Inter Display', 'Inter', sans-serif; letter-spacing: .08em; }
+  #words div:nth-child(1) { color: #13243A; } #words div:nth-child(2) { color: #2A8DD0; } #words div:nth-child(3) { color: #E9853A; }
+  #baseline { position: absolute; left: 60px; right: 60px; top: 1215px; text-align: center; font: 600 42px/1.3 'Inter', sans-serif; color: #34475F; }
+  #baseline b { color: #13243A; font-weight: 800; }
+  #cta { position: absolute; left: 50%; top: 1340px; transform: translateX(-50%); padding: 22px 40px; border-radius: 999px; background: #43A9EA; color: #fff;
+    font: 700 38px/1 'Inter', sans-serif; white-space: nowrap; box-shadow: 0 16px 40px rgba(42,141,208,.35); }
+  #inner { font: 600 42px/1.32 'Inter', sans-serif; font-style: normal; }
+  #scrim { position: absolute; inset: 0; background: rgba(10,20,36,.72); opacity: 0; backdrop-filter: blur(10px); }
+  #formula { position: absolute; left: 0; right: 0; top: 760px; text-align: center; color: #fff; font: 600 84px/1.2 'Inter', sans-serif; letter-spacing: -.01em; opacity: 0; }
+  #formula .v { color: #FFC48F; display: inline-block; }
+  #formula small { display: block; font: 600 38px/1.4 'Inter', sans-serif; color: #9FD2F7; margin-bottom: 26px; letter-spacing: .02em; }
+  #fq { position: absolute; left: 0; right: 0; top: 1080px; text-align: center; color: #FFE9D2; font: 600 44px/1.35 'Inter', sans-serif; opacity: 0; }
+  #steps { position: absolute; left: 60px; right: 60px; top: 330px; opacity: 0; }
+  .st { position: relative; margin-bottom: 36px; padding: 38px 36px 34px 130px; border-radius: 30px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.12); opacity: 0; }
+  .st.on { background: #FBF8F3; border-color: #FBF8F3; }
+  .st .n { position: absolute; left: 30px; top: 30px; width: 70px; height: 70px; border-radius: 50%; background: #43A9EA; color: #fff; font: 800 40px/70px 'Inter', sans-serif; text-align: center; }
+  .st:nth-child(3) .n { background: #E9853A; }
+  .st .q { font: 800 54px/1.15 'Inter Display', 'Inter', sans-serif; color: #fff; letter-spacing: -.01em; }
+  .st.on .q { color: #13243A; }
+  .st .a { margin-top: 16px; font: 500 41px/1.38 'Inter', sans-serif; color: rgba(255,255,255,.75); }
+  .st.on .a { color: #34475F; }
+  .st .a b { color: #2A8DD0; font-weight: 700; }
+  .st .a em { font-style: normal; color: #E9853A; font-weight: 700; }
+  #nuance { position: absolute; left: 70px; right: 70px; top: 1600px; text-align: center; font: 600 36px/1.35 'Inter', sans-serif; color: #FFE9D2; opacity: 0; }
+  #baseline { position: absolute; left: 60px; right: 60px; top: 1215px; text-align: center; font: 600 42px/1.3 'Inter', sans-serif; color: #34475F; }
+  #baseline b { color: #13243A; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div id="faceLight"></div>
+<div id="grade"></div>
+<div id="dim"></div>
+<div id="scrim"></div>
+<div id="formula"><small>Tangente au point d'abscisse a</small>y = <span class="v" id="fv1">f′(a)</span>(x − <span class="v" id="fv2">a</span>) + <span class="v" id="fv3">f(a)</span></div>
+<div id="fq">Mais ici, que vaut <b>a</b> ? Et que faut-il calculer ?</div>
+<div id="steps">
+  <div class="st"><div class="n">1</div><div class="q">Comprendre la question.</div><div class="a">On cherche la <b>tangente</b> au point d'abscisse 1&nbsp;: donc <em>a = 1</em>.</div></div>
+  <div class="st"><div class="n">2</div><div class="q">Identifier les données.</div><div class="a"><b>f(x) = x ln x</b> et <b>a = 1</b>. La formule demande deux nombres&nbsp;: <em>f(1)</em> et <em>f′(1)</em>.</div></div>
+  <div class="st"><div class="n">3</div><div class="q">Choisir la méthode.</div><div class="a">f(1)&nbsp;: remplacer x par 1. f′(x)&nbsp;: dérivée d'un produit, <em>(uv)′ = u′v + uv′</em>.</div></div>
+</div>
+<div id="nuance">Ce n'est pas une recette magique : ce sont des questions pour lire l'exercice.</div>
+
+<div id="band"></div>
+<div id="title"></div>
+<div id="inner"></div>
+
+<div id="beige"></div>
+<div id="end">
+  <div id="endBlob1" style="width:900px;height:900px;left:-260px;top:-200px;background:#DDEFFC;"></div>
+  <div id="endBlob2" style="width:760px;height:760px;left:520px;top:1250px;background:#FFE9D2;"></div>
+  <svg id="logo" viewBox="0 0 1024 1024">
+    <defs>
+      <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".55" stop-color="#FFAD66"/><stop offset="1" stop-color="#E9853A"/></linearGradient>
+      <linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34475F"/><stop offset="1" stop-color="#22344B"/></linearGradient>
+      <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC0F2"/><stop offset="1" stop-color="#2A8DD0"/></linearGradient>
+      <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".45" stop-color="#FFD9B3"/><stop offset="1" stop-color="#6CC0F2"/></linearGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#FFAD66" stop-opacity=".55"/><stop offset="1" stop-color="#FFAD66" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="bar1"><rect x="262" y="610" width="120" height="170" rx="60" fill="url(#d1)"/></g>
+    <g id="bar2"><rect x="452" y="490" width="120" height="290" rx="60" fill="url(#f2)"/></g>
+    <g id="bar3"><rect x="642" y="390" width="120" height="390" rx="60" fill="url(#f3)"/></g>
+    <circle id="haloC" cx="702" cy="225" r="170" fill="url(#halo)"/>
+    <g transform="translate(702 225)"><g id="flameIn">
+      <path d="M0 -100 C 20 -60 62 -30 62 22 C 62 66 34 96 0 96 C -34 96 -62 66 -62 22 C -62 -6 -46 -28 -30 -44 C -28 -18 -16 -6 -2 -2 C 4 -36 -2 -70 0 -100 Z" fill="url(#fl)"/>
+      <path d="M0 -6 C 10 14 28 30 28 52 C 28 72 15 84 0 84 C -15 84 -28 72 -28 52 C -28 36 -14 22 0 -6 Z" fill="#FFF1D6" opacity=".9"/>
+    </g></g>
+  </svg>
+  <div id="word">MHÉVORA</div>
+  <div id="words"><div>COMPRENDRE.</div><div>MAÎTRISER.</div><div>PROGRESSER.</div></div>
+  <div id="baseline"><b>MHÉVORA.</b> Apprendre pour comprendre.</div>
+</div>
+<script src="eleve.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  lin: (x) => x, out: (x) => 1 - Math.pow(1 - x, 3), in: (x) => x * x * x,
+  inOut: (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  sine: (x) => -(Math.cos(Math.PI * x) - 1) / 2,
+  back: (x) => { const c1 = 1.3, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+function kf(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e] = keys[i]; const [t0, v0] = keys[i - 1];
+    if (t <= t1) return lerp(v0, v1, (E[e] || E.sine)(clamp((t - t0) / (t1 - t0))));
+  }
+  return keys[keys.length - 1][1];
+}
+const kf2 = (t, keys) => [kf(t, keys.map(([a, v, e]) => [a, v[0], e])), kf(t, keys.map(([a, v, e]) => [a, v[1], e]))];
+const win = (t, a, b, fi = .3, fo = .3) => clamp((t - a) / fi) * (1 - clamp((t - b) / fo));
+const noise = (t, k) => Math.sin(t * 1.7 + k) * .5 + Math.sin(t * 2.9 + k * 2.1) * .3 + Math.sin(t * 5.3 + k * 3.7) * .2;
+const NS = 'http://www.w3.org/2000/svg';
+
+// ---------------- décor : cahier de cours fermé à droite, feuille d'exercice devant elle ----------------
+Eleve.build($('world'));
+$('deskPhone').style.display = 'none'; $('phLight').style.display = 'none';
+$('nbLeft').style.opacity = 0; $('nbCover').style.opacity = 1;
+const nbShadow = $('notebook').querySelector('rect'); nbShadow.setAttribute('x', 312); nbShadow.setAttribute('width', 336);
+Eleve.setGroup('nb', 810, 1515);
+Eleve.setGroup('sh', 610, 1530);
+const BLUE = '#2A4A8C', INK = '#3A3F4A', PRINT = '#1E2A3A', RED = '#C0392B';
+Eleve.nbInit([
+  // formule recopiée en haut de la feuille (encadrée)
+  { id: 'F0', g: 'sh', x: 28, y: 36, text: 'Tangente en a :', bold: 1, size: 25, color: BLUE },
+  { id: 'F1', g: 'sh', x: 28, y: 72, text: 'y = f′(a)(x − a) + f(a)', size: 31, color: BLUE },
+  // énoncé imprimé
+  { id: 'P0', g: 'sh', x: 24, y: 124, text: 'Exercice', bold: 1, size: 23, color: PRINT, font: 'Inter' },
+  { id: 'P1', g: 'sh', x: 24, y: 154, text: 'Soit f(x) = x ln x sur ]0 ; +∞[.', size: 19, color: PRINT, font: 'Inter' },
+  { id: 'P2', g: 'sh', x: 24, y: 180, text: 'Déterminer une équation de la tangente T', size: 19, color: PRINT, font: 'Inter' },
+  { id: 'P3', g: 'sh', x: 24, y: 206, text: 'à la courbe de f au point d’abscisse 1.', size: 19, color: PRINT, font: 'Inter' },
+  // premier essai : la formule appliquée sans comprendre
+  { id: 'X1', g: 'sh', x: 24, y: 256, text: 'y = f′(x)(x − 1) + f(x) ?', size: 28, color: INK },
+  // résolution avec méthode
+  { id: 'S1', g: 'sh', x: 24, y: 300, text: 'f(1) = 1 × ln 1 = 0', size: 27, color: INK },
+  { id: 'S2', g: 'sh', x: 24, y: 336, text: 'f′(x) = 1 × ln x + x × 1/x', size: 27, color: INK },
+  { id: 'S3', g: 'sh', x: 84, y: 368, text: '= ln x + 1', size: 27, color: INK },
+  { id: 'S4', g: 'sh', x: 24, y: 404, text: 'f′(1) = ln 1 + 1 = 1', size: 27, color: INK },
+  { id: 'S5', g: 'sh', x: 24, y: 442, text: 'T : y = 1 × (x − 1) + 0', size: 27, color: INK },
+  { id: 'S6', g: 'sh', x: 24, y: 480, text: 'T : y = x − 1', size: 30, color: INK, underline: 1 },
+  // pourquoi, dans la marge
+  { id: 'M1', g: 'sh', x: 428, y: 300, text: 'ln 1 = 0', size: 23, color: RED },
+  { id: 'M2', g: 'sh', x: 428, y: 330, text: '(uv)′ =', size: 23, color: RED },
+  { id: 'M3', g: 'sh', x: 428, y: 356, text: 'u′v + uv′', size: 23, color: RED },
+  { id: 'M4', g: 'sh', x: 428, y: 442, text: 'formule', size: 23, color: RED },
+  { id: 'M5', g: 'sh', x: 428, y: 466, text: 'avec a = 1', size: 23, color: RED },
+]);
+const PRE = ['F0', 'F1', 'P0', 'P1', 'P2', 'P3'];
+const shDraw = $('shDraw');
+const mkPath = (c = INK, w = 3) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('stroke', c); p.setAttribute('stroke-width', w); shDraw.appendChild(p); return p; };
+const box = mkPath(BLUE, 3), strike = mkPath(RED, 3.5);
+const hlRects = [0, 1, 2].map(() => { const r = document.createElementNS(NS, 'rect'); r.setAttribute('fill', '#FFD84D'); r.setAttribute('opacity', '.55'); r.style.mixBlendMode = 'multiply'; $('shText').insertBefore(r, $('shText').firstChild); return r; });
+const qMarks = [0, 1].map(() => mkPath(RED, 3));
+let G = null;
+function geom() {
+  const sub = (id, s) => { const t = Eleve.NB[id].tx.textContent, i = t.indexOf(s); return Eleve.nbSub(id, i, i + s.length); };
+  G = { hl: [sub('P1', 'f(x) = x ln x'), sub('P2', 'tangente'), sub('P3', 'au point d’abscisse 1')], fx1: sub('X1', 'f′(x)'), fx2: sub('X1', 'f(x)'), x1: Eleve.NB.X1 };
+  const w = Eleve.NB.F1.w;
+  box.setAttribute('d', `M14 12 L${48 + w} 10 L${50 + w} 86 L12 88 Z`);
+  const x0 = 20, x1 = 24 + Eleve.NB.X1.w - 30;
+  strike.setAttribute('d', `M${x0} 248 C ${(x0 + x1) / 2} 244 ${(x0 + x1) / 2} 250 ${x1} 246`);
+  [G.fx1, G.fx2].forEach(([a, b, y], i) => { const cx = (a + b) / 2, rx = (b - a) / 2 + 10, cy = y - 9, ry = 21; qMarks[i].setAttribute('d', `M${cx + rx} ${cy} C ${cx + rx} ${cy - ry * 1.3} ${cx - rx} ${cy - ry * 1.3} ${cx - rx} ${cy} C ${cx - rx} ${cy + ry * 1.3} ${cx + rx} ${cy + ry * 1.3} ${cx + rx + 2} ${cy - 4}`); });
+}
+function reveal(p, k) { const L = p.getTotalLength(); p.setAttribute('stroke-dasharray', `${L} ${L}`); p.setAttribute('stroke-dashoffset', L * (1 - clamp(k))); p.style.opacity = k > 0 ? 1 : 0; }
+const pathPoint = (p, k) => p.getPointAtLength(p.getTotalLength() * clamp(k));
+
+// ---------------- écriture : [ligne, début, fin] ----------------
+const WRITE = [
+  ['X1', 8.2, 9.5],
+  ['S1', 23.3, 24.1], ['M1', 24.15, 24.5], ['S2', 24.65, 25.55], ['M2', 25.6, 25.9], ['M3', 25.95, 26.3], ['S3', 26.4, 26.8],
+  ['S4', 26.95, 27.65], ['S5', 27.8, 28.6], ['M4', 28.65, 28.95], ['M5', 29.0, 29.35], ['S6', 29.5, 30.0],
+];
+const UL = [30.02, 30.25], STRIKE = [22.8, 23.15], CIRC = [[9.7, 10.1], [10.15, 10.5]];
+function supports(t) {
+  PRE.forEach((id) => Eleve.nbSet(id, 1)); reveal(box, 1);
+  let tip = null, writing = false;
+  for (const [id, a, b] of WRITE) {
+    let p = clamp((t - a) / (b - a)); p = Math.min(1, p + Math.sin(p * 31) * .004);
+    const u = id === 'S6' ? clamp((t - UL[0]) / (UL[1] - UL[0])) : 0;
+    const pt = Eleve.nbSet(id, p, id === 'X1' ? kf(t, [[22.6, 1], [23.2, .45]]) : 1, u);
+    if (t >= a && t <= b) { tip = pt; writing = true; }
+    if (id === 'S6' && t >= UL[0] && t <= UL[1]) { tip = pt; writing = true; }
+  }
+  if (!G) geom();
+  // surlignage des éléments de l'énoncé (scène 2)
+  G.hl.forEach(([a, b, y], i) => { const k = E.out(clamp((t - (6.6 + i * .45)) / .4)); const r = hlRects[i]; r.setAttribute('x', a - 3); r.setAttribute('y', y - 19); r.setAttribute('height', 25); r.setAttribute('width', Math.max(0, (b - a + 6) * k)); });
+  CIRC.forEach(([a, b], i) => { const k = clamp((t - a) / (b - a)); reveal(qMarks[i], k); qMarks[i].style.opacity = k > 0 ? kf(t, [[22.6, 1], [23.2, 0]]) : 0; if (t >= a && t <= b) { const q = pathPoint(qMarks[i], k); tip = Eleve.toWorld('sh', q.x, q.y); writing = true; } });
+  const sk = clamp((t - STRIKE[0]) / (STRIKE[1] - STRIKE[0])); reveal(strike, sk);
+  if (t >= STRIKE[0] && t <= STRIKE[1]) { const q = pathPoint(strike, sk); tip = Eleve.toWorld('sh', q.x, q.y); writing = true; }
+  return { tip, writing };
+}
+
+// ---------------- personnage ----------------
+const REST = [400, 2160];
+function character(t, nb) {
+  const blinkAt = [1.0, 3.3, 5.5, 10.9, 13.4, 17.8, 21.6, 30.9];
+  const blink = blinkAt.reduce((m, b) => Math.max(m, 1 - Math.abs(t - b) / .09), 0);
+  const P = { t, breath: Math.sin(t * 1.4), phone: { x: -999, y: -999, rot: 0, s: 1, light: 0, notif: 0, app: 0 } };
+  // scène 1 : elle regarde la formule (en haut de la feuille) puis la question
+  let gaze = kf2(t, [[0, [.1, .8]], [2.3, [.1, .8]], [2.6, [.1, .75]], [3.1, [-.1, 1], 'out'], [4, [-.1, 1]], [10.6, [.05, 1]], [11.0, [-.6, .4], 'out'], [11.9, [-.55, .45]], [12.2, [.05, 1]], [30.4, [.05, 1]], [30.8, [0, .25], 'out'], [31.6, [0, .2]]]);
+  gaze[0] += noise(t, 1) * .04; gaze[1] += noise(t, 2) * .03;
+  let lid = kf(t, [[0, .34], [2.6, .32], [3.2, .42], [10.6, .45], [11.0, .3], [12, .42], [30.4, .42], [30.8, .14, 'out']]);
+  lid = Math.max(lid, blink);
+  const browIn = kf(t, [[0, .2], [3.1, .55], [10.6, .7], [11.5, .75], [12.5, .5], [23, .3], [30.4, .1], [31, 0]]);
+  const browUp = kf(t, [[0, 0], [10.6, 0], [11.0, .2], [11.8, .1], [30.4, 0], [30.8, .25, 'out']]);
+  const smile = kf(t, [[0, 0], [3, -.12], [11, -.2], [23, -.05], [30.4, 0], [30.9, .45, 'out'], [31.6, .45]]);
+  const press = kf(t, [[0, .3], [11, .55], [23, .3], [30.4, .2], [30.9, 0]]);
+  const headRot = kf(t, [[0, -1], [3, -2], [11.0, -5], [11.9, -5], [12.2, 0], [30.4, 0], [30.9, 3]]) + noise(t, 4) * .6;
+  const headY = kf(t, [[0, 8], [3, 12], [11, 6], [12.2, 12], [30.4, 12], [30.9, 0]]);
+  const sigh = kf(t, [[10.6, 0], [10.9, .5, 'out'], [11.6, .2], [12.2, 0], [30.4, 0], [30.9, -.5, 'inOut']]);
+  Object.assign(P, { gaze: { x: gaze[0], y: gaze[1] }, lid, brow: { up: browUp, in: browIn }, smile, open: 0, press, sigh, head: { x: kf(t, [[11, 0], [11.2, -6], [11.9, -6], [12.2, 0]]), y: headY, rot: headRot } });
+
+  let tipR = REST;
+  const seq = [...WRITE, ['STRIKE', ...STRIKE], ['C0', ...CIRC[0]], ['C1', ...CIRC[1]], ['UL', ...UL]].sort((a, b) => a[1] - b[1]);
+  const startOf = (s) => s[0] === 'STRIKE' ? Eleve.toWorld('sh', ...(() => { const q = pathPoint(strike, 0); return [q.x, q.y]; })()) : s[0][0] === 'C' ? Eleve.toWorld('sh', ...(() => { const q = pathPoint(qMarks[+s[0][1]], 0); return [q.x, q.y]; })()) : s[0] === 'UL' ? Eleve.nbSet('S6', 1, 1, 0) : Eleve.nbPoint(s[0], 0);
+  const endOf = (s) => s[0] === 'STRIKE' ? Eleve.toWorld('sh', ...(() => { const q = pathPoint(strike, 1); return [q.x, q.y]; })()) : s[0][0] === 'C' ? Eleve.toWorld('sh', ...(() => { const q = pathPoint(qMarks[+s[0][1]], 1); return [q.x, q.y]; })()) : s[0] === 'UL' ? Eleve.nbSet('S6', 1, 1, 1) : Eleve.nbPoint(s[0], 1);
+  if (nb.writing && nb.tip) tipR = [nb.tip[0] + noise(t * 3, 5) * 1.4, nb.tip[1] + Math.abs(Math.sin(t * 22)) * 2];
+  else {
+    const next = seq.find(([, a]) => a > t), prev = [...seq].reverse().find(([, , b]) => b <= t);
+    const gap = next && prev ? next[1] - prev[2] : 99;
+    if (next && prev && gap < 1.0) { const k = E.inOut(clamp((t - prev[2]) / gap)); const p0 = endOf(prev), p1 = startOf(next); tipR = [lerp(p0[0], p1[0], k), lerp(p0[1], p1[1], k) - Math.sin(k * Math.PI) * 18]; }
+    else {
+      const a = prev ? endOf(prev) : REST, b = next ? startOf(next) : REST;
+      const t0 = prev ? prev[2] : -1, t1 = next ? next[1] : 99;
+      tipR = kf2(t, [[t0, a], [t0 + .45, REST, 'inOut'], [t1 - .45, REST], [t1, b, 'inOut']]);
+    }
+  }
+  P.rh = { tip: tipR, tool: 'pencil', rot: 0 }; P.re = { x: Math.min(tipR[0] - 150, 760), y: 1500 + (tipR[1] - 1700) * .25 };
+  const lh = [1195 + noise(t, 3) * 3, 1890];
+  P.lh = { x: lh[0], y: lh[1], rot: 0 }; P.le = { x: 1100 + (lh[0] - 1030) * .32, y: 1500 + (lh[1] - 1720) * .35 };
+  return P;
+}
+
+// ---------------- caméra ----------------
+const SHEET_CU = (s = 1.85, dx = 0, dy = 0) => [880 + dx, 1735 + dy, s, -1];
+const SHOTS = [
+  [0, SHEET_CU(2.15, -40, -110), SHEET_CU(2.25, -50, -90)],       // la formule, puis la question
+  [2.3, [800, 885, 2.45, 1], [800, 882, 2.5, 1]],                    // ses yeux
+  [4.0, SHEET_CU(1.9, 0, -20), SHEET_CU(1.95, 0, -20)],              // (derrière la formule à l'écran)
+  [6.3, SHEET_CU(2.05, -10, -60), SHEET_CU(2.15, -20, -40)],         // éléments de l'énoncé, premier essai
+  [10.6, [800, 880, 2.4, 1], [800, 878, 2.5, 1]],                    // elle bloque
+  [12.2, SHEET_CU(1.6, 0, 0, 0), SHEET_CU(1.6, 0, 0)],               // derrière le panneau des 3 étapes
+  [22.6, SHEET_CU(1.9, 10, 10), SHEET_CU(1.78, 25, 20)],             // elle reprend avec méthode ; la solution reste lisible à la fin
+];
+function worldCam(t) {
+  let i = SHOTS.length - 1; while (i > 0 && t < SHOTS[i][0]) i--;
+  const [a, c0, c1] = SHOTS[i]; const b = (SHOTS[i + 1] || [35])[0]; const k = clamp((t - a) / (b - a));
+  const blur = (t >= 4 && t < 6.3) || (t >= 12.2 && t < 22.6) ? 16 : 0;
+  return [lerp(c0[0], c1[0], k), lerp(c0[1], c1[1], k), lerp(c0[2], c1[2], k), lerp(c0[3], c1[3], k), blur];
+}
+
+// ---------------- motion design : formule et 3 étapes ----------------
+function overlays(t) {
+  $('scrim').style.opacity = Math.max(win(t, 4.0, 6.0, .35, .35), win(t, 12.2, 22.3, .4, .4)) ;
+  const fo = win(t, 4.15, 6.05, .45, .3); $('formula').style.opacity = fo;
+  $('formula').style.transform = `translateY(${(1 - E.out(clamp((t - 4.15) / .5))) * 40}px) scale(${1 + .03 * clamp((t - 4.15) / 2)})`;
+  ['fv1', 'fv2', 'fv3'].forEach((id, i) => { const k = win(t, 4.9 + i * .3, 6.0, .2, .3); $(id).style.transform = `translateY(${-8 * Math.sin(Math.PI * clamp((t - 4.9 - i * .3) / .35))}px)`; $(id).style.textShadow = k ? `0 0 ${24 * k}px rgba(255,173,102,.8)` : 'none'; });
+  $('fq').style.opacity = win(t, 5.2, 6.05, .35, .3);
+  $('steps').style.opacity = win(t, 12.25, 22.3, .3, .4);
+  [...$('steps').children].forEach((d, i) => {
+    const t0 = [12.4, 15.6, 18.8][i]; const k = E.out(clamp((t - t0) / .45));
+    d.style.opacity = k; d.style.transform = `translateY(${(1 - k) * 40}px)`;
+    d.classList.toggle('on', t >= t0 && (i === 2 || t < [15.6, 18.8][i]) && t < 21.0);
+  });
+  $('nuance').style.opacity = win(t, 21.0, 22.3, .4, .3);
+}
+
+// ---------------- textes ----------------
+const TITLES = [
+  [0.5, 3.95, 'Connaître ≠ comprendre', 'big'],
+  [9.8, 12.0, 'Quelle donnée utiliser ?', 'big'],
+  [26.2, 30.2, 'Ne mémorise pas seulement.<br><em>Comprends.</em>', 'big'],
+];
+// La voix off du script, gardée en texte : aucune voix dans cette version.
+const INNER = [
+  [0.6, 3.95, 'Tu connais toutes tes formules…<br>mais devant un exercice, tu bloques ?'],
+  [6.5, 9.35, 'Un exercice ne te demande pas toujours de réciter une formule.'],
+  [9.5, 12.0, 'Il te demande d’abord de comprendre la situation.'],
+  [22.8, 26.0, 'La vraie maîtrise commence quand tu sais expliquer pourquoi tu fais chaque étape.'],
+];
+function showText(el, list, t, dy = 24) {
+  const ti = list.find(([a, b]) => t >= a - .05 && t < b + .4);
+  if (!ti) { el.style.opacity = 0; return 0; }
+  if (el.dataset.s !== ti[2]) { el.innerHTML = ti[2]; el.dataset.s = ti[2]; }
+  if (el.id === 'title') el.className = ti[3] || '';
+  const a = E.out(clamp((t - ti[0]) / .5)), b = E.sine(clamp((t - ti[1]) / .35));
+  el.style.opacity = a * (1 - b); el.style.transform = `translateY(${(1 - a) * dy - b * 12}px)`; el.style.filter = `blur(${(1 - a) * 8 + b * 6}px)`;
+  return a * (1 - b);
+}
+function texts(t) {
+  showText($('title'), TITLES, t);
+  $('band').style.opacity = showText($('inner'), INNER, t, 16);
+}
+
+// ---------------- signature ----------------
+function brand(t) {
+  $('beige').style.opacity = kf(t, [[31.2, 0], [31.7, 1, 'inOut']]); $('end').style.opacity = kf(t, [[31.45, 0], [31.75, 1, 'out']]);
+  $('endBlob1').style.transform = `translate(${Math.sin(t * .3) * 40}px, ${Math.cos(t * .25) * 30}px)`;
+  $('endBlob2').style.transform = `translate(${Math.cos(t * .28) * 40}px, ${Math.sin(t * .22) * 30}px)`;
+  const bar = (id, t0) => { const k = E.back(clamp((t - t0) / .6)); $(id).setAttribute('transform', `translate(0 780) scale(1 ${Math.max(.001, k)}) translate(0 -780)`); $(id).style.opacity = clamp(k * 3); };
+  bar('bar1', 31.7); bar('bar2', 31.82); bar('bar3', 31.94);
+  const fk = E.back(clamp((t - 32.1) / .55));
+  $('flameIn').setAttribute('transform', `scale(${Math.max(.001, fk * .95 * (1 + Math.sin(t * 9) * .02 + Math.sin(t * 13.7) * .015))})`);
+  $('haloC').style.opacity = clamp(fk) * (.6 + .1 * Math.sin(t * 3));
+  $('logo').style.transform = `translateY(${kf(t, [[31.5, 30], [32.5, 0, 'out'], [35, -6, 'lin']])}px)`;
+  const w = E.out(clamp((t - 32.2) / .6));
+  $('word').style.opacity = w; $('word').style.letterSpacing = `${lerp(.36, .2, w)}em`; $('word').style.filter = `blur(${(1 - w) * 8}px)`;
+  [...$('words').children].forEach((d, i) => { const k = E.out(clamp((t - 32.6 - i * .3) / .45)); d.style.opacity = k; d.style.transform = `translateY(${(1 - k) * 22}px)`; d.style.filter = `blur(${(1 - k) * 6}px)`; });
+  const bl = E.out(clamp((t - 33.6) / .45)); $('baseline').style.opacity = bl; $('baseline').style.transform = `translateY(${(1 - bl) * 16}px)`;
+}
+
+window.remeasure = () => { Eleve.nbMeasure(); G = null; measured = true; };
+let measured = false;
+window.render = function (t) {
+  if (!measured) { Eleve.nbMeasure(); measured = true; }
+  const nb = supports(t);
+  Eleve.pose(character(t, nb));
+  const c = worldCam(t); Eleve.camera(c[0], c[1], c[2], c[3], c[4]);
+  $('grade').style.opacity = .8;
+  $('dim').style.opacity = kf(t, [[0, .75], [0.6, 0, 'out']]);
+  $('faceLight').style.opacity = 0;
+  overlays(t);
+  texts(t);
+  brand(t);
+  $('world').style.opacity = t > 31.8 ? 0 : 1;
+};
+window.render(0);
+</script>
+</body>
+</html>

@@ -349,7 +349,7 @@
   /** p : part révélée (0..1) ; renvoie la position monde de la pointe du crayon. */
   function nbSet(id, p, opacity = 1, ul = 0) {
     const L = NB[id]; const w = L.w * Math.max(0, Math.min(1, p));
-    L.r.setAttribute('width', w + 6); L.tx.style.opacity = opacity;
+    L.r.setAttribute('width', p > 0 ? w + 6 : 0); L.tx.style.opacity = opacity;
     if (L.ul) {
       const x0 = L.sp.x - 2, x1 = L.sp.x + L.w + 4, y = L.sp.y + (L.ul._hl ? -8 : 10);
       const xe = x0 + (x1 - x0) * Math.max(0, Math.min(1, ul));
