@@ -197,6 +197,19 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 - Aucun fichier de l'application modifié, aucune musique protégée, aucun service payant.
 - **Rien n'est publié sur TikTok** sans l'accord du propriétaire pour chaque vidéo.
 
+## Étape 19 — Publicité « KINETIC 01 », version silencieuse et version voix off (11 décembre 2026)
+
+- **Nouveau cahier des charges** du propriétaire (« kinetic motion ») : ENERGY 02, 03 et 04 ne sont pas livrées (`STATUT.md` dans chaque dossier), et la publicité est refaite depuis la base.
+- **Deux vidéos**, 9:16, 1080 × 1920, 30 images/s, dans `marketing/mhevora-kinetic-01/` :
+  - **version silencieuse** (27 s) : textes cinétiques, téléphone 3D, vraies interfaces qui se construisent morceau par morceau, LAB (dosage), logo 3D ;
+  - **version voix off** (30 s) : voix de synthèse originale (Kokoro, voix « ff_siwis », aucune voix clonée), sur les cinq séquences demandées.
+- **Moteur** `scenes/pub.html` : la version voix off réutilise les mêmes scènes, retimées (`scenes/voix.js`).
+- **Son** : musique électronique originale synthétisée, effets calés sur l'image. Sous la voix, la musique s'efface (voix 7 dB au-dessus). Niveau : −14 LUFS, crête ≤ −2 dB.
+- **Contrôle complet** des deux rendus avant livraison (`CONTROLE-QUALITE.md`).
+  - Un défaut a été trouvé et corrigé : le mot MHÉVORA était partiellement masqué par les barres 3D du logo.
+- Les vidéos de référence annoncées n'ont pas été reçues. Le travail suit uniquement les cahiers des charges écrits.
+- **Ce qui n'a pas été fait** : aucun fichier de l'application n'a été modifié, et rien n'a été publié sur TikTok.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
