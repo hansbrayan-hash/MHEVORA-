@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MHÉVORA — vidéo ENERGY (composition générée par outils/energy/assemble.py)</title>
+<!--
+  40 s, 1080 × 1920, rendu image par image (render.cjs appelle window.render(t)).
+  ?app=<captures réelles du film>&raw=<captures pub 1 : intro, lab>&lab=<fin titrage>&labTotal=<total>
+  Personnage dessiné et fictif (eleve.js). Écrans : captures réelles de l'application web.
+-->
+<style>
+  @font-face { font-family: 'Caveat'; src: url('../fonts/caveat-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+  @font-face { font-family: 'Caveat'; src: url('../fonts/caveat-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #22344F; }
+  body { font-family: 'Inter Display', 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+  #world { position: absolute; inset: 0; overflow: hidden; }
+  .L { position: absolute; left: 0; top: 0; width: 1600px; height: 2200px; transform-origin: 0 0; }
+  #grade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 60% 45%, rgba(0,0,0,0) 45%, rgba(8,14,26,.42)); }
+  #faceLight { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 105%, rgba(170,215,250,.55), rgba(170,215,250,0) 60%); mix-blend-mode: screen; opacity: 0; }
+  #dim { position: absolute; inset: 0; background: #0D1828; opacity: 0; pointer-events: none; }
+  /* téléphone réel (écrans capturés) */
+  #stage { position: absolute; inset: 0; perspective: 2600px; perspective-origin: 540px 900px; }
+  #phone { position: absolute; left: 50%; top: 0; width: 672px; height: 1453px; margin-left: -336px; margin-top: -726px;
+    border-radius: 104px; background: linear-gradient(160deg, #2b3a4f, #0e1826 55%, #233247); padding: 16px; box-sizing: border-box; }
+  #phone::before { content: ''; position: absolute; inset: 3px; border-radius: 101px; border: 2px solid rgba(255,255,255,.14); }
+  #screen { position: relative; width: 640px; height: 1421px; border-radius: 88px; overflow: hidden; background: #FBF8F3; }
+  #screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #island { position: absolute; top: 22px; left: 50%; width: 150px; height: 40px; margin-left: -75px; border-radius: 22px; background: #070d16; z-index: 5; }
+  #glare { position: absolute; inset: -40%; background: linear-gradient(115deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.22) 50%, rgba(255,255,255,0) 58%); z-index: 6; mix-blend-mode: screen; }
+  #tap { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; background: rgba(42,141,208,.25); border: 4px solid rgba(42,141,208,.6); z-index: 7; opacity: 0; }
+  #hold { position: absolute; left: -140px; top: 700px; width: 960px; height: 1300px; pointer-events: none; z-index: 8; overflow: visible; }
+  #holdBack { position: absolute; left: -140px; top: 700px; width: 960px; height: 1300px; pointer-events: none; z-index: -1; overflow: visible; }
+  #labTag { position: absolute; left: 50%; top: 285px; z-index: 3; transform: translateX(-50%); padding: 12px 24px; border-radius: 999px; background: rgba(255,255,255,.92);
+    font: 600 30px/1 'Inter', sans-serif; color: #34475F; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.18); opacity: 0; }
+  #labTag b { color: #E9853A; }
+  /* textes */
+  #title { position: absolute; left: 70px; right: 70px; top: 190px; text-align: center; font: 700 58px/1.12 'Inter Display', 'Inter', sans-serif; letter-spacing: -.02em; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.45); }
+  #title .k { display: inline-block; }
+  #title.big { font-size: 66px; }
+  #sub { position: absolute; left: 60px; right: 60px; top: 1452px; text-align: center; }
+  #sub span { display: inline; padding: 8px 18px; line-height: 1.55; border-radius: 14px; background: rgba(13,24,40,.62); color: #fff; font: 600 38px 'Inter', sans-serif;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  /* fin */
+  #beige { position: absolute; inset: 0; background: #FBF8F3; opacity: 0; }
+  #end { position: absolute; inset: 0; opacity: 0; }
+  #endBlob1, #endBlob2 { position: absolute; border-radius: 50%; filter: blur(100px); }
+  #logo { position: absolute; left: 50%; top: 300px; width: 440px; height: 440px; margin-left: -220px; }
+  #word { position: absolute; left: 0; right: 0; top: 760px; text-align: center; font: 800 96px/1 'Inter Display', 'Inter', sans-serif; letter-spacing: .2em; color: #13243A; padding-left: .2em; }
+  #words { position: absolute; left: 0; right: 0; top: 930px; text-align: center; }
+  #words div { font: 800 64px/1.18 'Inter Display', 'Inter', sans-serif; letter-spacing: .08em; }
+  #words div:nth-child(1) { color: #13243A; } #words div:nth-child(2) { color: #2A8DD0; } #words div:nth-child(3) { color: #E9853A; }
+  #baseline { position: absolute; left: 60px; right: 60px; top: 1215px; text-align: center; font: 600 42px/1.3 'Inter', sans-serif; color: #34475F; }
+  #baseline b { color: #13243A; font-weight: 800; }
+  #cta { position: absolute; left: 50%; top: 1340px; transform: translateX(-50%); padding: 22px 40px; border-radius: 999px; background: #43A9EA; color: #fff;
+    font: 700 38px/1 'Inter', sans-serif; white-space: nowrap; box-shadow: 0 16px 40px rgba(42,141,208,.35); }
+</style>
+<link rel="stylesheet" href="../../outils/energy/energy.css">
+</head>
+<body>
+<div id="world"></div>
+<div id="faceLight"></div>
+<div id="grade"></div>
+<div id="dim"></div>
+
+<div id="stage">
+  <div id="phone">
+    <svg id="holdBack" viewBox="0 0 960 1300"></svg>
+    <div id="screen">
+      <img id="imgA" alt=""><img id="imgB" alt="">
+      <div id="tap"></div>
+      <div id="island"></div>
+      <div id="glare"></div>
+    </div>
+    <!-- sa main gauche qui tient le téléphone (même peau, même manche que dans les scènes au bureau) -->
+    <svg id="hold" viewBox="0 0 960 1300">
+      <path d="M40 1300 C 60 1150 90 1020 150 930 L 330 960 C 300 1060 270 1180 260 1300 Z" fill="#9CD3F5"/>
+      <path d="M150 930 L330 960" stroke="#6DB6E8" stroke-width="10"/>
+      <path d="M170 920 C 150 820 150 700 170 600 C 180 560 214 552 232 590 C 250 640 250 720 258 790 C 290 760 330 760 340 800 C 350 860 330 930 320 960 Z" fill="#8A5533"/>
+      <path d="M170 600 C 180 560 214 552 232 590 C 238 610 240 640 238 660 C 222 640 196 630 176 636 Z" fill="#A56A44"/>
+      <path d="M190 700 C 205 712 222 712 236 702" stroke="#6B3F25" stroke-width="5" fill="none" opacity=".6"/>
+      <!-- doigts sur le bord droit -->
+      <g fill="#8A5533"><rect x="790" y="640" width="66" height="44" rx="22"/><rect x="796" y="700" width="70" height="44" rx="22"/><rect x="792" y="760" width="66" height="44" rx="22"/><rect x="782" y="818" width="56" height="40" rx="20"/></g>
+      <g fill="#6B3F25" opacity=".5"><rect x="790" y="672" width="40" height="8" rx="4"/><rect x="796" y="732" width="40" height="8" rx="4"/><rect x="792" y="792" width="40" height="8" rx="4"/></g>
+    </svg>
+  </div>
+</div>
+<div id="labTag">MHÉVORA LAB · <b>exemple : chimie</b></div>
+
+<div id="title"></div>
+<div id="sub"><span id="subT"></span></div>
+
+<div id="beige"></div>
+<div id="end">
+  <div id="endBlob1" style="width:900px;height:900px;left:-260px;top:-200px;background:#DDEFFC;"></div>
+  <div id="endBlob2" style="width:760px;height:760px;left:520px;top:1250px;background:#FFE9D2;"></div>
+  <svg id="logo" viewBox="0 0 1024 1024">
+    <defs>
+      <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".55" stop-color="#FFAD66"/><stop offset="1" stop-color="#E9853A"/></linearGradient>
+      <linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34475F"/><stop offset="1" stop-color="#22344B"/></linearGradient>
+      <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC0F2"/><stop offset="1" stop-color="#2A8DD0"/></linearGradient>
+      <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".45" stop-color="#FFD9B3"/><stop offset="1" stop-color="#6CC0F2"/></linearGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#FFAD66" stop-opacity=".55"/><stop offset="1" stop-color="#FFAD66" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="bar1"><rect x="262" y="610" width="120" height="170" rx="60" fill="url(#d1)"/></g>
+    <g id="bar2"><rect x="452" y="490" width="120" height="290" rx="60" fill="url(#f2)"/></g>
+    <g id="bar3"><rect x="642" y="390" width="120" height="390" rx="60" fill="url(#f3)"/></g>
+    <circle id="haloC" cx="702" cy="225" r="170" fill="url(#halo)"/>
+    <g transform="translate(702 225)"><g id="flameIn">
+      <path d="M0 -100 C 20 -60 62 -30 62 22 C 62 66 34 96 0 96 C -34 96 -62 66 -62 22 C -62 -6 -46 -28 -30 -44 C -28 -18 -16 -6 -2 -2 C 4 -36 -2 -70 0 -100 Z" fill="url(#fl)"/>
+      <path d="M0 -6 C 10 14 28 30 28 52 C 28 72 15 84 0 84 C -15 84 -28 72 -28 52 C -28 36 -14 22 0 -6 Z" fill="#FFF1D6" opacity=".9"/>
+    </g></g>
+  </svg>
+  <div id="word">MHÉVORA</div>
+  <div id="words"><div>COMPRENDRE.</div><div>MAÎTRISER.</div><div>PROGRESSER.</div></div>
+  <div id="baseline"><b>MHÉVORA</b> — Une autre façon d’apprendre.</div>
+  <div id="cta">Suis-nous pour découvrir MHÉVORA.</div>
+</div>
+
+<script src="eleve.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const APP = Q.get('app'), RAW = Q.get('raw');
+const LAB_N = Number(Q.get('lab') || 182), LAB_TOTAL = Number(Q.get('labTotal') || 257);
+const TAPS = JSON.parse(Q.get('taps') || '[]');
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  lin: (x) => x, out: (x) => 1 - Math.pow(1 - x, 3), in: (x) => x * x * x,
+  inOut: (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  sine: (x) => -(Math.cos(Math.PI * x) - 1) / 2,
+  back: (x) => { const c1 = 1.3, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+function kf(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e] = keys[i]; const [t0, v0] = keys[i - 1];
+    if (t <= t1) return lerp(v0, v1, (E[e] || E.sine)(clamp((t - t0) / (t1 - t0))));
+  }
+  return keys[keys.length - 1][1];
+}
+const kf2 = (t, keys) => [kf(t, keys.map(([a, v, e]) => [a, v[0], e])), kf(t, keys.map(([a, v, e]) => [a, v[1], e]))];
+const win = (t, a, b, fi = .3, fo = .3) => clamp((t - a) / fi) * (1 - clamp((t - b) / fo));
+const pad = (n) => String(n).padStart(4, '0');
+const noise = (t, k) => Math.sin(t * 1.7 + k) * .5 + Math.sin(t * 2.9 + k * 2.1) * .3 + Math.sin(t * 5.3 + k * 3.7) * .2;
+
+// ---------------- décor + cahier ----------------
+Eleve.build($('world'));
+Eleve.nbInit([
+  { id: 'ex0', x: 58, y: 40, text: 'Exercice 3', bold: 1, size: 32, color: '#2A4A8C' },
+  { id: 'ex1', x: 58, y: 74, text: 'u_{0} = 4 ;  u_{n+1} = 2u_{n} − 3', size: 28, color: '#2A4A8C' },
+  { id: 'ex2', x: 58, y: 106, text: 'On pose v_{n} = u_{n} − 3.', size: 28, color: '#2A4A8C' },
+  { id: 'ex3', x: 58, y: 138, text: 'Montrer que (v_{n}) est', size: 28, color: '#2A4A8C' },
+  { id: 'ex4', x: 58, y: 170, text: 'géométrique.', size: 28, color: '#2A4A8C' },
+  { id: 'A', x: 58, y: 234, text: 'v_{n+1} − v_{n} = u_{n+1} − u_{n}', size: 29 },
+  { id: 'A2', x: 58, y: 234, text: 'v_{n+1} − v_{n} = u_{n+1} − u_{n}', size: 29 },
+  { id: 'B', x: 72, y: 266, text: '= 2u_{n} − 3 − u_{n} = u_{n} − 3 …', size: 29 },
+  { id: 'C1', x: 352, y: 74, text: 'v_{n+1} = u_{n+1} − 3', size: 30 },
+  { id: 'C2', x: 372, y: 106, text: '= 2u_{n} − 3 − 3', size: 30 },
+  { id: 'C3', x: 372, y: 138, text: '= 2u_{n} − 6 = 2(u_{n} − 3)', size: 30 },
+  { id: 'C4', x: 372, y: 170, text: '= 2v_{n}', size: 30 },
+  { id: 'C5', x: 352, y: 218, text: 'Donc (v_{n}) est géométrique', size: 30 },
+  { id: 'C6', x: 352, y: 250, text: 'de raison q = 2.', size: 30, underline: 1 },
+]);
+
+// ---------------- écriture : [ligne, début, fin] ----------------
+const WRITE = [
+  ['A', 0.35, 1.85], ['A2', 4.05, 4.85], ['B', 4.95, 5.75, .62],
+  ['C1', 29.85, 30.45], ['C2', 30.55, 31.05], ['C3', 31.15, 31.95], ['C4', 32.05, 32.35], ['C5', 32.5, 33.15], ['C6', 33.2, 33.6],
+];
+const UNDERLINE = [33.62, 33.95];
+function notebook(t) {
+  ['ex0', 'ex1', 'ex2', 'ex3', 'ex4'].forEach((id) => Eleve.nbSet(id, 1));
+  let tip = null, writing = false;
+  for (const [id, a, b, maxP = 1] of WRITE) {
+    let p = clamp((t - a) / (b - a)) * maxP;
+    // petites hésitations naturelles dans le geste
+    p = Math.min(maxP, p + Math.sin(p * 31) * .004);
+    let op = 1;
+    if (id === 'A') op = kf(t, [[3.0, 1], [3.55, .14, 'lin']]);
+    const pt = Eleve.nbSet(id, p, op);
+    if (t >= a && t <= b) { tip = pt; writing = true; }
+  }
+  const u = clamp((t - UNDERLINE[0]) / (UNDERLINE[1] - UNDERLINE[0]));
+  const pu = Eleve.nbSet('C6', clamp((t - 33.2) / .4), 1, u);
+  if (t >= UNDERLINE[0] && t <= UNDERLINE[1]) { tip = pu; writing = true; }
+  return { tip, writing };
+}
+
+// ---------------- direction du personnage ----------------
+const PH_DESK = [1180, 1700];
+function character(t, nb) {
+  const breath = Math.sin(t * 1.55);
+  const blinkAt = [1.2, 3.1, 4.4, 7.1, 9.15, 12, 24.0, 28.9, 31.0, 34.1, 35.45];
+  const blink = blinkAt.reduce((m, b) => Math.max(m, 1 - Math.abs(t - b) / .09), 0);
+  const P = { t, breath, head: { x: 0, y: 0, rot: 0 }, rh: { tool: 'pencil' }, phone: { x: PH_DESK[0], y: PH_DESK[1], rot: -10, s: 1, light: 0, notif: 0, app: 0 } };
+
+  // --- regard, paupières, sourcils, bouche (pistes à images clés) ---
+  const gaze = kf2(t, [[0, [.05, 1]], [4.6, [.05, 1]], [4.75, [-.85, .8], 'out'], [5.25, [-.85, .8]], [5.4, [.1, 1], 'out'],
+    [6.35, [.1, 1]], [6.5, [.8, .75], 'out'], [7.6, [.8, .7]], [8.15, [.1, 1], 'out'], [8.55, [.1, 1]], [8.7, [.8, .7], 'out'],
+    [9.0, [.6, .2]], [9.8, [.3, -.1]],
+    [23.5, [.05, .95]], [24.3, [.05, .95]],
+    [28.2, [.6, .8]], [28.8, [.2, .9]], [29.0, [-.45, -.6], 'out'], [29.5, [-.4, -.55]], [29.7, [.05, 1], 'out'],
+    [34.0, [.05, 1]], [35.1, [.05, .95]], [35.8, [0, .75]]]);
+  gaze[0] += noise(t, 1) * .04; gaze[1] += noise(t, 2) * .03;
+  let lidK = kf(t, [[0, .42], [4.6, .42], [4.75, .3], [5.3, .3], [5.45, .82, 'inOut'], [6.05, .82], [6.35, .32, 'out'], [7.5, .3], [8.6, .28], [8.8, .12, 'out'], [9.8, .1],
+    [23.5, .45], [23.9, .45], [24.1, .25, 'out'], [24.3, .25],
+    [28.2, .35], [29.0, .18], [29.6, .2], [29.8, .4], [34.0, .45], [34.6, .32], [35.2, .3], [35.8, .3]]);
+  lidK = Math.max(lidK, blink);
+  const browUp = kf(t, [[0, 0], [6.4, 0], [6.6, .35], [7.4, .35], [7.8, 0], [8.7, 0], [8.9, .25], [9.8, .2],
+    [23.5, 0], [23.85, .55, 'out'], [24.3, .45], [28.2, 0], [34.9, 0], [35.45, .28], [35.8, .25]]);
+  const browIn = kf(t, [[0, .2], [1.9, .25], [2.3, .7], [3.6, .65], [5.0, .7], [5.6, .9], [6.2, .5], [7.0, .2], [8.2, .3], [8.7, .1],
+    [23.5, .45], [23.9, .1], [28.2, .2], [29.0, .45], [29.7, .25], [33.6, .2], [34.3, 0], [35.8, 0]]);
+  const smile = kf(t, [[0, -.15], [5.0, -.25], [6.2, -.2], [8.6, 0], [9.0, .1], [23.5, 0], [24.0, .18], [24.3, .15], [28.2, .05], [33.8, 0], [35.15, .05], [35.6, .62, 'out'], [35.8, .6]]);
+  const open = kf(t, [[5.4, 0], [5.6, .28], [6.05, .2], [6.25, 0]]);
+  const press = kf(t, [[0, .3], [2.2, .55], [3.6, .5], [5.4, .3], [7.6, .4], [8.6, .5], [9.0, .3], [23.5, .2], [24.0, 0], [29.0, .35], [29.7, .2], [34.3, 0]]);
+  const sigh = kf(t, [[5.4, 0], [5.75, 1, 'out'], [6.3, .7], [6.9, .2], [7.5, 0],
+    [35.15, 0], [35.7, -.85, 'inOut'], [35.8, -.85]]);
+  const headRot = kf(t, [[0, -2], [4.6, -2], [4.8, -6], [5.3, -6], [5.5, 1], [6.0, 2], [6.5, 5], [7.6, 5], [8.2, 0], [8.7, 4], [9.8, 2],
+    [23.5, 1], [24.3, 0], [28.2, 3], [29.0, -4], [29.6, -3], [29.8, 0], [34.0, -1], [35.8, 1]]) + noise(t, 4) * .6;
+  const headY = kf(t, [[0, 8], [5.4, 8], [5.8, 16], [6.4, 8], [9.0, 0], [23.5, 8], [23.8, 13], [24.0, 6], [24.3, 8], [28.2, 4], [29.0, -2], [29.7, 6], [34.0, 8], [35.2, 8], [35.7, -5], [35.85, -6]]);
+  const headX = kf(t, [[4.6, 0], [4.8, -8], [5.3, -8], [5.5, 0], [6.5, 8], [7.6, 8], [8.2, 0], [8.7, 6], [9.8, 0]]);
+  Object.assign(P, { gaze: { x: gaze[0], y: gaze[1] }, lid: lidK, brow: { up: browUp, in: browIn }, smile, open, press, sigh, head: { x: headX, y: headY, rot: headRot } });
+
+  // --- main droite (crayon / gomme) ---
+  const REST_R = [800, 1760];
+  let tipR = REST_R, tool = 'pencil';
+  if (nb.writing && nb.tip) tipR = [nb.tip[0] + noise(t * 3, 5) * 1.5, nb.tip[1] + Math.abs(Math.sin(t * 22)) * 2];
+  else if (t < 0.35) tipR = Eleve.nbPoint('A', 0);
+  else if (t < 2.3) { const e = Eleve.nbPoint('A', 1); tipR = [e[0] + kf(t, [[1.85, 0], [2.25, 10]]), e[1] - kf(t, [[1.85, 0], [2.1, 26, 'out']])]; }
+  else if (t < 3.0) { // va chercher la gomme
+    const e = Eleve.nbPoint('A', 1), g = [640, 1950], a0 = Eleve.nbPoint('A', .4);
+    tipR = t < 2.65 ? kf2(t, [[2.3, [e[0] + 10, e[1] - 26]], [2.65, g, 'inOut']]) : kf2(t, [[2.65, g], [3.0, a0, 'inOut']]);
+    tool = t < 2.65 ? 'pencil' : 'eraser';
+  } else if (t < 3.6) { tool = 'eraser'; const k = .25 + .5 * (.5 + .5 * Math.sin((t - 3.0) * 26)); tipR = Eleve.nbPoint('A', k); tipR = [tipR[0], tipR[1] + 6]; }
+  else if (t < 4.05) { tool = t < 3.85 ? 'eraser' : 'pencil'; tipR = kf2(t, [[3.6, Eleve.nbPoint('A', .5)], [4.05, Eleve.nbPoint('A2', 0)]]); }
+  else if (t < 7.0) { const e = Eleve.nbPoint('B', .62); tipR = t > 5.75 ? [e[0] + 6, e[1] - kf(t, [[5.75, 0], [6.0, 24]])] : tipR; }
+  else if (t < 28.2) tipR = [Eleve.nbPoint('B', .62)[0] + 6, Eleve.nbPoint('B', .62)[1] - 24];
+  else if (t < 29.75) { // réflexion : crayon près du menton
+    tipR = kf2(t, [[28.2, [880, 1620]], [28.8, [880, 1620]], [29.1, [760, 1050], 'inOut'], [29.45, [760, 1060]], [29.75, Eleve.nbPoint('C1', 0), 'inOut']]);
+  } else if (t > UNDERLINE[1]) tipR = kf2(t, [[UNDERLINE[1], Eleve.nbSet('C6', 1, 1, 1)], [34.3, [860, 1940], 'inOut']]);
+  else if (!nb.writing) { // entre deux lignes : le crayon glisse vers le début de la ligne suivante
+    const next = WRITE.find(([, a]) => a > t), prev = [...WRITE].reverse().find(([, , b]) => b < t);
+    if (next && prev) { const k = E.inOut(clamp((t - prev[2]) / (next[1] - prev[2]))); const p0 = Eleve.nbPoint(prev[0], prev[3] || 1), p1 = Eleve.nbPoint(next[0], 0); tipR = [lerp(p0[0], p1[0], k), lerp(p0[1], p1[1], k) - Math.sin(k * Math.PI) * 18]; }
+  }
+  const elbowR = [t > 29.7 ? tipR[0] - 130 : Math.min(tipR[0] - 150, 760), 1500 + (tipR[1] - 1700) * .25];
+  if (t > 28.8 && t < 29.75) { elbowR[0] = 590; elbowR[1] = 1490; }
+  P.rh = { tip: tipR, tool, rot: 0 }; P.re = { x: elbowR[0], y: elbowR[1] };
+
+  // --- main gauche + téléphone ---
+  let ph = [PH_DESK[0], PH_DESK[1]], phRot = -10, phS = 1, light = 0, notif = 0, app = 0;
+  let lh = [1020, 1720];
+  // notification (6,1 s), elle le soulève (6,9-7,6), hésite, le repose (7,6-8,1)
+  notif = win(t, 6.1, 8.2, .15, .3); light = Math.max(notif * .9, 0);
+  const lift = kf(t, [[6.9, 0], [7.25, 1, 'out'], [7.6, 1], [8.05, 0, 'inOut']]);
+  // scène 2 : elle le prend volontairement et l'approche (8,9 → 9,9)
+  const take = kf(t, [[8.85, 0], [9.9, 1, 'inOut']]);
+  app = kf(t, [[9.1, 0], [9.35, 1]]);
+  if (t > 9.0 && t < 28.2) light = Math.max(light, .6);
+  ph = [lerp(PH_DESK[0], 1140, lift), lerp(PH_DESK[1], 1590, lift)]; phRot = lerp(-10, -22, lift);
+  ph = [lerp(ph[0], 985, take), lerp(ph[1], 1340, take)]; phRot = lerp(phRot, -3, take); phS = lerp(1, 1.35, take);
+  // scène 5 : elle le repose (écran MHÉVORA allumé, puis plus discret)
+  if (t >= 28.2) {
+    const down = kf(t, [[28.2, 0], [28.75, 1, 'inOut']]);
+    ph = [lerp(1110, 1380, down), lerp(1560, 1640, down)]; phRot = lerp(-4, -16, down); phS = lerp(1.15, 1, down); app = 1; light = kf(t, [[28.2, .6], [30, .3]]);
+  }
+  const holding = (t > 6.85 && t < 8.15) || (t > 8.75 && t < 28.75);
+  const reach = Math.max(kf(t, [[6.6, 0], [6.9, 1, 'inOut'], [8.05, 1], [8.35, 0, 'inOut']]), kf(t, [[8.55, 0], [8.85, 1, 'inOut'], [28.75, 1], [29.1, 0, 'inOut']]));
+  const grip = [ph[0] - 10 * phS, ph[1] + 120 * phS];
+  const restL = t > 28.5 ? [1245, 1850] : [1020, 1720];
+  lh = [lerp(restL[0], grip[0], reach), lerp(restL[1], grip[1], reach)];
+  P.lh = { x: lh[0], y: lh[1], rot: holding ? -12 : 0 }; P.le = { x: lerp(1090, 1150, reach) + (lh[0] - 1020) * .3, y: 1500 + (lh[1] - 1720) * .35 };
+  P.phone = { x: ph[0], y: ph[1], rot: phRot, s: phS, light, notif, app };
+  return P;
+}
+
+// ---------------- caméra du monde (cx, cy, échelle, mise au point) ----------------
+function worldCam(t) {
+  const K = [
+    [0, [760, 1680, 2.0, -1]], [3.45, [740, 1665, 2.1, -1], 'lin'],
+    [4.6, [800, 918, 2.42, 1], 'inOut'], [6.0, [800, 925, 2.38, 1], 'lin'],
+    [6.95, [930, 1330, 1.13, 0], 'inOut'], [8.6, [925, 1340, 1.1, 0], 'lin'],
+    [9.9, [985, 1335, 2.65, 0], 'inOut'],
+  ];
+  if (t < 9.9) return lerpCam(t, K);
+  if (t < 23.45) return [930, 1200, 1.55, 0, 18];                 // arrière-plan flou pendant la démonstration
+  if (t < 24.35) return lerpCam(t, [[23.45, [800, 918, 2.5, 1]], [24.35, [800, 910, 2.56, 1], 'lin']]);
+  if (t < 28.2) return [930, 1200, 1.55, 0, 18];
+  if (t < 29.8) return lerpCam(t, [[28.2, [930, 1360, 1.12, 0]], [29.8, [900, 1330, 1.2, 0], 'lin']]);
+  if (t < 33.62) return lerpCam(t, [[29.8, [1050, 1675, 1.95, -1]], [33.62, [1035, 1660, 2.05, -1], 'lin']]);
+  return lerpCam(t, [[33.95, [1035, 1660, 2.05, -1]], [34.35, [1075, 1690, 1.8, -1], 'inOut'], [34.8, [1075, 1690, 1.8, -1]], [35.35, [810, 985, 1.85, 1], 'inOut'], [36.2, [805, 1000, 1.72, 1], 'lin']]);
+}
+function lerpCam(t, K) {
+  const cx = kf(t, K.map(([a, v, e]) => [a, v[0], e])), cy = kf(t, K.map(([a, v, e]) => [a, v[1], e]));
+  const s = kf(t, K.map(([a, v, e]) => [a, v[2], e])), f = kf(t, K.map(([a, v, e]) => [a, v[3], e]));
+  return [cx, cy, s, f, 0];
+}
+
+// ---------------- écrans réels dans le téléphone tenu ----------------
+// segments : [t0, t1, source, image0, image1]
+const SEG = [
+  [9.75, 11.45, 'intro', 30, 58],
+  [11.45, 13.4, 'app', 10, 80], [13.4, 14.6, 'app', 80, 104],
+  [14.6, 15.4, 'app', 105, 129],
+  [15.4, 16.4, 'app', 208, 238],
+  [16.4, 18.6, 'app', 239, 304], [18.6, 19.7, 'app', 304, 304],
+  [19.7, 22.0, 'app', 300, 380], [22.0, 23.45, 'app', 380, 424],
+  [24.35, 27.0, 'lab', 0, LAB_N - 1], [27.0, 28.25, 'lab', LAB_N + 6, LAB_N + 43],
+];
+const segAt = (t) => SEG.find(([a, b]) => t >= a && t < b);
+const frameOf = (sg, t) => [sg[2], Math.round(lerp(sg[3], sg[4], clamp((t - sg[0]) / (sg[1] - sg[0]))))];
+const srcOf = ([k, i]) => k === 'app' ? `file://${APP}/f${pad(i)}.jpg` : `file://${RAW}/${k}/f${pad(i)}.jpg`;
+function phoneScreens(t) {
+  const sg = segAt(t); if (!sg) return;
+  const A = $('imgA'), B = $('imgB');
+  const fA = frameOf(sg, t); const sA = srcOf(fA); if (A.dataset.s !== sA) { A.src = sA; A.dataset.s = sA; }
+  const i = SEG.indexOf(sg), prev = SEG[i - 1];
+  const contiguous = prev && prev[2] === sg[2] && prev[4] === sg[3];
+  const k = clamp((t - sg[0]) / .22);
+  if (prev && !contiguous && k < 1 && prev[1] === sg[0]) {
+    const sB = srcOf([prev[2], prev[4]]); if (B.dataset.s !== sB) { B.src = sB; B.dataset.s = sB; }
+    B.style.display = 'block'; B.style.opacity = 1 - E.sine(k); B.style.zIndex = 2;
+  } else B.style.display = 'none';
+  // toucher réel (position et instant enregistrés pendant la capture)
+  let tapK = -1, tp = null;
+  if (sg[2] === 'app') for (const tap of TAPS) {
+    if (tap.f < sg[3] || tap.f > sg[4]) continue;
+    const tt = lerp(sg[0], sg[1], (tap.f - sg[3]) / Math.max(1, sg[4] - sg[3]));
+    const kk = (t - tt + .15) / .55; if (kk > 0 && kk < 1) { tapK = kk; tp = tap; }
+  }
+  const tap = $('tap');
+  if (tp) { tap.style.left = (tp.x * 640) + 'px'; tap.style.top = (tp.y * 1421) + 'px'; tap.style.opacity = 1 - tapK; tap.style.transform = `scale(${.55 + tapK * .8})`; }
+  else tap.style.opacity = 0;
+}
+
+function phoneRig(t) {
+  const on = (t >= 9.6 && t < 23.5) || (t >= 24.3 && t < 28.3);
+  const vis = Math.max(kf(t, [[9.6, 0], [9.95, 1, 'out'], [23.3, 1], [23.5, 0]]) * (t < 23.6 ? 1 : 0), kf(t, [[24.3, 0], [24.42, 1], [28.05, 1], [28.3, 0]]) * (t >= 24.2 ? 1 : 0));
+  $('stage').style.display = on ? 'block' : 'none';
+  if (!on) return;
+  $('stage').style.opacity = vis;
+  const hand = { x: noise(t, 7) * 6, y: noise(t, 8) * 7, r: noise(t, 9) * .6 }; // tenue à la main : micro-mouvements
+  let scale = kf(t, [[9.6, .6], [10.4, .78, 'out'], [11.45, .79], [13.3, .79], [13.8, .85], [14.6, .82], [16.4, .8], [19.7, .8], [21.3, .82], [22.2, 1.04], [23.4, 1.08, 'lin'], [24.3, .8], [27.0, .82, 'lin'], [28.3, .8]]);
+  const focus = kf(t, [[21.3, .5], [22.2, .36], [23.4, .36], [24.3, .5]]);
+  const cy = kf(t, [[9.6, 1060], [10.4, 935, 'out'], [21.3, 935], [22.2, 860], [23.4, 860], [24.3, 935]]);
+  const y = cy - (focus - .5) * 1421 * scale;
+  const ry = kf(t, [[9.6, -14], [10.4, -4, 'out'], [13.3, -2], [16.4, 3, 'lin'], [19.7, -2, 'lin'], [23.4, 2, 'lin'], [24.3, -3], [28.3, 2, 'lin']]);
+  const rx = kf(t, [[9.6, 16], [10.4, 4, 'out'], [28.3, 3]]);
+  $('phone').style.transform = `translate3d(${hand.x}px, ${y + hand.y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${hand.r - 1.5}deg) scale(${scale})`;
+  $('phone').style.filter = `blur(${kf(t, [[9.6, 8], [10.2, 0, 'out']])}px)`;
+  $('glare').style.transform = `translateX(${kf(t, [[9.8, -120], [10.9, 120, 'inOut']])}%)`;
+  $('glare').style.opacity = win(t, 9.75, 10.8, .15, .15);
+  phoneScreens(t);
+}
+function labTag(t) { $('labTag').style.opacity = win(t, 24.75, 27.9, .3, .3); }
+
+// ---------------- textes et sous-titres ----------------
+const TITLES = [
+  [2.2, 5.9, 'Travailler ne suffit pas toujours.'],
+  [10.05, 11.35, 'Découvre MHÉVORA.', 'big'],
+  [13.7, 14.55, 'Tes matières.', 'big'], [14.62, 15.35, 'Tes apprentissages.', 'big'], [15.42, 16.35, 'Tes entraînements.', 'big'], [16.75, 19.4, 'Ton parcours.', 'big'],
+  [20.0, 21.85, 'S’entraîner.', 'big'], [22.3, 23.4, 'Comprendre ses erreurs.', 'big'], [24.6, 27.9, 'Explorer.', 'big'],
+  [33.4, 35.75, 'Chaque notion comprise<br>est un pas en avant.'],
+];
+// Voix off : 6 phrases, découpées sur les pauses réellement mesurées dans l'enregistrement.
+const SUBS = [
+  [0.8, 2.76, 'Tu connais ce moment où tu révises,'], [2.95, 5.64, 'tu refais les exercices… mais malgré tous tes efforts,'], [5.85, 7.9, 'tu n’arrives toujours pas à comprendre ?'],
+  [8.4, 10.45, 'Et si tu pouvais apprendre autrement ?'],
+  [11.0, 13.53, 'MHÉVORA, c’est ton espace d’apprentissage :'], [13.77, 14.43, 'tes matières,'], [14.57, 16.15, 'tes révisions, tes entraînements,'], [16.42, 19.15, 'et tes outils pour avancer dans ton parcours scolaire.'],
+  [19.9, 20.91, 'Tu peux t’entraîner,'], [21.09, 22.13, 'travailler tes notions,'], [22.38, 24.81, 'et découvrir certaines expériences autrement,'], [25.03, 27.1, 'grâce à des outils interactifs.'],
+  [28.4, 29.2, 'Parce qu’au fond,'], [29.35, 30.31, 'le plus important,'], [30.48, 32.81, 'ce n’est pas seulement de terminer un exercice.'], [33.05, 35.0, 'C’est de comprendre pourquoi tu réussis.'],
+];
+function texts(t) {
+  const ti = TITLES.find(([a, b]) => t >= a - .05 && t < b + .4);
+  const el = $('title');
+  if (ti) {
+    if (el.dataset.s !== ti[2]) { el.innerHTML = ti[2]; el.dataset.s = ti[2]; }
+    el.className = ti[3] || '';
+    const a = E.out(clamp((t - ti[0]) / .45)), b = E.sine(clamp((t - ti[1]) / .35));
+    el.style.opacity = a * (1 - b); el.style.transform = `translateY(${(1 - a) * 24 - b * 14}px)`; el.style.filter = `blur(${(1 - a) * 8 + b * 6}px)`;
+  } else el.style.opacity = 0;
+  const su = SUBS.find(([a, b]) => t >= a && t < b + .12);
+  const st = $('subT');
+  if (su) { if (st.dataset.s !== su[2]) { st.textContent = su[2]; st.dataset.s = su[2]; } $('sub').style.opacity = clamp((t - su[0]) / .12) * (1 - clamp((t - su[1]) / .12)); }
+  else $('sub').style.opacity = 0;
+}
+
+// ---------------- fin de marque ----------------
+function brand(t) {
+  const bz = kf(t, [[35.65, 0], [36.2, 1, 'inOut']]);
+  $('beige').style.opacity = bz; $('end').style.opacity = kf(t, [[36.1, 0], [36.4, 1, 'out']]);
+  $('endBlob1').style.transform = `translate(${Math.sin(t * .3) * 40}px, ${Math.cos(t * .25) * 30}px)`;
+  $('endBlob2').style.transform = `translate(${Math.cos(t * .28) * 40}px, ${Math.sin(t * .22) * 30}px)`;
+  const bar = (id, t0) => { const k = E.back(clamp((t - t0) / .6)); $(id).setAttribute('transform', `translate(0 780) scale(1 ${Math.max(.001, k)}) translate(0 -780)`); $(id).style.opacity = clamp(k * 3); };
+  bar('bar1', 36.2); bar('bar2', 36.32); bar('bar3', 36.44);
+  const fk = E.back(clamp((t - 36.6) / .55));
+  $('flameIn').setAttribute('transform', `scale(${Math.max(.001, fk * .95 * (1 + Math.sin(t * 9) * .02 + Math.sin(t * 13.7) * .015))})`);
+  $('haloC').style.opacity = clamp(fk) * (.6 + .1 * Math.sin(t * 3));
+  $('logo').style.transform = `translateY(${kf(t, [[36.0, 30], [37.0, 0, 'out'], [40, -8, 'lin']])}px)`;
+  const w = E.out(clamp((t - 36.75) / .7));
+  $('word').style.opacity = w; $('word').style.letterSpacing = `${lerp(.36, .2, w)}em`; $('word').style.filter = `blur(${(1 - w) * 8}px)`;
+  [...$('words').children].forEach((d, i) => { const k = E.out(clamp((t - 37.15 - i * .38) / .5)); d.style.opacity = k; d.style.transform = `translateY(${(1 - k) * 22}px)`; d.style.filter = `blur(${(1 - k) * 6}px)`; });
+  const bl = E.out(clamp((t - 38.35) / .5)); $('baseline').style.opacity = bl; $('baseline').style.transform = `translateY(${(1 - bl) * 16}px)`;
+  const ct = E.back(clamp((t - 38.85) / .5)); $('cta').style.opacity = clamp(ct); $('cta').style.transform = `translateX(-50%) scale(${.92 + .08 * ct})`;
+}
+
+let measured = false;
+// (ancien montage retiré : la vidéo ENERGY est pilotée par energy.js + découpage)
+
+</script>
+<script src="../../outils/energy/energy.js"></script>
+<script>
+// ENERGY 01 v2 — « Tu veux comprendre » · 33 s · 120 BPM (1 temps = 0,5 s)
+// Histoire : difficulté → découverte → essai, erreur, compréhension → satisfaction → montée → MHÉVORA.
+// Monde : personnage et cahier du film 01 (notebook / character), rejoués en accéléré.
+// Interfaces : uniquement des captures réelles (film 01, LAB, et capture/matieres.cjs pour les autres matières).
+(() => {
+  const W = (t0, t1, f0, f1, c0, c1, x = {}) => ({ k: 'w', t0, t1, f0, f1, c0, c1, ...x });
+  const U = (t0, t1, src, i0, i1, c0, c1, x = {}) => ({ k: 'u', t0, t1, src, i0, i1, c0, c1, ...x });
+  const AT = { at: [540, 1180] };
+  const HEAD = (t0, i, rot) => U(t0, t0 + .5, 'mat', i + 2, i + 13, [541, 400, 1.0, rot, 3], [541, 390, 1.12, -rot / 3, 0], { in: 'cut', at: [540, 1000] });
+  const QUIZ = (t0, r) => U(t0, t0 + .5, 'mat', r - 2, r + 13, [541, 760, .85, 0, 0], [541, 775, .93, 0, 0], { in: 'cut', at: [540, 1080] });
+  NRG.start({
+    bpm: 120, drop: 5.0,
+    world: (tf) => { const nb = notebook(tf); Eleve.pose(character(tf, nb)); },
+    shots: [
+      // ACTE 1 — difficulté
+      W(0.0, 1.0, 0.35, 1.85, [760, 1690, 2.3, -1], [748, 1682, 2.85, -1], { in: 'flash' }),
+      W(1.0, 2.0, 2.75, 3.6, [690, 1700, 3.1, -1], [706, 1696, 3.55, -1], { in: 'whipL', rot: -5 }),
+      W(2.0, 3.0, 4.05, 5.75, [790, 1696, 2.45, -1], [806, 1700, 2.95, -1], { in: 'whipR', rot: 4 }),
+      W(3.0, 4.0, 4.95, 6.3, [800, 926, 2.35, 1], [800, 914, 2.95, 1], { in: 'cut' }),
+      W(4.0, 5.0, 6.0, 6.8, [935, 1360, 1.12, 0], [1180, 1690, 6.2, 0], { in: 'cut', ease: 'in' }),
+      // ACTE 2 — découverte
+      U(5.0, 6.0, 'intro', 22, 60, [541, 1201, 1.0, 0, 0], [541, 1170, 1.14, 0, 0], { in: 'flash', at: [540, 960] }),
+      U(6.0, 7.0, 'app', 80, 104, [541, 1150, .6, 22, 6], [541, 1060, .68, -6, 2], { in: 'whipL', ...AT }),
+      HEAD(7.0, 0, 14), HEAD(7.5, 14, -14), HEAD(8.0, 28, 14), HEAD(8.5, 42, -14),
+      U(9.0, 10.0, 'app', 105, 129, [541, 1201, .55, -16, 4], [541, 1020, .9, 3, 0], { in: 'whipL', ...AT }),
+      // ACTE 3 — s'entraîner, se tromper, comprendre
+      QUIZ(10.0, 70), QUIZ(10.5, 120), QUIZ(11.0, 170), QUIZ(11.5, 220),
+      U(12.0, 12.5, 'mat', 268, 283, [541, 760, .88, 0, 0], [541, 770, .96, 0, 0], { in: 'cut', at: [540, 1080] }),
+      U(12.5, 13.5, 'app', 335, 372, [541, 1201, .55, 0, 10], [541, 800, 1.0, 0, 0], { in: 'whipL', ...AT }),
+      U(13.5, 14.0, 'app', 375, 386, [541, 840, 1.1, 0, 0], [541, 830, 1.2, 0, 0], { in: 'cut', ...AT, shake: 1 }),
+      U(14.0, 16.0, 'app', 420, 420, [541, 1150, .98, 0, 0], [541, 1290, 1.04, 0, 0], { in: 'cut', at: [540, 1190], hl: [30, 1282, 1052, 1478] }),
+      U(16.0, 17.0, 'lab', 0, 120, [541, 1260, .7, 16, 4], [541, 1180, .98, -4, 0], { in: 'whipL', at: [540, 1160] }),
+      U(17.0, 18.0, 'lab', 120, 186, [541, 1470, 1.7, 0, 0], [541, 1480, 2.25, 0, 0], { in: 'cut', at: [540, 1100] }),
+      U(18.0, 19.0, 'lab', 200, 200, [541, 1380, .92, -12, 0], [541, 1395, 1.14, 4, 0], { in: 'whipL', ...AT }),
+      W(19.0, 21.0, 29.85, 33.95, [1050, 1676, 2.1, -1], [1036, 1662, 2.5, -1], { in: 'flash' }),
+      // ACTE 4 — satisfaction
+      W(21.0, 22.0, 35.1, 35.8, [810, 985, 1.85, 1], [805, 992, 2.3, 1], { in: 'flash' }),
+      U(22.0, 23.0, 'mat', 318, 340, [541, 1201, .55, 16, 4], [420, 520, 1.4, -4, 0], { in: 'whipL', ...AT }),
+      U(23.0, 24.0, 'mat', 370, 370, [541, 1320, .9, -14, 0], [541, 1330, 1.02, 4, 0], { in: 'whipR', ...AT }),
+      // montée : flashs de plus en plus serrés
+      U(24.0, 24.25, 'mat', 10, 10, [541, 400, 1.15, 0, 0], [541, 400, 1.25, 0, 0], { in: 'cut', at: [540, 1000] }),
+      U(24.25, 24.5, 'mat', 125, 125, [541, 860, .95, 0, 0], [541, 860, 1.05, 0, 0], { in: 'cut', at: [540, 1080] }),
+      W(24.5, 24.75, 35.6, 35.7, [805, 990, 2.4, 1], [805, 990, 2.6, 1], { in: 'cut' }),
+      U(24.75, 25.0, 'lab', 168, 172, [541, 1470, 1.9, 0, 0], [541, 1470, 2.1, 0, 0], { in: 'cut', at: [540, 1100] }),
+      U(25.0, 25.25, 'mat', 176, 176, [541, 860, .95, 0, 0], [541, 860, 1.05, 0, 0], { in: 'cut', at: [540, 1080] }),
+      U(25.25, 25.5, 'app', 420, 420, [541, 1290, 1.05, 0, 0], [541, 1290, 1.15, 0, 0], { in: 'cut', at: [540, 1190] }),
+      U(25.5, 25.75, 'mat', 360, 360, [420, 520, 1.45, 0, 0], [420, 520, 1.6, 0, 0], { in: 'cut', ...AT }),
+      U(25.75, 26.0, 'intro', 55, 58, [541, 1201, 1.05, 0, 0], [541, 1201, 1.2, 0, 0], { in: 'cut', at: [540, 960] }),
+      W(26.0, 28.0, 35.8, 35.8, [900, 1250, 1.2, 0], [900, 1250, 1.45, 0], { in: 'flash', blur: 26, wash: 1 }),
+    ],
+    type: [
+      [0.0, 1.0, ['TU', '<em>RÉVISES.</em>'], {}],
+      [1.0, 2.0, ['TU', '<em>EFFACES.</em>'], {}],
+      [2.0, 3.0, ['TU', '<em>RECOMMENCES.</em>'], {}],
+      [3.0, 4.0, ['…ET TU', '<i>BLOQUES.</i>'], {}],
+      [4.0, 5.0, ['ET SI…'], { free: 1, y: 700, size: 230 }],
+      [6.0, 7.0, ['TOUTES TES', '<b>MATIÈRES.</b>'], {}],
+      [7.0, 9.0, ['UN ESPACE', '<b>POUR CHACUNE.</b>'], { y: 1250, size: 120 }],
+      [9.0, 10.0, ['<b>APPRENDS.</b>'], {}],
+      [10.0, 11.0, ['<b>TU T’ENTRAÎNES.</b>'], { y: 330, size: 112 }],
+      [11.0, 12.5, ['ÇA <em>PASSE.</em>'], { y: 330, size: 140 }],
+      [12.5, 13.5, ['ET LÀ…'], {}],
+      [13.5, 14.0, ['<i>FAUX ?</i>'], { size: 190 }],
+      [14.0, 16.0, ['TU COMPRENDS', '<em>POURQUOI.</em>'], { size: 120 }],
+      [16.0, 17.0, ['<b>MANIPULE.</b>'], {}],
+      [17.0, 18.0, ['<b>OBSERVE.</b>'], {}],
+      [18.0, 19.0, ['<em>COMPRENDS.</em>'], {}],
+      [19.0, 20.0, ['TU REPRENDS', 'TON EXERCICE.'], { size: 104 }],
+      [20.0, 21.0, ['ET CETTE FOIS…'], { size: 110 }],
+      [21.0, 22.0, ['TU', '<em>COMPRENDS.</em>'], {}],
+      [22.0, 23.0, ['TU', '<b>PROGRESSES.</b>'], {}],
+      [23.0, 24.0, ['DANS TOUTES', 'TES <b>MATIÈRES.</b>'], { size: 120 }],
+      [24.0, 26.0, ['TU NE VEUX PAS', 'JUSTE <span class="strike">RÉVISER.</span>'], { size: 118, y: 760, stagger: .5, strikeAt: 1.25 }],
+      [26.0, 26.75, ['TU VEUX'], { free: 1, y: 760, size: 170 }],
+      [26.75, 28.0, ['<em>COMPRENDRE.</em>'], { free: 1, y: 800, size: 175 }],
+    ],
+    impacts: [0.0, 5.0, 13.5, 21.0, 26.75, 28.0],
+    tag: { t0: 16.0, t1: 19.0, html: 'MHÉVORA LAB · <b>exemple : chimie</b>' },
+    build: [24.0, 28.0],
+    brand: { t0: 28.0, baseline: '<b>MHÉVORA</b> — Une autre façon d’apprendre.', cta: 'Découvre MHÉVORA' },
+    music: { key: 'Cm', breaks: [[19.0, 21.0]], dips: [[13.5, 13.95]] },
+  });
+})();
+
+</script>
+</body>
+</html>
