@@ -169,6 +169,34 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 - **Musique** : originale, créée par synthèse, sans œuvre protégée. Aucun service payant, aucune donnée réelle d'élève, aucun fichier de l'application modifié.
 - Chaque dossier contient la vidéo, `LEGENDE.txt`, `LISEZ-MOI.md`, `CONTROLE-QUALITE.md` et un storyboard.
 
+## Étape 18 — Direction « ENERGY MOTION » : publicité de référence et campagne (11 décembre 2026)
+
+- **Demande** : une nouvelle direction publicitaire dynamique :
+  - accroche dès la première seconde ;
+  - montage au tempo ;
+  - typographie animée ;
+  - musique et bruitages synchronisés ;
+  - fin de marque forte.
+- **Pub de référence ENERGY 01** (`marketing/mhevora-energy-01/`, 26,5 s), puis **ENERGY 01 v2** (`marketing/mhevora-energy-01-v2/`, 33 s), validée par le propriétaire. La v2 apporte :
+  - moins de chimie ;
+  - plusieurs matières ;
+  - un vrai parcours émotionnel (difficulté → découverte → erreur → compréhension → satisfaction) ;
+  - une montée visuelle et sonore avant le logo.
+- **Campagne dans ce style** :
+  - **ENERGY 02** « J'ai pourtant révisé… » (32 s) ;
+  - **ENERGY 03** « Une semaine avec MHÉVORA » (33 s) ;
+  - **ENERGY 04** « Connaître la formule ne suffit pas » (32 s).
+- **Moteur partagé** `marketing/outils/energy/` :
+  - montage, typographie et cartes 3D des vraies interfaces ;
+  - musique synthétisée et calée sur le montage ;
+  - mixage à −14 LUFS.
+- **Nouvelles captures réelles** de l'application web locale, avec des copies du profil fictif « Aïcha » : `capture/matieres.cjs` et `outils/energy/capture/complements.cjs`.
+  - Matières couvertes : physique, philosophie, anglais, informatique, histoire-géographie, ECM, et cartes de dérivées en maths.
+  - Les réponses ont réellement été données dans l'application.
+  - Les chapitres « Bientôt » ne sont jamais présentés comme disponibles.
+- Aucun fichier de l'application modifié, aucune musique protégée, aucun service payant.
+- **Rien n'est publié sur TikTok** sans l'accord du propriétaire pour chaque vidéo.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
