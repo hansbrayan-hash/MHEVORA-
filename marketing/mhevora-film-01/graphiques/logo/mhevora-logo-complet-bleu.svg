@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080"><defs>
+<linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".55" stop-color="#FFAD66"/><stop offset="1" stop-color="#E9853A"/></linearGradient>
+<linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDEFFC"/><stop offset="1" stop-color="#B9DFF8"/></linearGradient>
+<linearGradient id="b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC0F2"/><stop offset="1" stop-color="#2A8DD0"/></linearGradient>
+<linearGradient id="b3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43A9EA"/><stop offset="1" stop-color="#1B5A86"/></linearGradient>
+<linearGradient id="b3w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9DFF8"/></linearGradient>
+<linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3F8FD0"/><stop offset="1" stop-color="#21609A"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6CC0F2"/><stop offset="1" stop-color="#1B5A86"/></linearGradient>
+<radialGradient id="halo"><stop offset="0" stop-color="#FFAD66" stop-opacity=".55"/><stop offset="1" stop-color="#FFAD66" stop-opacity="0"/></radialGradient>
+<radialGradient id="aura"><stop offset="0" stop-color="#43A9EA" stop-opacity=".45"/><stop offset="1" stop-color="#43A9EA" stop-opacity="0"/></radialGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+
+<linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34475F"/><stop offset="1" stop-color="#22344B"/></linearGradient>
+<linearGradient id="d2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC0F2"/><stop offset="1" stop-color="#2A8DD0"/></linearGradient>
+<linearGradient id="d3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9DFF8"/></linearGradient>
+<linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".45" stop-color="#FFD9B3"/><stop offset="1" stop-color="#6CC0F2"/></linearGradient>
+<linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC0F2"/><stop offset="1" stop-color="#2A8DD0"/></linearGradient>
+<filter id="g1" x="-80%" y="-50%" width="260%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="g2" x="-80%" y="-50%" width="260%" height="200%"><feGaussianBlur stdDeviation="18" result="b"/><feComponentTransfer in="b" result="b"><feFuncA type="linear" slope="0.6"/></feComponentTransfer><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="1080" height="1080" fill="url(#night)"/><g transform="translate(240.0 108.0) scale(0.586)">
+<rect x="262" y="610" width="120" height="170" rx="60" fill="url(#d1)" stroke="#4B5F78" stroke-width="4"/>
+<rect x="452" y="490" width="120" height="290" rx="60" fill="url(#f2)" filter="url(#g1)"/>
+<rect x="642" y="390" width="120" height="390" rx="60" fill="url(#f3)" filter="url(#g2)"/>
+<circle cx="702" cy="225" r="170" fill="url(#halo)" opacity=".7"/><g transform="translate(702 225) scale(0.95)">
+<path d="M0 -100 C 20 -60 62 -30 62 22 C 62 66 34 96 0 96 C -34 96 -62 66 -62 22 C -62 -6 -46 -28 -30 -44 C -28 -18 -16 -6 -2 -2 C 4 -36 -2 -70 0 -100 Z" fill="url(#fl)"/>
+<path d="M0 -6 C 10 14 28 30 28 52 C 28 72 15 84 0 84 C -15 84 -28 72 -28 52 C -28 36 -14 22 0 -6 Z" fill="#FFF1D6" opacity=".9"/></g></g><text x="558.0" y="798.0" text-anchor="middle" font-family="Inter Display, Inter, sans-serif" font-weight="800" font-size="132" letter-spacing="34" fill="#FFFFFF">MHÉVORA</text><g fill="none" stroke="#FFC48F" stroke-width="4"><path d="M210.0 890.0 h90 M780.0 890.0 h90"/></g><text x="550.0" y="902.0" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="38" letter-spacing="14" fill="#FFC48F">JUST WAKE UP</text></svg>
