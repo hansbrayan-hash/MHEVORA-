@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MHÉVORA — publicité n°2 (composition)</title>
+<!--
+  Publicité n°2 (30 s, 1080 × 1920), rendue image par image : render.cjs appelle window.render(t).
+  Acte 1 : une élève (personnage dessiné, fictif) qui veut réviser mais se disperse et bloque.
+  Acte 2 : l'accroche « Tu en as marre… ». Acte 3 : le téléphone s'allume.
+  Acte 4 : captures RÉELLES de l'application. Acte 5 : logo, JUST WAKE UP, mission en 3 mots.
+  ?raw=<captures de la pub 1 : home, lab, intro>&raw2=<captures de la pub 2 : quiz>&lab=&labTotal=&quizTap=
+-->
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #FBF8F3; }
+  body { font-family: 'Inter Display', 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+  .abs { position: absolute; }
+  #light { position: absolute; inset: 0; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); }
+  #room { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #roomShade { position: absolute; inset: 0; background: #0E1A2C; pointer-events: none; }
+  /* Téléphone (même dessin que la pub 1) */
+  #stage { position: absolute; inset: 0; perspective: 2600px; perspective-origin: 540px 900px; }
+  #phone { position: absolute; left: 50%; top: 0; width: 672px; height: 1453px; margin-left: -336px; margin-top: -726px;
+    border-radius: 104px; background: linear-gradient(160deg, #2b3a4f, #0e1826 55%, #233247); padding: 16px; box-sizing: border-box; }
+  #phone::before { content: ''; position: absolute; inset: 3px; border-radius: 101px; border: 2px solid rgba(255,255,255,.14); }
+  #shadow { position: absolute; left: 50%; width: 760px; height: 140px; margin-left: -380px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(19,36,58,.34), rgba(19,36,58,0)); filter: blur(18px); }
+  #screen { position: relative; width: 640px; height: 1421px; border-radius: 88px; overflow: hidden; background: #FBF8F3; }
+  #screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #island { position: absolute; top: 22px; left: 50%; width: 150px; height: 40px; margin-left: -75px; border-radius: 22px; background: #070d16; z-index: 5; }
+  #glare { position: absolute; inset: -40%; background: linear-gradient(115deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.38) 50%, rgba(255,255,255,0) 60%); z-index: 6; mix-blend-mode: screen; }
+  #tap { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(42,141,208,.28); border: 4px solid rgba(42,141,208,.55); z-index: 7; }
+  .side { position: absolute; width: 6px; border-radius: 3px; background: #1b2738; }
+  /* Textes */
+  .cap { position: absolute; left: 70px; right: 70px; text-align: center; }
+  .over { font: 700 28px/1 'Inter', sans-serif; letter-spacing: .24em; color: #FFAD66; text-transform: uppercase; }
+  .title { font: 800 74px/1.07 'Inter Display', 'Inter', sans-serif; letter-spacing: -.025em; margin-top: 22px; }
+  .dark .title { color: #FFFFFF; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
+  .lite .title { color: #13243A; }
+  .lite .over { color: #E9853A; }
+  .line { display: block; }
+  .hl { color: #FFAD66; }
+  .lite .hl { color: #2A8DD0; }
+  #hook { position: absolute; left: 60px; right: 60px; top: 640px; text-align: center; }
+  #hookOver { font: 800 46px/1 'Inter', sans-serif; letter-spacing: .2em; color: #FFFFFF; opacity: .92; }
+  .hk { position: absolute; left: 0; right: 0; top: 110px; font: 900 112px/1.02 'Inter Display', 'Inter', sans-serif; letter-spacing: -.035em; color: #fff; }
+  .hk em { font-style: normal; color: #FFAD66; }
+  #hookBar { position: absolute; left: 50%; top: 80px; width: 120px; height: 8px; margin-left: -60px; border-radius: 4px; background: #FFAD66; }
+  #flash { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+  /* Fin */
+  #end { position: absolute; inset: 0; }
+  #logo { position: absolute; left: 50%; top: 360px; width: 500px; height: 500px; margin-left: -250px; }
+  #word { position: absolute; left: 0; right: 0; top: 880px; text-align: center; font: 800 112px/1 'Inter Display', 'Inter', sans-serif; letter-spacing: .2em; color: #13243A; padding-left: .2em; }
+  #wake { position: absolute; left: 0; right: 0; top: 1025px; text-align: center; font: 700 34px/1 'Inter', sans-serif; letter-spacing: .42em; color: #E9853A; padding-left: .42em; }
+  #wake i { display: inline-block; width: 70px; height: 3px; background: #FFC48F; vertical-align: middle; margin: 0 26px 6px; }
+  #mission { position: absolute; left: 0; right: 0; top: 1190px; text-align: center; font: 600 36px/1 'Inter', sans-serif; color: #66768A; letter-spacing: .02em; }
+  #sign { position: absolute; left: 0; right: 0; top: 1262px; text-align: center; font: 800 66px/1.2 'Inter Display', 'Inter', sans-serif; color: #13243A; letter-spacing: -.02em; }
+  #sign span { display: block; }
+  #sign span:nth-child(2) { color: #2A8DD0; }
+  #sign span:nth-child(3) { color: #E9853A; }
+  #tag { position: absolute; left: 0; right: 0; top: 1560px; text-align: center; font: 600 26px/1 'Inter', sans-serif; letter-spacing: .26em; color: #66768A; text-transform: uppercase; }
+  .dot { position: absolute; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div id="light">
+  <div class="blob" id="b1" style="width:900px;height:900px;background:#B9DFF8;"></div>
+  <div class="blob" id="b2" style="width:760px;height:760px;background:#FFE9D2;"></div>
+  <div class="blob" id="b3" style="width:620px;height:620px;background:#DDEFFC;"></div>
+  <div class="blob" id="b4" style="width:520px;height:520px;background:#FFC48F;opacity:.45"></div>
+  <div id="dots"></div>
+</div>
+
+<!-- ACTE 1 : la chambre (illustration originale, personnage fictif) -->
+<div id="room">
+<svg width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16263F"/><stop offset="1" stop-color="#233B5C"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1830"/><stop offset="1" stop-color="#1F3D66"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9895A"/><stop offset="1" stop-color="#8E5533"/></linearGradient>
+    <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFC48F" stop-opacity=".55"/><stop offset="1" stop-color="#FFC48F" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9B3" stop-opacity=".45"/><stop offset="1" stop-color="#FFD9B3" stop-opacity="0"/></linearGradient>
+    <radialGradient id="phoneGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#9AD3F7" stop-opacity=".9"/><stop offset="1" stop-color="#9AD3F7" stop-opacity="0"/></radialGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC0F2"/><stop offset="1" stop-color="#3C98D6"/></linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#wall)"/>
+  <!-- fenêtre : nuit, lune, toits et palmier -->
+  <g>
+    <rect x="660" y="430" width="330" height="400" rx="14" fill="#0A1426"/>
+    <rect x="676" y="446" width="298" height="368" rx="8" fill="url(#sky)"/>
+    <circle cx="905" cy="520" r="34" fill="#FFF1D6"/><circle cx="890" cy="510" r="30" fill="url(#sky)"/>
+    <g id="stars" fill="#FFF1D6"><circle cx="720" cy="490" r="3"/><circle cx="780" cy="540" r="2.5"/><circle cx="840" cy="470" r="2"/><circle cx="745" cy="600" r="2"/><circle cx="950" cy="610" r="2.5"/></g>
+    <path d="M676 760 L720 735 L760 760 L760 814 L676 814 Z M770 770 L830 740 L890 770 L890 814 L770 814 Z M900 780 L940 760 L974 780 L974 814 L900 814 Z" fill="#0A1426"/>
+    <g fill="#FFC48F" opacity=".8"><rect x="700" y="775" width="10" height="12"/><rect x="800" y="785" width="10" height="12"/><rect x="845" y="785" width="10" height="12"/><rect x="930" y="792" width="9" height="10"/></g>
+    <path d="M820 814 C 822 760 828 700 842 650" stroke="#0A1426" stroke-width="9" fill="none"/>
+    <path d="M842 650 C 800 640 780 660 768 690 C 795 668 820 664 842 650 Z M842 650 C 880 630 912 640 928 668 C 898 652 870 652 842 650 Z M842 650 C 830 612 806 600 780 604 C 806 616 826 630 842 650 Z M842 650 C 860 616 886 606 910 612 C 884 620 862 632 842 650 Z" fill="#0A1426"/>
+    <rect x="822" y="446" width="8" height="368" fill="#0A1426"/>
+  </g>
+  <!-- horloge murale -->
+  <g transform="translate(220 560)">
+    <circle r="78" fill="#F4EDE3"/><circle r="78" fill="none" stroke="#0A1426" stroke-width="10"/>
+    <g fill="#34475F"><rect x="-3" y="-66" width="6" height="14"/><rect x="-3" y="52" width="6" height="14"/><rect x="52" y="-3" width="14" height="6"/><rect x="-66" y="-3" width="14" height="6"/></g>
+    <rect id="hourH" x="-5" y="-40" width="10" height="46" rx="5" fill="#13243A"/>
+    <rect id="minH" x="-3" y="-62" width="6" height="68" rx="3" fill="#E9853A"/>
+    <circle r="8" fill="#13243A"/>
+  </g>
+  <!-- note collée au mur -->
+  <g transform="translate(70 720) rotate(-6)">
+    <rect width="170" height="150" rx="6" fill="#FFE9D2"/>
+    <text x="85" y="62" text-anchor="middle" font-family="Inter" font-weight="800" font-size="40" fill="#E9853A">BAC</text>
+    <text x="85" y="108" text-anchor="middle" font-family="Inter" font-weight="600" font-size="24" fill="#34475F">je dois</text>
+    <text x="85" y="136" text-anchor="middle" font-family="Inter" font-weight="600" font-size="24" fill="#34475F">avancer !</text>
+  </g>
+  <!-- lueur de la lampe -->
+  <circle cx="250" cy="1200" r="520" fill="url(#lampGlow)"/>
+
+  <!-- élève (personnage dessiné, fictif) -->
+  <g id="body">
+    <path d="M340 1330 C 340 1110 420 1040 540 1040 C 660 1040 740 1110 740 1330 Z" fill="url(#shirt)"/>
+    <path d="M490 1042 L540 1110 L590 1042 Z" fill="#F4EDE3"/>
+    <rect x="508" y="985" width="64" height="70" rx="20" fill="#5E3720"/>
+  </g>
+  <g id="head">
+    <circle cx="540" cy="690" r="70" fill="#1A1116"/>
+    <circle cx="425" cy="870" r="26" fill="#6B4226"/><circle cx="655" cy="870" r="26" fill="#6B4226"/>
+    <ellipse cx="540" cy="860" rx="116" ry="134" fill="#7A4A2C"/>
+    <path d="M422 860 C 410 745 470 712 540 712 C 610 712 672 745 658 860 C 650 800 616 770 540 770 C 470 770 432 800 422 860 Z" fill="#1A1116"/>
+    <path d="M540 714 L540 770" stroke="#2C1F26" stroke-width="4"/>
+    <ellipse cx="478" cy="905" rx="22" ry="12" fill="#E9853A" opacity=".18"/><ellipse cx="602" cy="905" rx="22" ry="12" fill="#E9853A" opacity=".18"/>
+    <path id="browL" d="M470 818 Q 492 806 514 816" stroke="#1A1116" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path id="browR" d="M566 816 Q 588 806 610 818" stroke="#1A1116" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <g id="eyes">
+      <g id="eyeL"><ellipse cx="492" cy="858" rx="14" ry="18" fill="#13100F"/><circle cx="497" cy="851" r="4.5" fill="#fff"/></g>
+      <g id="eyeR"><ellipse cx="588" cy="858" rx="14" ry="18" fill="#13100F"/><circle cx="593" cy="851" r="4.5" fill="#fff"/></g>
+    </g>
+    <path d="M532 880 Q 540 900 550 884" stroke="#5E3720" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <path id="mouth" d="M512 935 Q 540 945 568 935" stroke="#3A1E14" stroke-width="7" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- bureau -->
+  <path d="M0 1300 L1080 1300 L1080 1920 L0 1920 Z" fill="url(#wood)"/>
+  <rect x="0" y="1300" width="1080" height="16" fill="#DDA170"/>
+  <circle cx="250" cy="1380" r="320" fill="url(#lampGlow)" opacity=".7"/>
+  <!-- lampe -->
+  <g>
+    <polygon id="cone" points="170,1080 300,1080 470,1520 -20,1520" fill="url(#cone)"/>
+    <rect x="90" y="1330" width="170" height="30" rx="15" fill="#13243A"/>
+    <path d="M175 1335 L140 1150 L230 1050" stroke="#13243A" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <path d="M160 1020 L310 1020 L285 1090 L185 1090 Z" fill="#E9853A"/>
+    <ellipse cx="235" cy="1090" rx="50" ry="12" fill="#FFF1D6"/>
+  </g>
+  <!-- livres -->
+  <g transform="translate(760 1210)">
+    <rect x="0" y="60" width="230" height="40" rx="6" fill="#2A8DD0"/><rect x="14" y="22" width="205" height="40" rx="6" fill="#FFAD66"/><rect x="-6" y="-14" width="220" height="38" rx="6" fill="#F4EDE3"/>
+    <text x="104" y="13" text-anchor="middle" font-family="Inter" font-weight="800" font-size="20" fill="#34475F">MATHS · Tle C</text>
+  </g>
+  <!-- cahier ouvert -->
+  <g id="notebook">
+    <path d="M300 1380 L780 1380 L830 1640 L250 1640 Z" fill="#FDFBF7"/>
+    <path d="M540 1380 L540 1640" stroke="#D9CFC2" stroke-width="4"/>
+    <g stroke="#B9DFF8" stroke-width="2.5"><path d="M310 1430 L532 1430 M306 1470 L532 1470 M300 1510 L532 1510 M294 1550 L532 1550 M288 1590 L532 1590"/><path d="M548 1430 L780 1430 M548 1470 L788 1470 M548 1510 L796 1510 M548 1550 L804 1550 M548 1590 L812 1590"/></g>
+    <text x="330" y="1422" font-family="Inter" font-style="italic" font-weight="600" font-size="28" fill="#34475F">u(n+1) = 2u(n) − 3</text>
+    <text x="330" y="1462" font-family="Inter" font-style="italic" font-weight="600" font-size="28" fill="#34475F">Montrer que…</text>
+    <g id="scribble" stroke="#E25B4B" stroke-width="5" fill="none" stroke-linecap="round"><path d="M570 1440 C 600 1420 620 1460 650 1440 C 680 1420 700 1460 730 1440"/><path d="M570 1490 C 600 1470 620 1510 650 1490 C 680 1470 700 1510 730 1490"/><path d="M590 1525 L700 1470 M600 1470 L700 1530"/></g>
+  </g>
+  <!-- téléphone posé sur le bureau -->
+  <circle id="pGlow" cx="905" cy="1470" r="230" fill="url(#phoneGlow)"/>
+  <g id="dphone" transform="translate(905 1470) rotate(-14)">
+    <rect x="-72" y="-130" width="144" height="260" rx="26" fill="#0E1826"/>
+    <rect id="dscreen" x="-62" y="-120" width="124" height="240" rx="18" fill="#1B2B44"/>
+  </g>
+  <!-- bras (calculés à chaque image) -->
+  <path id="armL" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="foreL" fill="none" stroke="#7A4A2C" stroke-width="54" stroke-linecap="round"/>
+  <path id="pen" stroke="#13243A" stroke-width="10" stroke-linecap="round"/>
+  <path id="armR" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="foreR" fill="none" stroke="#7A4A2C" stroke-width="54" stroke-linecap="round"/>
+  <!-- notifications (icônes dessinées, aucune marque) -->
+  <g id="notifs" font-family="Inter" font-weight="700" font-size="26">
+    <g class="nf"><rect x="-150" y="-40" width="300" height="80" rx="40" fill="#fff"/><circle cx="-108" cy="0" r="24" fill="#3DB88B"/><path d="M-120 -8 h24 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-14 l-8 7 v-7 h-2 a4 4 0 0 1 -4 -4 v-12 a4 4 0 0 1 4 -4z" fill="#fff"/><text x="-70" y="9" fill="#13243A">+12 messages</text></g>
+    <g class="nf"><rect x="-150" y="-40" width="300" height="80" rx="40" fill="#fff"/><circle cx="-108" cy="0" r="24" fill="#E25B4B"/><path d="M-115 -11 L-96 0 L-115 11 Z" fill="#fff"/><text x="-70" y="9" fill="#13243A">Nouvelle vidéo</text></g>
+    <g class="nf"><rect x="-150" y="-40" width="300" height="80" rx="40" fill="#fff"/><circle cx="-108" cy="0" r="24" fill="#2A8DD0"/><circle cx="-108" cy="0" r="12" fill="none" stroke="#fff" stroke-width="4"/><path d="M-108 -12 L-108 12 M-120 0 L-96 0" stroke="#fff" stroke-width="3"/><text x="-70" y="9" fill="#13243A">Le match commence</text></g>
+  </g>
+  <!-- points d'interrogation -->
+  <g id="qmarks" font-family="Inter Display, Inter" font-weight="900" fill="#FFAD66">
+    <text class="q" x="360" y="660" font-size="120">?</text>
+    <text class="q" x="680" y="620" font-size="150">?</text>
+    <text class="q" x="560" y="560" font-size="96" fill="#6CC0F2">?</text>
+  </g>
+</svg>
+</div>
+<div id="roomShade"></div>
+<div id="topFade" style="position:absolute;left:0;right:0;top:0;height:640px;background:linear-gradient(#0E1A2C 0%, rgba(14,26,44,.82) 45%, rgba(14,26,44,0));pointer-events:none"></div>
+
+<!-- ACTES 3-4 : le téléphone avec les écrans réels -->
+<div id="stage">
+  <div id="shadow"></div>
+  <div id="phone">
+    <div class="side" style="left:-5px;top:300px;height:90px"></div>
+    <div class="side" style="left:-5px;top:420px;height:150px"></div>
+    <div class="side" style="right:-5px;top:380px;height:200px"></div>
+    <div id="screen">
+      <img id="imgA" alt=""><img id="imgB" alt="">
+      <div id="tap"></div>
+      <div id="island"></div>
+      <div id="glare"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Légendes -->
+<div class="cap dark" id="c1" style="top:150px"><div class="over line">21 h · Révisions</div><div class="title"><span class="line">Elle veut vraiment</span><span class="line"><span class="hl">avancer.</span></span></div></div>
+<div class="cap dark" id="c2" style="top:150px"><div class="title"><span class="line">Mais tout</span><span class="line">la <span class="hl">distrait.</span></span></div></div>
+<div class="cap dark" id="c3" style="top:150px"><div class="title"><span class="line">Elle bloque.</span><span class="line">Personne pour <span class="hl">l’aider.</span></span></div></div>
+<div class="cap dark" id="c4" style="top:150px"><div class="over line">23 h 30</div><div class="title"><span class="line">Des heures de travail…</span><span class="line"><span class="hl">rien de compris.</span></span></div></div>
+<div id="hook">
+  <div id="hookOver">TU EN AS MARRE…</div>
+  <div class="hk" id="h1">de <em>procrastiner</em>&nbsp;?</div>
+  <div class="hk" id="h2">de <em>perdre</em> ton&nbsp;temps&nbsp;?</div>
+  <div class="hk" id="h3">d’étudier sans rien <em>comprendre</em>&nbsp;?</div>
+</div>
+<div class="cap dark" id="c5" style="top:220px"><div class="title"><span class="line">Et si ton téléphone</span><span class="line">t’aidait à <span class="hl">avancer</span>&nbsp;?</span></div></div>
+<div class="cap lite" id="c6" style="top:120px"><div class="over line">Terminale C</div><div class="title" style="font-size:68px"><span class="line">Tes 10 matières,</span><span class="line">dans ta <span class="hl">poche.</span></span></div></div>
+<div class="cap lite" id="c7" style="top:120px"><div class="over line">Entraînement</div><div class="title" style="font-size:68px"><span class="line">Tu t’entraînes,</span><span class="line">et tu comprends <span class="hl">pourquoi.</span></span></div></div>
+<div class="cap lite" id="c8" style="top:120px"><div class="over line">MHÉVORA LAB</div><div class="title" style="font-size:68px"><span class="line">La chimie,</span><span class="line">tu la <span class="hl">manipules.</span></span></div></div>
+
+<!-- ACTE 5 : fin -->
+<div id="end">
+  <svg id="logo" viewBox="0 0 1024 1024">
+    <defs>
+      <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".55" stop-color="#FFAD66"/><stop offset="1" stop-color="#E9853A"/></linearGradient>
+      <linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34475F"/><stop offset="1" stop-color="#22344B"/></linearGradient>
+      <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC0F2"/><stop offset="1" stop-color="#2A8DD0"/></linearGradient>
+      <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".45" stop-color="#FFD9B3"/><stop offset="1" stop-color="#6CC0F2"/></linearGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#FFAD66" stop-opacity=".55"/><stop offset="1" stop-color="#FFAD66" stop-opacity="0"/></radialGradient>
+      <radialGradient id="aura"><stop offset="0" stop-color="#43A9EA" stop-opacity=".35"/><stop offset="1" stop-color="#43A9EA" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="560" cy="560" r="440" fill="url(#aura)"/>
+    <g id="bar1"><rect x="262" y="610" width="120" height="170" rx="60" fill="url(#d1)"/></g>
+    <g id="bar2"><rect x="452" y="490" width="120" height="290" rx="60" fill="url(#f2)"/></g>
+    <g id="bar3"><rect x="642" y="390" width="120" height="390" rx="60" fill="url(#f3)"/></g>
+    <circle id="halo" cx="702" cy="225" r="170" fill="url(#halo)"/>
+    <g transform="translate(702 225)"><g id="flameIn">
+      <path d="M0 -100 C 20 -60 62 -30 62 22 C 62 66 34 96 0 96 C -34 96 -62 66 -62 22 C -62 -6 -46 -28 -30 -44 C -28 -18 -16 -6 -2 -2 C 4 -36 -2 -70 0 -100 Z" fill="url(#fl)"/>
+      <path d="M0 -6 C 10 14 28 30 28 52 C 28 72 15 84 0 84 C -15 84 -28 72 -28 52 C -28 36 -14 22 0 -6 Z" fill="#FFF1D6" opacity=".9"/>
+    </g></g>
+  </svg>
+  <div id="word">MHÉVORA</div>
+  <div id="wake"><i></i>JUST WAKE UP<i></i></div>
+  <div id="mission">Notre mission, en 3 mots :</div>
+  <div id="sign"><span>Comprendre.</span><span>Maîtriser.</span><span>Progresser.</span></div>
+  <div id="tag">Terminale C · Cameroun</div>
+</div>
+<div id="flash"></div>
+
+<script>
+const Q = new URLSearchParams(location.search);
+const RAW = Q.get('raw'), RAW2 = Q.get('raw2');
+const LAB_N = Number(Q.get('lab') || 182), LAB_TOTAL = Number(Q.get('labTotal') || 257), QTAP = Number(Q.get('quizTap') || 45);
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  lin: (x) => x, out: (x) => 1 - Math.pow(1 - x, 3),
+  inOut: (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  back: (x) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+function kf(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e] = keys[i]; const [t0, v0] = keys[i - 1];
+    if (t <= t1) return lerp(v0, v1, (E[e] || E.inOut)(clamp((t - t0) / (t1 - t0))));
+  }
+  return keys[keys.length - 1][1];
+}
+const win = (t, a, b, fi = .3, fo = .3) => clamp((t - a) / fi) * (1 - clamp((t - b) / fo)); // fenêtre douce
+const pad = (n) => String(n).padStart(4, '0');
+const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+const DOTS = Array.from({ length: 24 }, (_, i) => ({ x: rnd(i, 1) * 1080, y: rnd(i, 2) * 1920, s: 4 + rnd(i, 3) * 9, sp: 14 + rnd(i, 4) * 30, ph: rnd(i, 5) * 6.28, c: rnd(i, 6) > .5 ? '#FFAD66' : '#6CC0F2' }));
+DOTS.forEach((d) => { const e = document.createElement('div'); e.className = 'dot'; e.style.width = e.style.height = d.s + 'px'; e.style.background = d.c; $('dots').appendChild(e); d.el = e; });
+
+// ---------- Acte 1 : poses de l'élève ----------
+// Chaque pose : main gauche (écran) Lh, coude Le, main droite Rh, coude Re, tête (rotation, décalage), regard, sourcils, bouche.
+const POSES = {
+  work:   { Lh: [440, 1450], Le: [330, 1330], Rh: [650, 1450], Re: [760, 1330], hr: 0, hx: 0, hy: 0, lx: 0, ly: 7, brow: 0, smile: 6 },
+  phone:  { Lh: [440, 1450], Le: [330, 1330], Rh: [880, 1440], Re: [800, 1330], hr: 9, hx: 22, hy: 10, lx: 9, ly: 9, brow: 0, smile: 12 },
+  stuck:  { Lh: [452, 1440], Le: [330, 1330], Rh: [650, 1450], Re: [760, 1330], hr: -4, hx: 0, hy: 4, lx: -3, ly: 6, brow: 1, smile: -8 },
+  tired:  { Lh: [470, 870], Le: [360, 1170], Rh: [650, 1450], Re: [760, 1330], hr: -10, hx: -18, hy: 34, lx: 0, ly: 10, brow: 1.4, smile: -12 },
+};
+function mixPose(t) {
+  const seq = [[0, 'work'], [3.15, 'work'], [3.6, 'phone'], [5.5, 'phone'], [5.95, 'stuck'], [7.55, 'stuck'], [8.0, 'tired']];
+  let a = seq[0][1], b = a, k = 0;
+  for (let i = 1; i < seq.length; i++) {
+    if (t < seq[i][0]) { a = seq[i - 1][1]; b = seq[i][1]; k = (a === b) ? 0 : E.inOut(clamp((t - seq[i - 1][0]) / (seq[i][0] - seq[i - 1][0]))); break; }
+    a = b = seq[i][1]; k = 0;
+  }
+  const A = POSES[a], B = POSES[b], o = {};
+  for (const key in A) o[key] = Array.isArray(A[key]) ? [lerp(A[key][0], B[key][0], k), lerp(A[key][1], B[key][1], k)] : lerp(A[key], B[key], k);
+  return o;
+}
+function arm(side, sh, el, hand, t) {
+  $('arm' + side).setAttribute('d', `M${sh[0]} ${sh[1]} L${el[0]} ${el[1]}`);
+  $('arm' + side).setAttribute('stroke', '#4DA8E4'); $('arm' + side).setAttribute('stroke-width', 74);
+  $('fore' + side).setAttribute('d', `M${el[0]} ${el[1]} L${hand[0]} ${hand[1]}`);
+}
+
+function renderRoom(t) {
+  const P = mixPose(t);
+  // stylo : petits tapotements quand elle bloque
+  const tapPen = t > 6.0 && t < 7.6 ? Math.abs(Math.sin(t * 14)) * 18 : 0;
+  const Lh = [P.Lh[0], P.Lh[1] - tapPen];
+  arm('L', [400, 1110], P.Le, Lh, t);
+  arm('R', [680, 1110], P.Re, P.Rh, t);
+  $('pen').setAttribute('d', `M${Lh[0] + 10} ${Lh[1] - 10} L${Lh[0] + 62} ${Lh[1] - 70}`);
+  $('pen').style.opacity = 1 - clamp((t - 7.6) / .2);
+  const breathe = Math.sin(t * 2.2) * 3;
+  $('head').setAttribute('transform', `translate(${P.hx} ${P.hy + breathe}) rotate(${P.hr} 540 1000)`);
+  $('body').setAttribute('transform', `translate(0 ${breathe * .5})`);
+  const blink = [1.6, 4.9, 6.9, 9.0].some((b) => Math.abs(t - b) < .07) ? .12 : 1;
+  ['eyeL', 'eyeR'].forEach((id, i) => {
+    const cx = i ? 588 : 492;
+    $(id).setAttribute('transform', `translate(${P.lx} ${P.ly}) translate(${cx} 858) scale(1 ${blink * (1 - .25 * clamp(P.brow - 1, 0, 1))}) translate(${-cx} -858)`);
+  });
+  $('browL').setAttribute('transform', `translate(0 ${P.brow * 5}) rotate(${P.brow * 9} 492 814)`);
+  $('browR').setAttribute('transform', `translate(0 ${P.brow * 5}) rotate(${-P.brow * 9} 588 814)`);
+  $('mouth').setAttribute('d', `M512 935 Q 540 ${935 + P.smile} 568 935`);
+  // horloge : 21 h → 23 h 30, puis course rapide quand elle bloque
+  const minutes = kf(t, [[0, 0], [5.8, 20, 'lin'], [8.4, 150, 'inOut'], [9.4, 150]]);
+  $('minH').setAttribute('transform', `rotate(${minutes * 6})`);
+  $('hourH').setAttribute('transform', `rotate(${270 + minutes * .5})`);
+  // téléphone du bureau : vibrations + notifications, puis lumière (acte 3)
+  const buzz = (t > 2.9 && t < 5.4) ? Math.sin(t * 90) * 5 * (Math.sin(t * 7) > 0 ? 1 : 0) : 0;
+  $('dphone').setAttribute('transform', `translate(${905 + buzz} 1470) rotate(${-14 + buzz * .4})`);
+  const lit = Math.max(win(t, 2.9, 5.6, .15, .4), kf(t, [[13.9, 0], [14.8, 1, 'inOut']]));
+  $('dscreen').setAttribute('fill', `rgb(${Math.round(lerp(27, 225, lit))},${Math.round(lerp(43, 240, lit))},${Math.round(lerp(68, 252, lit))})`);
+  $('pGlow').style.opacity = lit * (t > 13 ? 1.4 : .8);
+  [...document.querySelectorAll('.nf')].forEach((n, i) => {
+    const t0 = 3.0 + i * .55;
+    const k = E.back(clamp((t - t0) / .4)), out = clamp((t - 5.5) / .35);
+    n.setAttribute('transform', `translate(${790 - i * 12} ${1240 - i * 100 - k * 30}) scale(${Math.max(.001, k * (1 - out * .3))})`);
+    n.style.opacity = clamp(k) * (1 - out);
+  });
+  $('scribble').style.opacity = clamp((t - 6.3) / .5);
+  [...document.querySelectorAll('.q')].forEach((q, i) => {
+    const t0 = 6.1 + i * .35;
+    const k = E.back(clamp((t - t0) / .45)), out = clamp((t - 7.8) / .4);
+    const bob = Math.sin(t * 3 + i) * 8;
+    q.setAttribute('transform', `translate(0 ${bob + (1 - k) * 40})`);
+    q.style.opacity = clamp(k) * (1 - out);
+  });
+  $('stars').style.opacity = .6 + .4 * Math.sin(t * 2.3) ** 2;
+
+  // caméra de l'acte 1 → 3 (échelle, point visé)
+  const s = kf(t, [[0, 1.22], [3.0, 1.12, 'lin'], [3.6, 1.28], [5.6, 1.32, 'lin'], [6.0, 1.42], [7.6, 1.46, 'lin'], [8.1, 1.14], [9.4, 1.10, 'lin'], [13.9, 1.22, 'lin'], [15.2, 3.6, 'inOut']]);
+  const fx = kf(t, [[0, 540], [3.0, 540], [3.6, 700], [5.6, 700], [6.0, 540], [8.1, 540], [13.9, 560], [15.2, 905, 'inOut']]);
+  const fy = kf(t, [[0, 1080], [3.0, 1080], [3.6, 1180], [5.6, 1180], [6.0, 1000], [7.6, 1000], [8.1, 1060], [13.9, 1080], [15.2, 1470, 'inOut']]);
+  const cyS = kf(t, [[0, 1100], [13.9, 1100], [15.2, 960, 'inOut']]);
+  $('room').style.transform = `translate(${540 - fx * s}px, ${cyS - fy * s}px) scale(${s})`;
+  $('room').style.filter = `blur(${kf(t, [[9.2, 0], [9.6, 16, 'out'], [13.6, 16], [14.2, 0, 'inOut']])}px)`;
+  $('roomShade').style.opacity = Math.max(kf(t, [[0, .55], [1.0, 0, 'out'], [9.2, 0], [9.6, .72], [13.6, .72], [14.2, .15], [15.2, 0]]), 0);
+}
+
+// ---------- Actes 3-4 : écrans réels ----------
+function screenAt(t) {
+  const intro = ['intro', clamp(16 + Math.floor((t - 15.1) * 28), 0, 58)];
+  const home = ['home', clamp(48 + Math.floor((t - 16.9) * 52), 0, 239)];
+  const quiz = ['quiz', clamp(Math.floor((t - 19.4) * 30), 0, 134)];
+  const lab = t < 24.6 ? ['lab', clamp(Math.floor(((t - 22.1) / 2.5) * (LAB_N - 1)), 0, LAB_N - 1)] : ['lab', clamp(LAB_N + 30 + Math.floor((t - 24.6) * 30), 0, LAB_TOTAL - 1)];
+  const X = (a, b, t0, t1) => ({ A: a, B: b, k: E.inOut(clamp((t - t0) / (t1 - t0))) });
+  if (t < 16.75) return { A: intro };
+  if (t < 17.05) return X(intro, home, 16.75, 17.05);
+  if (t < 19.3) return { A: home };
+  if (t < 19.55) return X(home, quiz, 19.3, 19.55);
+  if (t < 21.95) return { A: quiz };
+  if (t < 22.2) return X(quiz, lab, 21.95, 22.2);
+  if (t < 24.5) return { A: lab };
+  if (t < 24.75) return X(['lab', LAB_N - 1], lab, 24.5, 24.75);
+  return { A: lab };
+}
+const srcOf = ([kind, i]) => `file://${kind === 'quiz' ? RAW2 : RAW}/${kind}/f${pad(i)}.jpg`;
+
+function renderPhone(t) {
+  const vis = kf(t, [[14.95, 0], [15.25, 1, 'out'], [25.2, 1], [25.8, 0, 'inOut']]);
+  $('stage').style.opacity = vis; $('shadow').style.opacity = vis;
+  if (vis <= 0) return;
+  const scale = kf(t, [[15.0, .62], [16.2, .84, 'out'], [16.8, .86], [17.3, .98], [19.2, 1.0, 'lin'], [19.6, 1.12], [21.9, 1.15, 'lin'], [22.3, 1.12], [24.4, 1.15, 'lin'], [24.8, .95], [25.2, .95], [25.8, .6, 'inOut']]);
+  const focus = kf(t, [[19.3, .5], [19.6, .3], [21.9, .32, 'lin'], [22.2, .45], [24.5, .46], [24.8, .5]]);
+  const cy = kf(t, [[15.0, 1200], [16.2, 1080, 'out'], [16.8, 1080], [17.3, 1150], [19.3, 1140], [19.6, 1030], [21.9, 1030], [22.2, 1118], [24.5, 1112], [24.8, 1125], [25.8, 1450, 'inOut']]);
+  const y = cy - (focus - .5) * 1421 * scale;
+  const ry = kf(t, [[15.0, -24], [16.2, -5, 'out'], [16.8, -4], [17.3, -5], [19.2, 4, 'lin'], [19.6, -3], [21.9, 2, 'lin'], [22.3, -2], [24.4, 1.5, 'lin'], [24.8, 0], [25.8, 10]]);
+  const rx = kf(t, [[15.0, 22], [16.2, 3, 'out'], [19.3, 3], [19.6, 1.5], [24.8, 2], [25.8, 14]]);
+  const rz = kf(t, [[15.0, 10], [16.2, 0, 'out'], [25.8, -3]]);
+  $('phone').style.transform = `translate3d(0, ${y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${scale})`;
+  $('phone').style.filter = `blur(${kf(t, [[15.0, 10], [15.8, 0, 'out'], [25.3, 0], [25.8, 10]])}px)`;
+  $('shadow').style.top = (y + 1453 * scale / 2 - 40) + 'px';
+  $('shadow').style.transform = `scale(${scale * 1.05}, ${scale})`;
+  const sc = screenAt(t), A = $('imgA'), B = $('imgB');
+  const sA = srcOf(sc.A); if (A.dataset.s !== sA) { A.src = sA; A.dataset.s = sA; }
+  if (sc.B) { const sB = srcOf(sc.B); if (B.dataset.s !== sB) { B.src = sB; B.dataset.s = sB; } B.style.opacity = sc.k; B.style.display = 'block'; } else B.style.display = 'none';
+  const zb = Math.max(kf(t, [[16.7, 0], [16.9, 6], [17.1, 0]]), kf(t, [[19.25, 0], [19.42, 7], [19.6, 0]]), kf(t, [[21.9, 0], [22.07, 7], [22.25, 0]]), kf(t, [[24.45, 0], [24.62, 6], [24.8, 0]]));
+  A.style.filter = B.style.filter = `blur(${zb}px)`;
+  // doigt qui touche la réponse « 7 » (même instant que la capture réelle)
+  const tq = 19.4 + QTAP / 30;
+  const tk = clamp((t - tq + .12) / .5);
+  $('tap').style.left = '90px'; $('tap').style.top = '505px';
+  $('tap').style.opacity = tk > 0 && tk < 1 ? (1 - tk) : 0;
+  $('tap').style.transform = `scale(${.5 + tk * .9})`;
+  $('glare').style.transform = `translateX(${kf(t, [[15.6, -120], [16.6, 120, 'inOut']])}%)`;
+  $('glare').style.opacity = win(t, 15.5, 16.5, .15, .15);
+}
+
+// ---------- Légendes ----------
+function caption(id, tin, tout) {
+  const lines = [...$(id).querySelectorAll('.line')];
+  lines.forEach((l, i) => {
+    const a = E.out(clamp((t_ - tin - i * .1) / .5)), b = E.inOut(clamp((t_ - tout - i * .04) / .3));
+    l.style.opacity = a * (1 - b);
+    l.style.transform = `translateY(${(1 - a) * 50 - b * 40}px)`;
+    l.style.filter = `blur(${(1 - a) * 12 + b * 10}px)`;
+  });
+}
+let t_ = 0;
+
+window.render = function (t) {
+  t_ = t;
+  // monde clair (apparaît au « réveil »)
+  $('b1').style.transform = `translate(${-260 + Math.sin(t * .23) * 80}px, ${-180 + Math.cos(t * .19) * 60}px)`;
+  $('b2').style.transform = `translate(${520 + Math.cos(t * .21) * 70}px, ${1180 + Math.sin(t * .17) * 90}px)`;
+  $('b3').style.transform = `translate(${480 + Math.sin(t * .15) * 60}px, ${-120 + Math.cos(t * .25) * 50}px)`;
+  $('b4').style.transform = `translate(${-200 + Math.cos(t * .2) * 50}px, ${1350 + Math.sin(t * .22) * 60}px)`;
+  DOTS.forEach((d) => {
+    const y = ((d.y - t * d.sp) % 1920 + 1920) % 1920;
+    d.el.style.transform = `translate(${d.x + Math.sin(t * .8 + d.ph) * 14}px, ${y}px)`;
+    d.el.style.opacity = 0.18 + 0.22 * Math.sin(t * 1.3 + d.ph) ** 2;
+  });
+  const roomOn = t < 15.25;
+  $('room').style.display = $('roomShade').style.display = $('topFade').style.display = roomOn ? 'block' : 'none';
+  $('topFade').style.opacity = kf(t, [[13.9, 1], [14.6, .6]]);
+  if (roomOn) renderRoom(t);
+  renderPhone(t);
+
+  caption('c1', 0.5, 2.95);
+  caption('c2', 3.3, 5.55);
+  caption('c3', 6.0, 7.55);
+  caption('c4', 7.95, 9.25);
+  caption('c5', 14.0, 15.05);
+  caption('c6', 17.2, 19.1);
+  caption('c7', 19.75, 21.8);
+  caption('c8', 22.35, 24.95);
+
+  // accroche : « TU EN AS MARRE… » + trois fins de phrase qui claquent
+  const hv = win(t, 9.55, 13.65, .25, .3);
+  $('hook').style.opacity = hv;
+  const ho = E.back(clamp((t - 9.55) / .45));
+  $('hookOver').style.transform = `translateY(${(1 - clamp(ho)) * 40}px) scale(${.85 + .15 * ho})`;
+  [['h1', 9.85, 11.2], ['h2', 11.25, 12.6], ['h3', 12.65, 13.6]].forEach(([id, a, b]) => {
+    const k = clamp((t - a) / .28), out = clamp((t - b) / .18);
+    const punch = 1 + (1 - E.out(k)) * .45;
+    const shake = k > 0 && k < 1 ? Math.sin(t * 120) * (1 - k) * 10 : 0;
+    $(id).style.opacity = k * (1 - out);
+    $(id).style.transform = `translate(${shake}px, ${-out * 30}px) scale(${punch})`;
+    $(id).style.filter = `blur(${(1 - k) * 14 + out * 10}px)`;
+  });
+
+  // fin
+  const ev = kf(t, [[25.4, 0], [25.8, 1, 'out']]);
+  $('end').style.opacity = ev;
+  const bar = (id, t0) => { const k = E.back(clamp((t - t0) / .55)); $(id).setAttribute('transform', `translate(0 780) scale(1 ${Math.max(.001, k)}) translate(0 -780)`); $(id).style.opacity = clamp(k * 3); };
+  bar('bar1', 25.55); bar('bar2', 25.72); bar('bar3', 25.89);
+  const fk = E.back(clamp((t - 26.2) / .55));
+  $('flameIn').setAttribute('transform', `scale(${Math.max(.001, fk * .95 * (1 + Math.sin(t * 9) * .02 + Math.sin(t * 13.7) * .015))})`);
+  $('halo').style.opacity = clamp(fk) * (.6 + .1 * Math.sin(t * 3));
+  $('logo').style.transform = `translateY(${kf(t, [[25.4, 40], [26.5, 0, 'out'], [30, -10, 'lin']])}px)`;
+  const w = E.out(clamp((t - 26.45) / .7));
+  $('word').style.opacity = w; $('word').style.letterSpacing = `${lerp(.42, .2, w)}em`; $('word').style.filter = `blur(${(1 - w) * 10}px)`;
+  const wk = E.out(clamp((t - 26.95) / .6));
+  $('wake').style.opacity = wk; $('wake').style.letterSpacing = `${lerp(.7, .42, wk)}em`;
+  const mi = E.out(clamp((t - 27.6) / .5));
+  $('mission').style.opacity = mi; $('mission').style.transform = `translateY(${(1 - mi) * 20}px)`;
+  [...$('sign').children].forEach((s, i) => {
+    const k = E.back(clamp((t - 28.05 - i * .38) / .45));
+    s.style.opacity = clamp(k); s.style.transform = `translateY(${(1 - clamp(k)) * 30}px) scale(${.8 + .2 * k})`; s.style.filter = `blur(${(1 - clamp(k)) * 8}px)`;
+  });
+  const tg = E.out(clamp((t - 29.2) / .5));
+  $('tag').style.opacity = tg * .9;
+
+  // éclair blanc du « réveil » (le téléphone s'allume) et fondu de passage vers la fin
+  $('flash').style.opacity = Math.max(kf(t, [[14.85, 0], [15.12, 1, 'out'], [15.6, 0, 'inOut']]), kf(t, [[9.42, 0], [9.5, .35], [9.75, 0]]));
+};
+window.render(0);
+</script>
+</body>
+</html>

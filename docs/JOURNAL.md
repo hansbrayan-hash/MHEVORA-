@@ -142,6 +142,13 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 - Vraies captures de l'application (version web) avec un profil de démonstration fictif « Aïcha », rempli par une vraie utilisation (option B choisie par le propriétaire).
 - Vidéo `mhevora-ad-01.mp4` : 23 s, 1080 × 1920, 30 i/s, musique originale générée par calcul (aucune œuvre protégée), aucun service payant. Détails dans `marketing/mhevora-ad-01/PLAN.md`.
 
+## Étape 15 — Publicité n°2 « Just wake up » (11 décembre 2026)
+
+- Demande du propriétaire : une histoire d'élève (motivée mais distraite, bloquée, sans méthode) puis l'accroche « Tu en as marre… », MHÉVORA, JUST WAKE UP et la mission en 3 mots.
+- Voix off : voix de synthèse gratuites essayées et refusées → vidéo sans voix, en textes animés.
+- Vidéo `marketing/mhevora-ad-02/mhevora-ad-02.mp4` : 30 s, 1080 × 1920, 30 i/s. Personnage dessiné et fictif ; écrans réels (accueil, questionnaire, LAB). Détails dans `marketing/mhevora-ad-02/PLAN.md`.
+- Réseau de l'environnement : hôtes Hugging Face ajoutés pour l'essai des voix.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
