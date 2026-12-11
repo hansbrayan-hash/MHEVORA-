@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MHÉVORA — publicité de référence ENERGY 01 (composition)</title>
+<!--
+  26,5 s · 1080 × 1920 · 30 i/s · 120 BPM. Rendu image par image : render.cjs appelle window.render(t).
+  ?app=<captures réelles du film 01>&raw=<captures pub 1 : intro, lab>&taps=<touchers réels>
+  Personnage dessiné et fictif (eleve.js, repris du film 01). Écrans : captures réelles de l'application web,
+  recadrées et animées, jamais redessinées. window.CUES expose le montage pour caler la musique et les bruitages.
+-->
+<style>
+  @font-face { font-family: 'Caveat'; src: url('../fonts/caveat-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+  @font-face { font-family: 'Caveat'; src: url('../fonts/caveat-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0B1626; }
+  body { font-family: 'Inter Display', 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+  #frame { position: absolute; inset: 0; overflow: hidden; transform-origin: 540px 960px; }
+  #world { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.06) saturate(1.12); }
+  .L { position: absolute; left: 0; top: 0; width: 1600px; height: 2200px; transform-origin: 0 0; }
+  #grade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 55% 45%, rgba(0,0,0,0) 40%, rgba(6,12,24,.55)); }
+  #faceLight { display: none; } #dim { display: none; }
+  /* interfaces réelles */
+  #ui { position: absolute; inset: 0; display: none; perspective: 2400px; perspective-origin: 540px 960px; }
+  #uibg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, #1B3352 0%, #0B1626 70%); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(110px); opacity: .55; }
+  #card { position: absolute; left: 0; top: 0; width: 1082px; height: 2402px; transform-origin: 0 0; border-radius: 74px; overflow: hidden;
+    box-shadow: 0 60px 160px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.10); background: #FBF8F3; }
+  #card img { position: absolute; left: 0; top: 0; width: 1082px; height: 2402px; }
+  #hl { position: absolute; border: 12px solid #FFAD66; border-radius: 30px; box-shadow: 0 0 60px rgba(255,173,102,.8), inset 0 0 0 2000px rgba(255,173,102,.10); opacity: 0; box-sizing: border-box; }
+  #ripple { position: absolute; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%; border: 8px solid #43A9EA; background: rgba(67,169,234,.22); opacity: 0; }
+  /* effets */
+  #wash { position: absolute; inset: 0; background: linear-gradient(160deg, rgba(42,141,208,.92), rgba(19,36,58,.94)); opacity: 0; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #grain { position: absolute; inset: -60px; opacity: .07; pointer-events: none; mix-blend-mode: overlay; }
+  #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.35)); }
+  #wipe { position: absolute; inset: 0; pointer-events: none; }
+  #wipe div { position: absolute; top: 0; height: 2600px; border-radius: 180px; }
+  /* typographie cinétique */
+  #type { position: absolute; left: 0; right: 0; top: 0; height: 1920px; pointer-events: none; }
+  .tl { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; }
+  .tl span.w { display: inline-block; font: 900 150px/1 'Inter Display', 'Inter', sans-serif; letter-spacing: -.035em; color: #fff; padding: 18px 30px 22px; background: #13243A;
+    border-radius: 26px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .tl.free span.w { background: none; box-shadow: none; text-shadow: 0 10px 50px rgba(0,0,0,.35); padding: 0 10px; }
+  .tl em { font-style: normal; color: #FFAD66; } .tl b { color: #6CC0F2; } .tl i { font-style: normal; color: #FF6B5E; }
+  .tl .strike { position: relative; }
+  .tl .strike::after { content: ''; position: absolute; left: -2%; top: 52%; height: 16px; width: var(--sk, 0%); background: #FF6B5E; border-radius: 8px; }
+  #labTag { position: absolute; left: 50%; top: 1330px; transform: translateX(-50%); padding: 16px 30px; border-radius: 999px; background: rgba(255,255,255,.95);
+    font: 700 36px/1 'Inter', sans-serif; color: #34475F; white-space: nowrap; box-shadow: 0 14px 40px rgba(0,0,0,.3); opacity: 0; }
+  #labTag b { color: #E9853A; }
+  /* fin */
+  #end { position: absolute; inset: 0; opacity: 0; background: #FBF8F3; overflow: hidden; }
+  .eblob { position: absolute; border-radius: 50%; filter: blur(100px); }
+  #logo { position: absolute; left: 50%; top: 330px; width: 460px; height: 460px; margin-left: -230px; }
+  #word { position: absolute; left: 0; right: 0; top: 800px; text-align: center; font: 900 118px/1 'Inter Display', 'Inter', sans-serif; letter-spacing: .14em; color: #13243A; padding-left: .14em; }
+  #words { position: absolute; left: 0; right: 0; top: 975px; text-align: center; }
+  #words div { font: 900 74px/1.16 'Inter Display', 'Inter', sans-serif; letter-spacing: .04em; }
+  #words div:nth-child(1) { color: #13243A; } #words div:nth-child(2) { color: #2A8DD0; } #words div:nth-child(3) { color: #E9853A; }
+  #baseline { position: absolute; left: 60px; right: 60px; top: 1265px; text-align: center; font: 600 44px/1.3 'Inter', sans-serif; color: #34475F; }
+  #baseline b { color: #13243A; font-weight: 800; }
+  #cta { position: absolute; left: 50%; top: 1370px; transform: translateX(-50%); padding: 26px 48px; border-radius: 999px; background: #43A9EA; color: #fff;
+    font: 800 44px/1 'Inter', sans-serif; white-space: nowrap; box-shadow: 0 18px 50px rgba(42,141,208,.4); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="mb" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur id="mbB" stdDeviation="0 0"/></filter></svg>
+<div id="frame">
+  <div id="world"></div>
+  <div id="faceLight"></div><div id="dim"></div>
+  <div id="grade"></div>
+  <div id="ui">
+    <div id="uibg"><div class="blob" id="ub1" style="width:900px;height:900px;left:-300px;top:-100px;background:#2A8DD0"></div><div class="blob" id="ub2" style="width:800px;height:800px;left:520px;top:1200px;background:#E9853A"></div></div>
+    <div id="card"><img id="cimg" alt=""><div id="hl"></div><div id="ripple"></div></div>
+  </div>
+  <div id="wash"></div>
+</div>
+<div id="vig"></div>
+<canvas id="grain" width="300" height="520"></canvas>
+<div id="labTag">MHÉVORA LAB · <b>exemple : chimie</b></div>
+<div id="type"></div>
+<div id="end">
+  <div class="eblob" id="eb1" style="width:900px;height:900px;left:-260px;top:-200px;background:#DDEFFC;"></div>
+  <div class="eblob" id="eb2" style="width:760px;height:760px;left:520px;top:1250px;background:#FFE9D2;"></div>
+  <svg id="logo" viewBox="0 0 1024 1024">
+    <defs>
+      <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".55" stop-color="#FFAD66"/><stop offset="1" stop-color="#E9853A"/></linearGradient>
+      <linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34475F"/><stop offset="1" stop-color="#22344B"/></linearGradient>
+      <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC0F2"/><stop offset="1" stop-color="#2A8DD0"/></linearGradient>
+      <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".45" stop-color="#FFD9B3"/><stop offset="1" stop-color="#6CC0F2"/></linearGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#FFAD66" stop-opacity=".55"/><stop offset="1" stop-color="#FFAD66" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="bar1"><rect x="262" y="610" width="120" height="170" rx="60" fill="url(#d1)"/></g>
+    <g id="bar2"><rect x="452" y="490" width="120" height="290" rx="60" fill="url(#f2)"/></g>
+    <g id="bar3"><rect x="642" y="390" width="120" height="390" rx="60" fill="url(#f3)"/></g>
+    <circle id="haloC" cx="702" cy="225" r="170" fill="url(#halo)"/>
+    <g transform="translate(702 225)"><g id="flameIn">
+      <path d="M0 -100 C 20 -60 62 -30 62 22 C 62 66 34 96 0 96 C -34 96 -62 66 -62 22 C -62 -6 -46 -28 -30 -44 C -28 -18 -16 -6 -2 -2 C 4 -36 -2 -70 0 -100 Z" fill="url(#fl)"/>
+      <path d="M0 -6 C 10 14 28 30 28 52 C 28 72 15 84 0 84 C -15 84 -28 72 -28 52 C -28 36 -14 22 0 -6 Z" fill="#FFF1D6" opacity=".9"/>
+    </g></g>
+  </svg>
+  <div id="word">MHÉVORA</div>
+  <div id="words"><div>COMPRENDRE.</div><div>MAÎTRISER.</div><div>PROGRESSER.</div></div>
+  <div id="baseline"><b>MHÉVORA</b> — Une autre façon d’apprendre.</div>
+  <div id="cta">Découvre MHÉVORA</div>
+</div>
+<div id="wipe"><div id="wp1" style="width:400px;left:-20px;background:#13243A"></div><div id="wp2" style="width:400px;left:340px;background:#2A8DD0"></div><div id="wp3" style="width:420px;left:700px;background:linear-gradient(#FFC48F,#FFAD66)"></div></div>
+<div id="flash"></div>
+
+<script src="eleve.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const APP = Q.get('app'), RAW = Q.get('raw');
+const TAPS = JSON.parse(Q.get('taps') || '[]');
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  lin: (x) => x, out: (x) => 1 - Math.pow(1 - x, 3), in: (x) => x * x * x,
+  inOut: (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  sine: (x) => -(Math.cos(Math.PI * x) - 1) / 2,
+  back: (x) => { const c1 = 1.3, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+function kf(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e] = keys[i]; const [t0, v0] = keys[i - 1];
+    if (t <= t1) return lerp(v0, v1, (E[e] || E.sine)(clamp((t - t0) / (t1 - t0))));
+  }
+  return keys[keys.length - 1][1];
+}
+const kf2 = (t, keys) => [kf(t, keys.map(([a, v, e]) => [a, v[0], e])), kf(t, keys.map(([a, v, e]) => [a, v[1], e]))];
+const win = (t, a, b, fi = .3, fo = .3) => clamp((t - a) / fi) * (1 - clamp((t - b) / fo));
+const pad = (n) => String(n).padStart(4, '0');
+const noise = (t, k) => Math.sin(t * 1.7 + k) * .5 + Math.sin(t * 2.9 + k * 2.1) * .3 + Math.sin(t * 5.3 + k * 3.7) * .2;
+
+// ---------------- décor + cahier ----------------
+Eleve.build($('world'));
+Eleve.nbInit([
+  { id: 'ex0', x: 58, y: 40, text: 'Exercice 3', bold: 1, size: 32, color: '#2A4A8C' },
+  { id: 'ex1', x: 58, y: 74, text: 'u_{0} = 4 ;  u_{n+1} = 2u_{n} − 3', size: 28, color: '#2A4A8C' },
+  { id: 'ex2', x: 58, y: 106, text: 'On pose v_{n} = u_{n} − 3.', size: 28, color: '#2A4A8C' },
+  { id: 'ex3', x: 58, y: 138, text: 'Montrer que (v_{n}) est', size: 28, color: '#2A4A8C' },
+  { id: 'ex4', x: 58, y: 170, text: 'géométrique.', size: 28, color: '#2A4A8C' },
+  { id: 'A', x: 58, y: 234, text: 'v_{n+1} − v_{n} = u_{n+1} − u_{n}', size: 29 },
+  { id: 'A2', x: 58, y: 234, text: 'v_{n+1} − v_{n} = u_{n+1} − u_{n}', size: 29 },
+  { id: 'B', x: 72, y: 266, text: '= 2u_{n} − 3 − u_{n} = u_{n} − 3 …', size: 29 },
+  { id: 'C1', x: 352, y: 74, text: 'v_{n+1} = u_{n+1} − 3', size: 30 },
+  { id: 'C2', x: 372, y: 106, text: '= 2u_{n} − 3 − 3', size: 30 },
+  { id: 'C3', x: 372, y: 138, text: '= 2u_{n} − 6 = 2(u_{n} − 3)', size: 30 },
+  { id: 'C4', x: 372, y: 170, text: '= 2v_{n}', size: 30 },
+  { id: 'C5', x: 352, y: 218, text: 'Donc (v_{n}) est géométrique', size: 30 },
+  { id: 'C6', x: 352, y: 250, text: 'de raison q = 2.', size: 30, underline: 1 },
+]);
+
+// ---------------- écriture : [ligne, début, fin] ----------------
+const WRITE = [
+  ['A', 0.35, 1.85], ['A2', 4.05, 4.85], ['B', 4.95, 5.75, .62],
+  ['C1', 29.85, 30.45], ['C2', 30.55, 31.05], ['C3', 31.15, 31.95], ['C4', 32.05, 32.35], ['C5', 32.5, 33.15], ['C6', 33.2, 33.6],
+];
+const UNDERLINE = [33.62, 33.95];
+function notebook(t) {
+  ['ex0', 'ex1', 'ex2', 'ex3', 'ex4'].forEach((id) => Eleve.nbSet(id, 1));
+  let tip = null, writing = false;
+  for (const [id, a, b, maxP = 1] of WRITE) {
+    let p = clamp((t - a) / (b - a)) * maxP;
+    // petites hésitations naturelles dans le geste
+    p = Math.min(maxP, p + Math.sin(p * 31) * .004);
+    let op = 1;
+    if (id === 'A') op = kf(t, [[3.0, 1], [3.55, .14, 'lin']]);
+    const pt = Eleve.nbSet(id, p, op);
+    if (t >= a && t <= b) { tip = pt; writing = true; }
+  }
+  const u = clamp((t - UNDERLINE[0]) / (UNDERLINE[1] - UNDERLINE[0]));
+  const pu = Eleve.nbSet('C6', clamp((t - 33.2) / .4), 1, u);
+  if (t >= UNDERLINE[0] && t <= UNDERLINE[1]) { tip = pu; writing = true; }
+  return { tip, writing };
+}
+
+// ---------------- direction du personnage ----------------
+const PH_DESK = [1180, 1700];
+function character(t, nb) {
+  const breath = Math.sin(t * 1.55);
+  const blinkAt = [1.2, 3.1, 4.4, 7.1, 9.15, 12, 24.0, 28.9, 31.0, 34.1, 35.45];
+  const blink = blinkAt.reduce((m, b) => Math.max(m, 1 - Math.abs(t - b) / .09), 0);
+  const P = { t, breath, head: { x: 0, y: 0, rot: 0 }, rh: { tool: 'pencil' }, phone: { x: PH_DESK[0], y: PH_DESK[1], rot: -10, s: 1, light: 0, notif: 0, app: 0 } };
+
+  // --- regard, paupières, sourcils, bouche (pistes à images clés) ---
+  const gaze = kf2(t, [[0, [.05, 1]], [4.6, [.05, 1]], [4.75, [-.85, .8], 'out'], [5.25, [-.85, .8]], [5.4, [.1, 1], 'out'],
+    [6.35, [.1, 1]], [6.5, [.8, .75], 'out'], [7.6, [.8, .7]], [8.15, [.1, 1], 'out'], [8.55, [.1, 1]], [8.7, [.8, .7], 'out'],
+    [9.0, [.6, .2]], [9.8, [.3, -.1]],
+    [23.5, [.05, .95]], [24.3, [.05, .95]],
+    [28.2, [.6, .8]], [28.8, [.2, .9]], [29.0, [-.45, -.6], 'out'], [29.5, [-.4, -.55]], [29.7, [.05, 1], 'out'],
+    [34.0, [.05, 1]], [35.1, [.05, .95]], [35.8, [0, .75]]]);
+  gaze[0] += noise(t, 1) * .04; gaze[1] += noise(t, 2) * .03;
+  let lidK = kf(t, [[0, .42], [4.6, .42], [4.75, .3], [5.3, .3], [5.45, .82, 'inOut'], [6.05, .82], [6.35, .32, 'out'], [7.5, .3], [8.6, .28], [8.8, .12, 'out'], [9.8, .1],
+    [23.5, .45], [23.9, .45], [24.1, .25, 'out'], [24.3, .25],
+    [28.2, .35], [29.0, .18], [29.6, .2], [29.8, .4], [34.0, .45], [34.6, .32], [35.2, .3], [35.8, .3]]);
+  lidK = Math.max(lidK, blink);
+  const browUp = kf(t, [[0, 0], [6.4, 0], [6.6, .35], [7.4, .35], [7.8, 0], [8.7, 0], [8.9, .25], [9.8, .2],
+    [23.5, 0], [23.85, .55, 'out'], [24.3, .45], [28.2, 0], [34.9, 0], [35.45, .28], [35.8, .25]]);
+  const browIn = kf(t, [[0, .2], [1.9, .25], [2.3, .7], [3.6, .65], [5.0, .7], [5.6, .9], [6.2, .5], [7.0, .2], [8.2, .3], [8.7, .1],
+    [23.5, .45], [23.9, .1], [28.2, .2], [29.0, .45], [29.7, .25], [33.6, .2], [34.3, 0], [35.8, 0]]);
+  const smile = kf(t, [[0, -.15], [5.0, -.25], [6.2, -.2], [8.6, 0], [9.0, .1], [23.5, 0], [24.0, .18], [24.3, .15], [28.2, .05], [33.8, 0], [35.15, .05], [35.6, .62, 'out'], [35.8, .6]]);
+  const open = kf(t, [[5.4, 0], [5.6, .28], [6.05, .2], [6.25, 0]]);
+  const press = kf(t, [[0, .3], [2.2, .55], [3.6, .5], [5.4, .3], [7.6, .4], [8.6, .5], [9.0, .3], [23.5, .2], [24.0, 0], [29.0, .35], [29.7, .2], [34.3, 0]]);
+  const sigh = kf(t, [[5.4, 0], [5.75, 1, 'out'], [6.3, .7], [6.9, .2], [7.5, 0],
+    [35.15, 0], [35.7, -.85, 'inOut'], [35.8, -.85]]);
+  const headRot = kf(t, [[0, -2], [4.6, -2], [4.8, -6], [5.3, -6], [5.5, 1], [6.0, 2], [6.5, 5], [7.6, 5], [8.2, 0], [8.7, 4], [9.8, 2],
+    [23.5, 1], [24.3, 0], [28.2, 3], [29.0, -4], [29.6, -3], [29.8, 0], [34.0, -1], [35.8, 1]]) + noise(t, 4) * .6;
+  const headY = kf(t, [[0, 8], [5.4, 8], [5.8, 16], [6.4, 8], [9.0, 0], [23.5, 8], [23.8, 13], [24.0, 6], [24.3, 8], [28.2, 4], [29.0, -2], [29.7, 6], [34.0, 8], [35.2, 8], [35.7, -5], [35.85, -6]]);
+  const headX = kf(t, [[4.6, 0], [4.8, -8], [5.3, -8], [5.5, 0], [6.5, 8], [7.6, 8], [8.2, 0], [8.7, 6], [9.8, 0]]);
+  Object.assign(P, { gaze: { x: gaze[0], y: gaze[1] }, lid: lidK, brow: { up: browUp, in: browIn }, smile, open, press, sigh, head: { x: headX, y: headY, rot: headRot } });
+
+  // --- main droite (crayon / gomme) ---
+  const REST_R = [800, 1760];
+  let tipR = REST_R, tool = 'pencil';
+  if (nb.writing && nb.tip) tipR = [nb.tip[0] + noise(t * 3, 5) * 1.5, nb.tip[1] + Math.abs(Math.sin(t * 22)) * 2];
+  else if (t < 0.35) tipR = Eleve.nbPoint('A', 0);
+  else if (t < 2.3) { const e = Eleve.nbPoint('A', 1); tipR = [e[0] + kf(t, [[1.85, 0], [2.25, 10]]), e[1] - kf(t, [[1.85, 0], [2.1, 26, 'out']])]; }
+  else if (t < 3.0) { // va chercher la gomme
+    const e = Eleve.nbPoint('A', 1), g = [640, 1950], a0 = Eleve.nbPoint('A', .4);
+    tipR = t < 2.65 ? kf2(t, [[2.3, [e[0] + 10, e[1] - 26]], [2.65, g, 'inOut']]) : kf2(t, [[2.65, g], [3.0, a0, 'inOut']]);
+    tool = t < 2.65 ? 'pencil' : 'eraser';
+  } else if (t < 3.6) { tool = 'eraser'; const k = .25 + .5 * (.5 + .5 * Math.sin((t - 3.0) * 26)); tipR = Eleve.nbPoint('A', k); tipR = [tipR[0], tipR[1] + 6]; }
+  else if (t < 4.05) { tool = t < 3.85 ? 'eraser' : 'pencil'; tipR = kf2(t, [[3.6, Eleve.nbPoint('A', .5)], [4.05, Eleve.nbPoint('A2', 0)]]); }
+  else if (t < 7.0) { const e = Eleve.nbPoint('B', .62); tipR = t > 5.75 ? [e[0] + 6, e[1] - kf(t, [[5.75, 0], [6.0, 24]])] : tipR; }
+  else if (t < 28.2) tipR = [Eleve.nbPoint('B', .62)[0] + 6, Eleve.nbPoint('B', .62)[1] - 24];
+  else if (t < 29.75) { // réflexion : crayon près du menton
+    tipR = kf2(t, [[28.2, [880, 1620]], [28.8, [880, 1620]], [29.1, [760, 1050], 'inOut'], [29.45, [760, 1060]], [29.75, Eleve.nbPoint('C1', 0), 'inOut']]);
+  } else if (t > UNDERLINE[1]) tipR = kf2(t, [[UNDERLINE[1], Eleve.nbSet('C6', 1, 1, 1)], [34.3, [860, 1940], 'inOut']]);
+  else if (!nb.writing) { // entre deux lignes : le crayon glisse vers le début de la ligne suivante
+    const next = WRITE.find(([, a]) => a > t), prev = [...WRITE].reverse().find(([, , b]) => b < t);
+    if (next && prev) { const k = E.inOut(clamp((t - prev[2]) / (next[1] - prev[2]))); const p0 = Eleve.nbPoint(prev[0], prev[3] || 1), p1 = Eleve.nbPoint(next[0], 0); tipR = [lerp(p0[0], p1[0], k), lerp(p0[1], p1[1], k) - Math.sin(k * Math.PI) * 18]; }
+  }
+  const elbowR = [t > 29.7 ? tipR[0] - 130 : Math.min(tipR[0] - 150, 760), 1500 + (tipR[1] - 1700) * .25];
+  if (t > 28.8 && t < 29.75) { elbowR[0] = 590; elbowR[1] = 1490; }
+  P.rh = { tip: tipR, tool, rot: 0 }; P.re = { x: elbowR[0], y: elbowR[1] };
+
+  // --- main gauche + téléphone ---
+  let ph = [PH_DESK[0], PH_DESK[1]], phRot = -10, phS = 1, light = 0, notif = 0, app = 0;
+  let lh = [1020, 1720];
+  // notification (6,1 s), elle le soulève (6,9-7,6), hésite, le repose (7,6-8,1)
+  notif = win(t, 6.1, 8.2, .15, .3); light = Math.max(notif * .9, 0);
+  const lift = kf(t, [[6.9, 0], [7.25, 1, 'out'], [7.6, 1], [8.05, 0, 'inOut']]);
+  // scène 2 : elle le prend volontairement et l'approche (8,9 → 9,9)
+  const take = kf(t, [[8.85, 0], [9.9, 1, 'inOut']]);
+  app = kf(t, [[9.1, 0], [9.35, 1]]);
+  if (t > 9.0 && t < 28.2) light = Math.max(light, .6);
+  ph = [lerp(PH_DESK[0], 1140, lift), lerp(PH_DESK[1], 1590, lift)]; phRot = lerp(-10, -22, lift);
+  ph = [lerp(ph[0], 985, take), lerp(ph[1], 1340, take)]; phRot = lerp(phRot, -3, take); phS = lerp(1, 1.35, take);
+  // scène 5 : elle le repose (écran MHÉVORA allumé, puis plus discret)
+  if (t >= 28.2) {
+    const down = kf(t, [[28.2, 0], [28.75, 1, 'inOut']]);
+    ph = [lerp(1110, 1380, down), lerp(1560, 1640, down)]; phRot = lerp(-4, -16, down); phS = lerp(1.15, 1, down); app = 1; light = kf(t, [[28.2, .6], [30, .3]]);
+  }
+  const holding = (t > 6.85 && t < 8.15) || (t > 8.75 && t < 28.75);
+  const reach = Math.max(kf(t, [[6.6, 0], [6.9, 1, 'inOut'], [8.05, 1], [8.35, 0, 'inOut']]), kf(t, [[8.55, 0], [8.85, 1, 'inOut'], [28.75, 1], [29.1, 0, 'inOut']]));
+  const grip = [ph[0] - 10 * phS, ph[1] + 120 * phS];
+  const restL = t > 28.5 ? [1245, 1850] : [1020, 1720];
+  lh = [lerp(restL[0], grip[0], reach), lerp(restL[1], grip[1], reach)];
+  P.lh = { x: lh[0], y: lh[1], rot: holding ? -12 : 0 }; P.le = { x: lerp(1090, 1150, reach) + (lh[0] - 1020) * .3, y: 1500 + (lh[1] - 1720) * .35 };
+  P.phone = { x: ph[0], y: ph[1], rot: phRot, s: phS, light, notif, app };
+  return P;
+}
+
+// ---------------- caméra du monde (cx, cy, échelle, mise au point) ----------------
+function worldCam(t) {
+  const K = [
+    [0, [760, 1680, 2.0, -1]], [3.45, [740, 1665, 2.1, -1], 'lin'],
+    [4.6, [800, 918, 2.42, 1], 'inOut'], [6.0, [800, 925, 2.38, 1], 'lin'],
+    [6.95, [930, 1330, 1.13, 0], 'inOut'], [8.6, [925, 1340, 1.1, 0], 'lin'],
+    [9.9, [985, 1335, 2.65, 0], 'inOut'],
+  ];
+  if (t < 9.9) return lerpCam(t, K);
+  if (t < 23.45) return [930, 1200, 1.55, 0, 18];                 // arrière-plan flou pendant la démonstration
+  if (t < 24.35) return lerpCam(t, [[23.45, [800, 918, 2.5, 1]], [24.35, [800, 910, 2.56, 1], 'lin']]);
+  if (t < 28.2) return [930, 1200, 1.55, 0, 18];
+  if (t < 29.8) return lerpCam(t, [[28.2, [930, 1360, 1.12, 0]], [29.8, [900, 1330, 1.2, 0], 'lin']]);
+  if (t < 33.62) return lerpCam(t, [[29.8, [1050, 1675, 1.95, -1]], [33.62, [1035, 1660, 2.05, -1], 'lin']]);
+  return lerpCam(t, [[33.95, [1035, 1660, 2.05, -1]], [34.35, [1075, 1690, 1.8, -1], 'inOut'], [34.8, [1075, 1690, 1.8, -1]], [35.35, [810, 985, 1.85, 1], 'inOut'], [36.2, [805, 1000, 1.72, 1], 'lin']]);
+}
+function lerpCam(t, K) {
+  const cx = kf(t, K.map(([a, v, e]) => [a, v[0], e])), cy = kf(t, K.map(([a, v, e]) => [a, v[1], e]));
+  const s = kf(t, K.map(([a, v, e]) => [a, v[2], e])), f = kf(t, K.map(([a, v, e]) => [a, v[3], e]));
+  return [cx, cy, s, f, 0];
+}
+
+
+// =====================================================================================
+//  ENERGY 01 — montage au tempo (120 BPM : 1 temps = 0,5 s)
+// =====================================================================================
+const BPM = 120, BEAT = 60 / BPM, DUR = 26.5;
+const W = (t0, t1, f0, f1, c0, c1, x = {}) => ({ k: 'w', t0, t1, f0, f1, c0, c1, ...x });
+const U = (t0, t1, src, i0, i1, c0, c1, x = {}) => ({ k: 'u', t0, t1, src, i0, i1, c0, c1, ...x });
+// monde : c = [cx, cy, échelle, mise au point] · interface : c = [cx, cy, échelle, rotY, rotX] (pixels de capture)
+const SHOTS = [
+  W(0.0, 1.0, 0.35, 1.85, [760, 1690, 2.3, -1], [748, 1682, 2.85, -1], { in: 'flash' }),            // elle écrit
+  W(1.0, 2.0, 2.75, 3.6, [690, 1700, 3.1, -1], [706, 1696, 3.55, -1], { in: 'whipL', rot: -5 }),      // elle efface
+  W(2.0, 3.0, 4.05, 5.75, [790, 1696, 2.45, -1], [806, 1700, 2.95, -1], { in: 'whipR', rot: 4 }),     // elle recommence
+  W(3.0, 4.0, 4.95, 6.3, [800, 926, 2.35, 1], [800, 914, 2.95, 1], { in: 'cut' }),                    // soupir
+  W(4.0, 5.0, 6.0, 6.8, [935, 1360, 1.12, 0], [1180, 1690, 6.2, 0], { in: 'cut', ease: 'in' }),        // le téléphone s'allume : plongée
+  U(5.0, 6.0, 'intro', 22, 60, [541, 1201, 1.0, 0, 0], [541, 1170, 1.14, 0, 0], { in: 'flash', at: [540, 960] }),
+  U(6.0, 7.0, 'app', 80, 104, [541, 1150, .6, 22, 6], [541, 1060, .68, -6, 2], { in: 'whipL', at: [540, 1180] }),
+  U(7.0, 8.0, 'app', 105, 129, [541, 1201, .55, -16, 4], [541, 1020, .9, 3, 0], { in: 'whipL', at: [540, 1180] }),
+  U(8.0, 9.0, 'app', 240, 304, [541, 1201, .55, 16, 4], [380, 520, 1.45, -4, 0], { in: 'whipL', at: [540, 1180] }),
+  U(9.0, 10.0, 'app', 335, 372, [541, 1201, .55, 0, 10], [541, 800, 1.0, 0, 0], { in: 'whipL', at: [540, 1180] }),
+  U(10.0, 10.5, 'app', 375, 386, [541, 840, 1.1, 0, 0], [541, 830, 1.2, 0, 0], { in: 'cut', at: [540, 1180], shake: 1 }),
+  U(10.5, 12.5, 'app', 420, 420, [541, 1150, .98, 0, 0], [541, 1290, 1.04, 0, 0], { in: 'cut', at: [540, 1190], hl: [30, 1282, 1052, 1478] }),
+  U(12.5, 13.5, 'lab', 0, 120, [541, 1260, .7, 16, 4], [541, 1180, .98, -4, 0], { in: 'whipL', at: [540, 1160] }),
+  U(13.5, 14.5, 'lab', 120, 186, [541, 1470, 1.7, 0, 0], [541, 1480, 2.25, 0, 0], { in: 'cut', at: [540, 1100] }),
+  U(14.5, 15.5, 'lab', 200, 200, [541, 1380, .92, -12, 0], [541, 1395, 1.14, 4, 0], { in: 'whipL', at: [540, 1180] }),
+  W(15.5, 17.5, 29.85, 33.95, [1050, 1676, 2.1, -1], [1036, 1662, 2.5, -1], { in: 'flash' }),         // elle reprend son exercice
+  W(17.5, 18.5, 35.1, 35.8, [810, 985, 1.85, 1], [805, 992, 2.3, 1], { in: 'flash' }),                  // sourire
+  W(18.5, 21.5, 35.8, 35.8, [900, 1250, 1.2, 0], [900, 1250, 1.35, 0], { in: 'cut', blur: 26, wash: 1 }),
+];
+// textes : [début, fin, lignes, options]
+const TYPE = [
+  [0.0, 1.0, ['TU', '<em>RÉVISES.</em>'], {}],
+  [1.0, 2.0, ['TU', '<em>EFFACES.</em>'], {}],
+  [2.0, 3.0, ['TU', '<em>RECOMMENCES.</em>'], {}],
+  [3.0, 4.0, ['…ET TU', '<i>BLOQUES.</i>'], {}],
+  [4.0, 5.0, ['ET SI…'], { free: 1, y: 700, size: 230 }],
+  [6.0, 7.0, ['TES', '<b>MATIÈRES.</b>'], {}],
+  [7.0, 8.0, ['TES', '<b>COURS.</b>'], {}],
+  [8.0, 9.0, ['TA', '<b>PROGRESSION.</b>'], {}],
+  [9.0, 10.0, ['TESTE-TOI.'], {}],
+  [10.0, 10.5, ['<i>FAUX ?</i>'], { size: 190 }],
+  [10.5, 12.5, ['TU COMPRENDS', '<em>POURQUOI.</em>'], { size: 120 }],
+  [12.5, 13.5, ['<b>MANIPULE.</b>'], {}],
+  [13.5, 14.5, ['<b>OBSERVE.</b>'], {}],
+  [14.5, 15.5, ['<em>COMPRENDS.</em>'], {}],
+  [15.5, 16.5, ['TU REPRENDS', 'TON EXERCICE.'], { size: 104 }],
+  [16.5, 17.5, ['ET CETTE FOIS…'], { size: 110 }],
+  [17.5, 18.5, ['TU', '<em>COMPRENDS.</em>'], {}],
+  [18.5, 20.0, ['TU NE VEUX PAS', 'JUSTE <span class="strike">RÉVISER.</span>'], { free: 1, y: 760, size: 118, stagger: .5 }],
+  [20.0, 21.5, ['TU VEUX', '<em>COMPRENDRE.</em>'], { free: 1, y: 760, size: 150 }],
+];
+const IMPACTS = [0.0, 5.0, 10.0, 17.5, 20.0, 22.5];
+const shotAt = (t) => SHOTS.find((s) => t >= s.t0 && t < s.t1) || null;
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// grain (motif fixe, décalé à chaque image)
+{ const g = $('grain'), c = g.getContext('2d'), d = c.createImageData(300, 520); for (let i = 0; i < d.data.length; i += 4) { const v = rnd(i) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } c.putImageData(d, 0, 0); g.style.width = '1200px'; g.style.height = '2080px'; g.style.imageRendering = 'pixelated'; }
+
+function srcOf(src, i) { return src === 'app' ? `file://${APP}/f${pad(i)}.jpg` : `file://${RAW}/${src}/f${pad(i)}.jpg`; }
+function shake(t) {
+  let a = 0; for (const it of IMPACTS) if (t >= it && t < it + .35) a = Math.max(a, 1 - (t - it) / .35);
+  const s = shotAt(t); if (s && s.shake) a = Math.max(a, .6 * (1 - (t - s.t0) / (s.t1 - s.t0)));
+  return [noise(t * 9, 1) * 18 * a, noise(t * 9, 2) * 14 * a, noise(t * 7, 3) * 1.2 * a];
+}
+function pulse(t) {   // petite poussée d'image sur chaque grosse caisse (après le drop)
+  if (t < 5.0 || (t >= 15.5 && t < 17.5) || t >= 21.5) return 0;
+  return .02 * Math.exp(-((t - 5.0) % BEAT) * 11);
+}
+function transition(s, t) {    // entrées / sorties : filé, flash
+  let dx = 0, blur = 0, fl = 0;
+  const kin = clamp((t - s.t0) / .15);
+  if (s.in === 'whipL' || s.in === 'whipR') { const d = s.in === 'whipL' ? 1 : -1; dx += (1 - E.out(kin)) * 1100 * d; blur += (1 - kin) * 70; }
+  if (s.in === 'flash') fl = Math.max(fl, 1 - clamp((t - s.t0) / .2));
+  const nx = SHOTS[SHOTS.indexOf(s) + 1];
+  if (nx && (nx.in === 'whipL' || nx.in === 'whipR')) { const d = nx.in === 'whipL' ? 1 : -1; const ko = clamp((s.t1 - t) / .1); dx -= (1 - ko) * (1 - ko) * 900 * d; blur += (1 - ko) * 60; }
+  if (nx && nx.in === 'flash') fl = Math.max(fl, E.in(clamp(1 - (s.t1 - t) / .12)));
+  return { dx, blur, fl };
+}
+
+// ---------------- plans « monde » : le personnage du film 01, rejoué en accéléré ----------------
+function worldShot(s, t) {
+  const k = clamp((t - s.t0) / (s.t1 - s.t0));
+  const tf = lerp(s.f0, s.f1, k);
+  const nb = notebook(tf); Eleve.pose(character(tf, nb));
+  const e = s.ease === 'in' ? E.in(k) : E.out(k * .85 + .15) ;
+  const c = s.c0.map((v, i) => lerp(v, s.c1[i], s.ease === 'in' ? e : k));
+  Eleve.camera(c[0], c[1], c[2], c[3], s.blur || 0);
+  $('world').style.transform = `rotate(${(s.rot || 0) * (1 - .4 * k)}deg) scale(${1 + Math.abs(s.rot || 0) * .012})`;
+  $('wash').style.opacity = s.wash ? clamp((t - s.t0) / .2) : 0;
+}
+// ---------------- plans « interface » : vraies captures en cartes 3D ----------------
+function uiShot(s, t) {
+  const k = clamp((t - s.t0) / (s.t1 - s.t0)), e = E.out(k);
+  const i = Math.round(lerp(s.i0, s.i1, k)); const src = srcOf(s.src, i);
+  const img = $('cimg'); if (img.dataset.s !== src) { img.src = src; img.dataset.s = src; }
+  const c = s.c0.map((v, j) => lerp(v, s.c1[j], e));
+  const at = s.at || [540, 960];
+  $('card').style.transform = `translate3d(${at[0] - c[0] * c[2]}px, ${at[1] - c[1] * c[2]}px, 0) scale(${c[2]})`;
+  $('card').style.transformOrigin = `${c[0]}px ${c[1]}px`;
+  $('card').style.transform = `translate3d(${at[0] - c[0]}px, ${at[1] - c[1]}px, 0) rotateY(${c[3]}deg) rotateX(${c[4]}deg) scale(${c[2]})`;
+  $('card').style.borderRadius = `${74}px`;
+  $('ub1').style.transform = `translate(${Math.sin(t * .9) * 120}px, ${Math.cos(t * .7) * 90}px)`;
+  $('ub2').style.transform = `translate(${Math.cos(t * .8) * 120}px, ${Math.sin(t * .6) * 100}px)`;
+  // surlignage de l'explication réelle
+  const hl = $('hl');
+  if (s.hl) { const [x0, y0, x1, y1] = s.hl; const kh = E.out(clamp((t - s.t0 - .35) / .35)); Object.assign(hl.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px', opacity: kh, transform: `scale(${1.08 - .08 * kh})` }); }
+  else hl.style.opacity = 0;
+  // toucher réel enregistré pendant la capture
+  const rp = $('ripple'); rp.style.opacity = 0;
+  if (s.src === 'app') for (const tp of TAPS) {
+    if (tp.f < s.i0 - 2 || tp.f > s.i1) continue;
+    const tt = s.i1 > s.i0 ? lerp(s.t0, s.t1, clamp((tp.f - s.i0) / (s.i1 - s.i0))) : s.t0;
+    const kk = (t - tt + .05) / .45;
+    if (kk > 0 && kk < 1) { rp.style.left = tp.x * 1082 + 'px'; rp.style.top = tp.y * 2402 + 'px'; rp.style.opacity = 1 - kk; rp.style.transform = `scale(${.5 + kk * .9})`; }
+  }
+}
+
+// ---------------- typographie cinétique ----------------
+function typeLayer(t) {
+  const box = $('type');
+  const it = TYPE.find(([a, b]) => t >= a && t < b);
+  const key = it ? TYPE.indexOf(it) : -1;
+  if (box.dataset.k !== String(key)) {
+    box.dataset.k = key; box.innerHTML = '';
+    if (it) {
+      const [, , lines, o] = it; const size = o.size || 150, gap = size * (o.free ? 1.06 : 1.34);
+      const y0 = (o.y || 440) - (lines.length - 1) * gap / 2;
+      lines.forEach((l, j) => { const d = document.createElement('div'); d.className = 'tl' + (o.free ? ' free' : ''); d.style.top = (y0 + j * gap - size * .62) + 'px';
+        d.innerHTML = `<span class="w" style="font-size:${size}px">${l}</span>`; box.appendChild(d); });
+      [...box.children].forEach((d) => { const w = d.firstChild.getBoundingClientRect().width; if (w > 1000) d.firstChild.style.fontSize = (size * 1000 / w) + 'px'; });
+    }
+  }
+  if (!it) return;
+  const [a, b, , o] = it; const st = o.stagger || .12;
+  [...box.children].forEach((d, j) => {
+    const k = clamp((t - a - j * st) / .2), out = clamp((t - (b - .07)) / .07);
+    const sc = k < 1 ? lerp(1.55, 1, E.back(k)) : 1;
+    d.style.opacity = clamp(k * 3) * (1 - out);
+    d.style.transform = `translateY(${(1 - E.out(k)) * 30}px) scale(${sc}) skewX(${(1 - k) * -8}deg)`;
+    d.style.filter = `blur(${(1 - k) * 10 + out * 8}px)`;
+    const sk = d.querySelector('.strike'); if (sk) sk.style.setProperty('--sk', (104 * E.out(clamp((t - a - .95) / .3))) + '%');
+  });
+}
+
+// ---------------- signature ----------------
+function brand(t) {
+  // les 3 barres du logo balaient l'écran (21,5 → 22,0)
+  const wk = clamp((t - 21.4) / .55);
+  ['wp1', 'wp2', 'wp3'].forEach((id, i) => { const k = clamp((t - 21.4 - i * .06) / .5); const y = lerp(1950, -2700, E.inOut(k)); $(id).style.transform = `translateY(${y}px)`; $(id).style.display = k > 0 && k < 1 ? 'block' : 'none'; });
+  $('end').style.opacity = t >= 21.72 ? 1 : 0;
+  $('frame').style.opacity = t >= 21.72 ? 0 : 1;
+  if (t < 21.72) return;
+  $('eb1').style.transform = `translate(${Math.sin(t * .6) * 60}px, ${Math.cos(t * .5) * 40}px)`;
+  $('eb2').style.transform = `translate(${Math.cos(t * .55) * 60}px, ${Math.sin(t * .45) * 40}px)`;
+  const bar = (id, t0) => { const k = E.back(clamp((t - t0) / .32)); $(id).setAttribute('transform', `translate(0 780) scale(1 ${Math.max(.001, k)}) translate(0 -780)`); $(id).style.opacity = clamp(k * 4); };
+  bar('bar1', 21.75); bar('bar2', 22.0); bar('bar3', 22.25);
+  const fk = E.back(clamp((t - 22.5) / .35));
+  $('flameIn').setAttribute('transform', `scale(${Math.max(.001, fk * .95 * (1 + Math.sin(t * 9) * .02))})`);
+  $('haloC').style.opacity = clamp(fk) * (.65 + .1 * Math.sin(t * 3));
+  const lp = Math.exp(-Math.max(0, t - 22.5) * 6) * (t >= 22.5 ? 1 : 0);
+  $('logo').style.transform = `scale(${1 + .06 * lp})`;
+  const w = clamp((t - 22.5) / .25);
+  $('word').style.opacity = w; $('word').style.transform = `scale(${lerp(1.5, 1, E.back(w))})`; $('word').style.filter = `blur(${(1 - w) * 10}px)`;
+  [...$('words').children].forEach((d, i) => { const k = clamp((t - 23.0 - i * BEAT) / .2); d.style.opacity = clamp(k * 3); d.style.transform = `scale(${lerp(1.6, 1, E.back(k))})`; d.style.filter = `blur(${(1 - k) * 8}px)`; });
+  const bl = E.out(clamp((t - 24.5) / .3)); $('baseline').style.opacity = bl; $('baseline').style.transform = `translateY(${(1 - bl) * 24}px)`;
+  const ct = E.back(clamp((t - 25.0) / .35)); $('cta').style.opacity = clamp(ct * 2); $('cta').style.transform = `translateX(-50%) scale(${.8 + .2 * ct + .03 * Math.sin(Math.max(0, t - 25.4) * 6.28 * 1) * (t > 25.4 ? 1 : 0)})`;
+}
+
+// ---------------- repères pour la musique et les bruitages ----------------
+window.CUES = (() => {
+  const cuts = SHOTS.map((s) => ({ t: s.t0, kind: s.in }));
+  const taps = [];
+  for (const s of SHOTS) if (s.k === 'u' && s.src === 'app') for (const tp of TAPS) if (tp.f >= s.i0 - 2 && tp.f <= s.i1) taps.push(s.i1 > s.i0 ? lerp(s.t0, s.t1, clamp((tp.f - s.i0) / (s.i1 - s.i0))) : s.t0);
+  return { bpm: BPM, dur: DUR, drop: 5.0, impacts: IMPACTS, cuts, taps, words: TYPE.map(([a]) => a), wipe: 21.4, bars: [21.75, 22.0, 22.25], flame: 22.5, triad: [23.0, 23.5, 24.0], cta: 25.0 };
+})();
+
+let measured = false;
+window.render = function (t) {
+  if (!measured) { Eleve.nbMeasure(); measured = true; }
+  const s = shotAt(t);
+  if (s) {
+    $('world').style.display = s.k === 'w' ? 'block' : 'none'; $('grade').style.display = s.k === 'w' ? 'block' : 'none';
+    $('ui').style.display = s.k === 'u' ? 'block' : 'none';
+    if (s.k === 'w') worldShot(s, t); else { uiShot(s, t); $('wash').style.opacity = 0; }
+    const tr = transition(s, t), [sx, sy, sr] = shake(t), p = pulse(t);
+    $('frame').style.transform = `translate(${tr.dx + sx}px, ${sy}px) rotate(${sr}deg) scale(${1 + p})`;
+    $('mbB').setAttribute('stdDeviation', `${tr.blur} 0`);
+    $('frame').style.filter = tr.blur > .5 ? 'url(#mb)' : 'none';
+    $('flash').style.opacity = Math.max(tr.fl, s.src === 'lab' && s.i0 === 120 ? win(t, lerp(s.t0, s.t1, (165 - 120) / 66), lerp(s.t0, s.t1, (165 - 120) / 66) + .02, .03, .16) * .55 : 0);
+  }
+  $('labTag').style.opacity = win(t, 12.55, 15.45, .15, .1);
+  $('grain').style.transform = `translate(${-rnd(Math.floor(t * 30)) * 60}px, ${-rnd(Math.floor(t * 30) + 7) * 60}px)`;
+  typeLayer(t);
+  brand(t);
+  if (t >= 21.72) $('flash').style.opacity = Math.max(Math.exp(-(t - 22.5) * 9) * (t >= 22.5 ? .35 : 0), 0);
+};
+window.render(0);
+</script>
+</body>
+</html>
