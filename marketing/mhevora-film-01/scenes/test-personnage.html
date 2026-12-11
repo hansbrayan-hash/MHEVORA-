@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#22344F}
+#world{position:absolute;inset:0;overflow:hidden}.L{position:absolute;left:0;top:0;width:1600px;height:2200px;transform-origin:0 0}
+</style></head><body><div id="world"></div>
+<script src="eleve.js"></script><script>
+Eleve.build(document.getElementById('world'));
+const base = { t:0, head:{x:0,y:0,rot:0}, lid:.35, gaze:{x:0,y:1}, brow:{up:0,in:0}, smile:0, open:0, press:0, breath:0, sigh:0,
+  rh:{x:760,y:1740,rot:0,tool:'pencil'}, re:{x:560,y:1600}, lh:{x:1000,y:1700,rot:0}, le:{x:1080,y:1600},
+  phone:{x:1180,y:1700,rot:-10,light:0,notif:0,app:0} };
+window.shot = (o, cam) => { const P = JSON.parse(JSON.stringify(base)); for (const k in o) P[k] = (typeof o[k]==='object' && !Array.isArray(o[k])) ? {...P[k], ...o[k]} : o[k]; Eleve.pose(P); Eleve.camera(...cam); };
+shot({}, [800, 1250, 1]);
+</script></body></html>

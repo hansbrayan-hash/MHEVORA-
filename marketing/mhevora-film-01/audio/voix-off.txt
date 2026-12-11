@@ -1,0 +1,16 @@
+Voix off — Kokoro (kokoro-onnx, modèle Kokoro-82M v1.0 ONNX, voix ff_siwis, vitesse 1.0, lang fr-fr)
+« MHÉVORA » est écrit « Mévora » pour la prononciation.
+
+vo1 @ 0,8 s  : Tu connais ce moment où tu révises, tu refais les exercices… mais malgré tous tes efforts, tu n'arrives toujours pas à comprendre ?
+vo2 @ 8,4 s  : Et si tu pouvais apprendre autrement ?
+vo3 @ 11,0 s : Mévora, c'est ton espace d'apprentissage : tes matières, tes révisions, tes entraînements, et tes outils pour avancer dans ton parcours scolaire.
+vo4 @ 19,9 s : Tu peux t'entraîner, travailler tes notions, et découvrir certaines expériences autrement, grâce à des outils interactifs.
+vo5 @ 28,4 s : Parce qu'au fond, le plus important, ce n'est pas seulement de terminer un exercice. C'est de comprendre pourquoi tu réussis.
+vo6 @ 36,3 s : Mévora. Une autre façon d'apprendre.
+
+Génération : python voix.py <dossier> "vo1|1.0|<texte>" … (le dossier contient m/model.onnx et m/ff_siwis.bin,
+téléchargés depuis huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX).
+Traitement de chaque phrase (ffmpeg) :
+aresample=48000,highpass=f=85,equalizer=f=220:t=q:w=1:g=2,equalizer=f=3200:t=q:w=1.4:g=1.5,equalizer=f=7500:t=q:w=2:g=-2,
+acompressor=threshold=-22dB:ratio=2.5:attack=6:release=90:makeup=2,aecho=0.85:0.5:28|47:0.06|0.04, adelay=<début>
+puis mélange des 6 phrases et loudnorm=I=-18:TP=-2 → voix.wav
