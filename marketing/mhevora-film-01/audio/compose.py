@@ -3,6 +3,7 @@ Usage : python3 -I compose.py <dossier de sortie>
 Produit musique.wav (musique douce et progressive), ambiance.wav (nuit, crayon, gomme, téléphone, touchers, LAB, logo),
 48 kHz stéréo. Les instants suivent film.html (mêmes repères).
 """
+import os
 import sys, wave
 import numpy as np
 
@@ -154,7 +155,7 @@ for i, m in enumerate((84, 88, 91)): add(amb, bell(hz(m), 1.4), 26.85 + i * .06,
 # ---------------- mixage : la musique s'efface sous la voix ----------------
 VO = [(0.8, 7.8), (8.4, 10.35), (11.0, 19.1), (19.9, 27.0), (28.4, 35.0), (36.3, 38.35)]
 duck = np.ones(N)
-for a, b in VO: duck[int(a * SR):int(b * SR)] = .55
+for a, b in ([] if os.environ.get('SANS_VOIX') else VO): duck[int(a * SR):int(b * SR)] = .55  # SANS_VOIX=1 : version sans voix off
 k = int(.25 * SR); duck = np.convolve(duck, np.ones(k) / k, 'same')
 music *= duck[:, None]
 fade = np.ones(N); nf = int(1.4 * SR); fade[-nf:] = np.linspace(1, 0, nf) ** 2

@@ -46,3 +46,7 @@ ffmpeg -framerate 30 -i frames/f%04d.jpg -i mix.wav -c:v libx264 -preset slow -c
 ## Planches du storyboard tirées du rendu final
 
 `storyboard/planche-1-scenes-1-2.jpg`, `storyboard/planche-2-scenes-3-4.jpg`, `storyboard/planche-3-scenes-5-6.jpg`.
+
+## Version sans voix off (demandée par le propriétaire)
+
+`mhevora-film-01-sans-voix.mp4` : mêmes images (les textes et sous-titres portent le message), musique non baissée (`SANS_VOIX=1 python compose.py <dossier>`), mixage musique 0 dB + ambiance −7 dB, −13,9 LUFS, crête −1,5 dBFS, 40,00 s, 1200 images. La mention de la voix Kokoro n'est plus nécessaire pour cette version.
