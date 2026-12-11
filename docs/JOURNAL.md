@@ -149,6 +149,14 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 - Vidéo `marketing/mhevora-ad-02/mhevora-ad-02.mp4` : 30 s, 1080 × 1920, 30 i/s. Personnage dessiné et fictif ; écrans réels (accueil, questionnaire, LAB). Détails dans `marketing/mhevora-ad-02/PLAN.md`.
 - Réseau de l'environnement : hôtes Hugging Face ajoutés pour l'essai des voix.
 
+## Étape 16 — Film publicitaire 01 « Elle voulait comprendre » et logos (11 décembre 2026)
+
+- Film de 40 s, 1080 × 1920, 30 i/s : `marketing/mhevora-film-01/mhevora-film-01.mp4`, avec voix off féminine (Kokoro, gratuite et utilisable hors ligne), musique et bruitages composés (aucune musique protégée), et sous-titres.
+- Une seule élève du début à la fin. Bloquée sur une démonstration de suite géométrique, elle découvre MHÉVORA (vrais écrans : accueil, Apprendre, Progression, questionnaire, LAB), puis revient à son cahier et réussit la démonstration.
+- Storyboard, sources, éléments graphiques et contrôle qualité : `storyboard/`, `scenes/`, `graphiques/`, `CONTROLE-QUALITE.md` (avec la liste des défauts non corrigés).
+- Logos complets avec le nom (carré et horizontal, fond nuit, clair ou bleu) : `marketing/mhevora-film-01/graphiques/logo/`.
+- Aucun fichier de l'application n'a été modifié.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.

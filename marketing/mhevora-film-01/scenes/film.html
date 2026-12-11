@@ -210,14 +210,14 @@ function character(t, nb) {
     [23.5, 0], [23.85, .55, 'out'], [24.3, .45], [28.2, 0], [34.9, 0], [35.45, .28], [35.8, .25]]);
   const browIn = kf(t, [[0, .2], [1.9, .25], [2.3, .7], [3.6, .65], [5.0, .7], [5.6, .9], [6.2, .5], [7.0, .2], [8.2, .3], [8.7, .1],
     [23.5, .45], [23.9, .1], [28.2, .2], [29.0, .45], [29.7, .25], [33.6, .2], [34.3, 0], [35.8, 0]]);
-  const smile = kf(t, [[0, -.15], [5.0, -.25], [6.2, -.2], [8.6, 0], [9.0, .1], [23.5, 0], [24.0, .18], [24.3, .15], [28.2, .05], [33.8, 0], [34.9, .05], [35.5, .62, 'out'], [35.8, .6]]);
+  const smile = kf(t, [[0, -.15], [5.0, -.25], [6.2, -.2], [8.6, 0], [9.0, .1], [23.5, 0], [24.0, .18], [24.3, .15], [28.2, .05], [33.8, 0], [35.15, .05], [35.6, .62, 'out'], [35.8, .6]]);
   const open = kf(t, [[5.4, 0], [5.6, .28], [6.05, .2], [6.25, 0]]);
   const press = kf(t, [[0, .3], [2.2, .55], [3.6, .5], [5.4, .3], [7.6, .4], [8.6, .5], [9.0, .3], [23.5, .2], [24.0, 0], [29.0, .35], [29.7, .2], [34.3, 0]]);
   const sigh = kf(t, [[5.4, 0], [5.75, 1, 'out'], [6.3, .7], [6.9, .2], [7.5, 0],
-    [34.95, 0], [35.6, -.85, 'inOut'], [35.8, -.85]]);
+    [35.15, 0], [35.7, -.85, 'inOut'], [35.8, -.85]]);
   const headRot = kf(t, [[0, -2], [4.6, -2], [4.8, -6], [5.3, -6], [5.5, 1], [6.0, 2], [6.5, 5], [7.6, 5], [8.2, 0], [8.7, 4], [9.8, 2],
     [23.5, 1], [24.3, 0], [28.2, 3], [29.0, -4], [29.6, -3], [29.8, 0], [34.0, -1], [35.8, 1]]) + noise(t, 4) * .6;
-  const headY = kf(t, [[0, 8], [5.4, 8], [5.8, 16], [6.4, 8], [9.0, 0], [23.5, 8], [23.8, 13], [24.0, 6], [24.3, 8], [28.2, 4], [29.0, -2], [29.7, 6], [34.0, 8], [35.0, 8], [35.6, -5], [35.8, -6]]);
+  const headY = kf(t, [[0, 8], [5.4, 8], [5.8, 16], [6.4, 8], [9.0, 0], [23.5, 8], [23.8, 13], [24.0, 6], [24.3, 8], [28.2, 4], [29.0, -2], [29.7, 6], [34.0, 8], [35.2, 8], [35.7, -5], [35.85, -6]]);
   const headX = kf(t, [[4.6, 0], [4.8, -8], [5.3, -8], [5.5, 0], [6.5, 8], [7.6, 8], [8.2, 0], [8.7, 6], [9.8, 0]]);
   Object.assign(P, { gaze: { x: gaze[0], y: gaze[1] }, lid: lidK, brow: { up: browUp, in: browIn }, smile, open, press, sigh, head: { x: headX, y: headY, rot: headRot } });
 
@@ -237,7 +237,7 @@ function character(t, nb) {
   else if (t < 28.2) tipR = [Eleve.nbPoint('B', .62)[0] + 6, Eleve.nbPoint('B', .62)[1] - 24];
   else if (t < 29.75) { // réflexion : crayon près du menton
     tipR = kf2(t, [[28.2, [880, 1620]], [28.8, [880, 1620]], [29.1, [760, 1050], 'inOut'], [29.45, [760, 1060]], [29.75, Eleve.nbPoint('C1', 0), 'inOut']]);
-  } else if (t > UNDERLINE[1]) tipR = kf2(t, [[UNDERLINE[1], Eleve.nbSet('C6', 1, 1, 1)], [34.4, [1010, 1890], 'inOut']]);
+  } else if (t > UNDERLINE[1]) tipR = kf2(t, [[UNDERLINE[1], Eleve.nbSet('C6', 1, 1, 1)], [34.3, [860, 1940], 'inOut']]);
   else if (!nb.writing) { // entre deux lignes : le crayon glisse vers le début de la ligne suivante
     const next = WRITE.find(([, a]) => a > t), prev = [...WRITE].reverse().find(([, , b]) => b < t);
     if (next && prev) { const k = E.inOut(clamp((t - prev[2]) / (next[1] - prev[2]))); const p0 = Eleve.nbPoint(prev[0], prev[3] || 1), p1 = Eleve.nbPoint(next[0], 0); tipR = [lerp(p0[0], p1[0], k), lerp(p0[1], p1[1], k) - Math.sin(k * Math.PI) * 18]; }
@@ -287,7 +287,7 @@ function worldCam(t) {
   if (t < 28.2) return [930, 1200, 1.55, 0, 18];
   if (t < 29.8) return lerpCam(t, [[28.2, [930, 1360, 1.12, 0]], [29.8, [900, 1330, 1.2, 0], 'lin']]);
   if (t < 33.62) return lerpCam(t, [[29.8, [1050, 1675, 1.95, -1]], [33.62, [1035, 1660, 2.05, -1], 'lin']]);
-  return lerpCam(t, [[34.25, [1035, 1660, 2.05, -1]], [35.0, [810, 985, 1.85, 1], 'inOut'], [36.2, [805, 1000, 1.72, 1], 'lin']]);
+  return lerpCam(t, [[33.95, [1035, 1660, 2.05, -1]], [34.35, [1075, 1690, 1.8, -1], 'inOut'], [34.8, [1075, 1690, 1.8, -1]], [35.35, [810, 985, 1.85, 1], 'inOut'], [36.2, [805, 1000, 1.72, 1], 'lin']]);
 }
 function lerpCam(t, K) {
   const cx = kf(t, K.map(([a, v, e]) => [a, v[0], e])), cy = kf(t, K.map(([a, v, e]) => [a, v[1], e]));
@@ -386,12 +386,12 @@ function texts(t) {
 
 // ---------------- fin de marque ----------------
 function brand(t) {
-  const bz = kf(t, [[35.55, 0], [36.35, 1, 'inOut']]);
-  $('beige').style.opacity = bz; $('end').style.opacity = kf(t, [[35.95, 0], [36.4, 1, 'out']]);
+  const bz = kf(t, [[35.65, 0], [36.2, 1, 'inOut']]);
+  $('beige').style.opacity = bz; $('end').style.opacity = kf(t, [[36.1, 0], [36.4, 1, 'out']]);
   $('endBlob1').style.transform = `translate(${Math.sin(t * .3) * 40}px, ${Math.cos(t * .25) * 30}px)`;
   $('endBlob2').style.transform = `translate(${Math.cos(t * .28) * 40}px, ${Math.sin(t * .22) * 30}px)`;
   const bar = (id, t0) => { const k = E.back(clamp((t - t0) / .6)); $(id).setAttribute('transform', `translate(0 780) scale(1 ${Math.max(.001, k)}) translate(0 -780)`); $(id).style.opacity = clamp(k * 3); };
-  bar('bar1', 36.05); bar('bar2', 36.2); bar('bar3', 36.35);
+  bar('bar1', 36.2); bar('bar2', 36.32); bar('bar3', 36.44);
   const fk = E.back(clamp((t - 36.6) / .55));
   $('flameIn').setAttribute('transform', `scale(${Math.max(.001, fk * .95 * (1 + Math.sin(t * 9) * .02 + Math.sin(t * 13.7) * .015))})`);
   $('haloC').style.opacity = clamp(fk) * (.6 + .1 * Math.sin(t * 3));
