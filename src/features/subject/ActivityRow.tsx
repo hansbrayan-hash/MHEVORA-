@@ -6,6 +6,7 @@ import { SUBJECTS } from '@/constants/curriculum';
 import { findChapter } from '@/content/programme';
 import { colors, palette, radius, spacing } from '@/theme';
 import { attemptsText } from '@/tracking/attempts';
+import { durationLabel } from '@/utils/format';
 import { minutesOf } from '@/tracking/stats';
 import { ACTIVITY_KIND_LABEL, type Activity, type ActivityKind } from '@/tracking/types';
 
@@ -25,7 +26,7 @@ export function ActivityRow({ activity: a, showSubject = true, attempts = 1 }: {
   const tint = s?.tint ?? colors.accentDark;
   const chapter = a.subjectId ? findChapter(a.subjectId, a.chapterId)?.title : null;
   const pending = a.classification.status === 'pending' && a.status === 'completed';
-  const minutes = Math.max(1, Math.round(minutesOf(a)));
+  const duration = durationLabel(minutesOf(a));
   const where = pending ? 'Matière à confirmer' : [showSubject && s?.shortName, chapter].filter(Boolean).join(' › ');
   return (
     <PressableScale onPress={() => router.push({ pathname: '/activite/[id]', params: { id: a.id } })} accessibilityLabel={`${ACTIVITY_KIND_LABEL[a.kind]} : ${a.title}`}>
@@ -36,7 +37,11 @@ export function ActivityRow({ activity: a, showSubject = true, attempts = 1 }: {
         <View style={{ flex: 1, gap: 2 }}>
           <AppText variant="bodyStrong" numberOfLines={1}>{a.title}</AppText>
           <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-            {[ACTIVITY_KIND_LABEL[a.kind], where, `${minutes} min`, a.status !== 'completed' ? STATUS[a.status] : a.result?.score !== undefined ? `${a.result.score} %` : null, attemptsText(attempts)].filter(Boolean).join(' · ')}
+            {[ACTIVITY_KIND_LABEL[a.kind], where].filter(Boolean).join(' · ')}
+          </AppText>
+          {/* Ligne à part : durée, état et nombre de tentatives ne doivent jamais être coupés par « … ». */}
+          <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+            {[duration, a.status !== 'completed' ? STATUS[a.status] : a.result?.score !== undefined ? `${a.result.score} %` : null, attemptsText(attempts)].filter(Boolean).join(' · ')}
           </AppText>
         </View>
         {pending ? <Ionicons name="help-circle" size={20} color={colors.accent} /> : <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />}

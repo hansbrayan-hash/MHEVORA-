@@ -39,7 +39,7 @@ test('indicateurs : bonnes réponses = taux brut à partir de 3 évaluations', (
   const list = [act({ id: 'q', evidence: [ev('success'), ev('failure'), ev('success'), ev('partial')] })];
   const s = computeStats(list, { subjectId: 'chimie', today: new Date(T0) });
   assert.deepEqual(s.goodAnswers, { correct: 2, partial: 1, total: 4, rate: 0.5 }, 'une réponse partielle n’est pas une réponse correcte');
-  assert.equal(goodAnswersText(s.goodAnswers), '50 % de bonnes réponses (2/4, dont 1 partiellement juste non comptée)');
+  assert.equal(goodAnswersText(s.goodAnswers), '50 % (2/4, dont 1 partiellement juste non comptée)');
   assert.equal(goodAnswersText(goodAnswersOf([ev('success'), ev('success')])), '2/3 évaluations : pourcentage affiché dès 3');
   assert.equal(goodAnswersText(goodAnswersOf([])), 'pas encore évalué');
 });
@@ -85,7 +85,7 @@ test('réponses partiellement justes : comptées comme non justes dans le taux, 
   assert.equal(g.correct, 1);
   assert.equal(g.partial, 2, 'le statut partiel reste compté à part');
   assert.equal(g.rate, 0.25, 'taux brut : 1 juste sur 4');
-  assert.equal(goodAnswersText(g), '25 % de bonnes réponses (1/4, dont 2 partiellement justes non comptées)');
+  assert.equal(goodAnswersText(g), '25 % (1/4, dont 2 partiellement justes non comptées)');
   assert.equal(OUTCOME_LABEL.partial, 'Partiellement juste');
   assert.notEqual(OUTCOME_LABEL.partial, OUTCOME_LABEL.failure);
 });

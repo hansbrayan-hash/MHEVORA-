@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lastDays, minutesThisWeek, totalMinutes } from '@/features/progress/model';
-import { formatMinutes } from '@/utils/format';
+import { durationLabel, formatMinutes } from '@/utils/format';
 import { computeStats, minutesOf } from './stats';
 import type { Activity } from './types';
 
@@ -93,4 +93,11 @@ test('durées : la fonction d’affichage arrondit à la minute (jamais « 3,4 m
   assert.equal(formatMinutes(3.4), '3 min');
   assert.equal(formatMinutes(59.6), '1 h');
   assert.equal(formatMinutes(125.2), '2 h 05');
+});
+
+test('durées : quelques secondes s’affichent « < 1 min », jamais « 0 min » ni un « 1 min » gonflé', () => {
+  assert.equal(durationLabel(0), '0 min');
+  assert.equal(durationLabel(10 / 60), '< 1 min');
+  assert.equal(durationLabel(0.5), '1 min');
+  assert.equal(durationLabel(2.6), '3 min');
 });

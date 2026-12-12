@@ -13,6 +13,7 @@ import { NOTION_STATUS_LABEL, type NotionState, type NotionStatus } from '@/trac
 import { MIN_EVALUATIONS_FOR_RATE, type Stats } from '@/tracking/stats';
 import { ACTIVITY_KIND_LABEL, type ActivityKind } from '@/tracking/types';
 import type { SubjectId } from '@/types/education';
+import { durationLabel } from '@/utils/format';
 
 /** Ordre d'affichage du dossier : d'abord ce qui est confirmé, puis ce qui demande de l'attention. */
 const NOTION_ORDER: NotionStatus[] = ['mastered', 'difficulty', 'practiced', 'studied', 'discovered'];
@@ -160,7 +161,7 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
               <View key={`${c.subjectId}/${c.chapterId}`} style={{ gap: spacing.xs }}>
                 <View style={styles.between}>
                   <AppText variant="caption" style={{ flex: 1, fontWeight: '600' }}>{subjectId ? c.title : `${SUBJECTS[c.subjectId].shortName} › ${c.title}`}</AppText>
-                  <AppText variant="caption" color="textSecondary">{c.activities} act. · {Math.round(c.minutes)} min</AppText>
+                  <AppText variant="caption" color="textSecondary">{c.activities} act. · {durationLabel(c.minutes)}</AppText>
                 </View>
                 <ProgressBar value={c.minutes / Math.max(1, stats.chapters[0].minutes)} color={SUBJECTS[c.subjectId].tint} trackColor={SUBJECTS[c.subjectId].tintSoft} height={6} delay={i * 60} />
               </View>
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3, marginBottom: spacing.xs },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   kind: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md, minWidth: 92 },
-  notion: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill },
+  notion: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, maxWidth: '100%' },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   months: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xs },

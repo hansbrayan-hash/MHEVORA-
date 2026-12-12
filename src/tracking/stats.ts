@@ -45,12 +45,12 @@ export function relevantEvidence(a: Activity): Evidence[] {
   return a.evidence.filter((e) => !e.selfReported);
 }
 
-/** Libellé unique des bonnes réponses (jamais présenté comme une maîtrise). */
+/** Libellé unique des bonnes réponses, affiché après « Bonnes réponses : » (jamais présenté comme une maîtrise). */
 export function goodAnswersText(g: GoodAnswers): string {
   if (!g.total) return 'pas encore évalué';
   if (g.rate === null) return `${g.total}/${MIN_EVALUATIONS_FOR_RATE} évaluations : pourcentage affiché dès ${MIN_EVALUATIONS_FOR_RATE}`;
   const partial = g.partial ? `, dont ${g.partial} partiellement juste${g.partial > 1 ? 's' : ''} non comptée${g.partial > 1 ? 's' : ''}` : '';
-  return `${Math.round(g.rate * 100)} % de bonnes réponses (${g.correct}/${g.total}${partial})`;
+  return `${Math.round(g.rate * 100)} % (${g.correct}/${g.total}${partial})`;
 }
 
 /** Statut d'une réponse évaluée, tel qu'il apparaît dans les corrections (le partiel reste distinct du faux). */

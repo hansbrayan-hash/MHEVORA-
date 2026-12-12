@@ -7,6 +7,7 @@ import { SUBJECTS } from '@/constants/curriculum';
 import { Reveal } from '@/motion';
 import { colors, palette, radius, shadows, spacing } from '@/theme';
 import type { Stats } from '@/tracking/stats';
+import { durationLabel, formatMinutes } from '@/utils/format';
 import type { Suggestion } from '@/tracking/suggest';
 import { ACTIVITY_KIND_LABEL, type Activity } from '@/tracking/types';
 
@@ -25,7 +26,7 @@ export function ResumeCard({ activity }: { activity: Activity | undefined }) {
     );
   }
   const s = activity.subjectId ? SUBJECTS[activity.subjectId] : null;
-  const minutes = Math.max(1, Math.round(activity.activeMs / 60_000));
+  const minutes = activity.activeMs / 60_000; // exact ; arrondi à l'affichage
   return (
     <Card>
       <View style={styles.row}>
@@ -36,7 +37,7 @@ export function ResumeCard({ activity }: { activity: Activity | undefined }) {
         </View>
       </View>
       <View style={styles.footer}>
-        <AppText variant="caption" color="textSecondary">Déjà {minutes} min de travail</AppText>
+        <AppText variant="caption" color="textSecondary">{minutes < 0.5 ? 'Tout juste commencé' : `Déjà ${formatMinutes(minutes)} de travail`}</AppText>
         <Button label="Reprendre" icon="play" size="sm" onPress={() => router.push({ pathname: '/activite/[id]', params: { id: activity.id } })} />
       </View>
     </Card>
@@ -83,7 +84,7 @@ export function StudentSubjectGrid({ items }: { items: Stats['bySubject'] }) {
               <IconBadge name={s.icon} color={s.tint} background={s.tintSoft} size={40} />
               <AppText variant="bodyStrong" style={{ marginTop: spacing.md }} numberOfLines={1}>{s.shortName}</AppText>
               <AppText variant="caption" color="textSecondary">
-                {item.activities ? `${item.activities} act. · ${Math.round(item.minutes)} min` : 'À découvrir'}
+                {item.activities ? `${item.activities} act. · ${durationLabel(item.minutes)}` : 'À découvrir'}
               </AppText>
               <View style={styles.progress}>
                 <View style={{ flex: 1 }}>

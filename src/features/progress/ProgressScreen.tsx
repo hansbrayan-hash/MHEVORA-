@@ -10,6 +10,7 @@ import { AnimatedNumber, ProgressRing, Reveal, ScrollReveal } from '@/motion';
 import { useProgress } from '@/services/progressService';
 import { attemptKey, groupAttempts } from '@/tracking/attempts';
 import { MIN_EVALUATIONS_FOR_RATE } from '@/tracking/stats';
+import { durationLabel } from '@/utils/format';
 import { colors, palette, radius, spacing } from '@/theme';
 import { currentStreak, minutesThisWeek, regularityGrid, regularityRate } from './model';
 
@@ -35,7 +36,7 @@ export function ProgressScreen() {
               <AnimatedNumber value={stats.goodAnswers.rate} format="percent" variant="title" delay={200} style={{ width: 96, textAlign: 'center' }} />
             )}
             <AppText variant="caption" color="textSecondary" align="center">
-              {stats.goodAnswers.rate !== null ? 'bonnes réponses' : stats.goodAnswers.total ? `${stats.goodAnswers.total}/${MIN_EVALUATIONS_FOR_RATE} évaluations` : 'pas encore évalué'}
+              {stats.goodAnswers.rate !== null ? 'bonnes\nréponses' : stats.goodAnswers.total ? `${stats.goodAnswers.total}/${MIN_EVALUATIONS_FOR_RATE} évaluations` : 'pas encore évalué'}
             </AppText>
           </ProgressRing>
           <View style={{ flex: 1, gap: spacing.sm }}>
@@ -90,7 +91,7 @@ export function ProgressScreen() {
                   <View style={styles.between}>
                     <AppText variant="bodyStrong">{sub.shortName}</AppText>
                     <View style={styles.inline}>
-                      <AppText variant="caption" color="textSecondary">{s.activities ? `${s.activities} act. · ${Math.round(s.minutes)} min` : 'pas encore travaillé'}</AppText>
+                      <AppText variant="caption" color="textSecondary">{s.activities ? `${s.activities} act. · ${durationLabel(s.minutes)}` : 'pas encore travaillé'}</AppText>
                       <AppText variant="caption" tint={sub.tint} style={{ fontWeight: '800', marginLeft: spacing.sm, minWidth: 40, textAlign: 'right' }}>{s.goodAnswers.rate === null ? '—' : `${Math.round(s.goodAnswers.rate * 100)} %`}</AppText>
                       <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
                     </View>
@@ -102,7 +103,7 @@ export function ProgressScreen() {
           })}
           {stats.unclassified.activities ? (
             <AppText variant="caption" color="textSecondary">
-              + {stats.unclassified.activities} activité{stats.unclassified.activities > 1 ? 's' : ''} à ranger ({Math.round(stats.unclassified.minutes)} min) : comptée{stats.unclassified.activities > 1 ? 's' : ''} dans le total, pas encore dans une matière.
+              + {stats.unclassified.activities} activité{stats.unclassified.activities > 1 ? 's' : ''} à ranger ({durationLabel(stats.unclassified.minutes)}) : comptée{stats.unclassified.activities > 1 ? 's' : ''} dans le total, pas encore dans une matière.
             </AppText>
           ) : null}
           <AppText variant="caption" color="textMuted">Les 10 matières de Terminale C. Pourcentage = bonnes réponses, affiché à partir de {MIN_EVALUATIONS_FOR_RATE} évaluations (« — » avant : ce n’est pas un échec). Ce n’est pas une preuve de maîtrise : seules les compétences confirmées le sont. Le total général couvre toutes les matières et les activités à ranger : il est calculé sur les durées exactes, pas en additionnant les matières arrondies (un écart d’une minute avec cette somme est donc normal).</AppText>
