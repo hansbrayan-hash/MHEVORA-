@@ -42,8 +42,8 @@ export function ActivityRow({ activity: a, showSubject = true, attempts = 1, tot
             {[ACTIVITY_KIND_LABEL[a.kind], where].filter(Boolean).join(' · ')}
           </AppText>
           {/* Ligne à part : durée, état et nombre de tentatives ne doivent jamais être coupés par « … ». */}
-          <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-            {[duration, a.status !== 'completed' ? STATUS[a.status] : a.result?.score !== undefined ? `${a.result.score} %` : null, attemptsText(attempts)].filter(Boolean).join(' · ')}
+          <AppText variant="caption" color="textSecondary" numberOfLines={2}>
+            {[attemptsText(attempts), duration, a.status !== 'completed' ? STATUS[a.status] : a.result?.score !== undefined ? `${a.result.score} %` : null].filter(Boolean).join(' · ')}
           </AppText>
         </View>
         {pending ? <Ionicons name="help-circle" size={20} color={colors.accent} /> : <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />}
