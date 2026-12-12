@@ -62,7 +62,8 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
           <Kpi label="temps de travail" tint={tint}>
             <AnimatedNumber value={stats.minutes} format="minutes" variant="subtitle" />
           </Kpi>
-          <Kpi label={stats.activities > stats.distinct ? `activités différentes · ${stats.activities} tentatives` : stats.distinct > 1 ? 'activités' : 'activité'} tint={tint}>
+          {/* Le nombre de tentatives est affiché dans l'en-tête et sous « Activités réalisées » (colonne trop étroite ici). */}
+          <Kpi label={stats.activities > stats.distinct ? 'activités différentes' : stats.distinct > 1 ? 'activités' : 'activité'} tint={tint}>
             <AnimatedNumber value={stats.distinct} variant="subtitle" />
           </Kpi>
           <Kpi label="notions confirmées" tint={tint}>
