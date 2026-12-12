@@ -90,7 +90,7 @@ export function ProgressScreen() {
                   <View style={styles.between}>
                     <AppText variant="bodyStrong">{sub.shortName}</AppText>
                     <View style={styles.inline}>
-                      <AppText variant="caption" color="textSecondary">{s.activities ? `${s.activities} act. · ${s.minutes} min` : 'pas encore travaillé'}</AppText>
+                      <AppText variant="caption" color="textSecondary">{s.activities ? `${s.activities} act. · ${Math.round(s.minutes)} min` : 'pas encore travaillé'}</AppText>
                       <AppText variant="caption" tint={sub.tint} style={{ fontWeight: '800', marginLeft: spacing.sm, minWidth: 40, textAlign: 'right' }}>{s.goodAnswers.rate === null ? '—' : `${Math.round(s.goodAnswers.rate * 100)} %`}</AppText>
                       <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
                     </View>
@@ -102,10 +102,10 @@ export function ProgressScreen() {
           })}
           {stats.unclassified.activities ? (
             <AppText variant="caption" color="textSecondary">
-              + {stats.unclassified.activities} activité{stats.unclassified.activities > 1 ? 's' : ''} à ranger ({stats.unclassified.minutes} min) : comptée{stats.unclassified.activities > 1 ? 's' : ''} dans le total, pas encore dans une matière.
+              + {stats.unclassified.activities} activité{stats.unclassified.activities > 1 ? 's' : ''} à ranger ({Math.round(stats.unclassified.minutes)} min) : comptée{stats.unclassified.activities > 1 ? 's' : ''} dans le total, pas encore dans une matière.
             </AppText>
           ) : null}
-          <AppText variant="caption" color="textMuted">Les 10 matières de Terminale C. Pourcentage = bonnes réponses, affiché à partir de {MIN_EVALUATIONS_FOR_RATE} évaluations (« — » avant : ce n’est pas un échec). Ce n’est pas une preuve de maîtrise : seules les compétences confirmées le sont. Le total général couvre toutes les matières et les activités à ranger ; chaque durée est arrondie séparément, à la minute.</AppText>
+          <AppText variant="caption" color="textMuted">Les 10 matières de Terminale C. Pourcentage = bonnes réponses, affiché à partir de {MIN_EVALUATIONS_FOR_RATE} évaluations (« — » avant : ce n’est pas un échec). Ce n’est pas une preuve de maîtrise : seules les compétences confirmées le sont. Le total général couvre toutes les matières et les activités à ranger : il est calculé sur les durées exactes, pas en additionnant les matières arrondies (un écart d’une minute avec cette somme est donc normal).</AppText>
         </Card>
       </ScrollReveal>
 

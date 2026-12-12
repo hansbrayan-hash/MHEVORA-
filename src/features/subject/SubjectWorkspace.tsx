@@ -56,7 +56,7 @@ export function SubjectWorkspace({ subjectId, initialTab = 'apprendre' }: { subj
             <AppText variant="overline" tint={subject.tint}>{profile.classLabel}</AppText>
             <AppText variant="title">{subject.name}</AppText>
             <AppText variant="caption" color="textSecondary">
-              {stats.activities ? `${stats.activities} activité${stats.activities > 1 ? 's' : ''} · ${stats.minutes} min · ${stats.confirmed.length} compétence${stats.confirmed.length > 1 ? 's' : ''} confirmée${stats.confirmed.length > 1 ? 's' : ''} · Bonnes réponses : ${goodAnswersText(stats.goodAnswers)}` : 'Aucune activité pour l’instant'}
+              {stats.activities ? `${stats.activities} activité${stats.activities > 1 ? 's' : ''} · ${Math.round(stats.minutes)} min · ${stats.confirmed.length} compétence${stats.confirmed.length > 1 ? 's' : ''} confirmée${stats.confirmed.length > 1 ? 's' : ''} · Bonnes réponses : ${goodAnswersText(stats.goodAnswers)}` : 'Aucune activité pour l’instant'}
             </AppText>
           </View>
           {/* Anneau : taux de bonnes réponses (libellé dans la ligne ci-contre), vide avant 3 évaluations. */}

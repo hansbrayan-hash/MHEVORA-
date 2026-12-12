@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lastDays, minutesThisWeek, totalMinutes } from '@/features/progress/model';
+import { formatMinutes } from '@/utils/format';
 import { computeStats, minutesOf } from './stats';
 import type { Activity } from './types';
 
@@ -26,16 +27,16 @@ test('durées : la semaine ne dépasse plus le total (cas réel « 6 min » cont
   // Deux jours de 2 min 36 s : l'ancien calcul donnait 3 + 3 = 6 min pour la semaine, mais 5 min au total.
   const list = [act({ id: 'lundi', activeMs: ms(2, 36) }), act({ id: 'mardi', activeMs: ms(2, 36), startedAt: MONDAY + DAY })];
   const s = computeStats(list, { today: WEDNESDAY });
-  assert.equal(s.minutes, 5, 'total : 5,2 min exactes → 5');
-  assert.equal(minutesThisWeek(s.days, WEDNESDAY), 5, 'semaine : 5,2 min exactes → 5');
-  assert.equal(totalMinutes(s.days), s.minutes);
+  assert.equal(formatMinutes(s.minutes), '5 min', 'total : 5,2 min exactes → affiché 5');
+  assert.equal(formatMinutes(minutesThisWeek(s.days, WEDNESDAY)), '5 min', 'semaine : 5,2 min exactes → affiché 5');
+  assert.ok(Math.abs(totalMinutes(s.days) - s.minutes) < 1e-9);
 });
 
 test('durées : les jours gardent la durée exacte (aucun arrondi intermédiaire)', () => {
   const s = computeStats([act({ id: 'a', activeMs: ms(0, 20) }), act({ id: 'b', activeMs: ms(0, 20) }), act({ id: 'c', activeMs: ms(0, 20) })], { today: WEDNESDAY });
   assert.equal(s.days.length, 1);
   assert.ok(Math.abs(s.days[0].minutes - 1) < 1e-9, '3 × 20 s = 1 min exacte (l’ancien arrondi par activité/jour pouvait la perdre)');
-  assert.equal(s.minutes, 1);
+  assert.ok(Math.abs(s.minutes - 1) < 1e-9);
 });
 
 test('durées : total = arrondi de la somme exacte, semaine ≤ total, matière identique partout (données variées)', () => {
@@ -55,24 +56,41 @@ test('durées : total = arrondi de la somme exacte, semaine ≤ total, matière 
   }
   const s = computeStats(list, { today: WEDNESDAY, weeks: 4 });
   const exact = list.reduce((t, a) => t + minutesOf(a), 0);
-  assert.equal(s.minutes, Math.round(exact), 'total = arrondi final de la somme exacte');
-  assert.equal(totalMinutes(s.days), s.minutes, 'total recalculé depuis les jours = même valeur');
-  assert.ok(minutesThisWeek(s.days, WEDNESDAY) <= s.minutes, 'la semaine ne dépasse jamais le total');
+  assert.ok(Math.abs(s.minutes - exact) < 1e-9, 'total = somme exacte (arrondi seulement à l’affichage)');
+  assert.ok(Math.abs(totalMinutes(s.days) - s.minutes) < 1e-9, 'total recalculé depuis les jours = même valeur');
+  assert.ok(minutesThisWeek(s.days, WEDNESDAY) <= s.minutes + 1e-9, 'la semaine ne dépasse jamais le total');
   assert.ok(lastDays(s.days, WEDNESDAY, 7).reduce((t, d) => t + d.minutes, 0) <= exact + 1e-9);
   for (const b of s.bySubject) {
     const own = computeStats(list, { subjectId: b.subjectId, today: WEDNESDAY });
     const ownExact = list.filter((a) => a.subjectId === b.subjectId && a.classification.status === 'confirmed').reduce((t, a) => t + minutesOf(a), 0);
-    assert.equal(b.minutes, Math.round(ownExact), `${b.subjectId} : arrondi final de sa somme exacte`);
-    assert.equal(own.minutes, b.minutes, `${b.subjectId} : même durée dans la vue générale et dans l’espace matière`);
+    assert.ok(Math.abs(b.minutes - ownExact) < 1e-9, `${b.subjectId} : somme exacte`);
+    assert.equal(formatMinutes(own.minutes), formatMinutes(b.minutes), `${b.subjectId} : même durée dans la vue générale et dans l’espace matière`);
   }
-  // Chaque semaine : arrondi de la somme exacte de ses activités.
+  // Les semaines restent exactes elles aussi : leur somme ne dépasse pas le total.
   const weekSum = s.weeks.reduce((t, w) => t + w.minutes, 0);
-  assert.ok(Math.abs(weekSum - Math.round(exact)) <= s.weeks.length, 'écart borné par les arrondis hebdomadaires');
+  assert.ok(weekSum <= exact + 1e-9);
 });
 
-test('durées : chapitres arrondis à la fin, sur leur somme exacte', () => {
+test('durées : chapitres sur leur somme exacte, arrondis à l’affichage', () => {
   const list = [act({ id: 'a', chapterId: 'suites', activeMs: ms(0, 40) }), act({ id: 'b', chapterId: 'suites', activeMs: ms(0, 40) })];
   const s = computeStats(list, { today: WEDNESDAY });
-  assert.equal(s.chapters[0].minutes, 1, '40 s + 40 s = 1,33 min → 1');
+  assert.ok(Math.abs(s.chapters[0].minutes - 4 / 3) < 1e-9, '40 s + 40 s = 1,33 min exactes');
+  assert.equal(formatMinutes(s.chapters[0].minutes), '1 min');
   assert.equal(s.chapters[0].activities, 2);
+});
+
+test('durées : le total général est calculé indépendamment des matières déjà arrondies', () => {
+  // 3 matières à 1 min 24 s chacune : chaque matière s'affiche « 1 min », mais le total exact (4,2 min) s'affiche « 4 min »,
+  // pas « 3 min » (somme des matières arrondies).
+  const list = (['maths', 'physique', 'chimie'] as const).map((subjectId, i) => act({ id: `m${i}`, subjectId, activeMs: ms(1, 24) }));
+  const s = computeStats(list, { today: WEDNESDAY });
+  const shown = s.bySubject.filter((b) => b.activities).map((b) => formatMinutes(b.minutes));
+  assert.deepEqual(shown, ['1 min', '1 min', '1 min']);
+  assert.equal(formatMinutes(s.minutes), '4 min');
+});
+
+test('durées : la fonction d’affichage arrondit à la minute (jamais « 3,4 min »)', () => {
+  assert.equal(formatMinutes(3.4), '3 min');
+  assert.equal(formatMinutes(59.6), '1 h');
+  assert.equal(formatMinutes(125.2), '2 h 05');
 });

@@ -60,7 +60,7 @@ export function ProfileScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_HEIGHT + spacing.xxl }}
         overlay={(y) => <CompactName y={y} top={insets.top} name={`${student.firstName} ${student.lastName}`} />}
       >
-        <HeaderWithScroll student={student} mastery={data.stats.goodAnswers.rate ?? 0} top={insets.top} activities={data.stats.activities} isDemo={profile.isDemo} />
+        <HeaderWithScroll student={student} top={insets.top} activities={data.stats.activities} isDemo={profile.isDemo} />
 
         <View style={styles.body}>
           <Reveal index={3} style={styles.stats}>
@@ -233,7 +233,7 @@ export function ProfileScreen() {
 }
 
 /** L'en-tête a besoin de la position de défilement : lue via le contexte du MotionScrollView. */
-function HeaderWithScroll(props: { student: ReturnType<typeof useStudentProfile>['student']; mastery: number; top: number; activities: number; isDemo: boolean }) {
+function HeaderWithScroll(props: { student: ReturnType<typeof useStudentProfile>['student']; top: number; activities: number; isDemo: boolean }) {
   return <ScrollAware render={(y) => <ProfileHeader {...props} y={y} />} />;
 }
 

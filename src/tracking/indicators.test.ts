@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIRMATION_RULES } from './competencies';
-import { computeStats, goodAnswersOf, goodAnswersText, MIN_EVALUATIONS_FOR_RATE, relevantEvidence } from './stats';
+import { computeStats, goodAnswersOf, goodAnswersText, MIN_EVALUATIONS_FOR_RATE, OUTCOME_LABEL, relevantEvidence } from './stats';
 import type { Activity, Evidence } from './types';
 
 /**
@@ -38,8 +38,8 @@ test('indicateurs : cas réel « Chimie 100 % après 1 activité » → aucun po
 test('indicateurs : bonnes réponses = taux brut à partir de 3 évaluations', () => {
   const list = [act({ id: 'q', evidence: [ev('success'), ev('failure'), ev('success'), ev('partial')] })];
   const s = computeStats(list, { subjectId: 'chimie', today: new Date(T0) });
-  assert.deepEqual(s.goodAnswers, { correct: 2, total: 4, rate: 0.5 }, 'une réponse partielle n’est pas une réponse correcte');
-  assert.equal(goodAnswersText(s.goodAnswers), '50 % de bonnes réponses (2/4)');
+  assert.deepEqual(s.goodAnswers, { correct: 2, partial: 1, total: 4, rate: 0.5 }, 'une réponse partielle n’est pas une réponse correcte');
+  assert.equal(goodAnswersText(s.goodAnswers), '50 % de bonnes réponses (2/4, dont 1 partiellement juste non comptée)');
   assert.equal(goodAnswersText(goodAnswersOf([ev('success'), ev('success')])), '2/3 évaluations : pourcentage affiché dès 3');
   assert.equal(goodAnswersText(goodAnswersOf([])), 'pas encore évalué');
 });
@@ -77,4 +77,15 @@ test('indicateurs : même chiffre dans la vue générale et dans l’espace mati
   assert.equal(all.bySubject.find((b) => b.subjectId === 'maths')?.goodAnswers.rate, null, '1 seule évaluation en maths');
   const weeks = all.weeks.filter((w) => w.evaluations > 0);
   assert.deepEqual(weeks.map((w) => [w.evaluations, w.successRate]), [[1, null], [4, 0.75]], 'semaine passée : 1 évaluation → pas de point');
+});
+
+test('réponses partiellement justes : comptées comme non justes dans le taux, mais identifiables', () => {
+  const ev = (outcome: 'success' | 'partial' | 'failure') => ({ competencyId: 'c', label: 'c', outcome, independent: true, at: 0 });
+  const g = goodAnswersOf([ev('success'), ev('partial'), ev('partial'), ev('failure')]);
+  assert.equal(g.correct, 1);
+  assert.equal(g.partial, 2, 'le statut partiel reste compté à part');
+  assert.equal(g.rate, 0.25, 'taux brut : 1 juste sur 4');
+  assert.equal(goodAnswersText(g), '25 % de bonnes réponses (1/4, dont 2 partiellement justes non comptées)');
+  assert.equal(OUTCOME_LABEL.partial, 'Partiellement juste');
+  assert.notEqual(OUTCOME_LABEL.partial, OUTCOME_LABEL.failure);
 });

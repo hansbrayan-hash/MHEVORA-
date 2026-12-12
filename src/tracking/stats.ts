@@ -1,6 +1,6 @@
 import { isStudentSubject, TERMINALE_C } from '@/constants/subjects';
 import { findChapter } from '@/content/programme';
-import { addDays, isoDay, type DayActivity } from '@/features/progress/model';
+import { addDays, isoDay, MIN_ACTIVE_MINUTES, type DayActivity } from '@/features/progress/model';
 import type { SubjectId } from '@/types/education';
 import { EVALUATIVE_KINDS, evaluateCompetencies, type CompetencyState } from './competencies';
 import { evaluateNotions, type NotionState } from './notions';
@@ -24,6 +24,11 @@ export const MIN_EVALUATIONS_FOR_RATE = 3;
 export interface GoodAnswers {
   /** Réponses correctes. */
   correct: number;
+  /**
+   * Réponses partiellement justes : comptées comme NON justes dans le taux (taux brut),
+   * mais gardées à part pour rester identifiables (corrections pédagogiques, libellés).
+   */
+  partial: number;
   /** Évaluations pertinentes (réponses évaluées par MHÉVORA). */
   total: number;
   /** correct / total (0 → 1), ou null si moins de MIN_EVALUATIONS_FOR_RATE évaluations. */
@@ -44,13 +49,18 @@ export function relevantEvidence(a: Activity): Evidence[] {
 export function goodAnswersText(g: GoodAnswers): string {
   if (!g.total) return 'pas encore évalué';
   if (g.rate === null) return `${g.total}/${MIN_EVALUATIONS_FOR_RATE} évaluations : pourcentage affiché dès ${MIN_EVALUATIONS_FOR_RATE}`;
-  return `${Math.round(g.rate * 100)} % de bonnes réponses (${g.correct}/${g.total})`;
+  const partial = g.partial ? `, dont ${g.partial} partiellement juste${g.partial > 1 ? 's' : ''} non comptée${g.partial > 1 ? 's' : ''}` : '';
+  return `${Math.round(g.rate * 100)} % de bonnes réponses (${g.correct}/${g.total}${partial})`;
 }
+
+/** Statut d'une réponse évaluée, tel qu'il apparaît dans les corrections (le partiel reste distinct du faux). */
+export const OUTCOME_LABEL: Record<Evidence['outcome'], string> = { success: 'Juste', partial: 'Partiellement juste', failure: 'À revoir' };
 
 export function goodAnswersOf(items: Evidence[]): GoodAnswers {
   const correct = items.filter((e) => e.outcome === 'success').length;
+  const partial = items.filter((e) => e.outcome === 'partial').length;
   const total = items.length;
-  return { correct, total, rate: total >= MIN_EVALUATIONS_FOR_RATE ? Math.round((correct / total) * 100) / 100 : null };
+  return { correct, partial, total, rate: total >= MIN_EVALUATIONS_FOR_RATE ? Math.round((correct / total) * 100) / 100 : null };
 }
 
 /**
@@ -58,7 +68,7 @@ export function goodAnswersOf(items: Evidence[]): GoodAnswers {
  * Elle sert à la fois au tableau de bord général et au détail de chaque matière.
  */
 export interface Stats {
-  /** Durée totale : somme des durées exactes, arrondie une seule fois à la fin. */
+  /** Durée totale EXACTE (somme des durées des activités, indépendante des matières). Toutes les durées de Stats sont exactes : arrondi uniquement à l’affichage. */
   minutes: number;
   activities: number;
   byKind: Partial<Record<ActivityKind, number>>;
@@ -118,6 +128,7 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
 
   const byKind: Partial<Record<ActivityKind, number>> = {};
   const dayMap = new Map<string, number>();
+  const pedagogicalDays = new Set<string>(); // jours avec une activité terminée ou une réponse évaluée
   const chapterMap = new Map<string, Stats['chapters'][number]>();
   const notionMap = new Map<string, number>();
   for (const a of counted) {
@@ -125,6 +136,7 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
     const m = minutesOf(a);
     const key = isoDay(new Date(a.startedAt));
     dayMap.set(key, (dayMap.get(key) ?? 0) + m);
+    if (a.status === 'completed' || a.evidence.length) pedagogicalDays.add(key);
     if (a.subjectId && a.chapterId && a.classification.status === 'confirmed') {
       const k = `${a.subjectId}/${a.chapterId}`;
       const c = chapterMap.get(k) ?? { subjectId: a.subjectId, chapterId: a.chapterId, title: findChapter(a.subjectId, a.chapterId)?.title ?? a.chapterId, activities: 0, minutes: 0 };
@@ -203,29 +215,29 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
       const own = competencies.filter((c) => c.subjectId === subjectId && c.level !== null);
       bySubject.push({
         subjectId,
-        minutes: Math.round(v.minutes), // somme exacte de la matière, arrondie à la fin
+        minutes: v.minutes, // somme exacte de la matière (arrondie seulement à l'affichage)
         activities: v.activities,
         // Même périmètre que l'espace matière (computeStats avec subjectId) : même chiffre partout.
         goodAnswers: goodAnswersOf(activities.filter((a) => a.subjectId === subjectId).flatMap(relevantEvidence)),
         confirmed: own.filter((c) => c.status === 'confirmed').length,
       });
     }
-    unclassified.minutes = Math.round(unclassified.minutes);
   }
 
   return {
-    // Somme des durées exactes de toutes les activités comptées (= matières + à ranger, sans double compte), arrondie à la fin.
-    minutes: Math.round(counted.reduce((s, a) => s + minutesOf(a), 0)),
+    // Somme des durées exactes de toutes les activités comptées (= matières + à ranger, sans double compte),
+    // calculée directement sur les activités, jamais à partir des matières. Arrondie seulement à l'affichage.
+    minutes: counted.reduce((s, a) => s + minutesOf(a), 0),
     activities: counted.length,
     byKind,
-    days: [...dayMap.entries()].map(([date, minutes]) => ({ date, minutes })),
-    chapters: [...chapterMap.values()].sort((a, b) => b.minutes - a.minutes).map((c) => ({ ...c, minutes: Math.round(c.minutes) })),
+    days: [...dayMap.entries()].map(([date, minutes]) => ({ date, minutes, active: pedagogicalDays.has(date) || minutes >= MIN_ACTIVE_MINUTES })),
+    chapters: [...chapterMap.values()].sort((a, b) => b.minutes - a.minutes),
     notions: [...notionMap.entries()].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count),
     recurringErrors,
     competencies,
     confirmed: competencies.filter((c) => c.status === 'confirmed'),
     inProgress: competencies.filter((c) => c.status === 'in_progress').sort((a, b) => (b.level ?? 0) - (a.level ?? 0)),
-    weeks: weeks.map((w) => ({ start: w.start, minutes: Math.round(w.minutes), activities: w.activities, successRate: goodAnswersOf(w.evidence).rate, evaluations: w.evidence.length })),
+    weeks: weeks.map((w) => ({ start: w.start, minutes: w.minutes, activities: w.activities, successRate: goodAnswersOf(w.evidence).rate, evaluations: w.evidence.length })),
     corrections,
     goodAnswers: goodAnswersOf(activities.flatMap(relevantEvidence)),
     resumable: attemptGroups.map((g) => g.latest).filter((a) => (a.status === 'in_progress' || a.status === 'paused') && a.resume),
@@ -233,7 +245,7 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
     // Les brouillons non envoyés ne sont pas « à confirmer » : seulement les questions et documents soumis.
     pendingClassification: live.filter((a) => a.classification.status === 'pending' && a.status === 'completed'),
     notionStates: evaluateNotions(activities).filter((n) => !opts.subjectId || n.subjectId === opts.subjectId),
-    months: months.map((m) => ({ month: m.month, label: m.label, minutes: Math.round(m.minutes), activities: m.activities, successRate: goodAnswersOf(m.evidence).rate, evaluations: m.evidence.length })),
+    months: months.map((m) => ({ month: m.month, label: m.label, minutes: m.minutes, activities: m.activities, successRate: goodAnswersOf(m.evidence).rate, evaluations: m.evidence.length })),
     bySubject,
     unclassified,
   };

@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 import { AppText, Screen, SectionHeader } from '@/components/ui';
 import { QUIZZES } from '@/content/practice';
 import { mockTip } from '@/data/mock/home';
-import { currentStreak, lastDays, minutesThisWeek } from '@/features/progress/model';
+import { currentStreak, isActiveDay, lastDays, minutesThisWeek } from '@/features/progress/model';
 import { Reveal, ScrollReveal, usePreferences } from '@/motion';
 import { useProgress } from '@/services/progressService';
 import { useStudentProfile } from '@/services/studentProfile';
@@ -34,7 +34,7 @@ export function HomeScreen() {
   return (
     <Screen>
       <Reveal index={0}>
-        <HomeHeader student={profile.student} isDemo={profile.isDemo} mastery={stats.goodAnswers.rate ?? 0} onAvatar={() => router.navigate('/profil')} />
+        <HomeHeader student={profile.student} isDemo={profile.isDemo} onAvatar={() => router.navigate('/profil')} />
       </Reveal>
 
       <Reveal index={1} scale>
@@ -42,7 +42,7 @@ export function HomeScreen() {
           minutesThisWeek={minutesThisWeek(progress.days, today)}
           goalMinutes={prefs.weeklyGoalMinutes}
           streak={currentStreak(progress.days, today)}
-          studiedToday={last7[6].minutes > 0}
+          studiedToday={isActiveDay(last7[6])}
           last7={last7}
         />
       </Reveal>

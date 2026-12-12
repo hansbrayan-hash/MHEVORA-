@@ -83,7 +83,7 @@ export function StudentSubjectGrid({ items }: { items: Stats['bySubject'] }) {
               <IconBadge name={s.icon} color={s.tint} background={s.tintSoft} size={40} />
               <AppText variant="bodyStrong" style={{ marginTop: spacing.md }} numberOfLines={1}>{s.shortName}</AppText>
               <AppText variant="caption" color="textSecondary">
-                {item.activities ? `${item.activities} act. · ${item.minutes} min` : 'À découvrir'}
+                {item.activities ? `${item.activities} act. · ${Math.round(item.minutes)} min` : 'À découvrir'}
               </AppText>
               <View style={styles.progress}>
                 <View style={{ flex: 1 }}>

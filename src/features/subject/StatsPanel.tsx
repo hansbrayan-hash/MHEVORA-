@@ -221,7 +221,7 @@ function MonthBars({ months, tint, tintSoft }: { months: Stats['months']; tint: 
     <View style={styles.months}>
       {months.map((m) => (
         <View key={m.month} style={styles.month}>
-          <AppText variant="caption" color="textSecondary">{m.minutes ? `${m.minutes}′` : m.activities ? `${m.activities} act.` : ''}</AppText>
+          <AppText variant="caption" color="textSecondary">{Math.round(m.minutes) ? `${Math.round(m.minutes)}′` : m.activities ? `${m.activities} act.` : ''}</AppText>
           <View style={[styles.monthTrack, { backgroundColor: tintSoft }]}>
             <View style={[styles.monthFill, { backgroundColor: tint, height: `${Math.max(m.activities ? 6 : 0, (m.minutes / max) * 100)}%` }]} />
           </View>

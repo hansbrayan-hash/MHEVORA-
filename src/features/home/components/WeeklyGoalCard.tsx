@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui';
-import type { DayActivity } from '@/features/progress/model';
+import { isActiveDay, type DayActivity } from '@/features/progress/model';
 import { AnimatedNumber, ProgressRing, Pulse, Reveal } from '@/motion';
 import { gradients, palette, radius, shadows, spacing } from '@/theme';
 import { formatMinutes } from '@/utils/format';
@@ -64,7 +64,7 @@ export function WeeklyGoalCard({ minutesThisWeek, goalMinutes, streak, studiedTo
       <View style={styles.days}>
         {last7.map((d, i) => (
           <Reveal key={d.date} index={i} delay={500} from="none" scale style={{ flex: 1, alignItems: 'center' }}>
-            <View style={[styles.day, d.minutes > 0 ? styles.dayOn : null, i === last7.length - 1 && styles.dayToday]} />
+            <View style={[styles.day, isActiveDay(d) ? styles.dayOn : null, i === last7.length - 1 && styles.dayToday]} />
           </Reveal>
         ))}
       </View>

@@ -7,7 +7,7 @@ import { SUBJECTS } from '@/constants/curriculum';
 import { findChapter } from '@/content/programme';
 import { DOC_TYPE_LABEL } from '@/services/libraryService';
 import { colors, palette, radius, spacing } from '@/theme';
-import { minutesOf } from '@/tracking/stats';
+import { minutesOf, OUTCOME_LABEL } from '@/tracking/stats';
 import { completeActivity, deleteActivity, getActivities, startActivity, updateActivity, useActivity } from '@/tracking/store';
 import { ACTIVITY_KIND_LABEL, type Activity } from '@/tracking/types';
 import { ClassificationConfirm } from '@/features/subject/ClassificationConfirm';
@@ -80,6 +80,19 @@ export function ActivityScreen({ id }: { id: string }) {
                 <AppText variant="caption" style={{ flex: 1 }}>{x.prompt} — {x.answer}</AppText>
               </View>
             ))}
+          </Card>
+        ) : null}
+        {a.evidence.some((e) => e.outcome === 'partial') ? (
+          // Les réponses partiellement justes ne comptent pas comme bonnes réponses, mais restent identifiables ici.
+          <Card style={{ gap: spacing.sm }}>
+            <AppText variant="bodyStrong">Évaluation par compétence</AppText>
+            {a.evidence.map((e, i) => (
+              <View key={`${e.competencyId}-${i}`} style={styles.row}>
+                <Ionicons name={e.outcome === 'success' ? 'checkmark-circle' : e.outcome === 'partial' ? 'remove-circle' : 'close-circle'} size={16} color={e.outcome === 'success' ? colors.success : e.outcome === 'partial' ? palette.orange600 : colors.danger} />
+                <AppText variant="caption" style={{ flex: 1 }}>{e.label} — {OUTCOME_LABEL[e.outcome]}</AppText>
+              </View>
+            ))}
+            <AppText variant="caption" color="textMuted">Une réponse partiellement juste n’est pas comptée dans les bonnes réponses.</AppText>
           </Card>
         ) : null}
         {a.errors.length ? (

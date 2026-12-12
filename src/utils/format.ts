@@ -5,7 +5,9 @@ export function getGreeting(date = new Date()): string {
   return 'Bonsoir';
 }
 
-export function formatMinutes(total: number): string {
+/** Affichage d'une durée : la valeur reçue est EXACTE, l'arrondi à la minute se fait ici, et seulement ici. */
+export function formatMinutes(exact: number): string {
+  const total = Math.round(exact);
   const h = Math.floor(total / 60);
   const m = total % 60;
   if (h === 0) return `${m} min`;

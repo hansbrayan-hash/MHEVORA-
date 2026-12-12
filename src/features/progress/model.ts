@@ -9,7 +9,18 @@ export interface DayActivity {
   date: string; // AAAA-MM-JJ
   /** Durée EXACTE (non arrondie) : les sommes se font sur les durées exactes, l'arrondi uniquement à l'affichage du total. */
   minutes: number;
+  /**
+   * Jour actif (série, régularité) : une véritable activité pédagogique ce jour-là (activité terminée ou réponse évaluée)
+   * OU au moins `MIN_ACTIVE_MINUTES` minute de travail suivi. Absent (anciennes données) : on applique la règle de durée seule.
+   */
+  active?: boolean;
 }
+
+/** Durée minimale de travail suivi pour qu'une journée compte comme active (sans activité pédagogique terminée). */
+export const MIN_ACTIVE_MINUTES = 1;
+
+/** Une journée compte-t-elle comme active ? (jamais pour quelques secondes d'ouverture sans travail réel) */
+export const isActiveDay = (d: DayActivity | undefined) => !!d && (d.active ?? d.minutes >= MIN_ACTIVE_MINUTES);
 
 export interface MasteryPoint {
   label: string; // ex. « Séq. 1 »
@@ -50,27 +61,31 @@ const DAY = 86_400_000;
 export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
-function minutesByDay(days: DayActivity[]) {
-  const m = new Map<string, number>();
-  for (const d of days) m.set(d.date, (m.get(d.date) ?? 0) + d.minutes);
+/** Jours fusionnés par date (minutes exactes additionnées ; actif si l'une des entrées l'est). */
+function byDate(days: DayActivity[]) {
+  const m = new Map<string, DayActivity>();
+  for (const d of days) {
+    const prev = m.get(d.date);
+    m.set(d.date, prev ? { date: d.date, minutes: prev.minutes + d.minutes, active: isActiveDay(prev) || isActiveDay(d) } : { ...d, active: isActiveDay(d) });
+  }
   return m;
 }
 
 /** Les n derniers jours (du plus ancien à aujourd'hui), jours vides compris. */
 export function lastDays(days: DayActivity[], today: Date, n: number): DayActivity[] {
-  const m = minutesByDay(days);
+  const m = byDate(days);
   return Array.from({ length: n }, (_, i) => {
     const date = isoDay(addDays(today, i - n + 1));
-    return { date, minutes: m.get(date) ?? 0 };
+    return m.get(date) ?? { date, minutes: 0, active: false };
   });
 }
 
 /** Jours consécutifs d'apprentissage. Si l'élève n'a pas encore travaillé aujourd'hui, la série d'hier compte encore. */
 export function currentStreak(days: DayActivity[], today: Date): number {
-  const m = minutesByDay(days);
-  let d = (m.get(isoDay(today)) ?? 0) > 0 ? today : addDays(today, -1);
+  const m = byDate(days);
+  let d = isActiveDay(m.get(isoDay(today))) ? today : addDays(today, -1);
   let n = 0;
-  while ((m.get(isoDay(d)) ?? 0) > 0) {
+  while (isActiveDay(m.get(isoDay(d)))) {
     n++;
     d = addDays(d, -1);
   }
@@ -80,24 +95,24 @@ export function currentStreak(days: DayActivity[], today: Date): number {
 /** Minutes de la semaine en cours (lundi → aujourd'hui). */
 export function minutesThisWeek(days: DayActivity[], today: Date): number {
   const dow = (today.getDay() + 6) % 7; // lundi = 0
-  // Somme des durées exactes, arrondie une seule fois à la fin.
-  return Math.round(lastDays(days, today, dow + 1).reduce((a, d) => a + d.minutes, 0));
+  // Somme des durées exactes (l'arrondi se fait à l'affichage).
+  return lastDays(days, today, dow + 1).reduce((a, d) => a + d.minutes, 0);
 }
 
 export function totalMinutes(days: DayActivity[]) {
-  return Math.round(days.reduce((a, d) => a + d.minutes, 0));
+  return days.reduce((a, d) => a + d.minutes, 0);
 }
 
 /** Grille de régularité : semaines en colonnes (lundi → dimanche), niveau 0 à 4 ; null = jour futur. */
 export function regularityGrid(days: DayActivity[], today: Date, weeks: number): (0 | 1 | 2 | 3 | 4 | null)[][] {
-  const m = minutesByDay(days);
+  const m = byDate(days);
   const dow = (today.getDay() + 6) % 7;
   const start = addDays(today, -dow - (weeks - 1) * 7);
-  const level = (min: number) => (min <= 0 ? 0 : min < 15 ? 1 : min < 35 ? 2 : min < 60 ? 3 : 4) as 0 | 1 | 2 | 3 | 4;
+  const level = (d: DayActivity | undefined) => (!d || !isActiveDay(d) ? 0 : d.minutes < 15 ? 1 : d.minutes < 35 ? 2 : d.minutes < 60 ? 3 : 4) as 0 | 1 | 2 | 3 | 4;
   return Array.from({ length: weeks }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => {
       const day = addDays(start, w * 7 + d);
-      return day.getTime() > today.getTime() ? null : level(m.get(isoDay(day)) ?? 0);
+      return day.getTime() > today.getTime() ? null : level(m.get(isoDay(day)));
     }),
   );
 }
@@ -105,7 +120,7 @@ export function regularityGrid(days: DayActivity[], today: Date, weeks: number):
 /** Taux de régularité : part des jours actifs sur la période (jours écoulés seulement). */
 export function regularityRate(days: DayActivity[], today: Date, n: number): number {
   const window = lastDays(days, today, n);
-  return window.filter((d) => d.minutes > 0).length / n;
+  return window.filter(isActiveDay).length / n;
 }
 
 export const latest = (s: SubjectMastery) => s.history[s.history.length - 1]?.value ?? 0;
