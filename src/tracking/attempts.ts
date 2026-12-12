@@ -1,3 +1,4 @@
+import { minutesOf } from './stats'; // utilisé à l'appel seulement (import circulaire sans effet)
 import type { Activity } from './types';
 
 /**
@@ -20,6 +21,8 @@ export interface AttemptGroup {
   latest: Activity;
   /** Nombre de tentatives regroupées (1 = une seule). */
   attempts: number;
+  /** Temps de travail EXACT cumulé de toutes les tentatives (minutes). */
+  minutes: number;
 }
 
 const recency = (a: Activity) => a.updatedAt;
@@ -30,8 +33,10 @@ export function groupAttempts(list: Activity[], keyOf: (a: Activity) => string =
   for (const a of [...list].sort((x, y) => recency(y) - recency(x))) {
     const k = keyOf(a);
     const g = groups.get(k);
-    if (g) g.attempts += 1;
-    else groups.set(k, { latest: a, attempts: 1 });
+    if (g) {
+      g.attempts += 1;
+      g.minutes += minutesOf(a);
+    } else groups.set(k, { latest: a, attempts: 1, minutes: minutesOf(a) });
   }
   return [...groups.values()];
 }

@@ -53,6 +53,8 @@ export interface ActivityEvent {
   group?: string;
   /** Nombre de tentatives regroupées dans cette ligne (calculé par `groupByDay`). */
   attempts?: number;
+  /** Durée EXACTE (minutes) ; cumulée sur les tentatives regroupées par `groupByDay`. */
+  minutes?: number;
 }
 
 export const ACQUIRED_THRESHOLD = 0.75;
@@ -173,7 +175,10 @@ export function groupByDay(events: ActivityEvent[], today: Date): { label: strin
     const g = groups[groups.length - 1];
     // Plusieurs tentatives de la même activité le même jour : une seule ligne (la plus récente), avec leur nombre.
     const same = g && g.key === key && e.group ? g.events.find((x) => x.group === e.group) : undefined;
-    if (same) same.attempts = (same.attempts ?? 1) + 1;
+    if (same) {
+      same.attempts = (same.attempts ?? 1) + 1;
+      if (same.minutes !== undefined && e.minutes !== undefined) same.minutes += e.minutes;
+    }
     else if (g && g.key === key) g.events.push({ ...e, attempts: 1 });
     else groups.push({ key, label, events: [{ ...e, attempts: 1 }] });
   }

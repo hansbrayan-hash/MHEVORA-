@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { SUBJECTS } from '@/constants/curriculum';
 import type { ActivityEvent, Competency, DayActivity, SubjectMastery } from '@/features/progress/model';
 import { attemptKey } from '@/tracking/attempts';
-import { durationLabel } from '@/utils/format';
 import { computeStats, minutesOf, type Stats } from '@/tracking/stats';
 import { useActivities } from '@/tracking/store';
 import { ACTIVITY_KIND_LABEL, type Activity } from '@/tracking/types';
@@ -28,9 +27,9 @@ export function masteryHistory(stats: Stats): SubjectMastery['history'] {
 
 export function toEvent(a: Activity): ActivityEvent | null {
   if (!a.subjectId || a.deleted) return null;
-  const parts = [ACTIVITY_KIND_LABEL[a.kind], durationLabel(minutesOf(a))];
+  const parts = [ACTIVITY_KIND_LABEL[a.kind]];
   if (a.status === 'paused' || a.status === 'in_progress') parts.push('à reprendre');
-  return { id: a.id, at: a.endedAt ?? a.startedAt, kind: a.kind, subjectId: a.subjectId, title: a.title, detail: parts.join(' · '), score: a.result?.score, group: attemptKey(a) };
+  return { id: a.id, at: a.endedAt ?? a.startedAt, kind: a.kind, subjectId: a.subjectId, title: a.title, detail: parts.join(' · '), score: a.result?.score, group: attemptKey(a), minutes: minutesOf(a) };
 }
 
 /**

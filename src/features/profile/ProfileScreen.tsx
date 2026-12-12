@@ -17,7 +17,7 @@ import { useIdentity } from '@/tracking/identity';
 import { useSyncState } from '@/tracking/store';
 import { useScrollContext } from '@/motion/MotionScrollView';
 import { colors, motion, palette, radius, shadows, spacing } from '@/theme';
-import { formatMinutes } from '@/utils/format';
+import { durationLabel, formatMinutes } from '@/utils/format';
 import { CorrectionSheet } from './CorrectionSheet';
 import { PROFILE_HEADER_HEIGHT, ProfileHeader } from './ProfileHeader';
 
@@ -126,7 +126,7 @@ export function ProfileScreen() {
                         <View style={{ flex: 1 }}>
                           <AppText variant="bodyStrong" numberOfLines={1}>{e.title}</AppText>
                           <AppText variant="caption" color="textSecondary">
-                            {s.shortName} · {e.detail}{e.attempts && e.attempts > 1 ? ` · ${e.attempts} tentatives` : ''} · {new Date(e.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                            {s.shortName} · {e.detail}{e.minutes !== undefined ? ` · ${durationLabel(e.minutes)}${(e.attempts ?? 1) > 1 ? ' au total' : ''}` : ''}{(e.attempts ?? 1) > 1 ? ` · ${e.attempts} tentatives` : ''} · {new Date(e.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                           </AppText>
                         </View>
                         {e.score !== undefined ? <Chip label={`${e.score}/100`} color={e.score >= 75 ? colors.success : palette.orange600} background={e.score >= 75 ? colors.successSoft : palette.orange50} /> : null}

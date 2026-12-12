@@ -97,6 +97,8 @@ export interface Stats {
   resumable: Activity[];
   /** Nombre de tentatives (non supprimées) de chaque activité, par clé `attemptKey`. */
   attemptsByKey: Record<string, number>;
+  /** Temps EXACT cumulé de toutes les tentatives de chaque activité (minutes), par clé `attemptKey`. */
+  attemptMinutesByKey: Record<string, number>;
   /** Activités dont la matière doit être confirmée par l'élève. */
   pendingClassification: Activity[];
   /** Dossier pédagogique : état de chaque notion travaillée (découverte → maîtrisée). */
@@ -242,6 +244,7 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
     goodAnswers: goodAnswersOf(activities.flatMap(relevantEvidence)),
     resumable: attemptGroups.map((g) => g.latest).filter((a) => (a.status === 'in_progress' || a.status === 'paused') && a.resume),
     attemptsByKey: Object.fromEntries(attemptGroups.map((g) => [attemptKey(g.latest), g.attempts])),
+    attemptMinutesByKey: Object.fromEntries(attemptGroups.map((g) => [attemptKey(g.latest), g.minutes])),
     // Les brouillons non envoyés ne sont pas « à confirmer » : seulement les questions et documents soumis.
     pendingClassification: live.filter((a) => a.classification.status === 'pending' && a.status === 'completed'),
     notionStates: evaluateNotions(activities).filter((n) => !opts.subjectId || n.subjectId === opts.subjectId),

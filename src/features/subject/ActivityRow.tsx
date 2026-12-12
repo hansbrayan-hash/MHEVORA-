@@ -19,14 +19,16 @@ const STATUS: Record<Activity['status'], string> = { in_progress: 'en cours', pa
 
 /**
  * Une ligne d'historique : type, matière › chapitre, temps réel, état. Ouvre le détail de l'activité.
- * `attempts` > 1 : la ligne représente plusieurs tentatives de la même activité (on affiche la plus récente).
+ * `attempts` > 1 : la ligne représente plusieurs tentatives de la même activité (on ouvre la plus récente) ;
+ * `totalMinutes` : temps exact cumulé de ces tentatives, affiché « au total ».
  */
-export function ActivityRow({ activity: a, showSubject = true, attempts = 1 }: { activity: Activity; showSubject?: boolean; attempts?: number }) {
+export function ActivityRow({ activity: a, showSubject = true, attempts = 1, totalMinutes }: { activity: Activity; showSubject?: boolean; attempts?: number; totalMinutes?: number }) {
   const s = a.subjectId ? SUBJECTS[a.subjectId] : null;
   const tint = s?.tint ?? colors.accentDark;
   const chapter = a.subjectId ? findChapter(a.subjectId, a.chapterId)?.title : null;
   const pending = a.classification.status === 'pending' && a.status === 'completed';
-  const duration = durationLabel(minutesOf(a));
+  const grouped = attempts > 1 && totalMinutes !== undefined;
+  const duration = grouped ? `${durationLabel(totalMinutes)} au total` : durationLabel(minutesOf(a));
   const where = pending ? 'Matière à confirmer' : [showSubject && s?.shortName, chapter].filter(Boolean).join(' › ');
   return (
     <PressableScale onPress={() => router.push({ pathname: '/activite/[id]', params: { id: a.id } })} accessibilityLabel={`${ACTIVITY_KIND_LABEL[a.kind]} : ${a.title}`}>

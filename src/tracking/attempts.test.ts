@@ -29,6 +29,7 @@ test('doublons : 3 tentatives du même questionnaire = 1 ligne « À reprendre �
   const s = computeStats(threeAttempts, { today: new Date(T0) });
   assert.deepEqual(s.resumable.map((a) => a.id), ['a3']);
   assert.equal(s.attemptsByKey[attemptKey(s.resumable[0])], 3);
+  assert.equal(s.attemptMinutesByKey[attemptKey(s.resumable[0])], 6, 'temps exact cumulé des 3 tentatives (2 min chacune)');
   assert.equal(attemptsText(3), '3 tentatives');
   assert.equal(attemptsText(1), null);
 });
@@ -69,9 +70,9 @@ test('doublons : historique du profil — une ligne par activité et par jour, a
   const nextDay = T0 + 86_400_000;
   const list = [...threeAttempts.map((a) => ({ ...a, startedAt: a.updatedAt })), act({ id: 'b1', startedAt: nextDay, updatedAt: nextDay })];
   // Même forme que `toEvent` (services/progressService, non importable ici car lié à React Native) : group = attemptKey.
-  const events: ActivityEvent[] = list.map((a) => ({ id: a.id, at: a.startedAt, kind: 'quiz', subjectId: 'maths', title: a.title, detail: '', group: attemptKey(a) }));
+  const events: ActivityEvent[] = list.map((a) => ({ id: a.id, at: a.startedAt, kind: 'quiz', subjectId: 'maths', title: a.title, detail: '', group: attemptKey(a), minutes: a.activeMs / 60_000 }));
   const groups = groupByDay(events, new Date(nextDay));
   assert.equal(groups.length, 2);
   assert.deepEqual(groups[0].events.map((e) => [e.id, e.attempts]), [['b1', 1]]);
-  assert.deepEqual(groups[1].events.map((e) => [e.id, e.attempts]), [['a3', 3]], 'la plus récente des 3 tentatives du jour');
+  assert.deepEqual(groups[1].events.map((e) => [e.id, e.attempts, e.minutes]), [['a3', 3, 6]], 'la plus récente des 3 tentatives du jour, temps cumulé');
 });

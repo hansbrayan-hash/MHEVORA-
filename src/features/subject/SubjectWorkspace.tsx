@@ -79,7 +79,7 @@ export function SubjectWorkspace({ subjectId, initialTab = 'apprendre' }: { subj
           </View>
         ) : null}
         {tab === 'epreuves' ? <ExamsTab subjectId={subjectId} onImport={() => setTab('question')} items={mine.filter((a) => a.kind === 'document' || a.kind === 'correction')} /> : null}
-        {tab === 'entrainement' ? <PracticeTab subjectId={subjectId} resumable={stats.resumable} attemptsByKey={stats.attemptsByKey} /> : null}
+        {tab === 'entrainement' ? <PracticeTab subjectId={subjectId} resumable={stats.resumable} attemptsByKey={stats.attemptsByKey} attemptMinutesByKey={stats.attemptMinutesByKey} /> : null}
         {tab === 'progression' ? (
           <View style={{ gap: spacing.xxl }}>
             <StatsPanel stats={stats} subjectId={subjectId} today={today} />
@@ -134,13 +134,13 @@ function ExamsTab({ subjectId, items, onImport }: { subjectId: SubjectId; items:
   );
 }
 
-function PracticeTab({ subjectId, resumable, attemptsByKey }: { subjectId: SubjectId; resumable: ReturnType<typeof useActivities>; attemptsByKey: Record<string, number> }) {
+function PracticeTab({ subjectId, resumable, attemptsByKey, attemptMinutesByKey }: { subjectId: SubjectId; resumable: ReturnType<typeof useActivities>; attemptsByKey: Record<string, number>; attemptMinutesByKey: Record<string, number> }) {
   const { quizzes, decks } = practiceFor(subjectId);
   const sims = listSimulations().filter((s) => subjectCovers(subjectId, s.curriculum.subjectId) && s.modes.includes('practice'));
   const open = (id: string, resume?: string) => router.push({ pathname: '/entrainement/[id]', params: resume ? { id, resume } : { id } });
   return (
     <View style={{ gap: spacing.lg }}>
-      {resumable.length ? <History title="À reprendre" items={resumable} attemptsByKey={attemptsByKey} /> : null}
+      {resumable.length ? <History title="À reprendre" items={resumable} attemptsByKey={attemptsByKey} attemptMinutesByKey={attemptMinutesByKey} /> : null}
       <SectionHeader title="Questionnaires" />
       {quizzes.length ? quizzes.map((q) => <PracticeCard key={q.id} icon="help-circle-outline" title={q.title} detail={`${q.questions.length} questions · évalué`} onPress={() => open(q.id)} />) : <AppText variant="caption" color="textSecondary">Questionnaires en préparation pour cette matière.</AppText>}
       {decks.length ? (
@@ -179,14 +179,14 @@ function PracticeCard({ icon, title, detail, onPress }: { icon: keyof typeof Ion
  * avec leur nombre de tentatives ; `attemptsByKey` : liste déjà regroupée (ex. `stats.resumable`), on y lit le nombre de tentatives ;
  * `limit` s'applique aux lignes affichées.
  */
-export function History({ title, items, empty, grouped = false, limit, attemptsByKey }: { title: string; items: ReturnType<typeof useActivities>; empty?: string; grouped?: boolean; limit?: number; attemptsByKey?: Record<string, number> }) {
+export function History({ title, items, empty, grouped = false, limit, attemptsByKey, attemptMinutesByKey }: { title: string; items: ReturnType<typeof useActivities>; empty?: string; grouped?: boolean; limit?: number; attemptsByKey?: Record<string, number>; attemptMinutesByKey?: Record<string, number> }) {
   if (!items.length && !empty) return null;
-  const rows = (grouped ? groupAttempts(items) : items.map((latest) => ({ latest, attempts: attemptsByKey?.[attemptKey(latest)] ?? 1 }))).slice(0, limit);
+  const rows = (grouped ? groupAttempts(items) : items.map((latest) => ({ latest, attempts: attemptsByKey?.[attemptKey(latest)] ?? 1, minutes: attemptMinutesByKey?.[attemptKey(latest)] }))).slice(0, limit);
   return (
     <View style={{ gap: spacing.sm }}>
       <SectionHeader title={title} />
       <Card style={{ gap: spacing.xs }}>
-        {rows.length ? rows.map((g) => <ActivityRow key={g.latest.id} activity={g.latest} showSubject={false} attempts={g.attempts} />) : <AppText variant="caption" color="textSecondary">{empty}</AppText>}
+        {rows.length ? rows.map((g) => <ActivityRow key={g.latest.id} activity={g.latest} showSubject={false} attempts={g.attempts} totalMinutes={g.minutes} />) : <AppText variant="caption" color="textSecondary">{empty}</AppText>}
       </Card>
     </View>
   );

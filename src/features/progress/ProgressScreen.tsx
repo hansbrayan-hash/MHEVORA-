@@ -74,7 +74,7 @@ export function ProgressScreen() {
         <Reveal index={2} style={styles.section}>
           <SectionHeader title="À reprendre" />
           <Card style={{ gap: spacing.xs }}>
-            {stats.resumable.slice(0, 5).map((a) => <ActivityRow key={a.id} activity={a} attempts={stats.attemptsByKey[attemptKey(a)]} />)}
+            {stats.resumable.slice(0, 5).map((a) => <ActivityRow key={a.id} activity={a} attempts={stats.attemptsByKey[attemptKey(a)]} totalMinutes={stats.attemptMinutesByKey[attemptKey(a)]} />)}
           </Card>
         </Reveal>
       ) : null}
@@ -134,7 +134,7 @@ export function ProgressScreen() {
           <Card style={{ gap: spacing.xs }}>
             {groupAttempts(activities.filter((a) => !a.deleted && (a.status === 'completed' || a.activeMs > 0)))
               .slice(0, 12)
-              .map((g) => <ActivityRow key={g.latest.id} activity={g.latest} attempts={g.attempts} />)}
+              .map((g) => <ActivityRow key={g.latest.id} activity={g.latest} attempts={g.attempts} totalMinutes={g.minutes} />)}
           </Card>
         </ScrollReveal>
       ) : null}
