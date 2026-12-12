@@ -6,6 +6,7 @@ import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-n
 import { AppText, Card, IconBadge, PressableScale, Screen, SectionHeader, Segmented } from '@/components/ui';
 import { SUBJECTS, subjectCovers } from '@/constants/curriculum';
 import { getLesson } from '@/content';
+import { practiceForChapter } from '@/content/practice';
 import { PROGRAMME_TLE, type ChapterPlan } from '@/content/programme';
 import { LibrarySection } from '@/features/library/LibrarySection';
 import { listSimulations } from '@/lab';
@@ -119,27 +120,34 @@ export function PlanNotice() {
     <View style={styles.notice}>
       <Ionicons name="information-circle-outline" size={16} color={colors.textSecondary} />
       <AppText variant="caption" color="textSecondary" style={{ flex: 1 }}>
-        Plan indicatif MHÉVORA : le programme officiel n’est pas encore validé. Seuls les chapitres marqués « disponible » contiennent des cours ou des simulations.
+        Plan indicatif MHÉVORA : le programme officiel n’est pas encore validé. Seuls les chapitres marqués « disponible » contiennent des cours, des simulations, des questionnaires ou des flashcards.
       </AppText>
     </View>
   );
 }
 
 /**
- * Contenu réel d'un chapitre : leçons rédigées et simulations MHÉVORA LAB qui modélisent une de ses notions.
- * Une simulation n'apparaît que dans le chapitre qu'elle illustre (jamais ajoutée « pour la forme »).
+ * Contenu réel d'un chapitre : leçons rédigées, simulations MHÉVORA LAB, questionnaires et flashcards.
+ * Chaque élément n'apparaît que dans le chapitre indiqué par SES données (chapterId réel du contenu) :
+ * rien n'est rattaché « pour la forme », rien n'est inventé.
  */
 export function chapterContent(subjectId: SubjectId, chapter: ChapterPlan) {
   const lessons = chapter.lessonIds.map(getLesson).filter((l) => !!l);
   const sims = listSimulations().filter((s) => s.curriculum.chapterId === chapter.id && subjectCovers(subjectId, s.curriculum.subjectId));
-  return { lessons, sims, ready: lessons.length > 0 || sims.length > 0 };
+  const { quizzes, decks } = practiceForChapter(subjectId, chapter.id, subjectCovers);
+  return { lessons, sims, quizzes, decks, ready: lessons.length > 0 || sims.length > 0 || quizzes.length > 0 || decks.length > 0 };
 }
 
 export function ChapterRow({ subjectId, chapter, index, tint, tintSoft }: { subjectId: SubjectId; chapter: ChapterPlan; index: number; tint: string; tintSoft: string }) {
   const [open, setOpen] = useState(false);
   const reduced = useReduceMotion();
-  const { lessons, sims, ready } = chapterContent(subjectId, chapter);
-  const parts = [lessons.length ? `${lessons.length} cours` : null, sims.length ? `${sims.length} simulation${sims.length > 1 ? 's' : ''} LAB` : null].filter(Boolean);
+  const { lessons, sims, quizzes, decks, ready } = chapterContent(subjectId, chapter);
+  const parts = [
+    lessons.length ? `${lessons.length} cours` : null,
+    sims.length ? `${sims.length} simulation${sims.length > 1 ? 's' : ''} LAB` : null,
+    quizzes.length ? `${quizzes.length} questionnaire${quizzes.length > 1 ? 's' : ''}` : null,
+    decks.length ? `${decks.length} série${decks.length > 1 ? 's' : ''} de flashcards` : null,
+  ].filter(Boolean);
   return (
     <View style={styles.chapter}>
         <View style={[styles.node, { backgroundColor: ready ? tint : colors.surface, borderColor: ready ? tint : colors.border }]}>
@@ -183,6 +191,25 @@ export function ChapterRow({ subjectId, chapter, index, tint, tintSoft }: { subj
                         <AppText variant="caption" color="textSecondary">{sim.curriculum.notion}</AppText>
                       </View>
                       <Ionicons name="arrow-forward-circle" size={26} color={colors.accent} />
+                    </View>
+                  </PressableScale>
+                </Animated.View>
+              ))
+            : null}
+          {open
+            ? [
+                ...quizzes.map((q) => ({ id: q.id, title: q.title, detail: `Questionnaire · ${q.questions.length} questions`, icon: 'help-circle-outline' as const })),
+                ...decks.map((d) => ({ id: d.id, title: d.title, detail: `Flashcards · ${d.cards.length} cartes`, icon: 'albums-outline' as const })),
+              ].map((p, i) => (
+                <Animated.View key={p.id} entering={reduced ? undefined : FadeInDown.duration(motion.duration.base).delay((lessons.length + sims.length + i) * motion.stagger)}>
+                  <PressableScale onPress={() => router.push({ pathname: '/entrainement/[id]', params: { id: p.id } })} accessibilityLabel={`S’entraîner : ${p.title}`}>
+                    <View style={[styles.lesson, { backgroundColor: tintSoft }]}>
+                      <Ionicons name={p.icon} size={18} color={tint} />
+                      <View style={{ flex: 1 }}>
+                        <AppText variant="bodyStrong">{p.title}</AppText>
+                        <AppText variant="caption" color="textSecondary">{p.detail}</AppText>
+                      </View>
+                      <Ionicons name="play-circle" size={26} color={tint} />
                     </View>
                   </PressableScale>
                 </Animated.View>

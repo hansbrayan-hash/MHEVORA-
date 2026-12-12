@@ -128,4 +128,14 @@ export const DECKS: FlashcardDeck[] = [
 
 export const getQuiz = (id: string) => QUIZZES.find((q) => q.id === id);
 export const getDeck = (id: string) => DECKS.find((d) => d.id === id);
+/**
+ * Entraînement d'un chapitre : uniquement les questionnaires et flashcards dont les DONNÉES indiquent ce chapitre
+ * (chapterId réel). `covers` permet à une ancienne matière regroupée (PCT) de couvrir ses sous-matières.
+ */
+export function practiceForChapter(subjectId: SubjectId, chapterId: string, covers: (container: SubjectId, s: SubjectId) => boolean = (c, s) => c === s) {
+  return {
+    quizzes: QUIZZES.filter((q) => q.chapterId === chapterId && covers(subjectId, q.subjectId)),
+    decks: DECKS.filter((d) => d.chapterId === chapterId && covers(subjectId, d.subjectId)),
+  };
+}
 export const practiceFor = (subjectId: SubjectId) => ({ quizzes: QUIZZES.filter((q) => q.subjectId === subjectId), decks: DECKS.filter((d) => d.subjectId === subjectId) });
