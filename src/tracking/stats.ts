@@ -5,6 +5,7 @@ import type { SubjectId } from '@/types/education';
 import { EVALUATIVE_KINDS, evaluateCompetencies, type CompetencyState } from './competencies';
 import { evaluateNotions, type NotionState } from './notions';
 import type { Activity, ActivityKind, Evidence } from './types';
+import { attemptKey, groupAttempts } from './attempts';
 
 /**
  * VOCABULAIRE (le même dans toute l'application) :
@@ -79,8 +80,13 @@ export interface Stats {
   corrections: { activityId: string; title: string; before: number | null; after: number | null }[];
   /** Bonnes réponses du périmètre (taux brut, affiché seulement à partir de MIN_EVALUATIONS_FOR_RATE évaluations). */
   goodAnswers: GoodAnswers;
-  /** Activités interrompues, à reprendre. */
+  /**
+   * Activités interrompues, à reprendre : une seule entrée par activité (la tentative la plus récente),
+   * et seulement si cette dernière tentative n'est pas terminée.
+   */
   resumable: Activity[];
+  /** Nombre de tentatives (non supprimées) de chaque activité, par clé `attemptKey`. */
+  attemptsByKey: Record<string, number>;
   /** Activités dont la matière doit être confirmée par l'élève. */
   pendingClassification: Activity[];
   /** Dossier pédagogique : état de chaque notion travaillée (découverte → maîtrisée). */
@@ -130,6 +136,7 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
   }
 
   const competencies = evaluateCompetencies(activities);
+  const attemptGroups = groupAttempts(activities);
 
   // Erreurs récurrentes et leur évolution.
   const errMap = new Map<string, { code: string; label: string; count: number; lastAt: number; competencyId?: string }>();
@@ -221,7 +228,8 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
     weeks: weeks.map((w) => ({ start: w.start, minutes: Math.round(w.minutes), activities: w.activities, successRate: goodAnswersOf(w.evidence).rate, evaluations: w.evidence.length })),
     corrections,
     goodAnswers: goodAnswersOf(activities.flatMap(relevantEvidence)),
-    resumable: activities.filter((a) => (a.status === 'in_progress' || a.status === 'paused') && a.resume).sort((a, b) => b.updatedAt - a.updatedAt),
+    resumable: attemptGroups.map((g) => g.latest).filter((a) => (a.status === 'in_progress' || a.status === 'paused') && a.resume),
+    attemptsByKey: Object.fromEntries(attemptGroups.map((g) => [attemptKey(g.latest), g.attempts])),
     // Les brouillons non envoyés ne sont pas « à confirmer » : seulement les questions et documents soumis.
     pendingClassification: live.filter((a) => a.classification.status === 'pending' && a.status === 'completed'),
     notionStates: evaluateNotions(activities).filter((n) => !opts.subjectId || n.subjectId === opts.subjectId),

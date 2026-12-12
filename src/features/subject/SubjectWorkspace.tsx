@@ -16,6 +16,7 @@ import { colors, motion, palette, radius, spacing } from '@/theme';
 import { computeStats, goodAnswersText } from '@/tracking/stats';
 import { useActivities } from '@/tracking/store';
 import type { SubjectId } from '@/types/education';
+import { attemptKey, groupAttempts } from '@/tracking/attempts';
 import { ActivityRow } from './ActivityRow';
 import { AskPanel } from './AskPanel';
 import { StatsPanel } from './StatsPanel';
@@ -77,11 +78,11 @@ export function SubjectWorkspace({ subjectId, initialTab = 'apprendre' }: { subj
           </View>
         ) : null}
         {tab === 'epreuves' ? <ExamsTab subjectId={subjectId} onImport={() => setTab('question')} items={mine.filter((a) => a.kind === 'document' || a.kind === 'correction')} /> : null}
-        {tab === 'entrainement' ? <PracticeTab subjectId={subjectId} resumable={stats.resumable} /> : null}
+        {tab === 'entrainement' ? <PracticeTab subjectId={subjectId} resumable={stats.resumable} attemptsByKey={stats.attemptsByKey} /> : null}
         {tab === 'progression' ? (
           <View style={{ gap: spacing.xxl }}>
             <StatsPanel stats={stats} subjectId={subjectId} today={today} />
-            <History title="Historique" items={mine.filter((a) => a.status === 'completed' || a.activeMs > 0).slice(0, 30)} />
+            <History title="Historique" items={mine.filter((a) => a.status === 'completed' || a.activeMs > 0)} grouped limit={30} />
           </View>
         ) : null}
       </Animated.View>
@@ -132,13 +133,13 @@ function ExamsTab({ subjectId, items, onImport }: { subjectId: SubjectId; items:
   );
 }
 
-function PracticeTab({ subjectId, resumable }: { subjectId: SubjectId; resumable: ReturnType<typeof useActivities> }) {
+function PracticeTab({ subjectId, resumable, attemptsByKey }: { subjectId: SubjectId; resumable: ReturnType<typeof useActivities>; attemptsByKey: Record<string, number> }) {
   const { quizzes, decks } = practiceFor(subjectId);
   const sims = listSimulations().filter((s) => subjectCovers(subjectId, s.curriculum.subjectId) && s.modes.includes('practice'));
   const open = (id: string, resume?: string) => router.push({ pathname: '/entrainement/[id]', params: resume ? { id, resume } : { id } });
   return (
     <View style={{ gap: spacing.lg }}>
-      {resumable.length ? <History title="À reprendre" items={resumable} /> : null}
+      {resumable.length ? <History title="À reprendre" items={resumable} attemptsByKey={attemptsByKey} /> : null}
       <SectionHeader title="Questionnaires" />
       {quizzes.length ? quizzes.map((q) => <PracticeCard key={q.id} icon="help-circle-outline" title={q.title} detail={`${q.questions.length} questions · évalué`} onPress={() => open(q.id)} />) : <AppText variant="caption" color="textSecondary">Questionnaires en préparation pour cette matière.</AppText>}
       {decks.length ? (
@@ -172,13 +173,19 @@ function PracticeCard({ icon, title, detail, onPress }: { icon: keyof typeof Ion
   );
 }
 
-export function History({ title, items, empty }: { title: string; items: ReturnType<typeof useActivities>; empty?: string }) {
+/**
+ * Liste d'activités. `grouped` : les tentatives d'une même activité (même contenu) forment une seule ligne,
+ * avec leur nombre de tentatives ; `attemptsByKey` : liste déjà regroupée (ex. `stats.resumable`), on y lit le nombre de tentatives ;
+ * `limit` s'applique aux lignes affichées.
+ */
+export function History({ title, items, empty, grouped = false, limit, attemptsByKey }: { title: string; items: ReturnType<typeof useActivities>; empty?: string; grouped?: boolean; limit?: number; attemptsByKey?: Record<string, number> }) {
   if (!items.length && !empty) return null;
+  const rows = (grouped ? groupAttempts(items) : items.map((latest) => ({ latest, attempts: attemptsByKey?.[attemptKey(latest)] ?? 1 }))).slice(0, limit);
   return (
     <View style={{ gap: spacing.sm }}>
       <SectionHeader title={title} />
       <Card style={{ gap: spacing.xs }}>
-        {items.length ? items.map((a) => <ActivityRow key={a.id} activity={a} showSubject={false} />) : <AppText variant="caption" color="textSecondary">{empty}</AppText>}
+        {rows.length ? rows.map((g) => <ActivityRow key={g.latest.id} activity={g.latest} showSubject={false} attempts={g.attempts} />) : <AppText variant="caption" color="textSecondary">{empty}</AppText>}
       </Card>
     </View>
   );

@@ -38,6 +38,10 @@ export interface ActivityEvent {
   title: string;
   detail: string;
   score?: number; // 0 → 100
+  /** Clé de l'activité (même contenu) : les tentatives d'un même jour sont regroupées en une ligne. */
+  group?: string;
+  /** Nombre de tentatives regroupées dans cette ligne (calculé par `groupByDay`). */
+  attempts?: number;
 }
 
 export const ACQUIRED_THRESHOLD = 0.75;
@@ -152,8 +156,11 @@ export function groupByDay(events: ActivityEvent[], today: Date): { label: strin
     const diff = Math.round((new Date(isoDay(today)).getTime() - new Date(key).getTime()) / DAY);
     const label = diff === 0 ? 'Aujourd’hui' : diff === 1 ? 'Hier' : new Date(e.at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     const g = groups[groups.length - 1];
-    if (g && g.key === key) g.events.push(e);
-    else groups.push({ key, label, events: [e] });
+    // Plusieurs tentatives de la même activité le même jour : une seule ligne (la plus récente), avec leur nombre.
+    const same = g && g.key === key && e.group ? g.events.find((x) => x.group === e.group) : undefined;
+    if (same) same.attempts = (same.attempts ?? 1) + 1;
+    else if (g && g.key === key) g.events.push({ ...e, attempts: 1 });
+    else groups.push({ key, label, events: [{ ...e, attempts: 1 }] });
   }
   return groups.map(({ label, events: ev }) => ({ label, events: ev }));
 }

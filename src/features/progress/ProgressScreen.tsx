@@ -8,6 +8,7 @@ import { ActivityRow } from '@/features/subject/ActivityRow';
 import { StatsPanel } from '@/features/subject/StatsPanel';
 import { AnimatedNumber, ProgressRing, Reveal, ScrollReveal } from '@/motion';
 import { useProgress } from '@/services/progressService';
+import { attemptKey, groupAttempts } from '@/tracking/attempts';
 import { MIN_EVALUATIONS_FOR_RATE } from '@/tracking/stats';
 import { colors, palette, radius, spacing } from '@/theme';
 import { currentStreak, minutesThisWeek, regularityGrid, regularityRate } from './model';
@@ -72,7 +73,7 @@ export function ProgressScreen() {
         <Reveal index={2} style={styles.section}>
           <SectionHeader title="À reprendre" />
           <Card style={{ gap: spacing.xs }}>
-            {stats.resumable.slice(0, 5).map((a) => <ActivityRow key={a.id} activity={a} />)}
+            {stats.resumable.slice(0, 5).map((a) => <ActivityRow key={a.id} activity={a} attempts={stats.attemptsByKey[attemptKey(a)]} />)}
           </Card>
         </Reveal>
       ) : null}
@@ -130,11 +131,9 @@ export function ProgressScreen() {
         <ScrollReveal style={styles.section}>
           <SectionHeader title="Historique récent" />
           <Card style={{ gap: spacing.xs }}>
-            {[...activities]
-              .filter((a) => !a.deleted && (a.status === 'completed' || a.activeMs > 0))
-              .sort((a, b) => b.updatedAt - a.updatedAt)
+            {groupAttempts(activities.filter((a) => !a.deleted && (a.status === 'completed' || a.activeMs > 0)))
               .slice(0, 12)
-              .map((a) => <ActivityRow key={a.id} activity={a} />)}
+              .map((g) => <ActivityRow key={g.latest.id} activity={g.latest} attempts={g.attempts} />)}
           </Card>
         </ScrollReveal>
       ) : null}

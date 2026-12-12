@@ -5,6 +5,7 @@ import { AppText, PressableScale } from '@/components/ui';
 import { SUBJECTS } from '@/constants/curriculum';
 import { findChapter } from '@/content/programme';
 import { colors, palette, radius, spacing } from '@/theme';
+import { attemptsText } from '@/tracking/attempts';
 import { minutesOf } from '@/tracking/stats';
 import { ACTIVITY_KIND_LABEL, type Activity, type ActivityKind } from '@/tracking/types';
 
@@ -15,8 +16,11 @@ export const KIND_ICON: Record<ActivityKind, keyof typeof Ionicons.glyphMap> = {
 
 const STATUS: Record<Activity['status'], string> = { in_progress: 'en cours', paused: 'à reprendre', completed: 'terminé', abandoned: 'abandonné' };
 
-/** Une ligne d'historique : type, matière › chapitre, temps réel, état. Ouvre le détail de l'activité. */
-export function ActivityRow({ activity: a, showSubject = true }: { activity: Activity; showSubject?: boolean }) {
+/**
+ * Une ligne d'historique : type, matière › chapitre, temps réel, état. Ouvre le détail de l'activité.
+ * `attempts` > 1 : la ligne représente plusieurs tentatives de la même activité (on affiche la plus récente).
+ */
+export function ActivityRow({ activity: a, showSubject = true, attempts = 1 }: { activity: Activity; showSubject?: boolean; attempts?: number }) {
   const s = a.subjectId ? SUBJECTS[a.subjectId] : null;
   const tint = s?.tint ?? colors.accentDark;
   const chapter = a.subjectId ? findChapter(a.subjectId, a.chapterId)?.title : null;
@@ -32,7 +36,7 @@ export function ActivityRow({ activity: a, showSubject = true }: { activity: Act
         <View style={{ flex: 1, gap: 2 }}>
           <AppText variant="bodyStrong" numberOfLines={1}>{a.title}</AppText>
           <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-            {[ACTIVITY_KIND_LABEL[a.kind], where, `${minutes} min`, a.status !== 'completed' ? STATUS[a.status] : a.result?.score !== undefined ? `${a.result.score} %` : null].filter(Boolean).join(' · ')}
+            {[ACTIVITY_KIND_LABEL[a.kind], where, `${minutes} min`, a.status !== 'completed' ? STATUS[a.status] : a.result?.score !== undefined ? `${a.result.score} %` : null, attemptsText(attempts)].filter(Boolean).join(' · ')}
           </AppText>
         </View>
         {pending ? <Ionicons name="help-circle" size={20} color={colors.accent} /> : <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />}
