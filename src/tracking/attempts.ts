@@ -41,6 +41,16 @@ export function groupAttempts(list: Activity[], keyOf: (a: Activity) => string =
   return [...groups.values()];
 }
 
+/**
+ * Nombre d'activités différentes et de tentatives, ex. « 2 activités différentes · 4 tentatives ».
+ * Quand il n'y a qu'une tentative par activité : « 2 activités ». `compact` retire « différentes » (petits espaces).
+ */
+export function activityCountText(distinct: number, attempts: number, compact = false): string {
+  const s = distinct > 1 ? 's' : '';
+  if (attempts <= distinct) return `${distinct} activité${s}`;
+  return `${distinct} activité${s}${compact ? '' : ` différente${s}`} · ${attempts} tentatives`;
+}
+
 /** Texte court pour une activité à plusieurs tentatives (rien pour une seule). */
 export function attemptsText(attempts: number): string | null {
   return attempts > 1 ? `${attempts} tentatives` : null;

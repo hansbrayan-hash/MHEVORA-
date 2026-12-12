@@ -57,7 +57,7 @@ export function LearnScreen() {
               <PressableScale onPress={() => router.push({ pathname: '/matiere/[id]', params: { id: s.id } })} accessibilityLabel={`Espace ${s.name}`}>
                 <View style={[styles.space, { backgroundColor: s.tintSoft }]}>
                   <IconBadge name={s.icon} color={s.tint} background={palette.white} size={36} />
-                  <AppText variant="bodyStrong" numberOfLines={1}>{s.shortName}</AppText>
+                  <AppText variant="bodyStrong" style={{ flexShrink: 1 }}>{s.shortName}</AppText>
                 </View>
               </PressableScale>
             </Animated.View>

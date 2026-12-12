@@ -60,7 +60,7 @@ export function ProfileScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_HEIGHT + spacing.xxl }}
         overlay={(y) => <CompactName y={y} top={insets.top} name={`${student.firstName} ${student.lastName}`} />}
       >
-        <HeaderWithScroll student={student} top={insets.top} activities={data.stats.activities} isDemo={profile.isDemo} />
+        <HeaderWithScroll student={student} top={insets.top} activities={data.stats.activities} distinct={data.stats.distinct} isDemo={profile.isDemo} />
 
         <View style={styles.body}>
           <Reveal index={3} style={styles.stats}>
@@ -124,7 +124,7 @@ export function ProfileScreen() {
                           <Ionicons name={KIND_ICON[e.kind]} size={18} color={s.tint} />
                         </View>
                         <View style={{ flex: 1 }}>
-                          <AppText variant="bodyStrong" numberOfLines={1}>{e.title}</AppText>
+                          <AppText variant="bodyStrong" numberOfLines={2}>{e.title}</AppText>
                           <AppText variant="caption" color="textSecondary">
                             {s.shortName} · {e.detail}{e.minutes !== undefined ? ` · ${durationLabel(e.minutes)}${(e.attempts ?? 1) > 1 ? ' au total' : ''}` : ''}{(e.attempts ?? 1) > 1 ? ` · ${e.attempts} tentatives` : ''} · {new Date(e.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                           </AppText>
@@ -233,7 +233,7 @@ export function ProfileScreen() {
 }
 
 /** L'en-tête a besoin de la position de défilement : lue via le contexte du MotionScrollView. */
-function HeaderWithScroll(props: { student: ReturnType<typeof useStudentProfile>['student']; top: number; activities: number; isDemo: boolean }) {
+function HeaderWithScroll(props: { student: ReturnType<typeof useStudentProfile>['student']; top: number; activities: number; distinct: number; isDemo: boolean }) {
   return <ScrollAware render={(y) => <ProfileHeader {...props} y={y} />} />;
 }
 

@@ -37,8 +37,8 @@ export function ActivityRow({ activity: a, showSubject = true, attempts = 1, tot
           <Ionicons name={KIND_ICON[a.kind]} size={18} color={tint} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <AppText variant="bodyStrong" numberOfLines={1}>{a.title}</AppText>
-          <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+          <AppText variant="bodyStrong" numberOfLines={2}>{a.title}</AppText>
+          <AppText variant="caption" color="textSecondary">
             {[ACTIVITY_KIND_LABEL[a.kind], where].filter(Boolean).join(' · ')}
           </AppText>
           {/* Ligne à part : durée, état et nombre de tentatives ne doivent jamais être coupés par « … ». */}

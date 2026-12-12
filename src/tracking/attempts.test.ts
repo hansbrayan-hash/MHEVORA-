@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { groupByDay } from '@/features/progress/model';
 import type { ActivityEvent } from '@/features/progress/model';
-import { attemptKey, attemptsText, groupAttempts } from './attempts';
+import { activityCountText, attemptKey, attemptsText, groupAttempts } from './attempts';
 import { computeStats } from './stats';
 import type { Activity } from './types';
 
@@ -75,4 +75,29 @@ test('doublons : historique du profil — une ligne par activité et par jour, a
   assert.equal(groups.length, 2);
   assert.deepEqual(groups[0].events.map((e) => [e.id, e.attempts]), [['b1', 1]]);
   assert.deepEqual(groups[1].events.map((e) => [e.id, e.attempts, e.minutes]), [['a3', 3, 6]], 'la plus récente des 3 tentatives du jour, temps cumulé');
+});
+
+test('compteurs : 2 questionnaires différents en 4 tentatives = 2 activités différentes, 4 tentatives, temps de toutes les tentatives', () => {
+  const list = [
+    act({ id: 's1', status: 'completed', resume: undefined }),
+    act({ id: 's2', updatedAt: T0 + MIN }),
+    act({ id: 's3', updatedAt: T0 + 2 * MIN }),
+    act({ id: 'c1', refId: 'quiz-complexes', chapterId: 'complexes', updatedAt: T0 + 3 * MIN }),
+  ];
+  const s = computeStats(list, { today: new Date(T0) });
+  assert.equal(s.distinct, 2);
+  assert.equal(s.activities, 4);
+  assert.equal(s.minutes, 8, 'le temps total compte les 4 tentatives');
+  assert.equal(s.distinctByKind.quiz, 2);
+  assert.equal(s.byKind.quiz, 4);
+  const maths = s.bySubject.find((b) => b.subjectId === 'maths')!;
+  assert.deepEqual([maths.distinct, maths.activities], [2, 4], 'même distinction par matière');
+  const suites = s.chapters.find((c) => c.chapterId === 'suites')!;
+  assert.deepEqual([suites.distinct, suites.activities], [1, 3], 'et par chapitre');
+  const own = computeStats(list, { subjectId: 'maths', today: new Date(T0) });
+  assert.deepEqual([own.distinct, own.activities], [2, 4], 'même chiffre dans l’espace matière');
+  assert.equal(activityCountText(s.distinct, s.activities), '2 activités différentes · 4 tentatives');
+  assert.equal(activityCountText(2, 4, true), '2 activités · 4 tentatives');
+  assert.equal(activityCountText(2, 2), '2 activités');
+  assert.equal(activityCountText(1, 1), '1 activité');
 });

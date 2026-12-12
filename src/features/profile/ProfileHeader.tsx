@@ -4,6 +4,7 @@ import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValu
 import { AppText } from '@/components/ui';
 import { Reveal } from '@/motion';
 import { palette, radius, spacing } from '@/theme';
+import { activityCountText } from '@/tracking/attempts';
 import type { Student } from '@/types/education';
 
 export const PROFILE_HEADER_HEIGHT = 300;
@@ -14,7 +15,7 @@ export const PROFILE_HEADER_HEIGHT = 300;
  * Phase 1 : plus d'anneau de pourcentage autour de l'avatar (il se lisait comme un niveau personnel) ;
  * le taux de bonnes réponses reste affiché, légendé, dans l'onglet Progression.
  */
-export function ProfileHeader({ student, y, top, activities, isDemo }: { student: Student; y: SharedValue<number>; top: number; activities: number; isDemo: boolean }) {
+export function ProfileHeader({ student, y, top, activities, distinct, isDemo }: { student: Student; y: SharedValue<number>; top: number; activities: number; distinct: number; isDemo: boolean }) {
   const bg = useAnimatedStyle(() => ({
     transform: [
       { translateY: y.value < 0 ? y.value : y.value * 0.5 },
@@ -48,7 +49,7 @@ export function ProfileHeader({ student, y, top, activities, isDemo }: { student
         </Reveal>
         <Reveal index={2} style={styles.badges}>
           <View style={styles.badge}><AppText variant="caption" tint={palette.sky800} style={styles.badgeText}>{student.educationSystem}</AppText></View>
-          <View style={[styles.badge, { backgroundColor: palette.orange50 }]}><AppText variant="caption" tint={palette.orange600} style={styles.badgeText}>{activities} activité{activities > 1 ? 's' : ''}</AppText></View>
+          <View style={[styles.badge, { backgroundColor: palette.orange50 }]}><AppText variant="caption" tint={palette.orange600} style={styles.badgeText}>{activityCountText(distinct, activities)}</AppText></View>
           {isDemo ? <View style={[styles.badge, { backgroundColor: palette.white }]}><AppText variant="caption" tint={palette.orange600} style={styles.badgeText}>Compte de démonstration</AppText></View> : null}
         </Reveal>
       </Animated.View>

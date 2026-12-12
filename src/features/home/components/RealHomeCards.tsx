@@ -7,6 +7,7 @@ import { SUBJECTS } from '@/constants/curriculum';
 import { Reveal } from '@/motion';
 import { colors, palette, radius, shadows, spacing } from '@/theme';
 import type { Stats } from '@/tracking/stats';
+import { activityCountText } from '@/tracking/attempts';
 import { durationLabel, formatMinutes } from '@/utils/format';
 import type { Suggestion } from '@/tracking/suggest';
 import { ACTIVITY_KIND_LABEL, type Activity } from '@/tracking/types';
@@ -82,9 +83,9 @@ export function StudentSubjectGrid({ items }: { items: Stats['bySubject'] }) {
             <PressableScale style={styles.tile} onPress={() => router.push({ pathname: '/matiere/[id]', params: { id: item.subjectId } })} accessibilityLabel={s.name}>
               <View style={[styles.accent, { backgroundColor: s.tint }]} />
               <IconBadge name={s.icon} color={s.tint} background={s.tintSoft} size={40} />
-              <AppText variant="bodyStrong" style={{ marginTop: spacing.md }} numberOfLines={1}>{s.shortName}</AppText>
+              <AppText variant="bodyStrong" style={{ marginTop: spacing.md }}>{s.shortName}</AppText>
               <AppText variant="caption" color="textSecondary">
-                {item.activities ? `${item.activities} act. · ${durationLabel(item.minutes)}` : 'À découvrir'}
+                {item.activities ? `${activityCountText(item.distinct, item.activities, true)} · ${durationLabel(item.minutes)}` : 'À découvrir'}
               </AppText>
               <View style={styles.progress}>
                 <View style={{ flex: 1 }}>

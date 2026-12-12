@@ -8,7 +8,7 @@ import { ActivityRow } from '@/features/subject/ActivityRow';
 import { StatsPanel } from '@/features/subject/StatsPanel';
 import { AnimatedNumber, ProgressRing, Reveal, ScrollReveal } from '@/motion';
 import { useProgress } from '@/services/progressService';
-import { attemptKey, groupAttempts } from '@/tracking/attempts';
+import { activityCountText, attemptKey, groupAttempts } from '@/tracking/attempts';
 import { MIN_EVALUATIONS_FOR_RATE } from '@/tracking/stats';
 import { durationLabel } from '@/utils/format';
 import { colors, palette, radius, spacing } from '@/theme';
@@ -45,9 +45,15 @@ export function ProgressScreen() {
               <AppText variant="caption" color="textSecondary"> cette semaine</AppText>
             </Stat>
             <Stat icon="layers-outline" tint={colors.primaryDark}>
-              <AnimatedNumber value={stats.activities} variant="bodyStrong" delay={320} />
-              <AppText variant="caption" color="textSecondary"> activités</AppText>
+              <AnimatedNumber value={stats.distinct} variant="bodyStrong" delay={320} />
+              <AppText variant="caption" color="textSecondary"> {stats.distinct > 1 ? 'activités différentes' : 'activité'}</AppText>
             </Stat>
+            {stats.activities > stats.distinct ? (
+              <Stat icon="repeat-outline" tint={colors.primaryDark}>
+                <AnimatedNumber value={stats.activities} variant="bodyStrong" delay={330} />
+                <AppText variant="caption" color="textSecondary"> tentatives</AppText>
+              </Stat>
+            ) : null}
             <Stat icon="flame" tint={palette.orange600}>
               <AnimatedNumber value={streak} variant="bodyStrong" delay={350} suffix={streak > 1 ? ' jours' : ' jour'} />
               <AppText variant="caption" color="textSecondary"> d’affilée</AppText>
@@ -89,9 +95,11 @@ export function ProgressScreen() {
               <PressableScale key={id} onPress={() => router.push({ pathname: '/matiere/[id]', params: { id, tab: 'progression' } })} accessibilityLabel={`Progression en ${sub.name}`}>
                 <View style={{ gap: spacing.xs }}>
                   <View style={styles.between}>
-                    <AppText variant="bodyStrong">{sub.shortName}</AppText>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <AppText variant="bodyStrong">{sub.shortName}</AppText>
+                      <AppText variant="caption" color="textSecondary">{s.activities ? `${activityCountText(s.distinct, s.activities, true)} · ${durationLabel(s.minutes)}` : 'pas encore travaillé'}</AppText>
+                    </View>
                     <View style={styles.inline}>
-                      <AppText variant="caption" color="textSecondary">{s.activities ? `${s.activities} act. · ${durationLabel(s.minutes)}` : 'pas encore travaillé'}</AppText>
                       <AppText variant="caption" tint={sub.tint} style={{ fontWeight: '800', marginLeft: spacing.sm, minWidth: 40, textAlign: 'right' }}>{s.goodAnswers.rate === null ? '—' : `${Math.round(s.goodAnswers.rate * 100)} %`}</AppText>
                       <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
                     </View>
@@ -103,7 +111,7 @@ export function ProgressScreen() {
           })}
           {stats.unclassified.activities ? (
             <AppText variant="caption" color="textSecondary">
-              + {stats.unclassified.activities} activité{stats.unclassified.activities > 1 ? 's' : ''} à ranger ({durationLabel(stats.unclassified.minutes)}) : comptée{stats.unclassified.activities > 1 ? 's' : ''} dans le total, pas encore dans une matière.
+              + {activityCountText(stats.unclassified.distinct, stats.unclassified.activities)} à ranger ({durationLabel(stats.unclassified.minutes)}) : compté{stats.unclassified.activities > 1 ? 's' : ''} dans le total, pas encore dans une matière.
             </AppText>
           ) : null}
           <AppText variant="caption" color="textMuted">Les 10 matières de Terminale C. Pourcentage = bonnes réponses, affiché à partir de {MIN_EVALUATIONS_FOR_RATE} évaluations (« — » avant : ce n’est pas un échec). Ce n’est pas une preuve de maîtrise : seules les compétences confirmées le sont. Le total général couvre toutes les matières et les activités à ranger : il est calculé sur les durées exactes, pas en additionnant les matières arrondies (un écart d’une minute avec cette somme est donc normal).</AppText>

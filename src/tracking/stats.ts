@@ -70,11 +70,19 @@ export function goodAnswersOf(items: Evidence[]): GoodAnswers {
 export interface Stats {
   /** Durée totale EXACTE (somme des durées des activités, indépendante des matières). Toutes les durées de Stats sont exactes : arrondi uniquement à l’affichage. */
   minutes: number;
+  /**
+   * Nombre de TENTATIVES comptées (chaque ouverture avec du travail réel ; le temps total les inclut toutes).
+   * Pour le nombre d'activités différentes, voir `distinct`.
+   */
   activities: number;
+  /** Nombre d'activités DIFFÉRENTES (les tentatives d'un même contenu comptent pour une). */
+  distinct: number;
   byKind: Partial<Record<ActivityKind, number>>;
+  /** Activités différentes par type. */
+  distinctByKind: Partial<Record<ActivityKind, number>>;
   /** Minutes EXACTES par jour (non arrondies) : chaque total calculé à partir de ces jours est arrondi à la fin. */
   days: DayActivity[];
-  chapters: { subjectId: SubjectId; chapterId: string; title: string; activities: number; minutes: number }[];
+  chapters: { subjectId: SubjectId; chapterId: string; title: string; activities: number; distinct: number; minutes: number }[];
   notions: { id: string; count: number }[];
   /** Erreurs rencontrées au moins deux fois ; « corrigée » si une réussite sur la même compétence a suivi. */
   recurringErrors: { code: string; label: string; count: number; lastAt: number; resolved: boolean }[];
@@ -111,8 +119,8 @@ export interface Stats {
    * Les minutes de chaque matière et le total sont arrondis séparément, chacun sur sa somme exacte :
    * une matière affiche la même durée ici et dans son espace, et le total ne dépend pas des arrondis intermédiaires.
    */
-  bySubject: { subjectId: SubjectId; minutes: number; activities: number; goodAnswers: GoodAnswers; confirmed: number }[];
-  unclassified: { minutes: number; activities: number };
+  bySubject: { subjectId: SubjectId; minutes: number; activities: number; distinct: number; goodAnswers: GoodAnswers; confirmed: number }[];
+  unclassified: { minutes: number; activities: number; distinct: number };
 }
 
 const MAX_MINUTES_PER_ACTIVITY = 240;
@@ -129,20 +137,26 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
   const counted = activities.filter((a) => a.activeMs > 0 || a.status === 'completed');
 
   const byKind: Partial<Record<ActivityKind, number>> = {};
+  const kindKeys = new Map<ActivityKind, Set<string>>();
+  const chapterKeys = new Map<string, Set<string>>();
+  const addKey = <K,>(m: Map<K, Set<string>>, k: K, a: Activity) => m.set(k, (m.get(k) ?? new Set<string>()).add(attemptKey(a)));
   const dayMap = new Map<string, number>();
   const pedagogicalDays = new Set<string>(); // jours avec une activité terminée ou une réponse évaluée
   const chapterMap = new Map<string, Stats['chapters'][number]>();
   const notionMap = new Map<string, number>();
   for (const a of counted) {
     byKind[a.kind] = (byKind[a.kind] ?? 0) + 1;
+    addKey(kindKeys, a.kind, a);
     const m = minutesOf(a);
     const key = isoDay(new Date(a.startedAt));
     dayMap.set(key, (dayMap.get(key) ?? 0) + m);
     if (a.status === 'completed' || a.evidence.length) pedagogicalDays.add(key);
     if (a.subjectId && a.chapterId && a.classification.status === 'confirmed') {
       const k = `${a.subjectId}/${a.chapterId}`;
-      const c = chapterMap.get(k) ?? { subjectId: a.subjectId, chapterId: a.chapterId, title: findChapter(a.subjectId, a.chapterId)?.title ?? a.chapterId, activities: 0, minutes: 0 };
+      const c = chapterMap.get(k) ?? { subjectId: a.subjectId, chapterId: a.chapterId, title: findChapter(a.subjectId, a.chapterId)?.title ?? a.chapterId, activities: 0, distinct: 0, minutes: 0 };
       c.activities++;
+      addKey(chapterKeys, k, a);
+      c.distinct = chapterKeys.get(k)!.size;
       c.minutes += m;
       chapterMap.set(k, c);
     }
@@ -204,21 +218,25 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
 
   // Synthèse par matière (vue générale) : partition exacte des activités comptées.
   const bySubject: Stats['bySubject'] = [];
-  const unclassified = { minutes: 0, activities: 0 };
+  const unclassified = { minutes: 0, activities: 0, distinct: 0 };
+  const unclassifiedKeys = new Set<string>();
   if (!opts.subjectId) {
-    const acc = new Map<SubjectId, { minutes: number; activities: number }>(TERMINALE_C.map((id) => [id, { minutes: 0, activities: 0 }]));
+    const acc = new Map<SubjectId, { minutes: number; activities: number; keys: Set<string> }>(TERMINALE_C.map((id) => [id, { minutes: 0, activities: 0, keys: new Set<string>() }]));
     for (const a of counted) {
       const bucket = a.classification.status === 'confirmed' && isStudentSubject(a.subjectId) ? acc.get(a.subjectId) : undefined;
       const target = bucket ?? unclassified;
       target.minutes += minutesOf(a);
       target.activities++;
+      (bucket ? bucket.keys : unclassifiedKeys).add(attemptKey(a));
     }
+    unclassified.distinct = unclassifiedKeys.size;
     for (const [subjectId, v] of acc) {
       const own = competencies.filter((c) => c.subjectId === subjectId && c.level !== null);
       bySubject.push({
         subjectId,
         minutes: v.minutes, // somme exacte de la matière (arrondie seulement à l'affichage)
         activities: v.activities,
+        distinct: v.keys.size,
         // Même périmètre que l'espace matière (computeStats avec subjectId) : même chiffre partout.
         goodAnswers: goodAnswersOf(activities.filter((a) => a.subjectId === subjectId).flatMap(relevantEvidence)),
         confirmed: own.filter((c) => c.status === 'confirmed').length,
@@ -231,7 +249,9 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
     // calculée directement sur les activités, jamais à partir des matières. Arrondie seulement à l'affichage.
     minutes: counted.reduce((s, a) => s + minutesOf(a), 0),
     activities: counted.length,
+    distinct: new Set(counted.map(attemptKey)).size,
     byKind,
+    distinctByKind: Object.fromEntries([...kindKeys].map(([k, set]) => [k, set.size])) as Partial<Record<ActivityKind, number>>,
     days: [...dayMap.entries()].map(([date, minutes]) => ({ date, minutes, active: pedagogicalDays.has(date) || minutes >= MIN_ACTIVE_MINUTES })),
     chapters: [...chapterMap.values()].sort((a, b) => b.minutes - a.minutes),
     notions: [...notionMap.entries()].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count),

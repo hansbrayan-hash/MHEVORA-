@@ -13,6 +13,7 @@ import { NOTION_STATUS_LABEL, type NotionState, type NotionStatus } from '@/trac
 import { MIN_EVALUATIONS_FOR_RATE, type Stats } from '@/tracking/stats';
 import { ACTIVITY_KIND_LABEL, type ActivityKind } from '@/tracking/types';
 import type { SubjectId } from '@/types/education';
+import { activityCountText } from '@/tracking/attempts';
 import { durationLabel } from '@/utils/format';
 
 /** Ordre d'affichage du dossier : d'abord ce qui est confirmé, puis ce qui demande de l'attention. */
@@ -41,7 +42,7 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
   const tint = subjectId ? SUBJECTS[subjectId].tint : colors.primary;
   const tintSoft = subjectId ? SUBJECTS[subjectId].tintSoft : colors.primarySoft;
   const history = masteryHistory(stats);
-  const kinds = Object.entries(stats.byKind) as [ActivityKind, number][];
+  const kinds = Object.entries(stats.distinctByKind) as [ActivityKind, number][];
 
   if (!stats.activities) {
     return (
@@ -61,8 +62,8 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
           <Kpi label="temps de travail" tint={tint}>
             <AnimatedNumber value={stats.minutes} format="minutes" variant="subtitle" />
           </Kpi>
-          <Kpi label="activités" tint={tint}>
-            <AnimatedNumber value={stats.activities} variant="subtitle" />
+          <Kpi label={stats.activities > stats.distinct ? `activités différentes · ${stats.activities} tentatives` : stats.distinct > 1 ? 'activités' : 'activité'} tint={tint}>
+            <AnimatedNumber value={stats.distinct} variant="subtitle" />
           </Kpi>
           <Kpi label="notions confirmées" tint={tint}>
             <AnimatedNumber value={stats.notionStates.filter((n) => n.status === 'mastered').length} variant="subtitle" />
@@ -87,6 +88,7 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
             <View key={k} style={[styles.kind, { backgroundColor: tintSoft }]}>
               <AppText variant="bodyStrong" tint={tint}>{n}</AppText>
               <AppText variant="caption" color="textSecondary">{ACTIVITY_KIND_LABEL[k]}</AppText>
+              {(stats.byKind[k] ?? 0) > n ? <AppText variant="caption" color="textMuted">{stats.byKind[k]} tentatives</AppText> : null}
             </View>
           ))}
         </Card>
@@ -159,10 +161,8 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
           <Card style={{ gap: spacing.md }}>
             {stats.chapters.slice(0, 8).map((c, i) => (
               <View key={`${c.subjectId}/${c.chapterId}`} style={{ gap: spacing.xs }}>
-                <View style={styles.between}>
-                  <AppText variant="caption" style={{ flex: 1, fontWeight: '600' }}>{subjectId ? c.title : `${SUBJECTS[c.subjectId].shortName} › ${c.title}`}</AppText>
-                  <AppText variant="caption" color="textSecondary">{c.activities} act. · {durationLabel(c.minutes)}</AppText>
-                </View>
+                <AppText variant="caption" style={{ fontWeight: '600' }}>{subjectId ? c.title : `${SUBJECTS[c.subjectId].shortName} › ${c.title}`}</AppText>
+                <AppText variant="caption" color="textSecondary">{activityCountText(c.distinct, c.activities, true)} · {durationLabel(c.minutes)}</AppText>
                 <ProgressBar value={c.minutes / Math.max(1, stats.chapters[0].minutes)} color={SUBJECTS[c.subjectId].tint} trackColor={SUBJECTS[c.subjectId].tintSoft} height={6} delay={i * 60} />
               </View>
             ))}
