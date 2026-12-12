@@ -11,9 +11,11 @@ import type { Activity, ActivityKind } from './types';
  * Elle sert à la fois au tableau de bord général et au détail de chaque matière.
  */
 export interface Stats {
+  /** Durée totale : somme des durées exactes, arrondie une seule fois à la fin. */
   minutes: number;
   activities: number;
   byKind: Partial<Record<ActivityKind, number>>;
+  /** Minutes EXACTES par jour (non arrondies) : chaque total calculé à partir de ces jours est arrondi à la fin. */
   days: DayActivity[];
   chapters: { subjectId: SubjectId; chapterId: string; title: string; activities: number; minutes: number }[];
   notions: { id: string; count: number }[];
@@ -39,7 +41,8 @@ export interface Stats {
   /**
    * Vue générale uniquement : synthèse par matière de l'élève. Chaque activité compte dans UNE seule matière ;
    * celles qui restent à ranger (matière incertaine) sont comptées à part, jamais attribuées au hasard.
-   * minutes générales = somme des matières + à ranger.
+   * Les minutes de chaque matière et le total sont arrondis séparément, chacun sur sa somme exacte :
+   * une matière affiche la même durée ici et dans son espace, et le total ne dépend pas des arrondis intermédiaires.
    */
   bySubject: { subjectId: SubjectId; minutes: number; activities: number; mastery: number | null; confirmed: number }[];
   unclassified: { minutes: number; activities: number };
@@ -150,7 +153,7 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
       const own = competencies.filter((c) => c.subjectId === subjectId && c.level !== null);
       bySubject.push({
         subjectId,
-        minutes: Math.round(v.minutes),
+        minutes: Math.round(v.minutes), // somme exacte de la matière, arrondie à la fin
         activities: v.activities,
         mastery: own.length ? Math.round((own.reduce((x, c) => x + (c.level ?? 0), 0) / own.length) * 100) / 100 : null,
         confirmed: own.filter((c) => c.status === 'confirmed').length,
@@ -161,12 +164,12 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
 
   const assessed = competencies.filter((c) => c.level !== null);
   return {
-    // Vue générale : exactement la somme des matières et des activités à ranger (aucun double compte, même à l'arrondi).
-    minutes: opts.subjectId ? Math.round(counted.reduce((s, a) => s + minutesOf(a), 0)) : bySubject.reduce((s, b) => s + b.minutes, 0) + unclassified.minutes,
+    // Somme des durées exactes de toutes les activités comptées (= matières + à ranger, sans double compte), arrondie à la fin.
+    minutes: Math.round(counted.reduce((s, a) => s + minutesOf(a), 0)),
     activities: counted.length,
     byKind,
-    days: [...dayMap.entries()].map(([date, minutes]) => ({ date, minutes: Math.round(minutes) })),
-    chapters: [...chapterMap.values()].sort((a, b) => b.minutes - a.minutes),
+    days: [...dayMap.entries()].map(([date, minutes]) => ({ date, minutes })),
+    chapters: [...chapterMap.values()].sort((a, b) => b.minutes - a.minutes).map((c) => ({ ...c, minutes: Math.round(c.minutes) })),
     notions: [...notionMap.entries()].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count),
     recurringErrors,
     competencies,

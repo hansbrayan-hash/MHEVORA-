@@ -7,6 +7,7 @@ import type { SubjectId } from '@/types/education';
  */
 export interface DayActivity {
   date: string; // AAAA-MM-JJ
+  /** Durée EXACTE (non arrondie) : les sommes se font sur les durées exactes, l'arrondi uniquement à l'affichage du total. */
   minutes: number;
 }
 
@@ -75,11 +76,12 @@ export function currentStreak(days: DayActivity[], today: Date): number {
 /** Minutes de la semaine en cours (lundi → aujourd'hui). */
 export function minutesThisWeek(days: DayActivity[], today: Date): number {
   const dow = (today.getDay() + 6) % 7; // lundi = 0
-  return lastDays(days, today, dow + 1).reduce((a, d) => a + d.minutes, 0);
+  // Somme des durées exactes, arrondie une seule fois à la fin.
+  return Math.round(lastDays(days, today, dow + 1).reduce((a, d) => a + d.minutes, 0));
 }
 
 export function totalMinutes(days: DayActivity[]) {
-  return days.reduce((a, d) => a + d.minutes, 0);
+  return Math.round(days.reduce((a, d) => a + d.minutes, 0));
 }
 
 /** Grille de régularité : semaines en colonnes (lundi → dimanche), niveau 0 à 4 ; null = jour futur. */
