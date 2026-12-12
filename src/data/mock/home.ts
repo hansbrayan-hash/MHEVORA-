@@ -9,7 +9,7 @@ export const mockStudent: Student = {
   schoolYear: '2026-2027',
   classLevel: 'Terminale',
   series: 'C',
-  school: 'Lycée Général Leclerc, Yaoundé',
+  school: 'Établissement de démonstration', // profil fictif : jamais le nom d'un établissement réel
   streakDays: 6,
   weeklyGoalMinutes: 300,
   weeklyMinutesDone: 195,
