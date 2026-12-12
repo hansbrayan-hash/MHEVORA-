@@ -17,7 +17,7 @@ export interface ProgressData {
   activities: Activity[];
 }
 
-/** Évolution d'une matière : taux de réussite des semaines où elle a été évaluée (jamais de point inventé). */
+/** Évolution d'une matière : taux de bonnes réponses des semaines comptant au moins 3 évaluations (jamais de point inventé). */
 export function masteryHistory(stats: Stats): SubjectMastery['history'] {
   return stats.weeks
     .filter((w) => w.successRate !== null)

@@ -80,12 +80,15 @@ test('vue générale = somme exacte des matières + activités à ranger', () =>
 });
 
 test('évolution mensuelle : 6 mois, réussite nulle si rien n’a été évalué', () => {
-  const list = [act({ id: 'a', evidence: [ev('maths.suites.recurrence', 'success', T0)] }), act({ id: 'b', kind: 'lesson', startedAt: T0 - 20 * DAY })];
+  // Phase 1 : le taux mensuel (bonnes réponses) n'apparaît qu'à partir de 3 évaluations.
+  const r = 'maths.suites.recurrence';
+  const list = [act({ id: 'a', evidence: [ev(r, 'success', T0), ev(r, 'success', T0), ev(r, 'success', T0)] }), act({ id: 'b', kind: 'lesson', startedAt: T0 - 20 * DAY })];
   const s = computeStats(list, { today: new Date(T0) });
   assert.equal(s.months.length, 6);
   const nov = s.months[5];
   assert.equal(nov.month, '2026-11');
   assert.equal(nov.successRate, 1);
+  assert.equal(computeStats([act({ id: 'seul', evidence: [ev(r, 'success', T0)] })], { today: new Date(T0) }).months[5].successRate, null, '1 évaluation : pas de taux');
   assert.equal(s.months[4].activities, 1);
   assert.equal(s.months[4].successRate, null);
 });

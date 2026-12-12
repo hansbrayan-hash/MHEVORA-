@@ -11,7 +11,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /**
- * Évolution de la maîtrise séquence après séquence : la courbe se trace dans l'ordre chronologique,
+ * Évolution du taux de bonnes réponses (ce n’est pas une maîtrise) : la courbe se trace dans l'ordre chronologique,
  * chaque point apparaît quand la courbe l'atteint.
  */
 export function MasteryLine({ history, tint, height = 150 }: { history: MasteryPoint[]; tint: string; height?: number }) {

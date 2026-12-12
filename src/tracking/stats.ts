@@ -2,9 +2,55 @@ import { isStudentSubject, TERMINALE_C } from '@/constants/subjects';
 import { findChapter } from '@/content/programme';
 import { addDays, isoDay, type DayActivity } from '@/features/progress/model';
 import type { SubjectId } from '@/types/education';
-import { evaluateCompetencies, type CompetencyState } from './competencies';
+import { EVALUATIVE_KINDS, evaluateCompetencies, type CompetencyState } from './competencies';
 import { evaluateNotions, type NotionState } from './notions';
-import type { Activity, ActivityKind } from './types';
+import type { Activity, ActivityKind, Evidence } from './types';
+
+/**
+ * VOCABULAIRE (le même dans toute l'application) :
+ * - « Bonnes réponses » : taux BRUT de réponses correctes = réponses correctes / réponses évaluées par MHÉVORA.
+ *   Ce n'est PAS une preuve de maîtrise.
+ * - « Compétence confirmée » : compétence qui a satisfait aux critères pédagogiques de validation
+ *   (tracking/competencies.ts : CONFIRMATION_RULES).
+ *
+ * Seuil d'affichage : aucun pourcentage de bonnes réponses n'est affiché avant MIN_EVALUATIONS_FOR_RATE évaluations
+ * pertinentes. Ce seuil sert seulement à éviter un « 100 % » trompeur après une ou deux réponses ;
+ * il est DISTINCT de la validation d'une compétence (atteindre 3 évaluations ne confirme rien).
+ */
+export const MIN_EVALUATIONS_FOR_RATE = 3;
+
+/** Bonnes réponses d'un périmètre (général, matière, semaine, mois). rate = null tant que total < MIN_EVALUATIONS_FOR_RATE. */
+export interface GoodAnswers {
+  /** Réponses correctes. */
+  correct: number;
+  /** Évaluations pertinentes (réponses évaluées par MHÉVORA). */
+  total: number;
+  /** correct / total (0 → 1), ou null si moins de MIN_EVALUATIONS_FOR_RATE évaluations. */
+  rate: number | null;
+}
+
+/**
+ * Évaluations pertinentes d'une activité : réponses d'une activité évaluative (quiz, exercice, LAB, correction,
+ * flashcards) rangée avec certitude dans une matière. Les auto-évaluations (flashcards « je savais ») ne sont pas
+ * des réponses vérifiées : elles ne comptent pas dans les bonnes réponses.
+ */
+export function relevantEvidence(a: Activity): Evidence[] {
+  if (a.deleted || !a.subjectId || a.classification.status !== 'confirmed' || !EVALUATIVE_KINDS.includes(a.kind)) return [];
+  return a.evidence.filter((e) => !e.selfReported);
+}
+
+/** Libellé unique des bonnes réponses (jamais présenté comme une maîtrise). */
+export function goodAnswersText(g: GoodAnswers): string {
+  if (!g.total) return 'pas encore évalué';
+  if (g.rate === null) return `${g.total}/${MIN_EVALUATIONS_FOR_RATE} évaluations : pourcentage affiché dès ${MIN_EVALUATIONS_FOR_RATE}`;
+  return `${Math.round(g.rate * 100)} % de bonnes réponses (${g.correct}/${g.total})`;
+}
+
+export function goodAnswersOf(items: Evidence[]): GoodAnswers {
+  const correct = items.filter((e) => e.outcome === 'success').length;
+  const total = items.length;
+  return { correct, total, rate: total >= MIN_EVALUATIONS_FOR_RATE ? Math.round((correct / total) * 100) / 100 : null };
+}
 
 /**
  * Statistiques pédagogiques : UNE seule fonction, calculée à partir du journal d'activités.
@@ -24,12 +70,15 @@ export interface Stats {
   competencies: CompetencyState[];
   confirmed: CompetencyState[];
   inProgress: CompetencyState[];
-  /** Évolution hebdomadaire (de la plus ancienne à la plus récente) ; successRate null = aucune évaluation cette semaine-là. */
-  weeks: { start: string; minutes: number; activities: number; successRate: number | null }[];
+  /**
+   * Évolution hebdomadaire (de la plus ancienne à la plus récente).
+   * successRate = taux de bonnes réponses de la semaine ; null si moins de MIN_EVALUATIONS_FOR_RATE évaluations.
+   */
+  weeks: { start: string; minutes: number; activities: number; successRate: number | null; evaluations: number }[];
   /** Évolution après correction : score avant / après pour chaque reprise. */
   corrections: { activityId: string; title: string; before: number | null; after: number | null }[];
-  /** Maîtrise : moyenne des compétences évaluées (null si aucune n'a encore été évaluée — ce n'est pas un échec). */
-  mastery: number | null;
+  /** Bonnes réponses du périmètre (taux brut, affiché seulement à partir de MIN_EVALUATIONS_FOR_RATE évaluations). */
+  goodAnswers: GoodAnswers;
   /** Activités interrompues, à reprendre. */
   resumable: Activity[];
   /** Activités dont la matière doit être confirmée par l'élève. */
@@ -37,14 +86,14 @@ export interface Stats {
   /** Dossier pédagogique : état de chaque notion travaillée (découverte → maîtrisée). */
   notionStates: NotionState[];
   /** Évolution mensuelle (6 derniers mois, du plus ancien au plus récent). */
-  months: { month: string; label: string; minutes: number; activities: number; successRate: number | null }[];
+  months: { month: string; label: string; minutes: number; activities: number; successRate: number | null; evaluations: number }[];
   /**
    * Vue générale uniquement : synthèse par matière de l'élève. Chaque activité compte dans UNE seule matière ;
    * celles qui restent à ranger (matière incertaine) sont comptées à part, jamais attribuées au hasard.
    * Les minutes de chaque matière et le total sont arrondis séparément, chacun sur sa somme exacte :
    * une matière affiche la même durée ici et dans son espace, et le total ne dépend pas des arrondis intermédiaires.
    */
-  bySubject: { subjectId: SubjectId; minutes: number; activities: number; mastery: number | null; confirmed: number }[];
+  bySubject: { subjectId: SubjectId; minutes: number; activities: number; goodAnswers: GoodAnswers; confirmed: number }[];
   unclassified: { minutes: number; activities: number };
 }
 
@@ -104,16 +153,13 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
   // Évolution hebdomadaire.
   const nWeeks = opts.weeks ?? 8;
   const first = weekStart(addDays(today, -7 * (nWeeks - 1)));
-  const weeks = Array.from({ length: nWeeks }, (_, i) => ({ start: isoDay(addDays(first, i * 7)), minutes: 0, activities: 0, ok: 0, total: 0 }));
+  const weeks = Array.from({ length: nWeeks }, (_, i) => ({ start: isoDay(addDays(first, i * 7)), minutes: 0, activities: 0, evidence: [] as Evidence[] }));
   for (const a of counted) {
     const idx = Math.floor((new Date(isoDay(new Date(a.startedAt))).getTime() - new Date(isoDay(first)).getTime()) / (7 * 86_400_000));
     if (idx < 0 || idx >= nWeeks) continue;
     weeks[idx].minutes += minutesOf(a);
     weeks[idx].activities++;
-    for (const e of a.evidence) {
-      weeks[idx].total++;
-      weeks[idx].ok += e.outcome === 'success' ? 1 : e.outcome === 'partial' ? 0.5 : 0;
-    }
+    weeks[idx].evidence.push(...relevantEvidence(a));
   }
 
   const byId = new Map(live.map((a) => [a.id, a]));
@@ -125,17 +171,14 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
   const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   const months = Array.from({ length: 6 }, (_, i) => {
     const d = new Date(today.getFullYear(), today.getMonth() - 5 + i, 1);
-    return { month: monthKey(d), label: d.toLocaleDateString('fr-FR', { month: 'short' }), minutes: 0, activities: 0, ok: 0, total: 0 };
+    return { month: monthKey(d), label: d.toLocaleDateString('fr-FR', { month: 'short' }), minutes: 0, activities: 0, evidence: [] as Evidence[] };
   });
   for (const a of counted) {
     const m = months.find((x) => x.month === monthKey(new Date(a.startedAt)));
     if (!m) continue;
     m.minutes += minutesOf(a);
     m.activities++;
-    for (const e of a.evidence) {
-      m.total++;
-      m.ok += e.outcome === 'success' ? 1 : e.outcome === 'partial' ? 0.5 : 0;
-    }
+    m.evidence.push(...relevantEvidence(a));
   }
 
   // Synthèse par matière (vue générale) : partition exacte des activités comptées.
@@ -155,14 +198,14 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
         subjectId,
         minutes: Math.round(v.minutes), // somme exacte de la matière, arrondie à la fin
         activities: v.activities,
-        mastery: own.length ? Math.round((own.reduce((x, c) => x + (c.level ?? 0), 0) / own.length) * 100) / 100 : null,
+        // Même périmètre que l'espace matière (computeStats avec subjectId) : même chiffre partout.
+        goodAnswers: goodAnswersOf(activities.filter((a) => a.subjectId === subjectId).flatMap(relevantEvidence)),
         confirmed: own.filter((c) => c.status === 'confirmed').length,
       });
     }
     unclassified.minutes = Math.round(unclassified.minutes);
   }
 
-  const assessed = competencies.filter((c) => c.level !== null);
   return {
     // Somme des durées exactes de toutes les activités comptées (= matières + à ranger, sans double compte), arrondie à la fin.
     minutes: Math.round(counted.reduce((s, a) => s + minutesOf(a), 0)),
@@ -175,14 +218,14 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
     competencies,
     confirmed: competencies.filter((c) => c.status === 'confirmed'),
     inProgress: competencies.filter((c) => c.status === 'in_progress').sort((a, b) => (b.level ?? 0) - (a.level ?? 0)),
-    weeks: weeks.map((w) => ({ start: w.start, minutes: Math.round(w.minutes), activities: w.activities, successRate: w.total ? Math.round((w.ok / w.total) * 100) / 100 : null })),
+    weeks: weeks.map((w) => ({ start: w.start, minutes: Math.round(w.minutes), activities: w.activities, successRate: goodAnswersOf(w.evidence).rate, evaluations: w.evidence.length })),
     corrections,
-    mastery: assessed.length ? Math.round((assessed.reduce((s, c) => s + (c.level ?? 0), 0) / assessed.length) * 100) / 100 : null,
+    goodAnswers: goodAnswersOf(activities.flatMap(relevantEvidence)),
     resumable: activities.filter((a) => (a.status === 'in_progress' || a.status === 'paused') && a.resume).sort((a, b) => b.updatedAt - a.updatedAt),
     // Les brouillons non envoyés ne sont pas « à confirmer » : seulement les questions et documents soumis.
     pendingClassification: live.filter((a) => a.classification.status === 'pending' && a.status === 'completed'),
     notionStates: evaluateNotions(activities).filter((n) => !opts.subjectId || n.subjectId === opts.subjectId),
-    months: months.map((m) => ({ month: m.month, label: m.label, minutes: Math.round(m.minutes), activities: m.activities, successRate: m.total ? Math.round((m.ok / m.total) * 100) / 100 : null })),
+    months: months.map((m) => ({ month: m.month, label: m.label, minutes: Math.round(m.minutes), activities: m.activities, successRate: goodAnswersOf(m.evidence).rate, evaluations: m.evidence.length })),
     bySubject,
     unclassified,
   };

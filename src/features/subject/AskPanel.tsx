@@ -232,7 +232,7 @@ function Outcome({ activityId, warnings, onNew }: { activityId: string; warnings
         </View>
       ) : null}
       <AppText variant="caption" color="textMuted">
-        La réponse rédigée par MHÉVORA n’est pas encore disponible : ta question est enregistrée dans ton historique et rattachée à ton programme. Une question posée compte comme notion travaillée, pas comme compétence acquise.
+        La réponse rédigée par MHÉVORA n’est pas encore disponible : ta question est enregistrée dans ton historique et rattachée à ton programme. Une question posée compte comme notion travaillée, pas comme compétence confirmée.
       </AppText>
       {!pending && (lessons.length || quizzes.length) ? (
         <View style={{ gap: spacing.sm }}>

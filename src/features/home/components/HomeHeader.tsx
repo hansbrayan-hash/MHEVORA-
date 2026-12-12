@@ -6,7 +6,7 @@ import { colors, palette, radius, shadows, spacing } from '@/theme';
 import type { Student } from '@/types/education';
 import { getGreeting } from '@/utils/format';
 
-/** En-tête (sans fausse notification ; badge « Démo » tant qu'aucun vrai compte élève n'existe) : l'anneau autour de l'avatar montre la maîtrise moyenne (même valeur que l'onglet Progression). */
+/** En-tête (sans fausse notification ; badge « Démo » tant qu'aucun vrai compte élève n'existe) : l'anneau autour de l'avatar montre le taux de bonnes réponses (même valeur que l'onglet Progression, vide avant 3 évaluations ; ce n'est pas une maîtrise). */
 export function HomeHeader({ student, mastery, onAvatar, isDemo = false }: { student: Student; mastery: number; onAvatar?: () => void; isDemo?: boolean }) {
   const seriesLabel = student.series === 'TI' ? 'TI/E' : student.series;
   return (

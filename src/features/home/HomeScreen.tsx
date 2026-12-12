@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
-import { Screen, SectionHeader } from '@/components/ui';
+import { AppText, Screen, SectionHeader } from '@/components/ui';
 import { QUIZZES } from '@/content/practice';
 import { mockTip } from '@/data/mock/home';
-import { currentStreak, lastDays, minutesThisWeek, overallMastery } from '@/features/progress/model';
+import { currentStreak, lastDays, minutesThisWeek } from '@/features/progress/model';
 import { Reveal, ScrollReveal, usePreferences } from '@/motion';
 import { useProgress } from '@/services/progressService';
 import { useStudentProfile } from '@/services/studentProfile';
 import { spacing } from '@/theme';
+import { MIN_EVALUATIONS_FOR_RATE } from '@/tracking/stats';
 import { suggestQuiz } from '@/tracking/suggest';
 import { HomeHeader } from './components/HomeHeader';
 import { ResumeCard, StudentSubjectGrid, SuggestionCard } from './components/RealHomeCards';
@@ -33,7 +34,7 @@ export function HomeScreen() {
   return (
     <Screen>
       <Reveal index={0}>
-        <HomeHeader student={profile.student} isDemo={profile.isDemo} mastery={overallMastery(progress.mastery)} onAvatar={() => router.navigate('/profil')} />
+        <HomeHeader student={profile.student} isDemo={profile.isDemo} mastery={stats.goodAnswers.rate ?? 0} onAvatar={() => router.navigate('/profil')} />
       </Reveal>
 
       <Reveal index={1} scale>
@@ -58,6 +59,9 @@ export function HomeScreen() {
       <ScrollReveal style={styles.section}>
         <SectionHeader title={`Mes matières · ${profile.classLabel}`} actionLabel="Ma progression" onAction={() => router.navigate('/progression')} />
         <StudentSubjectGrid items={stats.bySubject} />
+        <AppText variant="caption" color="textMuted" style={styles.note}>
+          % = bonnes réponses, affiché à partir de {MIN_EVALUATIONS_FOR_RATE} évaluations. Ce n’est pas une preuve de maîtrise : seules les compétences confirmées le sont.
+        </AppText>
       </ScrollReveal>
 
       <ScrollReveal style={styles.section}>
@@ -69,4 +73,5 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   section: { marginTop: spacing.xxl },
+  note: { marginTop: spacing.md },
 });

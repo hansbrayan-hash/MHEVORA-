@@ -70,7 +70,7 @@ export function SuggestionCard({ suggestion }: { suggestion: Suggestion | null }
   );
 }
 
-/** Les matières de l'élève avec SES chiffres (temps, activités, réussite) ; « — » tant que rien n'est évalué. */
+/** Les matières de l'élève avec SES chiffres (temps, activités, bonnes réponses) ; « — » avant 3 évaluations. */
 export function StudentSubjectGrid({ items }: { items: Stats['bySubject'] }) {
   return (
     <View style={styles.grid}>
@@ -87,9 +87,9 @@ export function StudentSubjectGrid({ items }: { items: Stats['bySubject'] }) {
               </AppText>
               <View style={styles.progress}>
                 <View style={{ flex: 1 }}>
-                  <ProgressBar value={item.mastery ?? 0} color={s.tint} trackColor={s.tintSoft} height={6} delay={300 + i * 60} />
+                  <ProgressBar value={item.goodAnswers.rate ?? 0} color={s.tint} trackColor={s.tintSoft} height={6} delay={300 + i * 60} />
                 </View>
-                <AppText variant="caption" tint={s.tint} style={{ fontWeight: '700' }}>{item.mastery == null ? '—' : `${Math.round(item.mastery * 100)} %`}</AppText>
+                <AppText variant="caption" tint={s.tint} style={{ fontWeight: '700' }}>{item.goodAnswers.rate == null ? '—' : `${Math.round(item.goodAnswers.rate * 100)} %`}</AppText>
               </View>
             </PressableScale>
           </Reveal>

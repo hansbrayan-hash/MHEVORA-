@@ -11,7 +11,7 @@ import { LibrarySection } from '@/features/library/LibrarySection';
 import { listSimulations } from '@/lab';
 import { ProgressRing, Reveal, ScrollReveal, useReduceMotion } from '@/motion';
 import { useStudentProfile } from '@/services/studentProfile';
-import { computeStats } from '@/tracking/stats';
+import { computeStats, goodAnswersText } from '@/tracking/stats';
 import { useActivities } from '@/tracking/store';
 import { colors, motion, palette, radius, shadows, spacing } from '@/theme';
 import type { SubjectId } from '@/types/education';
@@ -28,8 +28,8 @@ export function LearnScreen() {
   const subject = SUBJECTS[subjectId];
   const reduced = useReduceMotion();
   const activities = useActivities();
-  // Même valeur que l'espace matière et la Progression : maîtrise des compétences évaluées (null = pas encore évaluée).
-  const mastery = useMemo(() => computeStats(activities, { subjectId }).mastery, [activities, subjectId]);
+  // Même valeur que l'espace matière et la Progression : taux de bonnes réponses (null avant 3 évaluations).
+  const goodAnswers = useMemo(() => computeStats(activities, { subjectId }).goodAnswers, [activities, subjectId]);
   const chapters = PROGRAMME_TLE[subjectId] ?? [];
   const available = chapters.filter((c) => chapterContent(subjectId, c).ready).length;
 
@@ -75,8 +75,9 @@ export function LearnScreen() {
             <AppText variant="caption" color="textSecondary">
               {chapters.length ? `${chapters.length} chapitres · ${available} avec contenu disponible` : 'Contenus en préparation'}
             </AppText>
+            <AppText variant="caption" color="textSecondary">Bonnes réponses : {goodAnswersText(goodAnswers)}</AppText>
           </View>
-          <ProgressRing value={mastery ?? 0} size={76} stroke={7} colors={[subject.tint, subject.tint]} track={palette.white} delay={200}>
+          <ProgressRing value={goodAnswers.rate ?? 0} size={76} stroke={7} colors={[subject.tint, subject.tint]} track={palette.white} delay={200}>
             <IconBadge name={subject.icon} color={subject.tint} background="transparent" size={40} />
           </ProgressRing>
         </Animated.View>

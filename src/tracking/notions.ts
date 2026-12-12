@@ -23,7 +23,7 @@ export const NOTION_STATUS_LABEL: Record<NotionStatus, string> = {
   studied: 'Étudiée',
   practiced: 'Pratiquée',
   difficulty: 'En difficulté',
-  mastered: 'Maîtrisée',
+  mastered: 'Confirmée', // même critères de validation que les compétences (tracking/competencies.ts)
 };
 
 export interface NotionState {

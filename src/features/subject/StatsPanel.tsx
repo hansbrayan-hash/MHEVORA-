@@ -10,11 +10,11 @@ import { masteryHistory } from '@/services/progressService';
 import { colors, palette, radius, spacing } from '@/theme';
 import type { CompetencyState } from '@/tracking/competencies';
 import { NOTION_STATUS_LABEL, type NotionState, type NotionStatus } from '@/tracking/notions';
-import type { Stats } from '@/tracking/stats';
+import { MIN_EVALUATIONS_FOR_RATE, type Stats } from '@/tracking/stats';
 import { ACTIVITY_KIND_LABEL, type ActivityKind } from '@/tracking/types';
 import type { SubjectId } from '@/types/education';
 
-/** Ordre d'affichage du dossier : d'abord ce qui est acquis, puis ce qui demande de l'attention. */
+/** Ordre d'affichage du dossier : d'abord ce qui est confirmé, puis ce qui demande de l'attention. */
 const NOTION_ORDER: NotionStatus[] = ['mastered', 'difficulty', 'practiced', 'studied', 'discovered'];
 const NOTION_HELP: Record<NotionStatus, string> = {
   mastered: 'Réussie seule, plusieurs fois, dans des situations différentes.',
@@ -63,7 +63,7 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
           <Kpi label="activités" tint={tint}>
             <AnimatedNumber value={stats.activities} variant="subtitle" />
           </Kpi>
-          <Kpi label="notions maîtrisées" tint={tint}>
+          <Kpi label="notions confirmées" tint={tint}>
             <AnimatedNumber value={stats.notionStates.filter((n) => n.status === 'mastered').length} variant="subtitle" />
           </Kpi>
           <Kpi label="compétences confirmées" tint={tint}>
@@ -99,12 +99,12 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
       </ScrollReveal>
 
       <ScrollReveal>
-        <SectionHeader title="Évolution des réussites" />
+        <SectionHeader title="Évolution des bonnes réponses" />
         <Card>
           {history.length >= 1 ? (
             <MasteryLine history={history} tint={tint} />
           ) : (
-            <AppText variant="caption" color="textSecondary">Pas encore d’exercice, de questionnaire ou de simulation évalués : la courbe apparaîtra après ta première évaluation.</AppText>
+            <AppText variant="caption" color="textSecondary">La courbe apparaîtra dès qu’une semaine comptera au moins {MIN_EVALUATIONS_FOR_RATE} évaluations (quiz, exercice ou simulation). Elle montre un taux de bonnes réponses, pas une preuve de maîtrise.</AppText>
           )}
           {stats.corrections.length ? (
             <View style={{ gap: spacing.xs, marginTop: spacing.md }}>
@@ -127,7 +127,7 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
             <CompetencyRow key={c.id} c={c} />
           ))}
           <View style={styles.divider} />
-          <AppText variant="overline" color="primaryDark">En cours d’acquisition · {stats.inProgress.length}</AppText>
+          <AppText variant="overline" color="primaryDark">En cours de validation · {stats.inProgress.length}</AppText>
           {stats.inProgress.map((c, i) => (
             <CompetencyRow key={c.id} c={c} index={i} />
           ))}
@@ -184,7 +184,7 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
             </AppText>
           )}
           <AppText variant="caption" color="textMuted">
-            Une question ou la lecture d’un cours fait découvrir ou étudier une notion, sans la valider. Elle est maîtrisée après plusieurs réussites autonomes dans des situations différentes.
+            Une question ou la lecture d’un cours fait découvrir ou étudier une notion, sans la valider. Elle est confirmée après plusieurs réussites autonomes dans des situations différentes.
           </AppText>
         </Card>
       </ScrollReveal>

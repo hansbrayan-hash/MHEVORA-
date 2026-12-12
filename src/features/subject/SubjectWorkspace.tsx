@@ -13,7 +13,7 @@ import { listSimulations } from '@/lab';
 import { ProgressRing, Reveal, useReduceMotion } from '@/motion';
 import { useStudentProfile } from '@/services/studentProfile';
 import { colors, motion, palette, radius, spacing } from '@/theme';
-import { computeStats } from '@/tracking/stats';
+import { computeStats, goodAnswersText } from '@/tracking/stats';
 import { useActivities } from '@/tracking/store';
 import type { SubjectId } from '@/types/education';
 import { ActivityRow } from './ActivityRow';
@@ -55,11 +55,12 @@ export function SubjectWorkspace({ subjectId, initialTab = 'apprendre' }: { subj
             <AppText variant="overline" tint={subject.tint}>{profile.classLabel}</AppText>
             <AppText variant="title">{subject.name}</AppText>
             <AppText variant="caption" color="textSecondary">
-              {stats.activities ? `${stats.activities} activité${stats.activities > 1 ? 's' : ''} · ${stats.minutes} min · ${stats.confirmed.length} compétence${stats.confirmed.length > 1 ? 's' : ''} confirmée${stats.confirmed.length > 1 ? 's' : ''}` : 'Aucune activité pour l’instant'}
+              {stats.activities ? `${stats.activities} activité${stats.activities > 1 ? 's' : ''} · ${stats.minutes} min · ${stats.confirmed.length} compétence${stats.confirmed.length > 1 ? 's' : ''} confirmée${stats.confirmed.length > 1 ? 's' : ''} · Bonnes réponses : ${goodAnswersText(stats.goodAnswers)}` : 'Aucune activité pour l’instant'}
             </AppText>
           </View>
-          <ProgressRing value={stats.mastery ?? 0} size={76} stroke={7} colors={[subject.tint, subject.tint]} track={palette.white} delay={200}>
-            {stats.mastery === null ? <IconBadge name={subject.icon} color={subject.tint} background="transparent" size={40} /> : <AppText variant="bodyStrong" tint={subject.tint}>{Math.round(stats.mastery * 100)} %</AppText>}
+          {/* Anneau : taux de bonnes réponses (libellé dans la ligne ci-contre), vide avant 3 évaluations. */}
+          <ProgressRing value={stats.goodAnswers.rate ?? 0} size={76} stroke={7} colors={[subject.tint, subject.tint]} track={palette.white} delay={200}>
+            <IconBadge name={subject.icon} color={subject.tint} background="transparent" size={40} />
           </ProgressRing>
         </View>
       </Reveal>

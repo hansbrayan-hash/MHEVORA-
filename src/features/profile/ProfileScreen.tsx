@@ -7,7 +7,7 @@ import { RegularityGrid } from '@/components/charts/RegularityGrid';
 import { TAB_BAR_HEIGHT } from '@/components/navigation/TabBar';
 import { AppText, Card, Chip, PressableScale, SectionHeader, Segmented, Toggle } from '@/components/ui';
 import { SUBJECTS } from '@/constants/curriculum';
-import { currentStreak, groupByDay, minutesThisWeek, overallMastery, regularityGrid, regularityRate, type ActivityEvent } from '@/features/progress/model';
+import { currentStreak, groupByDay, minutesThisWeek, regularityGrid, regularityRate, type ActivityEvent } from '@/features/progress/model';
 import { AnimatedNumber, MotionScrollView, Reveal, ScrollReveal, setPreferences, useReduceMotion, usePreferences, WEEKLY_GOAL_CHOICES, type MotionPreference } from '@/motion';
 import { CORRECTABLE_FIELDS, useCorrectionRequests, type CorrectableField } from '@/services/accountService';
 import { useProgress } from '@/services/progressService';
@@ -60,7 +60,7 @@ export function ProfileScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_HEIGHT + spacing.xxl }}
         overlay={(y) => <CompactName y={y} top={insets.top} name={`${student.firstName} ${student.lastName}`} />}
       >
-        <HeaderWithScroll student={student} mastery={overallMastery(data.mastery)} top={insets.top} activities={data.stats.activities} isDemo={profile.isDemo} />
+        <HeaderWithScroll student={student} mastery={data.stats.goodAnswers.rate ?? 0} top={insets.top} activities={data.stats.activities} isDemo={profile.isDemo} />
 
         <View style={styles.body}>
           <Reveal index={3} style={styles.stats}>
@@ -73,7 +73,7 @@ export function ProfileScreen() {
             <StatTile icon="flame" tint={palette.orange600} bg={palette.orange50} label="Série en cours">
               <AnimatedNumber value={streak} suffix={streak > 1 ? ' jours' : ' jour'} variant="subtitle" delay={500} />
             </StatTile>
-            <StatTile icon="ribbon-outline" tint={colors.success} bg={colors.successSoft} label="Compétences acquises">
+            <StatTile icon="ribbon-outline" tint={colors.success} bg={colors.successSoft} label="Compétences confirmées">
               <AnimatedNumber value={acquired.length} suffix={` / ${data.competencies.length}`} variant="subtitle" delay={550} />
             </StatTile>
           </Reveal>
@@ -89,7 +89,7 @@ export function ProfileScreen() {
           </ScrollReveal>
 
           <ScrollReveal style={styles.section}>
-            <SectionHeader title="Compétences acquises" />
+            <SectionHeader title="Compétences confirmées" />
             {!acquired.length ? (
               <AppText variant="caption" color="textSecondary">
                 Aucune compétence confirmée pour l’instant. Une compétence est confirmée après plusieurs réussites autonomes, dans des situations différentes : continue à t’entraîner, rien n’est compté comme un échec tant que tu ne l’as pas travaillée.

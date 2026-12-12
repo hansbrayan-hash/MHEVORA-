@@ -112,7 +112,8 @@ test('réussites avec aide ou auto-déclarées : pas des preuves suffisantes', (
 test('une compétence jamais évaluée n’apparaît pas comme échouée', () => {
   const stats = computeStats([act({ id: 'q', kind: 'question', chapterId: 'complexes' })], { today: new Date(T0) });
   assert.equal(stats.competencies.length, 0);
-  assert.equal(stats.mastery, null, 'maîtrise inconnue, pas 0 %');
+  assert.equal(stats.goodAnswers.rate, null, 'aucune évaluation : pas de pourcentage, pas 0 %');
+  assert.equal(stats.goodAnswers.total, 0);
 });
 
 /* ---------- Statistiques ---------- */
@@ -144,7 +145,8 @@ test('statistiques : temps, activités, chapitres, notions, erreurs récurrentes
   assert.equal(maths.chapters[0].title, 'Suites numériques');
   const last = maths.weeks[maths.weeks.length - 1];
   assert.equal(last.activities, 4);
-  assert.ok(last.successRate !== null && last.successRate > 0.4);
+  // Phase 1 : taux BRUT de bonnes réponses (échec, partiel, réussite → 1 correcte sur 3), et non plus pondéré.
+  assert.equal(last.successRate, 0.33);
   assert.equal(maths.weeks[0].successRate, null, 'semaine sans évaluation : pas de taux');
 });
 
