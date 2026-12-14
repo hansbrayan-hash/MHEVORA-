@@ -1,168 +1,172 @@
-import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-import { RegularityGrid } from '@/components/charts/RegularityGrid';
-import { AppText, Card, PressableScale, ProgressBar, Screen, SectionHeader } from '@/components/ui';
+import { useState } from 'react';
+import { Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Em, ERow, ESection, EText, FactStrip, MoreToggle, PrimaryPill } from '@/components/editorial';
 import { SUBJECTS } from '@/constants/curriculum';
-import { ActivityRow } from '@/features/subject/ActivityRow';
-import { StatsPanel } from '@/features/subject/StatsPanel';
-import { AnimatedNumber, ProgressRing, Reveal, ScrollReveal } from '@/motion';
+import { Reveal, ScrollReveal } from '@/motion';
 import { useProgress } from '@/services/progressService';
-import { activityCountText, attemptKey, groupAttempts } from '@/tracking/attempts';
-import { MIN_EVALUATIONS_FOR_RATE } from '@/tracking/stats';
+import { editorial, ink, palette } from '@/theme';
+import { activityCountText, attemptKey } from '@/tracking/attempts';
+import { MIN_EVALUATIONS_FOR_RATE, type Stats } from '@/tracking/stats';
+import { ACTIVITY_KIND_LABEL, type Activity } from '@/tracking/types';
 import { durationLabel } from '@/utils/format';
-import { colors, palette, radius, spacing } from '@/theme';
-import { currentStreak, minutesThisWeek, regularityGrid, regularityRate } from './model';
+import { CompetencySection, DetailDisclosures, EditorialScroll, JournalTeaser, Pad, PAD, RegularitySection } from './blocks';
+import { progressHeadline, type HeadlineAction } from './headline';
+import { currentStreak, minutesThisWeek } from './model';
 
 /**
- * Progression générale : toutes les activités de l'élève (fonctionnalités MHÉVORA, questions et documents personnels)
- * alimentent le même calcul. Chaque matière s'ouvre sur son détail.
+ * Progression (Phase 2) : un titre contextuel choisi d'après la situation réelle de l'élève,
+ * quelques chiffres secondaires, puis des listes. Le détail (chapitres, notions, aide) s'ouvre à la demande.
+ * Tout l'historique se trouve dans « Mon journal », un écran dédié.
  */
 export function ProgressScreen() {
-  const data = useProgress();
-  const { stats, today, activities } = data;
-  const weekMinutes = minutesThisWeek(stats.days, today);
+  const { stats, today } = useProgress();
+  const insets = useSafeAreaInsets();
+  const headline = progressHeadline(stats, today, (id) => SUBJECTS[id].shortName);
+  const week = minutesThisWeek(stats.days, today);
   const streak = currentStreak(stats.days, today);
-  const rate30 = regularityRate(stats.days, today, 30);
+  const rate = stats.goodAnswers.rate;
+  const date = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
-    <Screen title="Progression" subtitle="Ton travail, tes bonnes réponses et tes compétences confirmées, matière par matière.">
-      <Reveal index={0} scale>
-        <Card style={styles.overview}>
-          <ProgressRing value={stats.goodAnswers.rate ?? 0} size={124} stroke={12} colors={[palette.sky400, palette.sky800]} delay={200}>
-            {stats.goodAnswers.rate === null ? (
-              <AppText variant="title" color="textMuted">—</AppText>
-            ) : (
-              <AnimatedNumber value={stats.goodAnswers.rate} format="percent" variant="title" delay={200} style={{ width: 96, textAlign: 'center' }} />
-            )}
-            <AppText variant="caption" color="textSecondary" align="center">
-              {stats.goodAnswers.rate !== null ? 'bonnes\nréponses' : stats.goodAnswers.total ? `${stats.goodAnswers.total}/${MIN_EVALUATIONS_FOR_RATE} évaluations` : 'pas encore évalué'}
-            </AppText>
-          </ProgressRing>
-          <View style={{ flex: 1, gap: spacing.sm }}>
-            <Stat icon="time-outline" tint={colors.primaryDark}>
-              <AnimatedNumber value={weekMinutes} format="minutes" variant="bodyStrong" delay={300} />
-              <AppText variant="caption" color="textSecondary"> cette semaine</AppText>
-            </Stat>
-            <Stat icon="layers-outline" tint={colors.primaryDark}>
-              <AnimatedNumber value={stats.distinct} variant="bodyStrong" delay={320} />
-              <AppText variant="caption" color="textSecondary"> {stats.distinct > 1 ? 'activités différentes' : 'activité'}</AppText>
-            </Stat>
-            {stats.activities > stats.distinct ? (
-              <Stat icon="repeat-outline" tint={colors.primaryDark}>
-                <AnimatedNumber value={stats.activities} variant="bodyStrong" delay={330} />
-                <AppText variant="caption" color="textSecondary"> tentatives</AppText>
-              </Stat>
-            ) : null}
-            <Stat icon="flame" tint={palette.orange600}>
-              <AnimatedNumber value={streak} variant="bodyStrong" delay={350} suffix={streak > 1 ? ' jours' : ' jour'} />
-              <AppText variant="caption" color="textSecondary"> d’affilée</AppText>
-            </Stat>
-            <Stat icon="ribbon-outline" tint={colors.success}>
-              <AnimatedNumber value={stats.confirmed.length} variant="bodyStrong" delay={400} />
-              <AppText variant="caption" color="textSecondary"> compétences confirmées</AppText>
-            </Stat>
-          </View>
-        </Card>
-      </Reveal>
+    <EditorialScroll>
+      <LinearGradient colors={[palette.sky50, palette.sky50, ink.paper]} locations={[0, 0.55, 1]} style={{ paddingTop: insets.top + 18, paddingBottom: 8 }}>
+        <Pad>
+          <Reveal index={0}>
+            <EText variant="overline">Progression · {date}</EText>
+            <Text style={[editorial.display, { marginTop: 14 }]} accessibilityRole="header">
+              {headline.title.before}<Em>{headline.title.em}</Em>{headline.title.after}
+            </Text>
+            <EText variant="lead" style={{ marginTop: 14 }}>{headline.body}</EText>
+            {headline.action ? <PrimaryPill label={headline.action.label} onPress={() => go(headline.action!.target)} /> : null}
+          </Reveal>
+        </Pad>
+        {stats.activities ? (
+          <Reveal index={1}>
+            <FactStrip
+              style={{ marginTop: 34, marginHorizontal: PAD }}
+              items={[
+                { value: `${Math.round(week)}`, unit: 'min', label: 'cette semaine' },
+                { value: `${streak}`, unit: streak > 1 ? 'jours' : 'jour', label: 'd’affilée' },
+                rate === null
+                  ? { value: '—', label: `bonnes réponses : ${stats.goodAnswers.total}/${MIN_EVALUATIONS_FOR_RATE} évaluations` }
+                  : { value: `${Math.round(rate * 100)}`, unit: '%', label: 'de bonnes réponses' },
+              ]}
+            />
+            <EText variant="meta" style={{ marginTop: 12, marginHorizontal: PAD }}>{activityCountText(stats.distinct, stats.activities)} · {durationLabel(stats.minutes)} au total</EText>
+          </Reveal>
+        ) : null}
+      </LinearGradient>
 
       {stats.pendingClassification.length ? (
-        <Reveal index={1} style={styles.section}>
-          <SectionHeader title="À ranger dans une matière" />
-          <Card style={{ gap: spacing.xs, borderWidth: 1, borderColor: palette.orange100 }}>
-            <AppText variant="caption" color="textSecondary">MHÉVORA n’a pas pu identifier la matière avec certitude : confirme-la pour que ces activités comptent dans tes statistiques.</AppText>
-            {stats.pendingClassification.map((a) => <ActivityRow key={a.id} activity={a} />)}
-          </Card>
-        </Reveal>
+        <Pad>
+          <ESection title="À ranger dans une matière" intro="MHÉVORA n’a pas pu identifier la matière avec certitude : confirme-la pour que ces activités comptent dans une matière.">
+            {stats.pendingClassification.map((a, i) => (
+              <ERow key={a.id} title={a.title} dot={palette.orange600} meta={`${ACTIVITY_KIND_LABEL[a.kind]} · matière à confirmer`} onPress={() => openActivity(a)} last={i === stats.pendingClassification.length - 1} />
+            ))}
+          </ESection>
+        </Pad>
       ) : null}
 
-      {stats.resumable.length ? (
-        <Reveal index={2} style={styles.section}>
-          <SectionHeader title="À reprendre" />
-          <Card style={{ gap: spacing.xs }}>
-            {stats.resumable.slice(0, 5).map((a) => <ActivityRow key={a.id} activity={a} attempts={stats.attemptsByKey[attemptKey(a)]} totalMinutes={stats.attemptMinutesByKey[attemptKey(a)]} />)}
-          </Card>
-        </Reveal>
-      ) : null}
+      {stats.resumable.length ? <Resume stats={stats} /> : null}
 
-      <ScrollReveal style={styles.section}>
-        <SectionHeader title="Mes matières" />
-        <Card style={{ gap: spacing.lg }}>
-          {stats.bySubject.map((s, i) => {
-            const id = s.subjectId;
-            const sub = SUBJECTS[id];
-            return (
-              <PressableScale key={id} onPress={() => router.push({ pathname: '/matiere/[id]', params: { id, tab: 'progression' } })} accessibilityLabel={`Progression en ${sub.name}`}>
-                <View style={{ gap: spacing.xs }}>
-                  <View style={styles.between}>
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <AppText variant="bodyStrong">{sub.shortName}</AppText>
-                      <AppText variant="caption" color="textSecondary">{s.activities ? `${activityCountText(s.distinct, s.activities, true)} · ${durationLabel(s.minutes)}` : 'pas encore travaillé'}</AppText>
-                    </View>
-                    <View style={styles.inline}>
-                      <AppText variant="caption" tint={sub.tint} style={{ fontWeight: '800', marginLeft: spacing.sm, minWidth: 40, textAlign: 'right' }}>{s.goodAnswers.rate === null ? '—' : `${Math.round(s.goodAnswers.rate * 100)} %`}</AppText>
-                      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-                    </View>
-                  </View>
-                  <ProgressBar value={s.goodAnswers.rate ?? 0} color={sub.tint} trackColor={sub.tintSoft} delay={i * 70} />
-                </View>
-              </PressableScale>
-            );
-          })}
-          {stats.unclassified.activities ? (
-            <AppText variant="caption" color="textSecondary">
-              + {activityCountText(stats.unclassified.distinct, stats.unclassified.activities)} à ranger ({durationLabel(stats.unclassified.minutes)}) : compté{stats.unclassified.activities > 1 ? 's' : ''} dans le total, pas encore dans une matière.
-            </AppText>
-          ) : null}
-          <AppText variant="caption" color="textMuted">Les 10 matières de Terminale C. Pourcentage = bonnes réponses, affiché à partir de {MIN_EVALUATIONS_FOR_RATE} évaluations (« — » avant : ce n’est pas un échec). Ce n’est pas une preuve de maîtrise : seules les compétences confirmées le sont. Le total général couvre toutes les matières et les activités à ranger : il est calculé sur les durées exactes, pas en additionnant les matières arrondies (un écart d’une minute avec cette somme est donc normal).</AppText>
-        </Card>
-      </ScrollReveal>
-
-      <ScrollReveal style={styles.section}>
-        <StatsPanel stats={stats} today={today} />
-      </ScrollReveal>
-
-      <ScrollReveal style={styles.section}>
-        <SectionHeader title="Régularité" />
-        <Card style={{ gap: spacing.md }}>
-          <View style={styles.between}>
-            <AppText variant="caption" color="textSecondary">12 dernières semaines</AppText>
-            <View style={styles.inline}>
-              <AnimatedNumber value={rate30} format="percent" variant="bodyStrong" tint={colors.primaryDark} style={{ width: 56, textAlign: 'right' }} />
-              <AppText variant="caption" color="textSecondary"> des jours actifs (30 j)</AppText>
-            </View>
-          </View>
-          <RegularityGrid grid={regularityGrid(stats.days, today, 12)} />
-        </Card>
-      </ScrollReveal>
-
-      {activities.length ? (
-        <ScrollReveal style={styles.section}>
-          <SectionHeader title="Historique récent" />
-          <Card style={{ gap: spacing.xs }}>
-            {groupAttempts(activities.filter((a) => !a.deleted && (a.status === 'completed' || a.activeMs > 0)))
-              .slice(0, 12)
-              .map((g) => <ActivityRow key={g.latest.id} activity={g.latest} attempts={g.attempts} totalMinutes={g.minutes} />)}
-          </Card>
+      {stats.activities ? (
+        <ScrollReveal>
+          <Pad><CompetencySection stats={stats} showSubject /></Pad>
         </ScrollReveal>
       ) : null}
-    </Screen>
+
+      <ScrollReveal>
+        <Pad><BySubject stats={stats} /></Pad>
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <Pad><RegularitySection days={stats.days} today={today} /></Pad>
+      </ScrollReveal>
+
+      {stats.activities ? <JournalTeaser /> : null}
+
+      <Pad style={{ marginTop: 36 }}>
+        <DetailDisclosures stats={stats} showSubject />
+      </Pad>
+    </EditorialScroll>
   );
 }
 
-function Stat({ icon, tint, children }: { icon: keyof typeof Ionicons.glyphMap; tint: string; children: React.ReactNode }) {
+function go(t: HeadlineAction) {
+  if (t.type === 'learn') router.push('/apprendre');
+  else if (t.type === 'subject') router.push({ pathname: '/matiere/[id]', params: { id: t.subjectId, tab: t.tab } });
+  else router.push({ pathname: '/activite/[id]', params: { id: t.activityId } });
+}
+
+const openActivity = (a: Activity) => router.push({ pathname: '/activite/[id]', params: { id: a.id } });
+
+function Resume({ stats }: { stats: Stats }) {
+  const [all, setAll] = useState(false);
+  const list = all ? stats.resumable : stats.resumable.slice(0, 3);
   return (
-    <View style={styles.inline}>
-      <Ionicons name={icon} size={16} color={tint} style={{ marginRight: spacing.xs }} />
-      {children}
-    </View>
+    <Pad>
+      <ESection title="À reprendre" action={stats.resumable.length > 3 ? (all ? 'Réduire' : `Tout voir (${stats.resumable.length})`) : undefined} onAction={() => setAll((x) => !x)}>
+        {list.map((a, i) => {
+          const n = stats.attemptsByKey[attemptKey(a)] ?? 1;
+          const s = a.subjectId ? SUBJECTS[a.subjectId] : null;
+          return (
+            <ERow
+              key={a.id}
+              title={a.title}
+              dot={s?.tint ?? palette.orange600}
+              meta={[s?.shortName ?? 'Matière à confirmer', ACTIVITY_KIND_LABEL[a.kind].toLowerCase(), n > 1 ? `${n} tentatives` : 'commencé'].join(' · ')}
+              onPress={() => openActivity(a)}
+              last={i === list.length - 1}
+            />
+          );
+        })}
+      </ESection>
+    </Pad>
   );
 }
 
-const styles = StyleSheet.create({
-  section: { marginTop: spacing.xxl },
-  overview: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
-  inline: { flexDirection: 'row', alignItems: 'center' },
-  card: { borderRadius: radius.lg },
-});
+function BySubject({ stats }: { stats: Stats }) {
+  const [more, setMore] = useState(false);
+  const worked = stats.bySubject.filter((s) => s.activities);
+  const rest = stats.bySubject.filter((s) => !s.activities);
+  const VISIBLE = 5;
+  const head = worked.slice(0, VISIBLE);
+  const hidden = [...worked.slice(VISIBLE), ...rest];
+  const names = hidden.map((s) => SUBJECTS[s.subjectId].shortName);
+  const closed = names.length > 3 ? `${names.slice(0, 3).join(', ')} et ${names.length - 3 > 1 ? `${names.length - 3} autres` : 'une autre'}` : names.join(', ');
+  const row = (s: Stats['bySubject'][number], last: boolean) => {
+    const sub = SUBJECTS[s.subjectId];
+    const meta = s.activities
+      ? [activityCountText(s.distinct, s.activities, true), durationLabel(s.minutes), s.goodAnswers.rate === null ? 'pas encore assez d’évaluations' : null].filter(Boolean).join(' · ')
+      : 'pas encore travaillé';
+    return (
+      <ERow
+        key={s.subjectId}
+        title={sub.shortName}
+        dot={s.activities ? sub.tint : palette.beige400}
+        meta={meta}
+        chevron={false}
+        last={last}
+        onPress={() => router.push({ pathname: '/matiere/[id]', params: { id: s.subjectId, tab: 'progression' } })}
+        accessibilityLabel={`Bilan de ${sub.name}`}
+        end={s.goodAnswers.rate !== null ? <Text style={[editorial.figure, { fontSize: 24, lineHeight: 28, color: sub.tint }]}>{Math.round(s.goodAnswers.rate * 100)} %</Text> : undefined}
+      />
+    );
+  };
+  return (
+    <ESection title="Par matière" intro={`Bonnes réponses, affichées à partir de ${MIN_EVALUATIONS_FOR_RATE} évaluations.`}>
+      {head.map((s, i) => row(s, i === head.length - 1 && (!more || !hidden.length)))}
+      {more ? hidden.map((s, i) => row(s, i === hidden.length - 1)) : null}
+      {hidden.length ? <MoreToggle open={more} onToggle={() => setMore((m) => !m)} closed={closed} /> : null}
+      {stats.unclassified.activities ? (
+        <EText variant="small" style={{ marginTop: 10 }}>
+          + {activityCountText(stats.unclassified.distinct, stats.unclassified.activities)} à ranger ({durationLabel(stats.unclassified.minutes)}), comptée{stats.unclassified.activities > 1 ? 's' : ''} dans le total.
+        </EText>
+      ) : null}
+    </ESection>
+  );
+}
+

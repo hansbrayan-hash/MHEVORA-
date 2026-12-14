@@ -32,6 +32,22 @@ export interface CompetencyState {
   lastAt: number | null;
   /** Ce qui manque pour confirmer la compétence (affiché à l'élève). */
   missing: string[];
+  /** Même information que `missing`, sous forme structurée (pour des libellés courts). */
+  gaps: CompetencyGaps;
+}
+
+/** Critères de validation encore manquants (règle `judgeEvidence`, inchangée). */
+export interface CompetencyGaps {
+  /** Réussites autonomes encore nécessaires. */
+  successes: number;
+  /** Il faut une réussite dans une autre situation. */
+  context: boolean;
+  /** Il faut une réussite un autre jour. */
+  day: boolean;
+  /** La dernière évaluation n'est pas réussie. */
+  last: boolean;
+  /** Le taux de réussite récent est inférieur à 75 %. */
+  recent: boolean;
 }
 
 /** Activités qui peuvent prouver une compétence (les autres ne font que l'exposer). */
@@ -78,6 +94,13 @@ export function judgeEvidence(raw: EvidenceItem[]) {
   const recent = items.slice(-5);
   const recentRate = recent.length ? recent.reduce((s, i) => s + value(i.outcome), 0) / recent.length : 0;
   const missing: string[] = [];
+  const gaps: CompetencyGaps = {
+    successes: Math.max(0, CONFIRMATION_RULES.successes - wins.length),
+    context: contexts < CONFIRMATION_RULES.contexts,
+    day: days < CONFIRMATION_RULES.days,
+    last: !!last && last.outcome !== 'success',
+    recent: !!last && last.outcome === 'success' && recentRate < 0.75,
+  };
   if (wins.length < CONFIRMATION_RULES.successes) missing.push(`${CONFIRMATION_RULES.successes - wins.length} réussite(s) autonome(s) de plus`);
   if (contexts < CONFIRMATION_RULES.contexts) missing.push('une réussite dans une autre situation (autre exercice, quiz ou LAB)');
   if (days < CONFIRMATION_RULES.days) missing.push('une réussite un autre jour');
@@ -94,6 +117,7 @@ export function judgeEvidence(raw: EvidenceItem[]) {
     recentRate,
     last: last ?? null,
     missing,
+    gaps,
   };
 }
 
@@ -124,6 +148,7 @@ export function evaluateCompetencies(activities: Activity[]): CompetencyState[] 
       lastOutcome: j.last?.outcome ?? null,
       lastAt: j.last?.at ?? null,
       missing: j.missing,
+      gaps: j.gaps,
     } satisfies CompetencyState;
   });
 }

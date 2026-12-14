@@ -85,6 +85,7 @@ test('confirmation : 3 réussites autonomes, 2 situations, 2 jours, dernière r�
   assert.equal(sameDay[0].status, 'in_progress');
   assert.ok(sameDay[0].missing.some((m) => m.includes('autre situation')));
   assert.ok(sameDay[0].missing.some((m) => m.includes('autre jour')));
+  assert.deepEqual(sameDay[0].gaps, { successes: 0, context: true, day: true, last: false, recent: false }, 'gaps = même information que missing');
 
   const ok = evaluateCompetencies([
     act({ id: 'a', kind: 'quiz', refId: 'quiz1', evidence: [ev('success', T0), ev('success', T0 + 1000)] }),
@@ -92,12 +93,14 @@ test('confirmation : 3 réussites autonomes, 2 situations, 2 jours, dernière r�
   ]);
   assert.equal(ok[0].status, 'confirmed');
   assert.deepEqual(ok[0].missing, []);
+  assert.deepEqual(ok[0].gaps, { successes: 0, context: false, day: false, last: false, recent: false });
 
   const fail = evaluateCompetencies([
     act({ id: 'a', kind: 'quiz', refId: 'quiz1', evidence: [ev('success', T0), ev('success', T0 + 1000)] }),
     act({ id: 'b', kind: 'exercise', refId: 'ex7', evidence: [ev('success', T0 + DAY), ev('failure', T0 + 2 * DAY)] }),
   ]);
   assert.equal(fail[0].status, 'in_progress', 'un échec récent empêche la confirmation');
+  assert.equal(fail[0].gaps.last, true);
 });
 
 test('réussites avec aide ou auto-déclarées : pas des preuves suffisantes', () => {

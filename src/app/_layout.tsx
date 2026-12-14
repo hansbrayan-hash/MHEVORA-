@@ -1,4 +1,7 @@
 import '@/lab'; // enregistre les simulations MHÉVORA LAB
+import { Fraunces_400Regular, Fraunces_500Medium, Fraunces_500Medium_Italic } from '@expo-google-fonts/fraunces';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -13,6 +16,8 @@ import { colors } from '@/theme';
 
 export default function RootLayout() {
   const reduced = useReduceMotion();
+  // Polices éditoriales (Phase 2). Chargement non bloquant : en attendant, le texte s'affiche avec la police système.
+  useFonts({ Fraunces_400Regular, Fraunces_500Medium, Fraunces_500Medium_Italic, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   // Animation d'ouverture : une fois par lancement de l'application.
   const [intro, setIntro] = useState(true);
   useEffect(() => {
@@ -35,6 +40,7 @@ export default function RootLayout() {
           <Stack.Screen name="question" />
           <Stack.Screen name="entrainement/[id]" />
           <Stack.Screen name="activite/[id]" />
+          <Stack.Screen name="journal" />
           <Stack.Screen name="lab/[id]" options={{ presentation: 'fullScreenModal', animation: reduced ? 'fade' : 'slide_from_bottom', gestureEnabled: false }} />
         </Stack>
         {intro && <IntroSplash onDone={() => setIntro(false)} />}
