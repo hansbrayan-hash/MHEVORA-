@@ -84,7 +84,9 @@ function TabItem({ label, icon, focused, onPress, accessibilityLabel }: TabItemP
       <Animated.View style={iconStyle}>
         <Ionicons name={icon} size={22} color={focused ? colors.primaryDark : colors.textMuted} />
       </Animated.View>
-      <AppText variant="caption" tint={focused ? colors.primaryDark : colors.textMuted} style={styles.label} numberOfLines={1}>
+      {/* Inter gras (police chargée, plus étroite que le gras système) ; agrandissement limité à ×1,3 si le téléphone
+          utilise une grande taille de police : « Progression » tient alors dans les 77 px d'un onglet à 360 px. */}
+      <AppText variant="caption" tint={focused ? colors.primaryDark : colors.textMuted} style={styles.label} numberOfLines={1} maxFontSizeMultiplier={1.3} adjustsFontSizeToFit minimumFontScale={0.9}>
         {label}
       </AppText>
     </Pressable>
@@ -104,6 +106,7 @@ const styles = StyleSheet.create({
     ...shadows.medium,
   },
   indicator: { position: 'absolute', top: 8, bottom: 8, left: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.primarySoft },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  label: { fontSize: 11, fontWeight: '700' },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
+  label: { fontSize: 11, lineHeight: 15, fontFamily: 'Inter_700Bold', fontWeight: 'normal' },
+  // Un peu d'air de chaque côté : le libellé ne touche jamais le bord de l'onglet.
 });

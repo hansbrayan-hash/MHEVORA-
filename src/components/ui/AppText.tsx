@@ -1,5 +1,6 @@
 import { Text, type TextProps } from 'react-native';
 import { colors, typography, type ColorToken, type TypographyVariant } from '@/theme';
+import { upperChildren } from '@/utils/uppercase';
 
 interface AppTextProps extends TextProps {
   variant?: TypographyVariant;
@@ -9,11 +10,13 @@ interface AppTextProps extends TextProps {
   align?: 'left' | 'center' | 'right';
 }
 
-export function AppText({ variant = 'body', color = 'text', tint, align, style, ...rest }: AppTextProps) {
+export function AppText({ variant = 'body', color = 'text', tint, align, style, children, ...rest }: AppTextProps) {
   return (
     <Text
       style={[typography[variant], { color: tint ?? colors[color], textAlign: align }, style]}
       {...rest}
-    />
+    >
+      {variant === 'overline' ? upperChildren(children) : children}
+    </Text>
   );
 }

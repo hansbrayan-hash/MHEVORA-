@@ -5,14 +5,16 @@ import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useReduceMotion } from '@/motion/useMotion';
 import { editorial, ink, palette, spacing, type EditorialVariant } from '@/theme';
+import { upperChildren } from '@/utils/uppercase';
 
 /**
  * Composants éditoriaux (Phase 2) : des titres, des listes et des espaces blancs plutôt que des cartes.
  * Aucun texte n'est coupé par « … » : tout passe à la ligne.
  */
 
-export function EText({ variant = 'body', tint, style, ...rest }: TextProps & { variant?: EditorialVariant; tint?: string; style?: StyleProp<TextStyle> }) {
-  return <Text style={[editorial[variant], tint ? { color: tint } : null, style]} {...rest} />;
+/** Les « overline » sont écrits en majuscules ici, pas par le style (voir utils/uppercase : rognage sur Android). */
+export function EText({ variant = 'body', tint, style, children, ...rest }: TextProps & { variant?: EditorialVariant; tint?: string; style?: StyleProp<TextStyle> }) {
+  return <Text style={[editorial[variant], tint ? { color: tint } : null, style]} {...rest}>{variant === 'overline' ? upperChildren(children) : children}</Text>;
 }
 
 /** Mot ou groupe mis en valeur dans un titre Fraunces (italique, couleur d'accent). */

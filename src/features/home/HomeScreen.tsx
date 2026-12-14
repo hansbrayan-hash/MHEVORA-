@@ -249,7 +249,9 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.beige200 },
   pillNew: { backgroundColor: 'transparent', borderStyle: 'dashed' },
   pillDot: { width: 8, height: 8, borderRadius: 4 },
-  pillText: { flexShrink: 1, fontFamily: 'Inter_600SemiBold', fontSize: 14, lineHeight: 19, color: ink.text },
+  // Pas de flexShrink : dans une étiquette dont la largeur dépend de son texte, Android peut arrondir la mesure vers le bas
+  // et rogner la dernière lettre. Le nom garde sa largeur naturelle (l'étiquette reste limitée à la largeur de l'écran).
+  pillText: { fontFamily: 'Inter_600SemiBold', fontSize: 14, lineHeight: 19, color: ink.text },
   tip: { marginTop: 48, marginHorizontal: PAD, paddingLeft: 16, borderLeftWidth: 3, borderLeftColor: palette.orange600 },
   tipQuote: { fontFamily: 'Fraunces_500Medium_Italic', fontSize: 20, lineHeight: 27, color: ink.text, marginTop: 10 },
 });

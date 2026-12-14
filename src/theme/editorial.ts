@@ -45,7 +45,7 @@ export const editorial = {
   rowTitleLight: { fontFamily: fonts.sansMedium, fontSize: 15.5, lineHeight: 21, color: ink.text },
   meta: { fontFamily: fonts.sans, fontSize: 13, lineHeight: 19, color: ink.meta },
   small: { fontFamily: fonts.sansMedium, fontSize: 12, lineHeight: 16, color: ink.meta },
-  overline: { fontFamily: fonts.sansSemi, fontSize: 11, lineHeight: 14, letterSpacing: 1.5, textTransform: 'uppercase', color: palette.sky800 },
+  overline: { fontFamily: fonts.sansSemi, fontSize: 11, lineHeight: 14, letterSpacing: 1.5, color: palette.sky800 },
   link: { fontFamily: fonts.sansSemi, fontSize: 14, lineHeight: 20, color: palette.sky600 },
   button: { fontFamily: fonts.sansSemi, fontSize: 14.5, lineHeight: 20, color: palette.white },
   tab: { fontFamily: fonts.sansSemi, fontSize: 14, lineHeight: 20, color: ink.meta },

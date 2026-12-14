@@ -16,8 +16,11 @@ import { colors } from '@/theme';
 
 export default function RootLayout() {
   const reduced = useReduceMotion();
-  // Polices éditoriales (Phase 2). Chargement non bloquant : en attendant, le texte s'affiche avec la police système.
-  useFonts({ Fraunces_400Regular, Fraunces_500Medium, Fraunces_500Medium_Italic, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  // Polices éditoriales. Les écrans ne sont montés qu'une fois les polices prêtes (ou en échec) : sur Android, un texte mesuré
+  // avec la police système puis dessiné avec Inter ou Fraunces (plus larges) garde l'ancienne largeur et sa dernière lettre est rognée.
+  // L'animation d'ouverture couvre ce court chargement.
+  const [fontsLoaded, fontError] = useFonts({ Fraunces_400Regular, Fraunces_500Medium, Fraunces_500Medium_Italic, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  const fontsReady = fontsLoaded || !!fontError;
   // Animation d'ouverture : une fois par lancement de l'application.
   const [intro, setIntro] = useState(true);
   useEffect(() => {
@@ -33,6 +36,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style={intro ? 'light' : 'dark'} />
+        {fontsReady ? (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: reduced ? 'fade' : 'slide_from_right', animationDuration: 320 }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="lecon/[id]" />
@@ -45,6 +49,7 @@ export default function RootLayout() {
           <Stack.Screen name="reglages" />
           <Stack.Screen name="lab/[id]" options={{ presentation: 'fullScreenModal', animation: reduced ? 'fade' : 'slide_from_bottom', gestureEnabled: false }} />
         </Stack>
+        ) : null}
         {intro && <IntroSplash onDone={() => setIntro(false)} />}
       </SafeAreaProvider>
     </GestureHandlerRootView>
