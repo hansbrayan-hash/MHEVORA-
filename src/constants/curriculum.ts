@@ -43,3 +43,13 @@ export function getSubjectsFor(classLevel: ClassLevel, series: Series): Subject[
   if (classLevel === 'Terminale') ids.push('philosophie');
   return ids.map((id) => SUBJECTS[id]);
 }
+
+/**
+ * Nom d'affichage complet d'une matière (jamais d'abréviation ambiguë).
+ * Seuls les sigles officiels et connus de tous restent en sigle : ECM, SVT.
+ */
+export function subjectDisplayName(id: SubjectId): string {
+  if (id === 'ecm') return 'ECM';
+  if (id === 'svt') return 'SVT';
+  return SUBJECTS[id].name;
+}

@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Em, ESection, EText } from '@/components/editorial';
 import { PressableScale } from '@/components/ui';
-import { SUBJECTS } from '@/constants/curriculum';
+import { SUBJECTS, subjectDisplayName } from '@/constants/curriculum';
 import { QUIZZES } from '@/content/practice';
 import { mockTip } from '@/data/mock/home';
 import { EditorialScroll, Pad, PAD } from '@/features/progress/blocks';
@@ -79,7 +79,7 @@ export function HomeScreen() {
       {resume && suggestion ? (
         <ScrollReveal>
           <Pad style={{ marginTop: 40 }}>
-            <EText variant="overline" tint={palette.orange600}>Suggestion du jour · {SUBJECTS[suggestion.quiz.subjectId].shortName} · {REASON[suggestion.reason]}</EText>
+            <EText variant="overline" tint={palette.orange600}>Suggestion du jour · {subjectDisplayName(suggestion.quiz.subjectId)} · {REASON[suggestion.reason]}</EText>
             <EText variant="section" style={{ marginTop: 10 }}>{suggestion.quiz.title}</EText>
             <EText variant="body" style={{ marginTop: 8 }}>{fr(`${suggestion.quiz.questions.length} questions. ${suggestion.why}`)}</EText>
             <PressableScale onPress={() => startQuiz(suggestion)} accessibilityLabel={`Commencer le questionnaire ${suggestion.quiz.title}`} style={{ alignSelf: 'flex-start', marginTop: 12 }} hitSlop={8}>
@@ -104,7 +104,7 @@ export function HomeScreen() {
   );
 }
 
-const REASON: Record<Suggestion['reason'], string> = { retry: 'à reprendre', new: 'nouveau', review: 'révision' };
+const REASON: Record<Suggestion['reason'], string> = { retry: 'à\u00a0reprendre', new: 'nouveau', review: 'révision' };
 const startQuiz = (s: Suggestion) => router.push({ pathname: '/entrainement/[id]', params: { id: s.quiz.id } });
 
 /** Bloc principal : une seule action. Reprise → suggestion du jour → choix d'un chapitre. */
@@ -115,11 +115,11 @@ function TodayBlock({ resume, stats, suggestion }: { resume: Activity | undefine
     const s = resume.subjectId ? SUBJECTS[resume.subjectId] : null;
     over = 'Pour aujourd’hui · à reprendre';
     title = resume.title;
-    body = `${[s?.shortName ?? 'Matière à confirmer', ACTIVITY_KIND_LABEL[resume.kind].toLowerCase(), n > 1 ? `${n} tentatives` : 'commencé'].join(' · ')}. Tu reprends là où tu en étais.`;
+    body = `${[(resume.subjectId ? subjectDisplayName(resume.subjectId) : 'Matière à confirmer'), ACTIVITY_KIND_LABEL[resume.kind].toLowerCase(), n > 1 ? `${n} tentatives` : 'commencé'].join(' · ')}. Tu reprends là où tu en étais.`;
     label = 'Reprendre';
     onPress = () => router.push({ pathname: '/activite/[id]', params: { id: resume.id } });
   } else if (suggestion) {
-    over = `Suggestion du jour · ${SUBJECTS[suggestion.quiz.subjectId].shortName}`;
+    over = `Suggestion du jour · ${subjectDisplayName(suggestion.quiz.subjectId)}`;
     title = suggestion.quiz.title;
     body = `${suggestion.quiz.questions.length} questions. ${suggestion.why}`;
     label = 'Commencer';
@@ -200,7 +200,7 @@ function Subjects({ items }: { items: Stats['bySubject'] }) {
           return (
             <PressableScale key={it.subjectId} onPress={() => router.push({ pathname: '/matiere/[id]', params: { id: it.subjectId } })} accessibilityLabel={`${s.name}${started ? '' : ', pas encore commencée'}`} style={[styles.pill, !started && styles.pillNew]} pressedScale={0.96}>
               {started ? <View style={[styles.pillDot, { backgroundColor: s.tint }]} /> : null}
-              <Text style={[styles.pillText, !started && { color: ink.meta }]}>{s.shortName}</Text>
+              <Text style={[styles.pillText, !started && { color: ink.meta }]}>{subjectDisplayName(it.subjectId)}</Text>
             </PressableScale>
           );
         })}
@@ -246,10 +246,10 @@ const styles = StyleSheet.create({
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   keySwatch: { width: 12, height: 12, borderRadius: 4 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.beige200 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.beige200 },
   pillNew: { backgroundColor: 'transparent', borderStyle: 'dashed' },
   pillDot: { width: 8, height: 8, borderRadius: 4 },
-  pillText: { fontFamily: 'Inter_600SemiBold', fontSize: 14, lineHeight: 19, color: ink.text },
+  pillText: { flexShrink: 1, fontFamily: 'Inter_600SemiBold', fontSize: 14, lineHeight: 19, color: ink.text },
   tip: { marginTop: 48, marginHorizontal: PAD, paddingLeft: 16, borderLeftWidth: 3, borderLeftColor: palette.orange600 },
   tipQuote: { fontFamily: 'Fraunces_500Medium_Italic', fontSize: 20, lineHeight: 27, color: ink.text, marginTop: 10 },
 });
