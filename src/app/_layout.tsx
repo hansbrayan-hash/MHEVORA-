@@ -41,6 +41,7 @@ export default function RootLayout() {
           <Stack.Screen name="entrainement/[id]" />
           <Stack.Screen name="activite/[id]" />
           <Stack.Screen name="journal" />
+          <Stack.Screen name="reglages" />
           <Stack.Screen name="lab/[id]" options={{ presentation: 'fullScreenModal', animation: reduced ? 'fade' : 'slide_from_bottom', gestureEnabled: false }} />
         </Stack>
         {intro && <IntroSplash onDone={() => setIntro(false)} />}

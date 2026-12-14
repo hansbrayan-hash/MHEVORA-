@@ -46,7 +46,7 @@ export function Pad({ children, style }: PropsWithChildren<{ style?: object }>) 
 }
 
 /** Lien de retour discret (« ‹ Progression »). */
-export function BackLink({ label, fallback }: { label: string; fallback: '/progression' | '/apprendre' }) {
+export function BackLink({ label, fallback }: { label: string; fallback: '/progression' | '/apprendre' | '/profil' }) {
   return (
     <PressableScale onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback))} accessibilityLabel={`Retour : ${label}`} style={styles.back} hitSlop={8}>
       <Ionicons name="chevron-back" size={18} color={palette.sky600} />
