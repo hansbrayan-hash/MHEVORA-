@@ -66,7 +66,7 @@ export function ProgressScreen() {
 
       <ScrollReveal>
         <Pad>
-          <ESection title="Mes matières" intro="Chaque cercle montre les chapitres déjà travaillés sur ceux du programme. Touche une matière pour voir son bilan et ta maîtrise.">
+          <ESection title="Mes matières" intro="Chaque cercle montre les chapitres déjà travaillés sur ceux du programme. Touche une matière pour voir tous ses chapitres et ce que tu maîtrises.">
             <SubjectCircles items={coverage} />
           </ESection>
         </Pad>
@@ -97,7 +97,8 @@ export function ProgressScreen() {
 }
 
 const openActivity = (a: Activity) => router.push({ pathname: '/activite/[id]', params: { id: a.id } });
-const openBilan = (id: SubjectId) => router.push({ pathname: '/matiere/[id]', params: { id, tab: 'progression' } });
+/** Cercle d'une matière → liste complète de ses chapitres (le Bilan reste accessible depuis cette page). */
+const openBilan = (id: SubjectId) => router.push({ pathname: '/suivi/[matiere]', params: { matiere: id } });
 
 function Rule({ text }: { text: string }) {
   return (
@@ -130,7 +131,7 @@ function SubjectCircle({ c, width }: { c: Coverage; width: number }) {
   const r = (SIZE - STROKE) / 2;
   const len = 2 * Math.PI * r;
   const started = c.worked > 0;
-  const label = `${name} : ${c.worked} ${c.worked > 1 ? 'chapitres travaillés' : 'chapitre travaillé'} sur ${c.total}. Ouvrir le bilan.`;
+  const label = `${name} : ${c.worked} ${c.worked > 1 ? 'chapitres travaillés' : 'chapitre travaillé'} sur ${c.total}. Voir ses chapitres.`;
   return (
     <PressableScale onPress={() => openBilan(c.subjectId)} accessibilityLabel={label} pressedScale={0.96} style={[styles.cell, { width }]}>
       <View style={{ width: SIZE, height: SIZE }}>

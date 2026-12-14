@@ -25,7 +25,7 @@ export function activityFromLabReport(r: AttemptReport, sim: Pick<SimulationDefi
     result: evaluated ? { score: r.score, correct: r.steps.filter((s) => s.passed).length, total: r.steps.length, note: r.mode === 'guided' ? 'Mode guidé' : 'Mode pratique' } : { note: 'Démonstration' },
     errors: r.mistakes.map((m) => ({ code: `lab.${m.code}`, label: m.title, competencyId: m.competencyId, severity: m.severity })),
     evidence: evaluated
-      ? r.competencies.map((c) => ({ competencyId: c.id, label: c.label, outcome: c.mastered ? ('success' as const) : ('failure' as const), independent: r.mode === 'practice', at: r.finishedAt }))
+      ? r.competencies.map((c) => ({ competencyId: c.id, label: c.label, outcome: c.mastered ? ('success' as const) : ('failure' as const), independent: r.mode === 'practice', at: r.finishedAt, level: 'application' as const }))
       : [],
   };
 }

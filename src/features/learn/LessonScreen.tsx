@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Extrapolation, FadeIn, interpolate, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,7 +30,8 @@ const BAR_H = 56;
  * qui propose de vérifier ce qui a été retenu. Le temps de lecture est enregistré comme avant
  * (consultation, sans valoir preuve de compétence).
  */
-export function LessonScreen({ id }: { id: string }) {
+/** `section` (facultatif) : numéro de partie (0 = première) à afficher à l'ouverture, ex. « méthode à revoir » depuis Progression. */
+export function LessonScreen({ id, section }: { id: string; section?: number }) {
   const insets = useSafeAreaInsets();
   const lesson = getLesson(id);
   const activities = useActivities();
@@ -49,6 +50,19 @@ export function LessonScreen({ id }: { id: string }) {
   const blockY = useRef<Record<number, number>>({});
   const outline = useMemo(() => (lesson ? lessonOutline(lesson.blocks) : []), [lesson]);
   const numberOf = useMemo(() => Object.fromEntries(outline.map((o) => [o.blockIndex, o.number])), [outline]);
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (jumped.current || section === undefined || !outline[section] || contentH <= 1) return;
+    const blockIndex = outline[section].blockIndex;
+    // Laisse le temps aux blocs de se mesurer avant de défiler jusqu'à la partie demandée.
+    const t = setTimeout(() => {
+      if (blockY.current[blockIndex] === undefined) return;
+      jumped.current = true;
+      const target = bodyY.current + blockY.current[blockIndex] - (insets.top + spacing.sm + BAR_H) - 8;
+      scrollRef.current?.scrollTo({ y: Math.max(0, target), animated: false });
+    }, 350);
+    return () => clearTimeout(t);
+  }, [section, outline, contentH, insets.top, scrollRef]);
 
   if (!lesson) return <EmptyState icon="alert-circle-outline" title="Cours introuvable" description="Ce cours n’existe pas ou n’est pas encore disponible." />;
   const subject = SUBJECTS[lesson.subjectId];

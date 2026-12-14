@@ -30,7 +30,7 @@ export function scoreQuiz(quiz: Quiz, answers: (number | null)[], at: number) {
     answered++;
     const ok = a === q.answer;
     if (ok) correct++;
-    evidence.push({ competencyId: q.competencyId, label: competencyLabel(q.competencyId) ?? q.competencyId, outcome: ok ? 'success' : 'failure', independent: true, at });
+    evidence.push({ competencyId: q.competencyId, label: competencyLabel(q.competencyId) ?? q.competencyId, outcome: ok ? 'success' : 'failure', independent: true, at, itemId: `${quiz.id}.${q.id}`, level: q.level });
     if (!ok) errors.push({ code: `${quiz.id}.${q.id}`, label: `${competencyLabel(q.competencyId) ?? 'Erreur'} — ${q.prompt}`, competencyId: q.competencyId });
   });
   return { score: answered ? Math.round((correct / answered) * 100) : 0, correct, total: answered, evidence, errors };
@@ -44,7 +44,7 @@ export function scoreDeck(deck: FlashcardDeck, known: (boolean | null)[], at: nu
     const v = known[i];
     if (v === null || v === undefined) return;
     if (v) k++;
-    evidence.push({ competencyId: c.competencyId, label: competencyLabel(c.competencyId) ?? c.competencyId, outcome: v ? 'success' : 'failure', independent: true, selfReported: true, at });
+    evidence.push({ competencyId: c.competencyId, label: competencyLabel(c.competencyId) ?? c.competencyId, outcome: v ? 'success' : 'failure', independent: true, selfReported: true, at, itemId: `${deck.id}.${c.id}`, level: 'connaissance' });
   });
   const total = known.filter((v) => v !== null && v !== undefined).length;
   return { score: total ? Math.round((k / total) * 100) : 0, correct: k, total, evidence };

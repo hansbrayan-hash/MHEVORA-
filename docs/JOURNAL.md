@@ -220,6 +220,16 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 - **Mon journal** reçoit les 3 chiffres (minutes de la semaine, jours d'affilée, bonnes réponses) et les rubriques détaillées qui étaient sur l'ancienne Progression.
 - Tests : 122 réussis. Captures à 360 px : aucun texte coupé.
 
+## Étape 21 — Suivi pédagogique : matière → chapitres → chapitre → objectifs (14 décembre 2026)
+
+- **Parcours** : cercle d'une matière (Progression) → `/suivi/[matiere]` (tous les chapitres du plan, dans l'ordre, avec 4 états : non étudié, découvert, en consolidation, maîtrisé) → `/suivi/[matiere]/[chapitre]` (description, objectifs, notions, difficultés relevées, activités recommandées). Chaque objectif s'ouvre sur son diagnostic. Le Bilan existant reste accessible.
+- **Niveaux séparés** (`src/content/objectives.ts`) : connaissance / compréhension / application pour les sciences ; connaissance / analyse / argumentation / expression écrite pour les matières littéraires ; niveaux propres aux langues. Un objectif n'est maîtrisé que si tous ses niveaux sont acquis : une flashcard ne prouve que la connaissance (auto-évaluée).
+- **Objectifs PROVISOIRES** pour 10 chapitres (Suites, MRUV, dosage, complexes, dérivation, algorithmique, méthode philo, grammaire anglaise, décolonisation, institutions), rédigés à partir des cours et questions MHÉVORA, marqués « en attente de relecture ». Les autres chapitres affichent « objectifs à rédiger ».
+- **Données** : chaque preuve garde désormais l'élément précis (`itemId`) et le niveau (`level`). Champs facultatifs : aucune migration. Les anciennes réponses sont reliées à leur question seulement quand l'ordre est certain. Tout est recalculé depuis le journal (persistant, synchronisé), sans écraser l'historique.
+- **Diagnostic** : sans réponse, « À évaluer ». Une réponse fausse à une question est listée sans cause inventée ; seules les erreurs détectées par une règle du LAB ont une cause.
+- **Cours** : `/lecon/[id]?section=n` ouvre le cours sur la partie à revoir.
+- Tests : 131 réussis. Captures 360 px ; persistance vérifiée (questionnaire fait, page rechargée, chapitre mis à jour).
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.

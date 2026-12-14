@@ -1,3 +1,4 @@
+import type { Dimension } from '@/content/objectives';
 import type { SubjectId } from '@/types/education';
 
 /**
@@ -68,6 +69,13 @@ export interface Evidence {
   /** Déclaré par l'élève lui-même (non vérifié par MHÉVORA) : preuve faible. */
   selfReported?: boolean;
   at: number;
+  /**
+   * Élément précis évalué (« quiz-id.q3 », « cards-id.c2 ») : relie la preuve à un objectif du chapitre.
+   * Absent dans les anciennes données et pour le LAB (rattaché par sa compétence).
+   */
+  itemId?: string;
+  /** Niveau démontré (connaissance, compréhension, application…), voir content/objectives.ts. Absent = déduit à la lecture. */
+  level?: Dimension;
 }
 
 export interface DetectedError {

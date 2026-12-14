@@ -42,6 +42,8 @@ export default function RootLayout() {
           <Stack.Screen name="lecon/[id]" />
           <Stack.Screen name="matiere/[id]" />
           <Stack.Screen name="chapitre/[id]" />
+          <Stack.Screen name="suivi/[matiere]/index" />
+          <Stack.Screen name="suivi/[matiere]/[chapitre]" />
           <Stack.Screen name="question" />
           <Stack.Screen name="entrainement/[id]" />
           <Stack.Screen name="activite/[id]" />
