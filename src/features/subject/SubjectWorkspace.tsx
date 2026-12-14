@@ -15,7 +15,7 @@ import { AppText, Button, Card, EmptyState, IconBadge, PressableScale, SectionHe
 import { SUBJECTS, subjectCovers } from '@/constants/curriculum';
 import { practiceFor } from '@/content/practice';
 import { chaptersOf } from '@/content/programme';
-import { ChapterRow, PlanNotice } from '@/features/learn/LearnScreen';
+import { ChapterIndex } from '@/features/learn/LearnScreen';
 import { LibrarySection } from '@/features/library/LibrarySection';
 import { listSimulations } from '@/lab';
 import { Reveal, useReduceMotion } from '@/motion';
@@ -27,6 +27,7 @@ import type { SubjectId } from '@/types/education';
 import { durationLabel } from '@/utils/format';
 import { attemptKey, groupAttempts } from '@/tracking/attempts';
 import { ActivityRow } from './ActivityRow';
+import { GLYPH } from './glyphs';
 import { AskPanel } from './AskPanel';
 
 export type WorkspaceTab = 'apprendre' | 'question' | 'epreuves' | 'entrainement' | 'progression';
@@ -39,11 +40,8 @@ const TABS: { id: WorkspaceTab; label: string; a11y: string }[] = [
   { id: 'progression', label: 'Bilan', a11y: 'Bilan de la matière' },
 ];
 
-/** Grand signe décoratif de chaque matière, en filigrane dans l'en-tête. */
-const GLYPH: Record<SubjectId, string> = {
-  maths: '∑', pct: 'λ', physique: 'λ', chimie: 'pH', ecm: '§', svt: 'ζ', informatique: '{ }',
-  'langue-francaise': 'é', litterature: '¶', anglais: 'Aa', philosophie: 'φ', 'histoire-geo': '◎',
-};
+/** Grand signe décoratif de chaque matière, en filigrane dans l'en-tête (défini dans ./glyphs). */
+export { GLYPH } from './glyphs';
 export const isWorkspaceTab = (t: unknown): t is WorkspaceTab => TABS.some((x) => x.id === t);
 
 /** Espace de travail d'une matière : tout ce que l'élève y fait est rattaché à cette matière et suivi. */
@@ -124,16 +122,8 @@ function LearnTab({ subjectId }: { subjectId: SubjectId }) {
     <View style={{ gap: spacing.xxl }}>
       {chapters.length ? (
         <View>
-          <SectionHeader title="Chapitres" />
-          <PlanNotice />
-          <View style={styles.timeline}>
-            <View style={[styles.rail, { backgroundColor: subject.tintSoft }]} />
-            {chapters.map((c, i) => (
-              <Animated.View key={c.id} entering={reduced ? undefined : FadeInDown.duration(motion.duration.slow).delay(i * motion.stagger)}>
-                <ChapterRow subjectId={subjectId} chapter={c} index={i} tint={subject.tint} tintSoft={subject.tintSoft} />
-              </Animated.View>
-            ))}
-          </View>
+          <EText variant="section" accessibilityRole="header">Chapitres</EText>
+          <ChapterIndex subjectId={subjectId} />
         </View>
       ) : (
         <EmptyState icon="construct-outline" title="Contenus en préparation" description={`Les leçons de ${subject.name.toLowerCase()} sont en cours de rédaction.`} />

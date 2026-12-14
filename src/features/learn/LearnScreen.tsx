@@ -1,10 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { EText } from '@/components/editorial';
+import { EditorialScroll, PAD } from '@/features/progress/blocks';
+import { GLYPH } from '@/features/subject/glyphs';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { AppText, Card, IconBadge, PressableScale, Screen, SectionHeader, Segmented } from '@/components/ui';
-import { SUBJECTS, subjectCovers } from '@/constants/curriculum';
+import { SUBJECTS, subjectCovers, subjectDisplayName } from '@/constants/curriculum';
 import { getLesson } from '@/content';
 import { practiceForChapter } from '@/content/practice';
 import { PROGRAMME_TLE, type ChapterPlan } from '@/content/programme';
@@ -14,103 +18,100 @@ import { ProgressRing, Reveal, ScrollReveal, useReduceMotion } from '@/motion';
 import { useStudentProfile } from '@/services/studentProfile';
 import { computeStats, goodAnswersText } from '@/tracking/stats';
 import { useActivities } from '@/tracking/store';
-import { colors, motion, palette, radius, shadows, spacing } from '@/theme';
+import { colors, fonts, ink, motion, palette, radius, shadows, spacing } from '@/theme';
 import type { SubjectId } from '@/types/education';
 
 /**
- * Apprendre : matière → chapitres → leçons et activités.
- * Mouvement : le curseur de matière glisse, le contenu de la matière choisie entre en cascade,
- * un chapitre s'ouvre en place (les suivants se décalent en douceur) — on ne perd jamais le fil.
+ * Apprendre : le point de départ du parcours matière → chapitre → cours → flashcards → exercices.
+ * Une liste sobre des matières, avec ce qui est réellement disponible dans chacune (rien d'inventé).
  */
 export function LearnScreen() {
   const profile = useStudentProfile();
-  const subjects = profile.subjects.map((id) => SUBJECTS[id]);
-  const [subjectId, setSubjectId] = useState<SubjectId>(subjects[0]?.id ?? 'maths');
-  const subject = SUBJECTS[subjectId];
-  const reduced = useReduceMotion();
-  const activities = useActivities();
-  // Même valeur que l'espace matière et la Progression : taux de bonnes réponses (null avant 3 évaluations).
-  const goodAnswers = useMemo(() => computeStats(activities, { subjectId }).goodAnswers, [activities, subjectId]);
-  const chapters = PROGRAMME_TLE[subjectId] ?? [];
-  const available = chapters.filter((c) => chapterContent(subjectId, c).ready).length;
-
-  const enter = (i: number) => (reduced ? undefined : FadeInDown.duration(motion.duration.slow).delay(i * motion.stagger));
-  const layout = reduced ? undefined : LinearTransition.springify().damping(22).stiffness(200);
-
+  const insets = useSafeAreaInsets();
   return (
-    <Screen title="Apprendre" subtitle="Cours, simulations et ressources, chapitre par chapitre.">
-      <Reveal index={0} style={{ gap: spacing.md, marginBottom: spacing.xl }}>
-        <PressableScale onPress={() => router.push('/question')} accessibilityLabel="Poser une question">
-          <View style={styles.ask}>
-            <IconBadge name="chatbubble-ellipses-outline" color={colors.textOnPrimary} background="rgba(255,255,255,0.18)" size={44} />
-            <View style={{ flex: 1 }}>
-              <AppText variant="bodyStrong" tint={colors.textOnPrimary}>Poser une question</AppText>
-              <AppText variant="caption" tint={colors.textOnPrimary}>Texte, photo d’exercice ou de brouillon, PDF, épreuve</AppText>
+    <EditorialScroll>
+      <View style={{ paddingTop: insets.top + 18, paddingHorizontal: PAD }}>
+        <Reveal index={0}>
+          <EText variant="overline">Apprendre</EText>
+          <Text style={styles.edTitle} accessibilityRole="header">Choisis une <Text style={styles.edTitleEm}>matière</Text>.</Text>
+          <EText variant="lead" style={{ marginTop: 12 }}>Dans chaque chapitre, le même chemin&nbsp;: le cours, puis les flashcards pour vérifier ce que tu as retenu, puis les exercices.</EText>
+        </Reveal>
+        <View style={{ marginTop: 22 }}>
+          {profile.subjects.map((id, i) => <SubjectEntry key={id} subjectId={id} last={i === profile.subjects.length - 1} />)}
+        </View>
+        <PressableScale onPress={() => router.push('/question')} accessibilityLabel="Poser une question" pressedScale={0.99}>
+          <View style={styles.askRow}>
+            <Ionicons name="chatbubble-ellipses-outline" size={20} color={palette.sky800} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <EText variant="rowTitle">Une question précise&nbsp;?</EText>
+              <EText variant="meta" style={{ marginTop: 2 }}>Texte, photo d’exercice ou de brouillon, PDF, épreuve</EText>
             </View>
-            <Ionicons name="arrow-forward" size={20} color={colors.textOnPrimary} />
+            <Ionicons name="chevron-forward" size={18} color={ink.faint} />
           </View>
         </PressableScale>
-        <SectionHeader title="Mes espaces matières" />
-        <View style={styles.grid}>
-          {subjects.map((s, i) => (
-            <Animated.View key={s.id} entering={enter(i)} style={styles.gridItem}>
-              <PressableScale onPress={() => router.push({ pathname: '/matiere/[id]', params: { id: s.id } })} accessibilityLabel={`Espace ${s.name}`}>
-                <View style={[styles.space, { backgroundColor: s.tintSoft }]}>
-                  <IconBadge name={s.icon} color={s.tint} background={palette.white} size={36} />
-                  <AppText variant="bodyStrong" style={{ flexShrink: 1 }}>{s.shortName}</AppText>
-                </View>
-              </PressableScale>
-            </Animated.View>
-          ))}
+      </View>
+    </EditorialScroll>
+  );
+}
+
+const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`;
+
+function SubjectEntry({ subjectId, last }: { subjectId: SubjectId; last: boolean }) {
+  const s = SUBJECTS[subjectId];
+  const chapters = PROGRAMME_TLE[subjectId] ?? [];
+  const withCourse = chapters.filter((c) => chapterContent(subjectId, c).lessons.length > 0).length;
+  const meta = !chapters.length
+    ? 'Chapitres en préparation'
+    : withCourse
+      ? `${plural(chapters.length, 'chapitre')} · ${withCourse} avec un cours`
+      : `${plural(chapters.length, 'chapitre')} · cours en préparation`;
+  return (
+    <PressableScale onPress={() => router.push({ pathname: '/matiere/[id]', params: { id: subjectId } })} accessibilityLabel={`${subjectDisplayName(subjectId)}, ${meta}`} pressedScale={0.99}>
+      <View style={[styles.subjectRow, last && { borderBottomWidth: 0 }]}>
+        <View style={[styles.glyphBox, { backgroundColor: s.tintSoft }]}>
+          <Text style={[styles.glyph, { color: s.tint }]} numberOfLines={1}>{GLYPH[subjectId]}</Text>
         </View>
-      </Reveal>
-      <Reveal index={1}>
-        <Segmented scrollable items={subjects.map((s) => ({ id: s.id, label: s.shortName, tint: s.tint }))} value={subjectId} onChange={setSubjectId} />
-      </Reveal>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <EText variant="rowTitle" style={{ fontSize: 16.5, lineHeight: 22 }}>{subjectDisplayName(subjectId)}</EText>
+          <EText variant="meta" style={{ marginTop: 2 }}>{meta}</EText>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={ink.faint} />
+      </View>
+    </PressableScale>
+  );
+}
 
-      <Animated.View key={subjectId} entering={reduced ? undefined : FadeIn.duration(motion.duration.base)} exiting={reduced ? undefined : FadeOut.duration(motion.duration.fast)}>
-        <Animated.View entering={enter(0)} style={[styles.hero, { backgroundColor: subject.tintSoft }]}>
-          <View style={{ flex: 1, gap: spacing.xs }}>
-            <AppText variant="overline" tint={subject.tint}>{profile.classLabel}</AppText>
-            <AppText variant="title">{subject.name}</AppText>
-            <AppText variant="caption" color="textSecondary">
-              {chapters.length ? `${chapters.length} chapitres · ${available} avec contenu disponible` : 'Contenus en préparation'}
-            </AppText>
-            <AppText variant="caption" color="textSecondary">Bonnes réponses : {goodAnswersText(goodAnswers)}</AppText>
-          </View>
-          <ProgressRing value={goodAnswers.rate ?? 0} size={76} stroke={7} colors={[subject.tint, subject.tint]} track={palette.white} delay={200}>
-            <IconBadge name={subject.icon} color={subject.tint} background="transparent" size={40} />
-          </ProgressRing>
-        </Animated.View>
-
-        {chapters.length ? (
-          <View style={styles.section}>
-            <SectionHeader title="Chapitres" />
-            <PlanNotice />
-            <View style={styles.timeline}>
-              <View style={[styles.rail, { backgroundColor: subject.tintSoft }]} />
-              {chapters.map((c, i) => (
-                <Animated.View key={c.id} entering={enter(i + 1)} layout={layout}>
-                  <ChapterRow subjectId={subjectId} chapter={c} index={i} tint={subject.tint} tintSoft={subject.tintSoft} />
-                </Animated.View>
-              ))}
+/**
+ * Liste des chapitres d'une matière (onglet Cours de l'espace matière) : un chapitre disponible ouvre sa page
+ * (cours → flashcards → exercices) ; un chapitre sans contenu est affiché « en préparation », sans lien.
+ */
+export function ChapterIndex({ subjectId }: { subjectId: SubjectId }) {
+  const chapters = PROGRAMME_TLE[subjectId] ?? [];
+  const tint = SUBJECTS[subjectId].tint;
+  return (
+    <View>
+      {chapters.map((c, i) => {
+        const { lessons, sims, quizzes, decks, ready } = chapterContent(subjectId, c);
+        const exercises = quizzes.length + sims.filter((x) => x.modes.includes('practice')).length;
+        const parts = [lessons.length ? 'Cours' : null, decks.length ? 'Flashcards' : null, exercises ? (exercises > 1 ? `${exercises} exercices` : '1 exercice') : null].filter(Boolean);
+        const body = (
+          <View style={[styles.chapterLine, i === chapters.length - 1 && { borderBottomWidth: 0 }]}>
+            <Text style={[styles.chapterNum, { color: ready ? tint : ink.faint }]}>{String(i + 1).padStart(2, '0')}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <EText variant={ready ? 'rowTitle' : 'rowTitleLight'} tint={ready ? undefined : ink.meta}>{c.title}</EText>
+              <EText variant="meta" style={{ marginTop: 2 }}>{ready ? parts.join(' · ') : 'En préparation'}</EText>
             </View>
+            {ready ? <Ionicons name="chevron-forward" size={18} color={ink.faint} /> : null}
           </View>
+        );
+        return ready ? (
+          <PressableScale key={c.id} onPress={() => router.push({ pathname: '/chapitre/[id]', params: { id: c.id, matiere: subjectId } })} accessibilityLabel={`Chapitre ${i + 1} : ${c.title}`} pressedScale={0.99}>{body}</PressableScale>
         ) : (
-          <Animated.View entering={enter(1)}>
-            <Card variant="outline" style={[styles.section, styles.row]}>
-              <IconBadge name="construct-outline" color={colors.primaryDark} background={colors.primarySoft} />
-              <AppText variant="caption" color="textSecondary" style={{ flex: 1 }}>Les leçons de {subject.name.toLowerCase()} sont en cours de rédaction.</AppText>
-            </Card>
-          </Animated.View>
-        )}
-
-      </Animated.View>
-
-      <ScrollReveal style={styles.section}>
-        <LibrarySection title={`Bibliothèque · ${subject.shortName}`} filter={{ classLevel: profile.student.classLevel, series: profile.student.series, subject: subjectId }} />
-      </ScrollReveal>
-    </Screen>
+          <View key={c.id} accessibilityLabel={`Chapitre ${i + 1} : ${c.title}, en préparation`}>{body}</View>
+        );
+      })}
+      <EText variant="small" style={{ marginTop: 14 }}>Plan de chapitres indicatif&nbsp;: le programme officiel n’est pas encore validé.</EText>
+    </View>
   );
 }
 
@@ -221,6 +222,14 @@ export function ChapterRow({ subjectId, chapter, index, tint, tintSoft }: { subj
 }
 
 const styles = StyleSheet.create({
+  edTitle: { fontFamily: fonts.serif, fontSize: 31, lineHeight: 37, letterSpacing: -0.3, color: ink.text, marginTop: 10 },
+  edTitleEm: { fontFamily: fonts.serifItalic, color: palette.sky600 },
+  subjectRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(19,36,58,0.12)' },
+  glyphBox: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  glyph: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 24 },
+  askRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 26, padding: 16, borderRadius: 14, backgroundColor: palette.sky50 },
+  chapterLine: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(19,36,58,0.12)' },
+  chapterNum: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 24, width: 28 },
   section: { marginTop: spacing.xxl },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   hero: { marginTop: spacing.xl, borderRadius: radius.xl, padding: spacing.xl, flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
