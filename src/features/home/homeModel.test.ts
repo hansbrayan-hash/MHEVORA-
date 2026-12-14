@@ -19,6 +19,9 @@ test('message : aucune activité, puis chaque situation, sans répétition ni re
   assert.equal(welcomeLine(days, new Date(2026, 11, 12, 9), true, 'resume'), 'Tu as travaillé 2 jours d’affilée jusqu’à hier. Voici par où reprendre.');
   assert.equal(welcomeLine(days.slice(0, 1), new Date(2026, 11, 10, 9), true, 'learn'), 'Tu as déjà travaillé aujourd’hui. Choisis un chapitre pour avancer.');
   assert.equal(welcomeLine(days, new Date(2026, 11, 22, 9), true, 'learn'), 'Ta dernière séance date du 11 décembre. Choisis un chapitre pour avancer.');
+  // Nouvel accueil : sans bloc d'action, le message n'annonce rien qui n'existe pas.
+  assert.equal(welcomeLine(days, monday, true, 'none'), 'Ta dernière séance date de vendredi.');
+  assert.match(welcomeLine([], monday, false, 'none'), /dans Apprendre/);
   for (const s of [welcomeLine(days, monday, true, 'resume'), welcomeLine(days, new Date(2026, 11, 30), true, 'learn')]) {
     assert.doesNotMatch(s, /\bmin\b|seulement|dommage|perdu|rattrap/i);
   }

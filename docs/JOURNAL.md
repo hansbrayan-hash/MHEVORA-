@@ -243,6 +243,20 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 - Test serveur A14 mis à jour : deux variables publiques autorisées (adresse du serveur, environnement).
 - Restent à faire : profils fictifs, historique de démonstration, bouton de réinitialisation, bandeau.
 
+## Étape 23 — Accueil : sculpture animée (14 décembre 2026)
+
+- Nouvel ordre : en-tête (MHÉVORA + profil), message d'accueil (même fonction `welcomeLine`, variante `none`
+  qui n'annonce plus de bloc absent), grande animation, rappel discret seulement s'il existe une activité réelle à reprendre.
+- Retirés de l'accueil (rien n'est supprimé du projet) : grille des matières, « Pour aujourd'hui » / suggestion,
+  semaine et minutes, conseil de méthode. L'ancien écran est conservé dans `HomeScreenPhase2.tsx`.
+- `src/features/home/sculpture/` : `timeline.ts` (phases A→D, 4 cycles de 14 s, fond continu, pur et testé),
+  `scenes.ts` (6 scènes, correspondance des 10 matières, choix : activité en cours → dernière matière → générale),
+  `SculptureStage.tsx` (couches SVG en 2,5D animées par Reanimated ; aucune nouvelle dépendance).
+- L'animation attend la fin de l'ouverture (`features/intro/splashState.ts`), s'arrête hors de l'accueil,
+  devient une image fixe si les animations sont réduites.
+- Scènes propres : maths, physique, chimie, informatique, lettres (philosophie, langue française, littérature, anglais).
+  Histoire-géographie et ECM : scène générale (aucune adaptation annoncée).
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.

@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { IntroSplash } from '@/features/intro/IntroSplash';
+import { markSplashDone } from '@/features/intro/splashState';
 import { loadPreferences, useReduceMotion } from '@/motion';
 import { loadCorrections, retryPendingUploads } from '@/services/accountService';
 import { loadIdentity } from '@/tracking/identity';
@@ -52,7 +53,7 @@ export default function RootLayout() {
           <Stack.Screen name="lab/[id]" options={{ presentation: 'fullScreenModal', animation: reduced ? 'fade' : 'slide_from_bottom', gestureEnabled: false }} />
         </Stack>
         ) : null}
-        {intro && <IntroSplash onDone={() => setIntro(false)} />}
+        {intro && <IntroSplash onDone={() => { setIntro(false); markSplashDone(); }} />}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

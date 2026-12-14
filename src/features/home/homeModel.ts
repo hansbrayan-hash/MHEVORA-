@@ -5,7 +5,8 @@ import { addDays, currentStreak, isActiveDay, isoDay, type DayActivity } from '@
  * Le message d'accueil et les cases de la semaine ne s'appuient que sur le journal réel de l'élève.
  */
 
-export type NextStep = 'resume' | 'suggestion' | 'learn';
+/** `none` : rien ne suit le message (accueil sans bloc d'action), la phrase n'annonce donc aucun bloc. */
+export type NextStep = 'resume' | 'suggestion' | 'learn' | 'none';
 
 const plural = (n: number, one: string, many: string) => (n > 1 ? many : one);
 const dayMap = (days: DayActivity[]) => {
@@ -22,7 +23,7 @@ const dayMap = (days: DayActivity[]) => {
  * (pas de minutes, pas de titre d'activité). Suivie d'un lien vers le bloc « Pour aujourd'hui ».
  */
 export function welcomeLine(days: DayActivity[], today: Date, hasActivities: boolean, next: NextStep): string {
-  if (!hasActivities) return 'Commence par un cours ou un questionnaire : chaque séance sera suivie ici.';
+  if (!hasActivities) return next === 'none' ? 'Commence par un cours ou un questionnaire dans Apprendre : chaque séance sera suivie.' : 'Commence par un cours ou un questionnaire : chaque séance sera suivie ici.';
   const m = dayMap(days);
   const streak = currentStreak(days, today);
   const todayActive = isActiveDay(m.get(isoDay(today)));
@@ -40,6 +41,7 @@ export function welcomeLine(days: DayActivity[], today: Date, hasActivities: boo
         : `Ta dernière séance date du ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.`;
     }
   }
+  if (next === 'none') return first;
   const link = next === 'resume' ? 'Voici par où reprendre.' : next === 'suggestion' ? 'Voici une idée pour aujourd’hui.' : 'Choisis un chapitre pour avancer.';
   return `${first} ${link}`;
 }
