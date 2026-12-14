@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
+import { storageKey } from '@/config/appEnv';
 
 /** Préférences de l'élève, enregistrées sur l'appareil. */
 export type MotionPreference = 'system' | 'reduced' | 'full';
@@ -15,7 +16,7 @@ export interface Preferences {
 export const DEFAULT_PREFERENCES: Preferences = { motion: 'system', haptics: true, weeklyGoalMinutes: 300, reminders: true };
 export const WEEKLY_GOAL_CHOICES = [120, 180, 300, 420, 600] as const;
 
-const KEY = 'mhevora.preferences.v1';
+const KEY = storageKey('mhevora.preferences.v1');
 let current: Preferences = DEFAULT_PREFERENCES;
 const listeners = new Set<() => void>();
 

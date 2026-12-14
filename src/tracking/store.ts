@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
+import { IS_DEMO, storageKey } from '@/config/appEnv';
 import type { SubjectId } from '@/types/education';
 import { mergeActivities, migrateLegacy, newActivityId } from './merge';
 import { getIdentity, onIdentityChange } from './identity';
@@ -10,8 +11,8 @@ import type { Activity, Classification } from './types';
  * Journal d'activités de l'élève : sauvegardé sur le téléphone (fonctionne hors ligne)
  * puis synchronisé avec le serveur MHÉVORA dès que possible.
  */
-const KEY = 'mhevora.activities.v1';
-const META_KEY = 'mhevora.activities.meta.v1';
+const KEY = storageKey('mhevora.activities.v1');
+const META_KEY = storageKey('mhevora.activities.meta.v1');
 
 let activities: Activity[] = [];
 let dirty = new Set<string>();
@@ -40,7 +41,13 @@ function commit(next: Activity[], changedIds: string[]) {
   scheduleSync();
 }
 
-export async function loadActivities() {
+let loading: Promise<void> | null = null;
+/** Charge le journal enregistré sur le téléphone (une seule fois ; les appels suivants attendent le même chargement). */
+export function loadActivities(): Promise<void> {
+  return (loading ??= doLoadActivities());
+}
+
+async function doLoadActivities() {
   if (loaded) return;
   loaded = true;
   try {
@@ -190,13 +197,15 @@ export function useSyncState(): SyncState {
   );
 }
 function scheduleSync(delay = 5000) {
+  // Version de démonstration : aucune synchronisation, le journal ne quitte jamais l'appareil.
+  if (IS_DEMO) return;
   if (syncTimer) clearTimeout(syncTimer);
   syncTimer = setTimeout(() => void syncNow(), delay);
 }
 
 /** Envoie les activités modifiées puis récupère celles des autres appareils de l'élève. */
 export async function syncNow(): Promise<{ pushed: number; pulled: number } | null> {
-  if (syncing) return null;
+  if (IS_DEMO || syncing) return null;
   syncing = true;
   try {
     const ids = [...dirty];
@@ -229,6 +238,24 @@ export async function syncNow(): Promise<{ pushed: number; pulled: number } | nu
   } finally {
     syncing = false;
   }
+}
+
+/**
+ * VERSION DE DÉMONSTRATION UNIQUEMENT : remplace tout le journal de l'appareil (clés « mhevora-demo.* »)
+ * par l'historique fictif fourni. Refusé dans toute autre version : le journal de développement n'est jamais touché.
+ */
+export async function replaceJournalForDemo(list: Activity[]): Promise<void> {
+  if (!IS_DEMO) throw new Error('Réinitialisation réservée à la version de démonstration');
+  if (saveTimer) clearTimeout(saveTimer);
+  activities = list;
+  dirty = new Set();
+  lastPull = null;
+  emit();
+  setSyncState({ lastSyncAt: null, failed: false });
+  await AsyncStorage.multiSet([
+    [KEY, JSON.stringify(activities)],
+    [META_KEY, JSON.stringify({ dirty: [], lastPull: null })],
+  ]);
 }
 
 /** Pour les tests et la déconnexion : remet le journal en mémoire à zéro (le stockage n'est pas effacé). */

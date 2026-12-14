@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
+import { storageKey } from '@/config/appEnv';
 import { API_URL } from '@/services/libraryService';
 
 /**
@@ -13,7 +14,7 @@ export interface Identity {
   token: string | null;
 }
 
-const KEY = 'mhevora.identity.v1';
+const KEY = storageKey('mhevora.identity.v1');
 let identity: Identity = { studentId: `local-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, token: null };
 const listeners = new Set<() => void>();
 

@@ -230,6 +230,19 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 - **Cours** : `/lecon/[id]?section=n` ouvre le cours sur la partie à revoir.
 - Tests : 131 réussis. Captures 360 px ; persistance vérifiée (questionnaire fait, page rechargée, chapitre mis à jour).
 
+## Étape 22 — Mode démonstration (réseau coupé) et partage par tunnel Expo (14 décembre 2026)
+
+- `src/config/appEnv.ts` : variable `EXPO_PUBLIC_APP_ENV=demo`. En démonstration, l'adresse du serveur est ignorée
+  (aucune requête ne part de l'application), la synchronisation est coupée et les données sont rangées sous des clés
+  séparées (`mhevora-demo.*`) : les données de développement ne sont jamais lues ni modifiées.
+- `metro.config.js` : le serveur de développement refuse de servir `server/` (documents, base, exports, `.env`),
+  `.git`, `.expo`, `.claude`. Vérifié : un PDF de `server/data` était servi (200) avant, refusé (403) après ;
+  les images de l'application restent servies.
+- Vérification réseau (navigateur, mode démo, adresse de serveur pourtant définie) : 12 écrans parcourus,
+  0 requête hors de l'origine locale.
+- Test serveur A14 mis à jour : deux variables publiques autorisées (adresse du serveur, environnement).
+- Restent à faire : profils fictifs, historique de démonstration, bouton de réinitialisation, bandeau.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.

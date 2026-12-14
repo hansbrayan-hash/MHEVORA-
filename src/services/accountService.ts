@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
+import { storageKey } from '@/config/appEnv';
 import type { Student } from '@/types/education';
 import { API_URL } from './libraryService';
 
@@ -48,7 +49,7 @@ export function validateCorrection(input: CorrectionInput, student: Student): st
   return errors;
 }
 
-const KEY = 'mhevora.corrections.v1';
+const KEY = storageKey('mhevora.corrections.v1');
 let requests: CorrectionRequest[] = [];
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());

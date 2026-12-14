@@ -1,3 +1,4 @@
+import { resolveApiUrl } from '@/config/appEnv';
 import type { ClassLevel, Series, SubjectId } from '@/types/education';
 
 /**
@@ -5,7 +6,8 @@ import type { ClassLevel, Series, SubjectId } from '@/types/education';
  * (serveur `server/`). L'application ne voit jamais les documents en attente, ni aucune clé d'API.
  * Adresse du serveur : variable EXPO_PUBLIC_API_URL (ex. http://192.168.1.20:8787).
  */
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
+/** Toujours vide dans la version de démonstration (voir config/appEnv) : aucune requête vers un serveur. */
+export const API_URL = resolveApiUrl(process.env.EXPO_PUBLIC_API_URL);
 
 export interface LibraryDocument {
   id: number;

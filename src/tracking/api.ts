@@ -1,3 +1,4 @@
+import { IS_DEMO, SERVER_ONLY_TEXT } from '@/config/appEnv';
 import { API_URL } from '@/services/libraryService';
 import { authHeaders, register } from './identity';
 import type { Activity, AttachmentKind } from './types';
@@ -52,6 +53,8 @@ export interface SubmissionAnalysis {
 }
 
 export async function uploadSubmission(input: { activityId: string; kind: AttachmentKind; uri: string; mime: string; name: string }): Promise<SubmissionAnalysis | { error: string }> {
+  // Sans serveur (version de démonstration), le fichier n'est même pas lu.
+  if (!API_URL) return { error: IS_DEMO ? SERVER_ONLY_TEXT : 'Serveur MHÉVORA non configuré : l’analyse des fichiers n’est pas disponible.' };
   let body: Blob;
   try {
     body = await (await fetch(input.uri)).blob();

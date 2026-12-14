@@ -276,9 +276,10 @@ test('A14 — aucun secret dans le code publié ni dans l’application mobile',
     for (const [label, re] of patterns) if (re.test(txt)) hits.push(`${f} : ${label}`);
   }
   assert.deepEqual(hits, []);
-  // L'application ne lit qu'une seule variable publique : l'adresse du serveur.
+  // L'application ne lit que deux variables publiques, non secrètes : l'adresse du serveur
+  // et l'environnement (développement ou démonstration).
   const appEnv = execFileSync('git', ['grep', '-ho', 'EXPO_PUBLIC_[A-Z_]*', '--', 'src', 'app.json'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
-  assert.deepEqual([...new Set(appEnv)], ['EXPO_PUBLIC_API_URL']);
+  assert.deepEqual([...new Set(appEnv)].sort(), ['EXPO_PUBLIC_API_URL', 'EXPO_PUBLIC_APP_ENV']);
   const ignored = readFileSync(join(root, '.gitignore'), 'utf8');
   assert.match(ignored, /^server\/\.env$/m);
   assert.match(ignored, /^server\/data\/$/m);
