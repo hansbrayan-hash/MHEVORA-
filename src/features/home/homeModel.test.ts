@@ -60,3 +60,13 @@ test('changement de semaine, de mois et d’année', () => {
   assert.equal(nouvelAn.boxes[4].future, true);
   assert.equal(nouvelAn.minutes, 0, 'un jour futur ne compte jamais');
 });
+
+test('résumé de la semaine : même phrase pour l’Accueil et Progression', async () => {
+  const { weekSummaryText } = await import('./homeModel');
+  const fmt = (m: number) => `${Math.round(m)} min`;
+  const tue = new Date(2026, 11, 8);
+  assert.equal(weekSummaryText({ minutes: 25.4, activeDays: 2 }, 60, tue, fmt), '25 min cette semaine, sur ton objectif de 60 min. 2 jours de travail depuis lundi.');
+  assert.equal(weekSummaryText({ minutes: 75, activeDays: 3 }, 60, tue, fmt), '75 min cette semaine, sur ton objectif de 60 min. Objectif atteint. 3 jours de travail depuis lundi.');
+  assert.equal(weekSummaryText({ minutes: 0, activeDays: 0 }, 60, tue, fmt), 'Rien encore cette semaine. Ton objectif : 60 min.');
+  assert.equal(weekSummaryText({ minutes: 0, activeDays: 0 }, 60, new Date(2026, 11, 7), fmt), 'Ta semaine commence aujourd’hui. Ton objectif : 60 min.');
+});

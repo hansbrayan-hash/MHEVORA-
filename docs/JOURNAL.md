@@ -210,6 +210,16 @@ Rapport complet : `docs/collecte/audit-S1-terminale-C.md`.
 - Les vidéos de référence annoncées n'ont pas été reçues. Le travail suit uniquement les cahiers des charges écrits.
 - **Ce qui n'a pas été fait** : aucun fichier de l'application n'a été modifié, et rien n'a été publié sur TikTok.
 
+## Étape 20 — Progression simplifiée et points (14 décembre 2026)
+
+- **Plan de maths complété** (`src/content/programme.ts`) : 9 → 13 chapitres. Ajouts : statistiques à deux variables, isométries et similitudes, coniques, géométrie dans l'espace.
+  - Preuves dans le texte des documents de la bibliothèque. Similitudes et coniques : Bac C/E 2022 et épreuve zéro régionale 2026. Espace : épreuve zéro 2026. Statistiques : plusieurs devoirs de séquence et un bac blanc de Tle C.
+  - Le programme officiel MINESEC n'a pas été trouvé : le plan reste indicatif. Les identifiants existants n'ont pas changé.
+- **Progression** (`ProgressScreen.tsx`) : résumé de la semaine (même phrase que l'Accueil, `weekSummaryText`), 10 cercles « chapitres travaillés / chapitres du plan », régularité sur 12 semaines avec les points, accès à Mon journal. L'ancienne page est conservée dans `ProgressScreenPhase2.tsx`.
+- **Points** (`points.ts`) : 1 point par journée active, +1 si une activité pédagogique est terminée (au moins 1 min ou une réponse évaluée), 2 points au maximum par jour. Recalculés depuis le journal, sans compteur séparé.
+- **Mon journal** reçoit les 3 chiffres (minutes de la semaine, jours d'affilée, bonnes réponses) et les rubriques détaillées qui étaient sur l'ancienne Progression.
+- Tests : 122 réussis. Captures à 360 px : aucun texte coupé.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.

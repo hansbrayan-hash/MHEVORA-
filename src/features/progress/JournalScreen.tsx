@@ -2,19 +2,21 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EText } from '@/components/editorial';
+import { EText, FactStrip } from '@/components/editorial';
 import { PressableScale } from '@/components/ui';
 import { SUBJECTS } from '@/constants/curriculum';
 import { findChapter } from '@/content/programme';
 import { Reveal, ScrollReveal } from '@/motion';
 import { editorial, ink, palette } from '@/theme';
 import { activityCountText, groupAttempts } from '@/tracking/attempts';
-import { minutesOf } from '@/tracking/stats';
+import { MIN_EVALUATIONS_FOR_RATE, minutesOf } from '@/tracking/stats';
+import { useProgress } from '@/services/progressService';
 import { useActivities } from '@/tracking/store';
 import { ACTIVITY_KIND_LABEL, type ActivityKind } from '@/tracking/types';
 import type { SubjectId } from '@/types/education';
 import { durationLabel } from '@/utils/format';
-import { BackLink, EditorialScroll, Pad } from './blocks';
+import { BackLink, DetailDisclosures, EditorialScroll, Pad, PAD } from './blocks';
+import { currentStreak, minutesThisWeek } from './model';
 import { journalActivities, journalDays, journalKinds, type JournalEntry } from './journal';
 
 /** Noms des filtres (au pluriel). */
@@ -52,6 +54,9 @@ export function JournalScreen({ subjectId }: { subjectId?: SubjectId }) {
         </Reveal>
       </Pad>
 
+      {/* Vue générale : les chiffres détaillés qui étaient en haut de l'ancienne page Progression. */}
+      {!subjectId && list.length ? <Figures /> : null}
+
       {kinds.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {[null, ...kinds].map((k) => {
@@ -79,7 +84,39 @@ export function JournalScreen({ subjectId }: { subjectId?: SubjectId }) {
           </Pad>
         </ScrollReveal>
       ))}
+
+      {!subjectId && list.length ? <Details /> : null}
     </EditorialScroll>
+  );
+}
+
+/** Minutes de la semaine, jours d'affilée, bonnes réponses (toutes matières). */
+function Figures() {
+  const { stats, today } = useProgress();
+  const week = minutesThisWeek(stats.days, today);
+  const streak = currentStreak(stats.days, today);
+  const rate = stats.goodAnswers.rate;
+  return (
+    <FactStrip
+      style={{ marginTop: 26, marginHorizontal: PAD }}
+      items={[
+        { value: `${Math.round(week)}`, unit: 'min', label: 'cette semaine' },
+        { value: `${streak}`, unit: streak > 1 ? 'jours' : 'jour', label: 'd’affilée' },
+        rate === null
+          ? { value: '—', label: `bonnes réponses : ${stats.goodAnswers.total}/${MIN_EVALUATIONS_FOR_RATE} évaluations` }
+          : { value: `${Math.round(rate * 100)}`, unit: '%', label: 'de bonnes réponses' },
+      ]}
+    />
+  );
+}
+
+/** Chapitres, notions, erreurs et aide : à déplier, en fin de journal. */
+function Details() {
+  const { stats } = useProgress();
+  return (
+    <Pad style={{ marginTop: 44 }}>
+      <DetailDisclosures stats={stats} showSubject />
+    </Pad>
   );
 }
 

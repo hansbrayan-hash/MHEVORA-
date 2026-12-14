@@ -43,6 +43,14 @@ export const PROGRAMME_TLE: Partial<Record<SubjectId, ChapterPlan[]>> = {
     { id: 'integrales', title: 'Calcul intégral', lessonIds: [], notions: [n('primitives', 'Primitives', 'primitive'), n('integrale', 'Intégrale et aire', 'integrale', 'integration par parties', 'aire sous la courbe', '∫')], competencies: [k('maths.integrales.calcul', 'Calculer une intégrale')] },
     { id: 'equa-diff', title: 'Équations différentielles', lessonIds: [], notions: [n('equa-diff', 'Équations y′ = ay + b et y″ + ω²y = 0', 'equation differentielle', 'y\'\'', 'y\'=', 'y\' =')], competencies: [k('maths.equadiff.resoudre', 'Résoudre une équation différentielle')] },
     { id: 'probabilites', title: 'Probabilités', lessonIds: [], notions: [n('denombrement', 'Dénombrement', 'denombrement', 'combinaison', 'arrangement', 'tirage'), n('variable-aleatoire', 'Variable aléatoire, loi binomiale', 'variable aleatoire', 'esperance mathematique', 'loi binomiale', 'probabilite')], competencies: [k('maths.proba.loi', 'Déterminer une loi de probabilité')] },
+    // Chapitres ajoutés après vérification des sujets réels de Terminale C (bibliothèque MHÉVORA, texte des documents) :
+    // similitudes et coniques figurent dans le Bac C/E 2022 et l’épreuve zéro régionale 2026 de Tle C ;
+    // géométrie dans l’espace dans l’épreuve zéro 2026 ; statistiques à deux variables dans plusieurs devoirs
+    // de séquence et un bac blanc de Tle C. Programme officiel MINESEC non trouvé en ligne : plan toujours indicatif.
+    { id: 'statistiques', title: 'Statistiques à deux variables', lessonIds: [], notions: [n('serie-double', 'Séries statistiques doubles, nuage de points', 'serie statistique', 'nuage de points', 'serie double', 'point moyen'), n('ajustement', 'Covariance, ajustement linéaire', 'covariance', 'ajustement lineaire', 'droite de regression', 'moindres carres', 'coefficient de correlation')], competencies: [k('maths.stats.ajustement', 'Déterminer un ajustement linéaire')] },
+    { id: 'similitudes', title: 'Isométries et similitudes du plan', lessonIds: [], notions: [n('isometries', 'Isométries : translations, rotations, symétries', 'isometrie', 'antideplacement', 'symetrie orthogonale', 'rotation de centre', 'translation de vecteur'), n('similitudes', 'Similitudes directes et indirectes', 'similitude', 'rapport et angle', 'centre de la similitude')], competencies: [k('maths.similitudes.elements', 'Déterminer les éléments caractéristiques d’une similitude')] },
+    { id: 'coniques', title: 'Coniques', lessonIds: [], notions: [n('coniques', 'Parabole, ellipse, hyperbole', 'conique', 'excentricite', 'axe focal', 'parabole (p)', 'ellipse (e)', 'hyperbole (h)')], competencies: [k('maths.coniques.elements', 'Déterminer les éléments d’une conique')] },
+    { id: 'geometrie-espace', title: 'Géométrie dans l’espace', lessonIds: [], notions: [n('produit-vectoriel', 'Produit vectoriel, produit mixte', 'produit vectoriel', 'produit mixte'), n('droites-plans', 'Droites et plans de l’espace', 'equation cartesienne d\'un plan', 'representation parametrique', 'plan (p)')], competencies: [k('maths.espace.plan', 'Déterminer l’équation d’un plan')] },
   ],
   physique: [
     { id: 'cinematique', title: 'Cinématique du point', lessonIds: ['physique-mruv'], notions: [n('mruv', 'Mouvement rectiligne uniformément varié', 'mruv', 'uniformement varie', 'acceleration', 'vitesse initiale'), n('projectile', 'Mouvement dans un champ uniforme', 'projectile', 'portee', 'fleche', 'trajectoire parabolique')], competencies: [k('physique.cinematique.equations', 'Exploiter les équations horaires')] },
@@ -142,6 +150,10 @@ export const COMPETENCY_NOTIONS: Record<string, string[]> = {
   'maths.complexes.equation': ['equations-complexes'],
   'maths.derivation.calcul': ['derivee'],
   'maths.derivation.variations': ['derivee', 'etude-fonction'],
+  'maths.stats.ajustement': ['ajustement'],
+  'maths.similitudes.elements': ['similitudes'],
+  'maths.coniques.elements': ['coniques'],
+  'maths.espace.plan': ['droites-plans'],
   'pct.dosage.equivalence': ['dosage'],
   'pct.dosage.calcul': ['dosage'],
   'pct.dosage.lecture': ['dosage'],

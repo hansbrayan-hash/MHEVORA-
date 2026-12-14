@@ -1,34 +1,44 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Em, ERow, ESection, EText, FactStrip, MoreToggle, PrimaryPill } from '@/components/editorial';
-import { SUBJECTS } from '@/constants/curriculum';
-import { Reveal, ScrollReveal } from '@/motion';
+import Svg, { Circle } from 'react-native-svg';
+import { Disclosure, Em, ERow, ESection, EText } from '@/components/editorial';
+import { PressableScale } from '@/components/ui';
+import { SUBJECTS, subjectDisplayName } from '@/constants/curriculum';
+import { TERMINALE_C } from '@/constants/subjects';
+import { weekSummaryText, weekView } from '@/features/home/homeModel';
+import { Reveal, ScrollReveal, usePreferences } from '@/motion';
 import { useProgress } from '@/services/progressService';
 import { editorial, ink, palette } from '@/theme';
-import { activityCountText, attemptKey } from '@/tracking/attempts';
-import { MIN_EVALUATIONS_FOR_RATE, type Stats } from '@/tracking/stats';
 import { ACTIVITY_KIND_LABEL, type Activity } from '@/tracking/types';
+import type { SubjectId } from '@/types/education';
 import { durationLabel } from '@/utils/format';
-import { CompetencySection, DetailDisclosures, EditorialScroll, JournalTeaser, Pad, PAD, RegularitySection } from './blocks';
-import { progressHeadline, type HeadlineAction } from './headline';
-import { currentStreak, minutesThisWeek } from './model';
+import { EditorialScroll, JournalTeaser, Pad, PAD, RegularitySection } from './blocks';
+import { chapterCoverage, type Coverage } from './coverage';
+import { MAX_POINTS_PER_DAY, pointsSummary } from './points';
 
 /**
- * Progression (Phase 2) : un titre contextuel choisi d'après la situation réelle de l'élève,
- * quelques chiffres secondaires, puis des listes. Le détail (chapitres, notions, aide) s'ouvre à la demande.
- * Tout l'historique se trouve dans « Mon journal », un écran dédié.
+ * Progression (décision 1) : une page courte.
+ *  1. le résumé de la semaine, mot pour mot celui de l'Accueil ;
+ *  2. les 10 matières, chacune avec un cercle : chapitres travaillés / chapitres du plan (avancement, pas maîtrise) ;
+ *  3. la régularité sur 12 semaines, avec les points ;
+ *  4. l'accès à Mon journal.
+ * La maîtrise, les compétences et le détail restent dans le Bilan de chaque matière ; les chiffres détaillés dans Mon journal.
+ * L'ancienne page est conservée dans ProgressScreenPhase2.tsx.
  */
+const nb = (s: string) => s.replace(/ (h|min)\b/g, ' $1');
+const fr = (s: string) => s.replace(/ ([:;!?»])/g, ' $1').replace(/« /g, '« ');
+const pts = (n: number) => `${n} ${n > 1 ? 'points' : 'point'}`;
+
 export function ProgressScreen() {
-  const { stats, today } = useProgress();
+  const { stats, activities, today, days } = useProgress();
+  const prefs = usePreferences();
   const insets = useSafeAreaInsets();
-  const headline = progressHeadline(stats, today, (id) => SUBJECTS[id].shortName);
-  const week = minutesThisWeek(stats.days, today);
-  const streak = currentStreak(stats.days, today);
-  const rate = stats.goodAnswers.rate;
   const date = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const summary = weekSummaryText(weekView(days, today), prefs.weeklyGoalMinutes, today, (m) => nb(durationLabel(m)));
+  const coverage = TERMINALE_C.map((id) => chapterCoverage(id, stats.chapters));
+  const points = pointsSummary(days, activities, today);
 
   return (
     <EditorialScroll>
@@ -37,27 +47,11 @@ export function ProgressScreen() {
           <Reveal index={0}>
             <EText variant="overline">Progression · {date}</EText>
             <Text style={[editorial.display, { marginTop: 14 }]} accessibilityRole="header">
-              {headline.title.before}<Em>{headline.title.em}</Em>{headline.title.after}
+              Ta <Em>progression</Em>
             </Text>
-            <EText variant="lead" style={{ marginTop: 14 }}>{headline.body}</EText>
-            {headline.action ? <PrimaryPill label={headline.action.label} onPress={() => go(headline.action!.target)} /> : null}
+            <EText variant="lead" style={{ marginTop: 14 }}>{fr(summary)}</EText>
           </Reveal>
         </Pad>
-        {stats.activities ? (
-          <Reveal index={1}>
-            <FactStrip
-              style={{ marginTop: 34, marginHorizontal: PAD }}
-              items={[
-                { value: `${Math.round(week)}`, unit: 'min', label: 'cette semaine' },
-                { value: `${streak}`, unit: streak > 1 ? 'jours' : 'jour', label: 'd’affilée' },
-                rate === null
-                  ? { value: '—', label: `bonnes réponses : ${stats.goodAnswers.total}/${MIN_EVALUATIONS_FOR_RATE} évaluations` }
-                  : { value: `${Math.round(rate * 100)}`, unit: '%', label: 'de bonnes réponses' },
-              ]}
-            />
-            <EText variant="meta" style={{ marginTop: 12, marginHorizontal: PAD }}>{activityCountText(stats.distinct, stats.activities)} · {durationLabel(stats.minutes)} au total</EText>
-          </Reveal>
-        ) : null}
       </LinearGradient>
 
       {stats.pendingClassification.length ? (
@@ -70,103 +64,113 @@ export function ProgressScreen() {
         </Pad>
       ) : null}
 
-      {stats.resumable.length ? <Resume stats={stats} /> : null}
-
-      {stats.activities ? (
-        <ScrollReveal>
-          <Pad><CompetencySection stats={stats} showSubject /></Pad>
-        </ScrollReveal>
-      ) : null}
-
       <ScrollReveal>
-        <Pad><BySubject stats={stats} /></Pad>
+        <Pad>
+          <ESection title="Mes matières" intro="Chaque cercle montre les chapitres déjà travaillés sur ceux du programme. Touche une matière pour voir son bilan et ta maîtrise.">
+            <SubjectCircles items={coverage} />
+          </ESection>
+        </Pad>
       </ScrollReveal>
 
       <ScrollReveal>
-        <Pad><RegularitySection days={stats.days} today={today} /></Pad>
+        <Pad>
+          <RegularitySection days={stats.days} today={today}>
+            <View style={styles.points}>
+              <View style={styles.pointsHead}>
+                <Text style={[editorial.figure, { color: palette.sky800 }]}>{pts(points.total)}</Text>
+                <EText variant="meta" style={{ flexShrink: 1, textAlign: 'right' }}>{points.thisWeek ? `dont ${pts(points.thisWeek)} cette semaine` : 'aucun cette semaine'}</EText>
+              </View>
+              <Disclosure title="Comment sont comptés les points ?" last>
+                <Rule text="1 point par journée active : une activité terminée, une réponse évaluée ou au moins 1 minute de travail suivi." />
+                <Rule text="+1 point bonus si tu termines ce jour-là une activité : cours, exercice, questionnaire, flashcards, simulation ou correction, avec au moins 1 minute de travail ou une réponse évaluée." />
+                <Rule text={`${MAX_POINTS_PER_DAY} points au maximum par jour : refaire la même activité n’en rapporte pas davantage.`} />
+                <Rule text="Les couleurs du calendrier montrent ton temps de travail, pas tes points." />
+              </Disclosure>
+            </View>
+          </RegularitySection>
+        </Pad>
       </ScrollReveal>
 
-      {stats.activities ? <JournalTeaser /> : null}
-
-      <Pad style={{ marginTop: 36 }}>
-        <DetailDisclosures stats={stats} showSubject />
-      </Pad>
+      <JournalTeaser />
     </EditorialScroll>
   );
 }
 
-function go(t: HeadlineAction) {
-  if (t.type === 'learn') router.push('/apprendre');
-  else if (t.type === 'subject') router.push({ pathname: '/matiere/[id]', params: { id: t.subjectId, tab: t.tab } });
-  else router.push({ pathname: '/activite/[id]', params: { id: t.activityId } });
-}
-
 const openActivity = (a: Activity) => router.push({ pathname: '/activite/[id]', params: { id: a.id } });
+const openBilan = (id: SubjectId) => router.push({ pathname: '/matiere/[id]', params: { id, tab: 'progression' } });
 
-function Resume({ stats }: { stats: Stats }) {
-  const [all, setAll] = useState(false);
-  const list = all ? stats.resumable : stats.resumable.slice(0, 3);
+function Rule({ text }: { text: string }) {
   return (
-    <Pad>
-      <ESection title="À reprendre" action={stats.resumable.length > 3 ? (all ? 'Réduire' : `Tout voir (${stats.resumable.length})`) : undefined} onAction={() => setAll((x) => !x)}>
-        {list.map((a, i) => {
-          const n = stats.attemptsByKey[attemptKey(a)] ?? 1;
-          const s = a.subjectId ? SUBJECTS[a.subjectId] : null;
-          return (
-            <ERow
-              key={a.id}
-              title={a.title}
-              dot={s?.tint ?? palette.orange600}
-              meta={[s?.shortName ?? 'Matière à confirmer', ACTIVITY_KIND_LABEL[a.kind].toLowerCase(), n > 1 ? `${n} tentatives` : 'commencé'].join(' · ')}
-              onPress={() => openActivity(a)}
-              last={i === list.length - 1}
+    <View style={styles.rule}>
+      <Text style={styles.ruleDot}>•</Text>
+      <EText variant="body" style={{ flex: 1, fontSize: 14, lineHeight: 21 }}>{fr(text)}</EText>
+    </View>
+  );
+}
+
+/** Grille de cercles : 3 par ligne sur un téléphone, nom complet de la matière (2 lignes si besoin). */
+function SubjectCircles({ items }: { items: Coverage[] }) {
+  const { width } = useWindowDimensions();
+  const inner = Math.min(width, 520) - 2 * PAD;
+  const perRow = inner >= 440 ? 4 : 3;
+  const col = Math.floor(inner / perRow);
+  return (
+    <View style={styles.grid}>
+      {items.map((c) => <SubjectCircle key={c.subjectId} c={c} width={col} />)}
+    </View>
+  );
+}
+
+const SIZE = 68;
+const STROKE = 6;
+
+function SubjectCircle({ c, width }: { c: Coverage; width: number }) {
+  const s = SUBJECTS[c.subjectId];
+  const name = subjectDisplayName(c.subjectId);
+  const r = (SIZE - STROKE) / 2;
+  const len = 2 * Math.PI * r;
+  const started = c.worked > 0;
+  const label = `${name} : ${c.worked} ${c.worked > 1 ? 'chapitres travaillés' : 'chapitre travaillé'} sur ${c.total}. Ouvrir le bilan.`;
+  return (
+    <PressableScale onPress={() => openBilan(c.subjectId)} accessibilityLabel={label} pressedScale={0.96} style={[styles.cell, { width }]}>
+      <View style={{ width: SIZE, height: SIZE }}>
+        <Svg width={SIZE} height={SIZE}>
+          <Circle cx={SIZE / 2} cy={SIZE / 2} r={r} stroke={palette.beige100} strokeWidth={STROKE} fill="none" />
+          {started ? (
+            <Circle
+              cx={SIZE / 2}
+              cy={SIZE / 2}
+              r={r}
+              stroke={s.tint}
+              strokeWidth={STROKE}
+              fill="none"
+              strokeLinecap="round"
+              strokeDasharray={`${c.ratio * len} ${len}`}
+              transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
             />
-          );
-        })}
-      </ESection>
-    </Pad>
+          ) : null}
+        </Svg>
+        <View style={styles.center} pointerEvents="none">
+          <Text style={[styles.count, { color: started ? ink.text : ink.faint }]} maxFontSizeMultiplier={1.2}>
+            {c.worked}<Text style={styles.total}>/{c.total}</Text>
+          </Text>
+        </View>
+      </View>
+      {/* « Mathématiques » mesure 94 px pour une colonne de 106 px à 360 px : agrandissement limité à ×1,1 pour ne jamais couper un mot. */}
+      <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.1}>{name}</Text>
+    </PressableScale>
   );
 }
 
-function BySubject({ stats }: { stats: Stats }) {
-  const [more, setMore] = useState(false);
-  const worked = stats.bySubject.filter((s) => s.activities);
-  const rest = stats.bySubject.filter((s) => !s.activities);
-  const VISIBLE = 5;
-  const head = worked.slice(0, VISIBLE);
-  const hidden = [...worked.slice(VISIBLE), ...rest];
-  const names = hidden.map((s) => SUBJECTS[s.subjectId].shortName);
-  const closed = names.length > 3 ? `${names.slice(0, 3).join(', ')} et ${names.length - 3 > 1 ? `${names.length - 3} autres` : 'une autre'}` : names.join(', ');
-  const row = (s: Stats['bySubject'][number], last: boolean) => {
-    const sub = SUBJECTS[s.subjectId];
-    const meta = s.activities
-      ? [activityCountText(s.distinct, s.activities, true), durationLabel(s.minutes), s.goodAnswers.rate === null ? 'pas encore assez d’évaluations' : null].filter(Boolean).join(' · ')
-      : 'pas encore travaillé';
-    return (
-      <ERow
-        key={s.subjectId}
-        title={sub.shortName}
-        dot={s.activities ? sub.tint : palette.beige400}
-        meta={meta}
-        chevron={false}
-        last={last}
-        onPress={() => router.push({ pathname: '/matiere/[id]', params: { id: s.subjectId, tab: 'progression' } })}
-        accessibilityLabel={`Bilan de ${sub.name}`}
-        end={s.goodAnswers.rate !== null ? <Text style={[editorial.figure, { fontSize: 24, lineHeight: 28, color: sub.tint }]}>{Math.round(s.goodAnswers.rate * 100)} %</Text> : undefined}
-      />
-    );
-  };
-  return (
-    <ESection title="Par matière" intro={`Bonnes réponses, affichées à partir de ${MIN_EVALUATIONS_FOR_RATE} évaluations.`}>
-      {head.map((s, i) => row(s, i === head.length - 1 && (!more || !hidden.length)))}
-      {more ? hidden.map((s, i) => row(s, i === hidden.length - 1)) : null}
-      {hidden.length ? <MoreToggle open={more} onToggle={() => setMore((m) => !m)} closed={closed} /> : null}
-      {stats.unclassified.activities ? (
-        <EText variant="small" style={{ marginTop: 10 }}>
-          + {activityCountText(stats.unclassified.distinct, stats.unclassified.activities)} à ranger ({durationLabel(stats.unclassified.minutes)}), comptée{stats.unclassified.activities > 1 ? 's' : ''} dans le total.
-        </EText>
-      ) : null}
-    </ESection>
-  );
-}
-
+const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 16, rowGap: 22 },
+  cell: { alignItems: 'center' },
+  center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  count: { fontFamily: 'Inter_700Bold', fontSize: 17, lineHeight: 22, fontVariant: ['tabular-nums'] },
+  total: { fontFamily: 'Inter_500Medium', fontSize: 12.5, color: ink.meta },
+  name: { marginTop: 8, fontFamily: 'Inter_600SemiBold', fontSize: 12.5, lineHeight: 16, color: ink.text, textAlign: 'center' },
+  points: { marginTop: 22, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(19,36,58,0.14)', paddingTop: 14 },
+  pointsHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 4 },
+  rule: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  ruleDot: { fontFamily: 'Inter_700Bold', fontSize: 14, lineHeight: 21, color: palette.sky600 },
+});

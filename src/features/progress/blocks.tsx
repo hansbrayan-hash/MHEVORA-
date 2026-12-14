@@ -126,7 +126,7 @@ export function CompetencySection({ stats, showSubject = false, visible = 3 }: {
 
 /* ---------- Régularité ---------- */
 
-export function RegularitySection({ days, today }: { days: Stats['days']; today: Date }) {
+export function RegularitySection({ days, today, children }: { days: Stats['days']; today: Date; children?: ReactNode }) {
   const { width } = useWindowDimensions();
   const active = lastDays(days, today, 30).filter(isActiveDay).length;
   const cell = Math.max(12, Math.min(24, Math.floor((Math.min(width, 520) - 2 * PAD - 11 * 4) / 12)));
@@ -135,6 +135,7 @@ export function RegularitySection({ days, today }: { days: Stats['days']; today:
       <View style={{ marginTop: 14 }}>
         <RegularityGrid grid={regularityGrid(days, today, 12)} cell={cell} />
       </View>
+      {children}
     </ESection>
   );
 }

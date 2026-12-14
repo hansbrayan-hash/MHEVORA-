@@ -19,7 +19,7 @@ import type { Stats } from '@/tracking/stats';
 import { suggestQuiz, type Suggestion } from '@/tracking/suggest';
 import { ACTIVITY_KIND_LABEL, type Activity } from '@/tracking/types';
 import { durationLabel, getGreeting } from '@/utils/format';
-import { previousWeek, weekView, welcomeLine, workDaysText, type NextStep, type WeekView } from './homeModel';
+import { previousWeek, weekSummaryText, weekView, welcomeLine, workDaysText, type NextStep, type WeekView } from './homeModel';
 
 /**
  * Accueil (Phase 2) : ce que l'élève fait MAINTENANT. Une seule action principale (« Pour aujourd'hui ») :
@@ -146,13 +146,8 @@ function TodayBlock({ resume, stats, suggestion }: { resume: Activity | undefine
 
 /** Ta semaine : une case par jour (lundi → dimanche), minutes réelles ; la somme des cases = le total affiché. */
 function Week({ week, today, goal, days }: { week: WeekView; today: Date; goal: number; days: Parameters<typeof previousWeek>[0] }) {
-  const goalText = nb(durationLabel(goal));
-  const isMonday = today.getDay() === 1;
   const worked = week.minutes > 0 || week.activeDays > 0;
-  const reached = week.minutes >= goal;
-  const summary = worked
-    ? `${nb(durationLabel(week.minutes))} cette semaine, sur ton objectif de ${goalText}.${reached ? ' Objectif atteint.' : ''} ${workDaysText(week.activeDays)} depuis lundi.`
-    : isMonday ? `Ta semaine commence aujourd’hui. Ton objectif : ${goalText}.` : `Rien encore cette semaine. Ton objectif : ${goalText}.`;
+  const summary = weekSummaryText(week, goal, today, (m) => nb(durationLabel(m)));
   const prev = previousWeek(days, today);
   return (
     <ESection title="Ta semaine" action="Ma progression" onAction={() => router.navigate('/progression')} intro={fr(summary)}>

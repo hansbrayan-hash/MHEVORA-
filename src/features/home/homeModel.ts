@@ -127,3 +127,16 @@ export function previousWeek(days: DayActivity[], today: Date): { minutes: numbe
 }
 
 export const workDaysText = (n: number) => `${n} ${plural(n, 'jour', 'jours')} de travail`;
+
+/**
+ * Résumé de la semaine : la phrase affichée en tête de « Ta semaine » (Accueil) ET en haut de Progression.
+ * Une seule fonction pour que les deux écrans disent exactement la même chose.
+ * `duration` formate une durée exacte en minutes (ex. durationLabel) ; l'arrondi se fait seulement là.
+ */
+export function weekSummaryText(week: { minutes: number; activeDays: number }, goalMinutes: number, today: Date, duration: (min: number) => string): string {
+  const goalText = duration(goalMinutes);
+  const worked = week.minutes > 0 || week.activeDays > 0;
+  if (!worked) return today.getDay() === 1 ? `Ta semaine commence aujourd’hui. Ton objectif : ${goalText}.` : `Rien encore cette semaine. Ton objectif : ${goalText}.`;
+  const reached = week.minutes >= goalMinutes;
+  return `${duration(week.minutes)} cette semaine, sur ton objectif de ${goalText}.${reached ? ' Objectif atteint.' : ''} ${workDaysText(week.activeDays)} depuis lundi.`;
+}
