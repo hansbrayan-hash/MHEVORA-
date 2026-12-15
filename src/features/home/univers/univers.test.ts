@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { listLessons } from '@/content';
 import { restTime, SIGNATURE_AT, stepForActivity, stepIndexAt, STEPS, TOTAL } from './timeline';
 
 test('les 7 étapes se suivent sans trou ni chevauchement, puis la signature', () => {
@@ -46,4 +47,9 @@ test('étape utile : déduite de l’activité réellement à reprendre', () => 
   assert.equal(STEPS[stepForActivity('quiz')].key, 'questions');
   assert.equal(STEPS[stepForActivity('lab')].key, 'lab');
   assert.equal(STEPS[stepForActivity(null)].key, 'matieres');
+});
+
+test('le nombre de cours annoncé suit le contenu réel', () => {
+  const cours = STEPS.find((s) => s.key === 'cours')!.phases[0].status[1];
+  assert.match(cours, new RegExp(`${listLessons().length} cours complets`));
 });

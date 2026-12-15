@@ -7,9 +7,9 @@ export const lessonMathsSuites: Lesson = {
   chapterId: 'suites',
   notionIds: ['suites-arith-geo', 'recurrence', 'limite-suite'],
   chapter: 'Suites numériques',
-  notion: 'Suites arithmétiques et géométriques, récurrence, limites',
+  notion: 'Suites arithmétiques, géométriques et arithmético-géométriques, récurrence, suites bornées, uₙ₊₁ = f(uₙ), limites',
   title: 'Les suites numériques',
-  minutes: 35,
+  minutes: 45,
   review: 'pending',
   objectives: [
     'reconnaître une suite arithmétique ou géométrique et calculer ses termes',
@@ -105,6 +105,29 @@ export const lessonMathsSuites: Lesson = {
       result: 'lim uₙ = 2',
     },
     { type: 'figure', figure: 'suite-vers-2', caption: 'Les termes uₙ = 2 − 2 × (½)ⁿ se rapprochent de 2 sans jamais le dépasser : la suite est croissante, majorée par 2, et converge vers 2.' },
+    { type: 'note', kind: 'remarque', text: 'La suite de l’exemple est arithmético-géométrique : uₙ₊₁ = a·uₙ + b avec a ≠ 1. La méthode est toujours la même : on cherche le réel ℓ tel que ℓ = aℓ + b, puis on pose vₙ = uₙ − ℓ, qui est géométrique de raison a.' },
+
+    { type: 'section', title: 'Suites bornées et suites uₙ₊₁ = f(uₙ)' },
+    { type: 'definition', term: 'Suite bornée', text: '(uₙ) est majorée s’il existe M tel que uₙ ≤ M pour tout n, minorée s’il existe m tel que uₙ ≥ m pour tout n, et bornée si elle est à la fois majorée et minorée.' },
+    { type: 'property', kind: 'theoreme', title: 'Théorème du point fixe', text: 'Si uₙ₊₁ = f(uₙ), si (uₙ) converge vers ℓ et si f est continue en ℓ, alors ℓ vérifie l’équation ℓ = f(ℓ).' },
+    {
+      type: 'method', title: 'Étudier une suite uₙ₊₁ = f(uₙ)', steps: [
+        'Étudier les variations de f sur un intervalle I stable (f(I) ⊂ I).',
+        'Montrer par récurrence que tous les termes restent dans I et que la suite est monotone.',
+        'Conclure à la convergence avec le théorème de la limite monotone.',
+        'Trouver la limite en résolvant ℓ = f(ℓ) dans I.',
+      ],
+    },
+    {
+      type: 'example', title: 'Une suite définie par une racine', statement: 'u₀ = 1 et uₙ₊₁ = √(uₙ + 2). Montre que (uₙ) converge et trouve sa limite.',
+      steps: [
+        'Récurrence : 1 ≤ uₙ ≤ uₙ₊₁ ≤ 2. Initialisation : u₁ = √3 ≈ 1,73, donc 1 ≤ u₀ ≤ u₁ ≤ 2.',
+        'Hérédité : f(x) = √(x + 2) est croissante, donc f(1) ≤ f(uₙ) ≤ f(uₙ₊₁) ≤ f(2), soit √3 ≤ uₙ₊₁ ≤ uₙ₊₂ ≤ 2.',
+        'La suite est croissante et majorée par 2 : elle converge vers ℓ, avec 1 ≤ ℓ ≤ 2.',
+        'ℓ = √(ℓ + 2) donne ℓ² − ℓ − 2 = 0, soit ℓ = 2 ou ℓ = −1 ; on garde ℓ = 2.',
+      ],
+      result: 'lim uₙ = 2',
+    },
 
     { type: 'summary', items: [
       'Arithmétique : uₙ₊₁ = uₙ + r et uₙ = u₀ + n·r.',
@@ -113,6 +136,7 @@ export const lessonMathsSuites: Lesson = {
       'Récurrence : initialisation, hérédité, conclusion. Les trois sont obligatoires.',
       'Si −1 < q < 1, qⁿ tend vers 0 ; si q > 1, qⁿ tend vers +∞.',
       'Croissante et majorée ⇒ convergente.',
+      'Si uₙ₊₁ = f(uₙ) converge vers ℓ et f est continue, alors ℓ = f(ℓ).',
     ] },
   ],
 };

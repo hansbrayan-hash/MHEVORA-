@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { Activity } from '@/tracking/types';
+import { listLessons } from '@/content';
+import { PROGRAMME_TLE } from '@/content/programme';
 import { lessonMathsSuites } from '@/content/lessons/maths-suites';
 import { lessonPhysiqueMruv } from '@/content/lessons/physique-mruv';
 import { lessonDosageAcideBase } from '@/content/lessons/pct-dosage-acide-base';
@@ -22,7 +24,7 @@ test('typographie : espaces insécables avant « : » et entre nombre et unité'
 
 test('sommaire : sections numérotées dans l’ordre', () => {
   const o = lessonOutline(lessonMathsSuites.blocks);
-  assert.deepEqual(o.map((e) => e.number), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(o.map((e) => e.number), [1, 2, 3, 4, 5, 6, 7]);
   assert.equal(o[0].title, 'Qu’est-ce qu’une suite ?');
   assert.equal(lessonMathsSuites.blocks[o[4].blockIndex].type, 'section');
   // Ancien format (heading) toujours pris en charge.
@@ -41,6 +43,23 @@ test('chaque cours : sections, définitions, exemples corrigés, « À retenir �
   }
   // Le cours de dosage garde ses deux simulations LAB.
   assert.equal(lessonContents(lessonDosageAcideBase.blocks).labs, 2);
+});
+
+test('tous les cours : structure complète, provisoires, rattachés à un chapitre du programme', () => {
+  for (const l of listLessons()) {
+    const c = lessonContents(l.blocks);
+    assert.ok(lessonOutline(l.blocks).length >= 3, l.id);
+    assert.ok(c.examples >= 1, l.id);
+    assert.equal(l.blocks[l.blocks.length - 1].type, 'summary', l.id);
+    assert.equal(l.review, 'pending', l.id);
+    for (const b of l.blocks) if (b.type === 'example') assert.ok(b.steps.length > 0, `${l.id} ${b.title}`);
+    const chapter = (PROGRAMME_TLE[l.subjectId] ?? []).find((ch) => ch.id === l.chapterId);
+    assert.ok(chapter, `${l.id} : chapitre ${l.chapterId} introuvable`);
+    assert.ok(chapter.lessonIds.includes(l.id), `${l.id} absent des lessonIds`);
+    for (const id of l.notionIds ?? []) assert.ok((chapter.notions ?? []).some((n) => n.id === id), `${l.id} : notion ${id}`);
+  }
+  // Chaque chapitre de mathématiques du plan a désormais son cours.
+  for (const ch of PROGRAMME_TLE.maths ?? []) assert.ok(ch.lessonIds.length > 0, ch.id);
 });
 
 test('état de lecture d’après le journal réel', () => {
