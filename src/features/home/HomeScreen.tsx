@@ -17,13 +17,19 @@ import { getGreeting } from '@/utils/format';
 import { welcomeLine } from './homeModel';
 import { chooseScene } from './sculpture/scenes';
 import { SculptureStage } from './sculpture/SculptureStage';
+import { stepForActivity } from './univers/timeline';
+import { UniversStage } from './univers/UniversStage';
 
 /**
  * Accueil (Phase 3) : en-tête, message d'accueil, grande animation, et un rappel discret
  * seulement s'il existe réellement une activité à reprendre.
  * Les matières, les raccourcis et les chiffres sont dans Apprendre et Progression ;
  * l'accueil précédent est conservé dans HomeScreenPhase2.tsx (et ses composants dans ./components).
+ *
+ * Scène : « MHÉVORA, un univers en mouvement » (./univers : objets 3D Blender + vraies données de l'app).
+ * La sculpture abstraite précédente reste disponible : passer SCENE à 'sculpture' pour la retrouver.
  */
+const SCENE: 'univers' | 'sculpture' = 'univers';
 const WARM = '#B5612A';
 /** Typographie française : espace insécable avant « : ; ! ? » (jamais de ponctuation seule en début de ligne). */
 const fr = (s: string) => s.replace(/ ([:;!?»])/g, ' $1').replace(/« /g, '« ');
@@ -35,6 +41,7 @@ export function HomeScreen() {
   const { width } = useWindowDimensions();
   const resume = stats.resumable[0];
   const choice = useMemo(() => chooseScene(activities, resume, profile.subjects), [activities, resume, profile.subjects]);
+  const univers = useMemo(() => ({ subjects: profile.subjects, worked: stats.chapters }), [profile.subjects, stats.chapters]);
   const { student } = profile;
   const date = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -68,7 +75,11 @@ export function HomeScreen() {
       </View>
 
       <View style={{ marginTop: 22 }}>
-        <SculptureStage choice={choice} width={width - 24} subjectLabel={choice.subjectId ? subjectDisplayName(choice.subjectId) : null} />
+        {SCENE === 'univers' ? (
+          <UniversStage width={Math.min(width - 24, 480)} restStep={stepForActivity(resume?.kind)} data={univers} />
+        ) : (
+          <SculptureStage choice={choice} width={width - 24} subjectLabel={choice.subjectId ? subjectDisplayName(choice.subjectId) : null} />
+        )}
       </View>
 
       {resume ? <ResumeReminder activity={resume} attempts={stats.attemptsByKey[attemptKey(resume)] ?? 1} /> : null}
