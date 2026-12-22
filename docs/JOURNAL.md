@@ -1963,6 +1963,26 @@ comparées), et réponses :
 Reste à faire (après validation du modèle par le propriétaire) : la même réécriture et les « pourquoi » pour les autres
 séances. Tests : 543, typecheck, lint des fichiers touchés ; captures web 360 px de la page d'ouverture.
 
+## Étape 74 — Réécriture des 94 séances de mathématiques (22 décembre 2026)
+
+Demande du propriétaire : « rendre n'importe quoi explicite, simple et propre, faire des transitions directes vers les
+notions à apprendre, améliorer les exemples », pour tous les chapitres et sous-chapitres.
+
+Fait, sur les 17 chapitres (94 séances), en gardant le contenu (rien n'a été supprimé, seulement réorganisé) :
+- chaque séance a une liste d'objectifs, affichée sur la page d'ouverture ;
+- l'explication principale contient TOUT ce que les questions qui la suivent demandent. Quand une question dépendait
+  d'une approche secondaire (vue seulement après « Je n'ai pas compris »), cette notion a été remontée dans
+  l'explication principale, ou une courte explication a été ajoutée juste avant la question ;
+- « Je n'ai pas compris » donne maintenant une version « Plus simplement » (image concrète, idée en une phrase) ;
+- exemples réécrits en 3 ou 4 étapes, chaque étape avec son « pourquoi » ;
+- `pourquoiFaux` ajouté aux questions à choix : il explique pourquoi la réponse choisie est fausse, sans donner la
+  bonne (principe validé : la correction complète vient après le diagnostic) ;
+- toutes les figures sont conservées (contrôle automatique du nombre de figures par fichier ; la séance « Chaînes et
+  cycles eulériens » en gagne une : le graphe G est maintenant montré à côté de l'explication).
+
+Statut : rédigé par MHÉVORA, à relire par un enseignant. Vérifications : typecheck, 543 tests (0 échec), lint des
+94 fichiers, tests serveur (98) et typecheck serveur. Le pilote « nombre dérivé » est resté tel quel.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.

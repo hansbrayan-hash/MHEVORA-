@@ -15,8 +15,6 @@ import type { Figure } from '@/math/figure';
  * Vérifications : src/tutor/espace.test.ts (déterminants recalculés pour chaque permutation).
  */
 
-const r = String.raw;
-
 const FO: Figure = {
   description: 'Repère de l’espace dessiné en perspective : vecteur i vers l’avant à gauche, vecteur j vers la droite, vecteur k vers le haut. Pour une base directe, en tournant de vecteur i vers vecteur j (le plus court chemin), on visse vers vecteur k, comme un tire-bouchon.',
   cadre: { x: [-1.6, 2.2], y: [-1.4, 2] },

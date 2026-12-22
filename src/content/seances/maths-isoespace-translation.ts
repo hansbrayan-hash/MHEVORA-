@@ -34,6 +34,11 @@ export const SEANCE_MATHS_ISOESPACE_TRANSLATION: Seance = {
   titre: 'Translations de l’espace',
   subjectId: 'maths',
   objectif: 'Utiliser l’expression analytique d’une translation et reconnaître une translation comme composée de réflexions.',
+  objectifs: [
+    'Utiliser l’expression analytique d’une translation (image, antécédent).',
+    'Composer deux translations.',
+    'Reconnaître une translation comme composée de deux réflexions.',
+  ],
   chapterId: 'isometries-espace',
   notions: ['isometries-espace'],
   competencyId: 'maths.isoespace.identifier',
@@ -76,31 +81,31 @@ export const SEANCE_MATHS_ISOESPACE_TRANSLATION: Seance = {
       titre: 'La translation de vecteur $\\vec{u}$',
       approches: [
         {
-          titre: 'Définition et expression',
-          texte: 'M′ = t(M) signifie $\\vec{MM′}$ = $\\vec{u}$. Avec $\\vec{u}$(a ; b ; c) :\nx′ = x + a, y′ = y + b, z′ = z + c.\n\nSi $\\vec{u}$ ≠ $\\vec{0}$, aucun point n’est invariant. La composée de deux translations est la translation de vecteur somme.',
-        },
-        {
-          titre: 'Deux réflexions de plans parallèles',
-          texte: 'Si P et P′ sont parallèles, appliquer la réflexion de plan P puis celle de plan P′ revient à une translation : son vecteur est perpendiculaire aux plans, dirigé de P vers P′, de longueur le DOUBLE de la distance entre P et P′.',
+          titre: 'Définition, expression, réflexions',
+          texte: 'M′ = t(M) signifie $\\vec{MM′}$ = $\\vec{u}$. Avec $\\vec{u}$(a ; b ; c) :\nx′ = x + a, y′ = y + b, z′ = z + c.\n\nSi $\\vec{u}$ ≠ $\\vec{0}$, aucun point n’est invariant (tout bouge du même vecteur). La composée de deux translations est la translation de vecteur somme.\n\nSi P et P′ sont parallèles, à la distance d, la réflexion de plan P suivie de celle de plan P′ est une translation : son vecteur est perpendiculaire aux plans, dirigé de P vers P′, de longueur 2d.',
           figure: FT,
         },
+        {
+          titre: 'Plus simplement',
+          texte: 'Une translation fait glisser tout l’espace d’un même déplacement : on ajoute les mêmes nombres à chaque point. Deux miroirs parallèles font aussi glisser, du double de leur écart.',
+        },
       ],
-      exemple: { enonce: '$\\vec{u}$(1 ; 0 ; −2), M(3 ; 1 ; 1).', etapes: ['M′(3 + 1 ; 1 + 0 ; 1 − 2).', 'M′(4 ; 1 ; −1).'] },
+      exemple: { enonce: '$\\vec{u}$(1 ; 0 ; −2), M(3 ; 1 ; 1).', etapes: ['On ajoute a = 1 à x : 3 + 1 = 4.', 'On ajoute b = 0 à y et c = −2 à z : 1 et −1.', 'M′(4 ; 1 ; −1).'] },
     },
     {
       id: 'e-calcul',
       titre: 'Image et antécédent',
       approches: [
         {
-          titre: 'Image',
-          texte: 'Pour l’image, on AJOUTE les coordonnées de $\\vec{u}$ à celles du point.',
+          titre: 'Ajouter ou retrancher',
+          texte: 'Pour l’image, on AJOUTE les coordonnées de $\\vec{u}$ à celles du point.\n\nPour trouver M connaissant M′ = t(M), on RETRANCHE : M = M′ − $\\vec{u}$. L’antécédent par t est l’image par la translation de vecteur −$\\vec{u}$.',
         },
         {
-          titre: 'Antécédent',
-          texte: 'Pour trouver M connaissant M′ = t(M), on RETRANCHE : M = M′ − $\\vec{u}$. L’antécédent par t est l’image par la translation de vecteur −$\\vec{u}$.',
+          titre: 'Plus simplement',
+          texte: 'Aller : on ajoute le vecteur. Revenir : on l’enlève.',
         },
       ],
-      exemple: { enonce: '$\\vec{u}$(1 ; 0 ; −2), M′(0 ; 0 ; 0).', etapes: ['M = (0 − 1 ; 0 − 0 ; 0 + 2).', 'M(−1 ; 0 ; 2).'] },
+      exemple: { enonce: '$\\vec{u}$(1 ; 0 ; −2), M′(0 ; 0 ; 0) : trouver M.', etapes: ['M′ = M + $\\vec{u}$, donc M = M′ − $\\vec{u}$.', 'M = (0 − 1 ; 0 − 0 ; 0 + 2).', 'M(−1 ; 0 ; 2). Contrôle : −1 + 1 = 0, 2 − 2 = 0.'] },
     },
     {
       id: 'e-synthese',
@@ -164,6 +169,11 @@ export const SEANCE_MATHS_ISOESPACE_TRANSLATION: Seance = {
       format: { kind: 'choix', choix: ['x′ = x + a, y′ = y + b, z′ = z + c', 'x′ = x − a, y′ = y − b, z′ = z − c', 'x′ = a − x, y′ = b − y, z′ = c − z', 'x′ = ax, y′ = by, z′ = cz'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'expression', contexte: 'general' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['sens'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as retranché : ça, c’est l’antécédent. L’image ajoute u.' },
+        { si: { choix: 2 }, texte: 'a − x renverse le point : c’est une symétrie, pas une translation.' },
+        { si: { choix: 3 }, texte: 'Multiplier, c’est agrandir, pas faire glisser.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: '$\\vec{MM′}$ = $\\vec{u}$ : x′ − x = a, donc x′ = x + a.',
     },
@@ -173,6 +183,11 @@ export const SEANCE_MATHS_ISOESPACE_TRANSLATION: Seance = {
       enonce: 'Les points invariants d’une translation de vecteur $\\vec{u}$ ≠ $\\vec{0}$ forment :',
       format: { kind: 'choix', choix: ['l’ensemble vide', 'une droite', 'un plan', 'tout l’espace'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'invariant', contexte: 'non-nul' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Une droite de points fixes, c’est une rotation. Une translation non nulle déplace tout.' },
+        { si: { choix: 2 }, texte: 'Un plan de points fixes, c’est une réflexion.' },
+        { si: { choix: 3 }, texte: 'Tout l’espace fixe, c’est la translation de vecteur nul.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'M = M′ exigerait $\\vec{u}$ = $\\vec{0}$ : aucun point invariant.',
     },
@@ -182,6 +197,11 @@ export const SEANCE_MATHS_ISOESPACE_TRANSLATION: Seance = {
       enonce: 'La composée de la translation de vecteur $\\vec{v}$ suivie de la translation de vecteur $\\vec{u}$ est :',
       format: { kind: 'choix', choix: ['la translation de vecteur $\\vec{u}$ + $\\vec{v}$', 'la translation de vecteur $\\vec{u}$ − $\\vec{v}$', 'une rotation', 'l’identité'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'composee', contexte: 'deux-translations' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Les déplacements s’ajoutent : u + v, pas u − v.' },
+        { si: { choix: 2 }, texte: 'Deux glissements donnent un glissement, pas une rotation.' },
+        { si: { choix: 3 }, texte: 'L’identité seulement si v = −u.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: '$\\vec{MM′}$ = $\\vec{v}$ + $\\vec{u}$ : translation de vecteur somme.',
     },
@@ -192,6 +212,11 @@ export const SEANCE_MATHS_ISOESPACE_TRANSLATION: Seance = {
       format: { kind: 'choix', choix: ['est perpendiculaire aux plans et mesure 2d', 'est perpendiculaire aux plans et mesure d', 'est parallèle aux plans et mesure 2d', 'est nul'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'reflexions', contexte: 'general' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['double'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'La longueur est le DOUBLE de la distance entre les plans.' },
+        { si: { choix: 2 }, texte: 'Le vecteur est perpendiculaire aux plans, pas parallèle.' },
+        { si: { choix: 3 }, texte: 'Il est nul seulement si les plans sont confondus.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Vecteur normal, de longueur 2d.',
     },
