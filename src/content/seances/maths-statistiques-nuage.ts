@@ -102,6 +102,7 @@ export const SEANCE_MATHS_STATISTIQUES_NUAGE: Seance = {
         {
           titre: 'La tendance, puis la forme',
           texte: 'On regarde l’ENSEMBLE des points, de gauche à droite.\nS’ils montent globalement, y tend à augmenter quand x augmente. S’ils descendent globalement, y tend à diminuer.\nDeux points voisins au même niveau ne changent pas la tendance générale.\n\nForme : si les points sont proches d’une droite (nuage allongé), un ajustement affine est envisageable. S’ils sont dispersés sans direction, il ne l’est pas, quel que soit le nombre de points.',
+          figure: NUAGE_G,
         },
         {
           titre: 'Plus simplement',

@@ -18,6 +18,11 @@ export const SEANCE_MATHS_BARYCENTRES_REDUCTION: Seance = {
   titre: 'Réduire une somme pondérée',
   subjectId: 'maths',
   objectif: 'Réduire une somme vectorielle pondérée et la fonction de Leibniz à l’aide d’un barycentre.',
+  objectifs: [
+    'Réduire une somme pondérée de vecteurs avec un barycentre.',
+    'Traiter le cas où la somme des coefficients est nulle.',
+    'Utiliser la fonction de Leibniz.',
+  ],
   chapterId: 'barycentres',
   notions: ['barycentre'],
   competencyId: 'maths.barycentre.reduction',
@@ -38,6 +43,7 @@ export const SEANCE_MATHS_BARYCENTRES_REDUCTION: Seance = {
   deroule: [
     { kind: 'explication', id: 'e-vectorielle' },
     { kind: 'question', id: 'q-reduction' },
+    { kind: 'explication', id: 'e-nul' },
     { kind: 'question', id: 'q-constant' },
     { kind: 'question', id: 'q-chasles' },
     { kind: 'question', id: 'q-choix-g' },
@@ -61,29 +67,44 @@ export const SEANCE_MATHS_BARYCENTRES_REDUCTION: Seance = {
       approches: [
         {
           titre: 'Somme des coefficients non nulle',
-          texte: r`Si $\alpha + \beta + \gamma \neq 0$ et G est le barycentre :` + '\n' + r`$\alpha\vec{MA} + \beta\vec{MB} + \gamma\vec{MC} = (\alpha + \beta + \gamma)\vec{MG}$` + '\n\n' + 'Ne pas oublier le facteur α + β + γ.',
+          texte: 'Si α + β + γ ≠ 0 et G est le barycentre :\n$\\alpha\\vec{MA} + \\beta\\vec{MB} + \\gamma\\vec{MC} = (\\alpha + \\beta + \\gamma)\\vec{MG}$.\nNe pas oublier le facteur α + β + γ.\n\nPourquoi : on écrit $\\vec{MA} = \\vec{MG} + \\vec{GA}$ (Chasles) pour chaque point ; les $\\vec{GA}$ pondérés font $\\vec{0}$ par définition de G.\n\nExemple : G centre de gravité de ABC, $\\vec{MA} + \\vec{MB} + \\vec{MC} = 3\\vec{MG}$.',
         },
         {
-          titre: 'Somme des coefficients nulle',
-          texte: r`Si $\alpha + \beta + \gamma = 0$, il n’y a pas de barycentre, et le vecteur ne dépend pas de M. On le calcule en choisissant un M commode.` + '\n\n' + r`Exemple : $\vec{MA} - \vec{MB} = \vec{MA} + \vec{BM} = \vec{BA}$.`,
+          titre: 'Plus simplement',
+          texte: 'Trois flèches de M vers A, B, C se remplacent par une seule flèche de M vers G, multipliée par la somme des poids.',
         },
       ],
-      exemple: { enonce: r`Réduire $2\vec{MA} + 3\vec{MB}$.`, etapes: ['2 + 3 = 5, non nul.', 'G barycentre de {(A, 2) ; (B, 3)}.', r`$2\vec{MA} + 3\vec{MB} = 5\vec{MG}$.`] },
+      exemple: { enonce: 'Réduis $2\\vec{MA} + 3\\vec{MB}$.', etapes: ['2 + 3 = 5, non nul : il y a un barycentre.', 'G barycentre de {(A, 2) ; (B, 3)}.', '$2\\vec{MA} + 3\\vec{MB} = 5\\vec{MG}$.'] },
+    },
+    {
+      id: 'e-nul',
+      titre: 'Quand la somme des coefficients est nulle',
+      approches: [
+        {
+          titre: 'Un vecteur constant',
+          texte: 'Si α + β + γ = 0, il n’y a pas de barycentre, et le vecteur ne dépend pas de M. On le calcule en choisissant un M commode (souvent l’un des points).\n\nExemple : $\\vec{MA} − \\vec{MB}$ = $\\vec{MA} + \\vec{BM}$ = $\\vec{BM} + \\vec{MA}$ = $\\vec{BA}$ (Chasles), pour tout M.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Quand les poids s’annulent, il n’y a pas de point d’équilibre : la somme est une flèche fixe. On la calcule en plaçant M à l’endroit le plus pratique.',
+        },
+      ],
+      exemple: { enonce: 'Réduis $\\vec{MA} + \\vec{MB} − 2\\vec{MC}$.', etapes: ['1 + 1 − 2 = 0 : vecteur constant.', 'On choisit M = C : $\\vec{CA} + \\vec{CB} − 2\\vec{CC}$.', 'Le vecteur vaut $\\vec{CA} + \\vec{CB}$, pour tout M.'] },
     },
     {
       id: 'e-leibniz',
       titre: 'La fonction de Leibniz',
       approches: [
         {
-          titre: 'La formule',
-          texte: r`Si $\alpha + \beta \neq 0$ et G est le barycentre de {(A, α) ; (B, β)} :` + '\n' + r`$\alpha MA^{2} + \beta MB^{2} = (\alpha + \beta)MG^{2} + \alpha GA^{2} + \beta GB^{2}$`,
+          titre: 'La formule, et ce qu’elle dit',
+          texte: 'Si α + β ≠ 0 et G est le barycentre de {(A, α) ; (B, β)} :\n$\\alpha MA^{2} + \\beta MB^{2} = (\\alpha + \\beta)MG^{2} + \\alpha GA^{2} + \\beta GB^{2}$.\n\nAvec α + β > 0, la quantité est la plus petite quand M = G ; elle vaut alors αGA² + βGB².\nElle ne dépend que de la distance MG : ses lignes de niveau sont des cercles de centre G.',
         },
         {
-          titre: 'Ce qu’elle dit',
-          texte: 'Avec α + β > 0, la quantité est la plus petite quand M = G ; elle vaut alors αGA² + βGB².\n\nElle ne dépend que de la distance MG : ses lignes de niveau sont des cercles de centre G.',
+          titre: 'Plus simplement',
+          texte: 'Une somme de carrés de distances se ramène à une seule distance, MG. Elle est la plus petite quand M est au point d’équilibre G.',
         },
       ],
-      exemple: { enonce: 'AB = 6, G barycentre de {(A, 1) ; (B, 2)} : AG = 4, GB = 2.', etapes: ['MA² + 2MB² = 3MG² + 16 + 2 × 4.', '= 3MG² + 24.', 'Minimum 24, atteint en M = G.'] },
+      exemple: { enonce: 'AB = 6, G barycentre de {(A, 1) ; (B, 2)} : minimum de MA² + 2MB².', etapes: ['$\\vec{AG}$ = 2/3 $\\vec{AB}$ : AG = 4 et GB = 2.', 'MA² + 2MB² = 3MG² + 1 × 16 + 2 × 4 = 3MG² + 24.', 'Minimum 24, atteint pour M = G.'] },
     },
     {
       id: 'e-synthese',
@@ -146,6 +167,11 @@ export const SEANCE_MATHS_BARYCENTRES_REDUCTION: Seance = {
       format: { kind: 'choix', choix: [r`$(\alpha + \beta + \gamma)\vec{MG}$`, r`$\vec{MG}$`, r`$3\vec{MG}$`, r`$\vec{0}$`], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'reduction', contexte: 'formule' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['facteur'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as oublié le facteur α + β + γ.' },
+        { si: { choix: 2 }, texte: '3 est le nombre de points, pas la somme des coefficients.' },
+        { si: { choix: 3 }, texte: 'C’est $\\vec{0}$ seulement si M = G.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: r`La somme vaut $(\alpha + \beta + \gamma)\vec{MG}$.`,
     },
@@ -156,6 +182,11 @@ export const SEANCE_MATHS_BARYCENTRES_REDUCTION: Seance = {
       format: { kind: 'choix', choix: ['ne dépend pas du point M', 'est toujours nul', 'est égal à (α + β + γ)$\\vec{MG}$', 'dépend du point M'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'constant', contexte: 'propriete' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['nulle'] }, { si: { choix: 3 }, hypotheses: ['nulle'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Constant ne veut pas dire nul : $\\vec{MA} − \\vec{MB} = \\vec{BA}$.' },
+        { si: { choix: 2 }, texte: 'Il n’y a pas de barycentre G quand la somme est nulle.' },
+        { si: { choix: 3 }, texte: 'Quand la somme est nulle, M disparaît du calcul.' },
+      ],
       retourJuste: 'Oui : c’est un vecteur constant.',
       retourFaux: 'Somme des coefficients nulle : le vecteur est le même pour tous les points M (et pas forcément nul).',
     },
@@ -166,6 +197,11 @@ export const SEANCE_MATHS_BARYCENTRES_REDUCTION: Seance = {
       format: { kind: 'choix', choix: [r`Par Chasles : $\vec{MA} + \vec{BM} = \vec{BM} + \vec{MA} = \vec{BA}$`, 'Parce que M est le milieu de [AB]', 'Parce que A et B ont le même coefficient', 'C’est faux : le vecteur dépend de M'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'constant', contexte: 'chasles' } },
       diagnostics: [{ si: { choix: 3 }, hypotheses: ['nulle'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'C’est vrai pour TOUT point M, pas seulement le milieu.' },
+        { si: { choix: 2 }, texte: 'Les coefficients sont 1 et −1, de somme nulle : c’est ça qui compte.' },
+        { si: { choix: 3 }, texte: 'C’est vrai : par Chasles, M disparaît.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: r`$-\vec{MB} = \vec{BM}$, puis Chasles : $\vec{BM} + \vec{MA} = \vec{BA}$.`,
     },
@@ -176,6 +212,11 @@ export const SEANCE_MATHS_BARYCENTRES_REDUCTION: Seance = {
       format: { kind: 'choix', choix: [r`G barycentre de {(A, 3) ; (B, −1)}, et la somme vaut $2\vec{MG}$`, r`G barycentre de {(A, 3) ; (B, 1)}, et la somme vaut $4\vec{MG}$`, r`le milieu I de [AB], et la somme vaut $2\vec{MI}$`, 'rien : la somme est constante'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'choisir', contexte: 'signe' } },
       diagnostics: [{ si: { choix: 3 }, hypotheses: ['nulle'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Le coefficient de B est −1 (signe moins), pas 1.' },
+        { si: { choix: 2 }, texte: 'Les coefficients 3 et −1 ne sont pas égaux : pas le milieu.' },
+        { si: { choix: 3 }, texte: '3 − 1 = 2 ≠ 0 : il y a un barycentre, la somme n’est pas constante.' },
+      ],
       retourJuste: 'Oui : 3 + (−1) = 2.',
       retourFaux: 'On garde les coefficients avec leur signe : 3 et −1, de somme 2.',
     },
