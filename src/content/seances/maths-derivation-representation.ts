@@ -15,6 +15,11 @@ export const SEANCE_MATHS_DERIVATION_REPRESENTATION: Seance = {
   titre: 'Étudier une fonction pour la représenter',
   subjectId: 'maths',
   objectif: 'Mener l’étude d’une fonction (dérivée, signe, extremums, inflexion) pour préparer sa représentation graphique.',
+  objectifs: [
+    'Suivre le plan d’étude d’une fonction.',
+    'Lire les variations sur le signe de f′.',
+    'Trouver les extremums et le point d’inflexion.',
+  ],
   chapterId: 'derivation',
   notions: ['etude-fonction'],
   competencyId: 'maths.derivation.variations',
@@ -57,30 +62,30 @@ export const SEANCE_MATHS_DERIVATION_REPRESENTATION: Seance = {
       titre: 'Le plan d’étude',
       approches: [
         {
-          titre: 'Les étapes',
-          texte: '1. Ensemble de définition (parité, périodicité).\n2. Limites aux bornes, asymptotes.\n3. Dérivée et signe de f′.\n4. Tableau de variation.\n5. Points particuliers (extremums, inflexion, tangentes).\n6. Tracé.',
+          titre: 'Les étapes, et le rôle de f′',
+          texte: '1. Ensemble de définition (parité, périodicité).\n2. Limites aux bornes, asymptotes.\n3. Dérivée et signe de f′.\n4. Tableau de variation.\n5. Points particuliers (extremums, inflexion, tangentes).\n6. Tracé.\n\nLes variations se lisent sur le signe de f′ : f′ > 0, f croît ; f′ < 0, f décroît.\nLe signe de f, lui, dit seulement si la courbe est au-dessus ou au-dessous de l’axe. Une fonction négative peut croître.',
         },
         {
-          titre: 'Signe de f′, pas de f',
-          texte: 'Les variations se lisent sur le signe de f′ : f′ > 0, f croît ; f′ < 0, f décroît. Le signe de f dit seulement si la courbe est au-dessus ou au-dessous de l’axe des abscisses.\n\nUne fonction négative peut croître, une fonction positive peut décroître.',
+          titre: 'Plus simplement',
+          texte: 'f′ est la pente. Pente positive : la courbe monte. Pente négative : elle descend. Qu’elle soit en haut ou en bas du dessin n’a rien à voir.',
         },
       ],
-      exemple: { enonce: 'f(x) = $x^{2}$ − 4 sur [0 ; 2].', etapes: ['f(x) ≤ 0 sur [0 ; 2].', 'f′(x) = 2x ≥ 0 : f est croissante.', 'Négative ET croissante : aucune contradiction.'] },
+      exemple: { enonce: 'f(x) = $x^{2}$ − 4 sur [0 ; 2].', etapes: ['Signe de f : f(x) ≤ 0 sur [0 ; 2], la courbe est sous l’axe.', 'Signe de f′ : f′(x) = 2x ≥ 0, donc f est croissante.', 'Négative ET croissante : aucune contradiction, ce sont deux informations différentes.'] },
     },
     {
       id: 'e-extremums',
       titre: 'Extremums et inflexion',
       approches: [
         {
-          titre: 'Extremum local',
-          texte: 'Si f′ s’annule en a EN CHANGEANT DE SIGNE, f admet un extremum local en a : maximum si f′ passe de + à −, minimum si f′ passe de − à +.\n\nf′(a) = 0 seul ne suffit pas : pour $x^{3}$, f′(0) = 0 mais f croît avant et après 0.',
+          titre: 'Changement de signe de f′, puis de f″',
+          texte: 'Extremum local : si f′ s’annule en a EN CHANGEANT DE SIGNE.\nf′ passe de + à − : maximum (la courbe monte puis descend).\nf′ passe de − à + : minimum.\nf′(a) = 0 seul ne suffit pas : pour x³, f′(0) = 0 mais f croît avant et après 0.\n\nPoint d’inflexion : si f″ s’annule en a en changeant de signe, la courbe traverse sa tangente au point d’abscisse a.',
         },
         {
-          titre: 'Point d’inflexion',
-          texte: 'Si f″ s’annule en a en changeant de signe, la courbe traverse sa tangente au point d’abscisse a : c’est un point d’inflexion.',
+          titre: 'Plus simplement',
+          texte: 'Un sommet, c’est là où on arrête de monter pour commencer à descendre. Une pente nulle juste un instant, sans changer de direction, n’est pas un sommet : c’est un replat.',
         },
       ],
-      exemple: { enonce: 'f(x) = $x^{3}$ − 3x + 1.', etapes: ['f′(x) = $3x^{2}$ − 3 = 3(x − 1)(x + 1).', 'f′ : + puis − (en −1) puis + (en 1).', 'Maximum local f(−1) = 3, minimum local f(1) = −1.', 'f″(x) = 6x : inflexion en (0 ; 1).'] },
+      exemple: { enonce: 'f(x) = $x^{3}$ − 3x + 1 : extremums et inflexion.', etapes: ['f′(x) = 3x² − 3 = 3(x − 1)(x + 1) : + puis − (en −1), puis + (en 1).', 'Maximum local f(−1) = −1 + 3 + 1 = 3 ; minimum local f(1) = 1 − 3 + 1 = −1.', 'f″(x) = 6x change de signe en 0 : inflexion au point (0 ; f(0)) = (0 ; 1).'] },
     },
     {
       id: 'e-synthese',
@@ -152,6 +157,11 @@ export const SEANCE_MATHS_DERIVATION_REPRESENTATION: Seance = {
       format: { kind: 'choix', choix: ['f est strictement décroissante', 'f(x) < 0', 'f est strictement croissante', 'f est constante'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'lire-variations', contexte: 'derivee-negative' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['signe-f'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as conclu sur le signe de f : f′ < 0 dit que f décroît, pas que f est négative.' },
+        { si: { choix: 2 }, texte: 'Tu as inversé : f′ < 0 signifie que f décroît.' },
+        { si: { choix: 3 }, texte: 'Constante, il faudrait f′ = 0 partout.' },
+      ],
       retourJuste: 'Oui : le signe de f′ donne le sens de variation.',
       retourFaux: 'f′ < 0 : f est strictement décroissante. Cela ne dit rien du signe de f(x).',
     },
@@ -161,6 +171,11 @@ export const SEANCE_MATHS_DERIVATION_REPRESENTATION: Seance = {
       enonce: 'f′ s’annule en a en passant du signe + au signe −. Alors f admet en a :',
       format: { kind: 'choix', choix: ['un maximum local', 'un minimum local', 'un point d’inflexion', 'rien de particulier'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'regle-extremum', contexte: 'plus-moins' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu minimum : de + à −, la courbe monte puis descend. C’est un sommet, un maximum.' },
+        { si: { choix: 2 }, texte: 'L’inflexion se lit sur f″, pas sur f′.' },
+        { si: { choix: 3 }, texte: 'Un changement de signe de f′ donne toujours un extremum.' },
+      ],
       retourJuste: 'Oui : f croît puis décroît.',
       retourFaux: 'f croît (f′ > 0) puis décroît (f′ < 0) : f(a) est un maximum local.',
     },
@@ -171,6 +186,10 @@ export const SEANCE_MATHS_DERIVATION_REPRESENTATION: Seance = {
       format: { kind: 'choix', choix: ['Non : f′ ne change pas de signe en 0', 'Oui, un minimum local', 'Oui, un maximum local'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'extremum-ou-non', contexte: 'cube' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['changement'] }, { si: { choix: 2 }, hypotheses: ['changement'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu minimum : x³ est négatif avant 0 et positif après, 0 n’est pas la plus petite valeur autour.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu maximum : x³ continue de monter après 0. f′ = 3x² reste positive.' },
+      ],
       retourJuste: 'Oui : f′(x) = $3x^{2}$ ≥ 0 des deux côtés.',
       retourFaux: 'f′(x) = $3x^{2}$ est positive avant et après 0 : f est croissante, pas d’extremum. La tangente horizontale ne suffit pas.',
     },
