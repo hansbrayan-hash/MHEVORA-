@@ -110,7 +110,7 @@ export function lireOrdre(valeur: string, n: number): number[] | null {
 const ILLISIBLE_EXPRESSION = 'Je n’arrive pas à lire cette écriture. Réécris-la, par exemple : 3x² + 2 ou 2 ln(x). Ce n’est pas compté comme une erreur.';
 
 /** Classement : la saisie est la liste JSON des catégories choisies, dans l'ordre des éléments. */
-function lireClassement(valeur: string, n: number, ids: string[]): string[] | null {
+export function lireClassement(valeur: string, n: number, ids: string[]): string[] | null {
   try {
     const v = JSON.parse(valeur);
     if (!Array.isArray(v) || v.length !== n || !v.every((x) => typeof x === 'string' && ids.includes(x))) return null;

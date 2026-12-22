@@ -17,6 +17,12 @@ export const SEANCE_MATHS_LIMITES_CONTINUITE: Seance = {
   titre: 'La continuité',
   subjectId: 'maths',
   objectif: 'Justifier qu’une fonction est continue ou non en un point, régler un paramètre pour la rendre continue, et prolonger par continuité.',
+  objectifs: [
+    'Savoir ce que veut dire « continue en a ».',
+    'Reconnaître les fonctions continues usuelles.',
+    'Régler un paramètre pour raccorder deux morceaux.',
+    'Prolonger une fonction par continuité.',
+  ],
   chapterId: 'limites',
   notions: ['continuite'],
   competencyId: 'maths.limites.calcul',
@@ -37,11 +43,13 @@ export const SEANCE_MATHS_LIMITES_CONTINUITE: Seance = {
   deroule: [
     { kind: 'explication', id: 'e-sens' },
     { kind: 'question', id: 'q-definition' },
+    { kind: 'explication', id: 'e-usuelles' },
     { kind: 'question', id: 'q-usuelles' },
     { kind: 'question', id: 'q-saut' },
     { kind: 'question', id: 'q-derivable' },
     { kind: 'explication', id: 'e-morceaux' },
     { kind: 'question', id: 'q-parametre' },
+    { kind: 'explication', id: 'e-prolonger' },
     { kind: 'question', id: 'q-prolonger' },
     { kind: 'question', id: 'q-pb-limite' },
     { kind: 'question', id: 'q-pb-valeur' },
@@ -59,30 +67,60 @@ export const SEANCE_MATHS_LIMITES_CONTINUITE: Seance = {
       titre: 'Continue : sans saut',
       approches: [
         {
-          titre: 'La définition',
-          texte: 'f est continue en a si f(x) tend vers f(a) quand x tend vers a. Il faut donc trois choses : f(a) existe, la limite en a existe, et elles sont ÉGALES.\n\nGraphiquement : la courbe se trace sans lever le crayon.',
+          titre: 'La définition, en 3 vérifications',
+          texte: 'f est continue en a si f(x) tend vers f(a) quand x tend vers a.\n\nOn vérifie 3 choses :\n1. f(a) existe ;\n2. la limite de f en a existe ;\n3. elles sont ÉGALES.\n\nSur le dessin : la courbe passe par a sans saut, on la trace sans lever le crayon.',
         },
         {
-          titre: 'Les fonctions usuelles',
-          texte: 'Polynômes, fonctions rationnelles, √, sin, cos, ln, exp sont continues sur leur ensemble de définition, ainsi que leurs sommes, produits, quotients et composées.\n\nToute fonction dérivable est continue ; mais |x| est continue en 0 sans y être dérivable.',
+          titre: 'Plus simplement',
+          texte: 'Continue veut dire : « là où on arrive en s’approchant de a, c’est bien la valeur f(a) ». Pas de marche d’escalier, pas de trou.',
         },
       ],
-      exemple: { enonce: 'f(x) = x + 1 si x < 1, f(x) = 5 si x ≥ 1. Continue en 1 ?', etapes: ['f(1) = 5.', 'À gauche de 1 : f(x) → 2.', '2 ≠ 5 : f n’est pas continue en 1 (la courbe saute).'] },
+      exemple: { enonce: 'f(x) = x + 1 si x < 1, f(x) = 5 si x ≥ 1. Continue en 1 ?', etapes: ['Vérification 1 : f(1) = 5, elle existe.', 'Vérification 2 : à gauche de 1, f(x) = x + 1 se rapproche de 2.', 'Vérification 3 : 2 ≠ 5. La courbe saute de 2 à 5.', 'f n’est pas continue en 1.'] },
+    },
+    {
+      id: 'e-usuelles',
+      titre: 'Les fonctions continues à connaître',
+      approches: [
+        {
+          titre: 'La liste, et une remarque',
+          texte: 'Sont continues sur leur ensemble de définition : les polynômes, les fonctions rationnelles, √, sin, cos, ln, exp, ainsi que leurs sommes, produits, quotients et composées.\n\nAttention : 1/x n’est pas continue sur ℝ, car elle n’est pas définie en 0.\n\nToute fonction dérivable est continue. L’inverse est faux : |x| est continue en 0, mais pas dérivable (sa courbe fait un angle).',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Toutes les fonctions du cours sont continues là où elles existent. Le danger vient des valeurs interdites, et des fonctions « par morceaux ».',
+        },
+      ],
+      exemple: { enonce: 'x ↦ |x| en 0.', etapes: ['Continue : |x| tend vers 0 = |0|, la courbe ne saute pas.', 'Pas dérivable : pente −1 à gauche, +1 à droite, la courbe fait un angle en 0.'] },
     },
     {
       id: 'e-morceaux',
-      titre: 'Raccorder et prolonger',
+      titre: 'Raccorder deux morceaux',
       approches: [
         {
-          titre: 'Fonction par morceaux',
-          texte: 'f(x) = $x^{2}$ + 1 si x < 2, f(x) = ax − 1 si x ≥ 2. À gauche, f(x) → 5 ; f(2) = 2a − 1. Continue en 2 ⇔ 2a − 1 = 5 ⇔ a = 3.',
+          titre: 'La méthode, et pourquoi',
+          texte: 'f(x) = x² + 1 si x < 2, f(x) = ax − 1 si x ≥ 2. On cherche a pour que f soit continue en 2.\n\n1. Limite à gauche : x² + 1 tend vers 5.\n2. Valeur en 2 (morceau de droite) : f(2) = 2a − 1.\n3. Pas de saut : il faut 2a − 1 = 5, donc a = 3.\n\nPourquoi : les deux morceaux doivent se « rejoindre » au même point.',
         },
         {
-          titre: 'Prolonger par continuité',
-          texte: 'f(x) = $\\frac{x^{2} − 1}{x − 1}$ n’est pas définie en 1, mais f(x) = x + 1 pour x ≠ 1, qui tend vers 2. En posant f(1) = 2, on obtient une fonction continue en 1.',
+          titre: 'Plus simplement',
+          texte: 'Les deux morceaux de courbe doivent se toucher au point de raccord. On calcule la hauteur de chacun en ce point, et on les égale.',
         },
       ],
-      exemple: { enonce: 'g(x) = $\\frac{x^{2} − 4}{x − 2}$ si x ≠ 2, g(2) = k.', etapes: ['Pour x ≠ 2, g(x) = x + 2, qui tend vers 4.', 'g est continue en 2 ⇔ k = 4.'] },
+      exemple: { enonce: 'f(x) = 2x si x < 1, f(x) = x + b si x ≥ 1.', etapes: ['À gauche de 1 : 2x tend vers 2.', 'En 1 : f(1) = 1 + b.', 'Continue en 1 : 1 + b = 2, donc b = 1.'] },
+    },
+    {
+      id: 'e-prolonger',
+      titre: 'Prolonger par continuité',
+      approches: [
+        {
+          titre: 'Boucher le trou',
+          texte: 'f(x) = $\\frac{x^{2} − 1}{x − 1}$ n’est pas définie en 1 : il y a un « trou ».\n\n1. Pour x ≠ 1 : f(x) = $\\frac{(x − 1)(x + 1)}{x − 1}$ = x + 1.\n2. Quand x → 1, f(x) tend vers 2.\n3. En posant f(1) = 2, on bouche le trou : la fonction devient continue en 1.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'La courbe a un point manquant. On regarde vers quelle hauteur elle va de chaque côté, et on place le point à cette hauteur.',
+        },
+      ],
+      exemple: { enonce: 'g(x) = $\\frac{x^{2} − 4}{x − 2}$ si x ≠ 2, g(2) = k.', etapes: ['Pour x ≠ 2 : g(x) = (x − 2)(x + 2)/(x − 2) = x + 2.', 'Quand x → 2, g(x) tend vers 4.', 'g est continue en 2 si et seulement si k = 4.'] },
     },
     {
       id: 'e-synthese',
@@ -145,6 +183,11 @@ export const SEANCE_MATHS_LIMITES_CONTINUITE: Seance = {
       format: { kind: 'choix', choix: ['f(x) tend vers f(a) quand x tend vers a', 'f est définie en a', 'f(a) = 0', 'f est dérivable en a'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-continuite', contexte: 'definition' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['definie'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « définie en a » : c’est nécessaire, mais pas suffisant. La fonction en escalier est définie en 1 et pourtant elle saute.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « f(a) = 0 » : la valeur en a peut être n’importe quoi, l’important est qu’il n’y ait pas de saut.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « dérivable » : dérivable entraîne continue, mais ce n’est pas la définition. |x| est continue en 0 sans y être dérivable.' },
+      ],
       retourJuste: 'Oui : la limite en a égale la valeur en a.',
       retourFaux: 'Continue en a : f(x) → f(a) quand x → a. Être définie en a ne suffit pas ; être dérivable est plus fort que nécessaire.',
     },
@@ -154,6 +197,11 @@ export const SEANCE_MATHS_LIMITES_CONTINUITE: Seance = {
       enonce: 'Laquelle de ces fonctions est continue sur ℝ ?',
       format: { kind: 'choix', choix: ['$x^{3} − 2x$', '1/x', 'ln x', '$\\frac{1}{x − 1}$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'fonctions-usuelles', contexte: 'R' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi 1/x : elle n’est pas définie en 0, donc pas continue sur tout ℝ.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi ln x : elle n’existe que pour x > 0, pas sur tout ℝ.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi 1/(x − 1) : elle n’est pas définie en 1.' },
+      ],
       retourJuste: 'Oui : un polynôme est continu sur ℝ.',
       retourFaux: '1/x, ln x et 1/(x − 1) ne sont pas définies sur tout ℝ. Le polynôme $x^{3}$ − 2x est continu sur ℝ.',
     },
@@ -164,6 +212,10 @@ export const SEANCE_MATHS_LIMITES_CONTINUITE: Seance = {
       format: { kind: 'choix', choix: ['Non : à gauche, f(x) → 2, alors que f(1) = 5', 'Oui : f(1) existe', 'Oui : les deux morceaux sont continus'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'continuite-point', contexte: 'saut-1' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['definie'] }, { si: { choix: 2 }, hypotheses: ['definie'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu oui car f(1) existe : c’est seulement la 1re vérification. Il faut aussi que la limite en 1 soit égale à f(1) : à gauche, f(x) → 2, et f(1) = 5.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu oui car chaque morceau est continu : le problème est au point de raccord. Les deux morceaux n’arrivent pas à la même hauteur (2 et 5).' },
+      ],
       retourJuste: 'Oui : la courbe saute de 2 à 5.',
       retourFaux: 'f(1) = 5 mais la limite à gauche vaut 1 + 1 = 2 ≠ 5 : f n’est pas continue en 1.',
     },
@@ -174,6 +226,11 @@ export const SEANCE_MATHS_LIMITES_CONTINUITE: Seance = {
       format: { kind: 'choix', choix: ['continue, mais pas dérivable', 'continue et dérivable', 'ni continue ni dérivable', 'dérivable, mais pas continue'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'continue-derivable', contexte: 'valeur-absolue' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['derivable'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu « dérivable » : en 0, la courbe de |x| fait un angle (pente −1 à gauche, +1 à droite). Pas de tangente unique.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu « pas continue » : |x| tend vers 0 = |0|, la courbe ne saute pas.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « dérivable mais pas continue » : c’est impossible, une fonction dérivable est toujours continue.' },
+      ],
       retourJuste: 'Oui : la courbe a un angle en 0.',
       retourFaux: '|x| → 0 = |0| : continue. Taux −1 à gauche, +1 à droite : pas dérivable.',
     },

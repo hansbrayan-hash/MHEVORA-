@@ -1,4 +1,4 @@
-import { correspond, phraseStatut, PHRASE_CORRECTION_APRES, PHRASE_DEPART_JUSTE, PHRASE_PAS_ATTENDUE, PHRASE_RAISONNEMENT, PHRASE_REPONSE_NOTEE, PHRASE_SONDAGE, PHRASES_CONCLUSION, statut, verifier } from './diagnostic';
+import { correspond, lireClassement, phraseStatut, PHRASE_CORRECTION_APRES, PHRASE_DEPART_JUSTE, PHRASE_PAS_ATTENDUE, PHRASE_RAISONNEMENT, PHRASE_REPONSE_NOTEE, PHRASE_SONDAGE, PHRASES_CONCLUSION, statut, verifier } from './diagnostic';
 import type { Action, Diagnostic, EtatSeance, Hypothese, Moment, ObservationHypothese, Question, Role, Seance } from './types';
 
 /**
@@ -271,6 +271,24 @@ function apresPrerequis(s: Seance, e: EtatSeance, m: MomentQuestion, base: boole
   }
 }
 
+/**
+ * Classement faux : dire d'abord ce qui est bien placé, puis ce qui est à revoir (retour du propriétaire, 22/12),
+ * sans dire encore où va l'élément mal placé (la correction vient après l'analyse).
+ */
+function bilanClassement(q: Question, valeur: string): string | undefined {
+  if (q.format.kind !== 'classement') return undefined;
+  const f = q.format;
+  const v = lireClassement(valeur, f.elements.length, f.categories.map((c) => c.id));
+  if (!v) return undefined;
+  const bien = f.elements.filter((_, k) => v[k] === f.attendu[k]);
+  const revoir = f.elements.filter((_, k) => v[k] !== f.attendu[k]);
+  if (!revoir.length) return undefined;
+  const liste = (l: string[]) => l.map((x) => `« ${x} »`).join(', ');
+  return bien.length
+    ? `Tu as bien placé ${liste(bien)}. ${revoir.length > 1 ? 'Sont à revoir' : 'Est à revoir'} : ${liste(revoir)}.`
+    : `Aucun élément n’est encore à sa place. À revoir : ${liste(revoir)}.`;
+}
+
 function repondre(s: Seance, e: EtatSeance, m: MomentQuestion, valeur: string, at: number) {
   const q = question(s, m.id);
   const v = verifier(q, valeur);
@@ -291,8 +309,11 @@ function repondre(s: Seance, e: EtatSeance, m: MomentQuestion, valeur: string, a
     e.fil.push({ kind: 'retour', id: q.id, texte: PHRASE_REPONSE_NOTEE, ton: 'neutre' });
     if (!juste) enDiagnostic.aMontrer = [...(enDiagnostic.aMontrer ?? []), q.id];
   } else if (m.role === 'principale' && !juste) {
-    const pourquoi = q.pourquoiFaux?.find((p) => correspond(q, valeur, p.si))?.texte;
-    e.fil.push({ kind: 'retour', id: q.id, texte: pourquoi ? `${PHRASE_PAS_ATTENDUE} ${pourquoi}` : PHRASE_PAS_ATTENDUE, ton: 'faux' });
+    // Classement : un « pourquoi » par élément mal placé ; sinon le premier qui correspond.
+    const touches = (q.pourquoiFaux ?? []).filter((p) => correspond(q, valeur, p.si)).map((p) => p.texte);
+    const pourquoi = (q.format.kind === 'classement' ? touches : touches.slice(0, 1)).join(' ');
+    const bilan = bilanClassement(q, valeur);
+    e.fil.push({ kind: 'retour', id: q.id, texte: [bilan ?? PHRASE_PAS_ATTENDUE, pourquoi].filter(Boolean).join(' '), ton: 'faux' });
   }
   else e.fil.push({ kind: 'retour', id: q.id, texte: juste ? q.retourJuste : q.retourFaux, ton: juste ? 'juste' : 'faux' });
 

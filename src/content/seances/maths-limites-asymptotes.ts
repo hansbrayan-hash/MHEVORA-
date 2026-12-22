@@ -15,6 +15,12 @@ export const SEANCE_MATHS_LIMITES_ASYMPTOTES: Seance = {
   titre: 'Asymptotes et branches infinies',
   subjectId: 'maths',
   objectif: 'Traduire une limite par une asymptote (verticale, horizontale, oblique) et étudier la position de la courbe par rapport à son asymptote.',
+  objectifs: [
+    'Asymptote verticale et asymptote horizontale : les reconnaître.',
+    'Les trouver sur une fraction.',
+    'Asymptote oblique : la reconnaître.',
+    'Position de la courbe par rapport à son asymptote.',
+  ],
   chapterId: 'limites',
   notions: ['limites'],
   competencyId: 'maths.limites.calcul',
@@ -36,10 +42,12 @@ export const SEANCE_MATHS_LIMITES_ASYMPTOTES: Seance = {
     { kind: 'explication', id: 'e-trois' },
     { kind: 'question', id: 'q-verticale' },
     { kind: 'question', id: 'q-horizontale' },
+    { kind: 'explication', id: 'e-fraction' },
     { kind: 'question', id: 'q-equation-v' },
     { kind: 'question', id: 'q-equation-h' },
     { kind: 'explication', id: 'e-oblique' },
     { kind: 'question', id: 'q-oblique' },
+    { kind: 'explication', id: 'e-position' },
     { kind: 'question', id: 'q-position' },
     { kind: 'question', id: 'q-pb-b' },
     { kind: 'question', id: 'q-pb-position' },
@@ -58,29 +66,59 @@ export const SEANCE_MATHS_LIMITES_ASYMPTOTES: Seance = {
       approches: [
         {
           titre: 'Les deux traductions',
-          texte: 'Si f(x) → ±∞ quand x → a, la droite VERTICALE d’équation x = a est asymptote.\n\nSi f(x) → b quand x → ±∞, la droite HORIZONTALE d’équation y = b est asymptote.',
+          texte: 'Une asymptote est une droite dont la courbe se rapproche autant qu’on veut.\n\nSi f(x) → ±∞ quand x → a : la courbe file vers le haut ou le bas le long de la droite VERTICALE x = a.\n\nSi f(x) → b quand x → ±∞ : la courbe s’aplatit le long de la droite HORIZONTALE y = b.\n\nAstuce : « x → a » donne « x = a » ; « f(x) → b » donne « y = b ».',
         },
         {
-          titre: 'Repérer sur une fraction',
-          texte: 'f(x) = (x + 1)/(x − 4) : le dénominateur s’annule en 4 (numérateur 5 ≠ 0) : asymptote x = 4. En ±∞, f(x) → 1 : asymptote y = 1.',
+          titre: 'Plus simplement',
+          texte: 'Verticale : un mur que la courbe longe sans jamais le toucher, là où f « explose ».\n\nHorizontale : une ligne d’horizon dont la courbe se rapproche quand on va très loin à droite ou à gauche.',
         },
       ],
-      exemple: { enonce: 'f(x) = (2x − 1)/(x + 3).', etapes: ['En −3 : numérateur −7, dénominateur → 0 : x = −3 asymptote verticale.', 'En ±∞ : 2x/x = 2 : y = 2 asymptote horizontale.'] },
+      exemple: { enonce: 'f(x) → +∞ quand x → 1, et f(x) → 4 quand x → +∞.', etapes: ['« x → 1 » et f explose : la droite x = 1 est asymptote verticale.', '« f(x) → 4 » quand x va très loin : la droite y = 4 est asymptote horizontale.'] },
+    },
+    {
+      id: 'e-fraction',
+      titre: 'Les trouver sur une fraction',
+      approches: [
+        {
+          titre: 'La méthode',
+          texte: 'Pour f(x) = (x + 1)/(x − 4) :\n\n1. Verticale : on cherche où le dénominateur s’annule. x − 4 = 0 pour x = 4, et le numérateur y vaut 5 ≠ 0. Donc f explose en 4 : asymptote x = 4.\n\n2. Horizontale : en ±∞, on garde les termes dominants : x/x = 1. Donc f(x) → 1 : asymptote y = 1.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Le « mur » vertical est là où on diviserait par 0. La ligne d’horizon est la limite en ±∞, qu’on lit sur les termes les plus forts.',
+        },
+      ],
+      exemple: { enonce: 'f(x) = (2x − 1)/(x + 3).', etapes: ['Dénominateur nul : x + 3 = 0 pour x = −3 ; numérateur en −3 : −7 ≠ 0.', 'Donc x = −3 est asymptote verticale.', 'En ±∞ : 2x/x = 2, donc y = 2 est asymptote horizontale.'] },
     },
     {
       id: 'e-oblique',
-      titre: 'Asymptote oblique et position',
+      titre: 'Asymptote oblique',
       approches: [
         {
-          titre: 'La définition',
-          texte: 'La droite y = ax + b est asymptote oblique en +∞ si f(x) − (ax + b) → 0 quand x → +∞.\n\nAvec f(x) = 2x + 3 + 5/(x + 1) : f(x) − (2x + 3) = 5/(x + 1) → 0. La droite y = 2x + 3 est asymptote.',
+          titre: 'La définition, et pourquoi',
+          texte: 'La droite y = ax + b est asymptote oblique en +∞ si l’écart f(x) − (ax + b) tend vers 0.\n\nPourquoi : un écart qui tend vers 0, c’est la courbe qui colle de plus en plus à la droite.\n\nExemple : f(x) = 2x + 3 + 5/(x + 1). L’écart avec 2x + 3 vaut 5/(x + 1), qui tend vers 0. Donc y = 2x + 3 est asymptote.',
         },
         {
-          titre: 'La position',
-          texte: 'On étudie le SIGNE de f(x) − (ax + b) : positif, la courbe est AU-DESSUS de l’asymptote ; négatif, EN DESSOUS.\n\nIci 5/(x + 1) > 0 sur ]−1 ; +∞[ : la courbe est au-dessus.',
+          titre: 'Plus simplement',
+          texte: 'Quand f(x) s’écrit « droite + petit reste qui tend vers 0 », la droite est l’asymptote. On lit a et b sur la partie « droite ».',
         },
       ],
-      exemple: { enonce: 'g(x) = −x + 1 − 2/(x − 2), en +∞.', etapes: ['g(x) − (−x + 1) = −2/(x − 2) → 0 : y = −x + 1 est asymptote.', 'Pour x > 2 : −2/(x − 2) < 0.', 'La courbe est en dessous.'] },
+      exemple: { enonce: 'g(x) = −x + 1 − 2/(x − 2), en +∞.', etapes: ['On repère la partie « droite » : −x + 1.', 'L’écart g(x) − (−x + 1) vaut −2/(x − 2).', 'Quand x → +∞, −2/(x − 2) tend vers 0.', 'Donc y = −x + 1 est asymptote oblique.'] },
+    },
+    {
+      id: 'e-position',
+      titre: 'Au-dessus ou en dessous ?',
+      approches: [
+        {
+          titre: 'Le signe de l’écart',
+          texte: 'On étudie le SIGNE de l’écart f(x) − (ax + b) :\n• positif : f(x) est plus grand, la courbe est AU-DESSUS ;\n• négatif : la courbe est EN DESSOUS.\n\nExemple : f(x) − (2x + 3) = 5/(x + 1). Sur ]−1 ; +∞[, x + 1 > 0 donc 5/(x + 1) > 0 : la courbe est au-dessus.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Au-dessus veut dire « f(x) plus grand que la droite ». On regarde donc si f(x) − droite est positif ou négatif.',
+        },
+      ],
+      exemple: { enonce: 'g(x) = −x + 1 − 2/(x − 2), pour x > 2.', etapes: ['L’écart est −2/(x − 2).', 'Pour x > 2, x − 2 > 0, donc −2/(x − 2) < 0.', 'L’écart est négatif : la courbe est en dessous de l’asymptote.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +181,11 @@ export const SEANCE_MATHS_LIMITES_ASYMPTOTES: Seance = {
       format: { kind: 'choix', choix: ['La droite x = 2 est asymptote verticale', 'La droite y = 2 est asymptote horizontale', 'La droite y = x + 2 est asymptote', 'Rien'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'asymptote-verticale', contexte: 'definition' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['equation'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi y = 2 horizontale : ici c’est x qui va vers 2, et f qui explose. « x → 2 » donne la droite VERTICALE x = 2.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi une droite oblique : une oblique se lit en ±∞, pas en un point.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « rien » : f qui explose quand x → 2, c’est exactement une asymptote verticale.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Une limite infinie en un point a donne l’asymptote VERTICALE x = a : ici x = 2.',
     },
@@ -153,6 +196,11 @@ export const SEANCE_MATHS_LIMITES_ASYMPTOTES: Seance = {
       format: { kind: 'choix', choix: ['La droite y = 3 est asymptote horizontale en +∞', 'La droite x = 3 est asymptote verticale', 'f(3) = +∞', 'f est constante'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'asymptote-horizontale', contexte: 'definition' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['equation'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi x = 3 verticale : ici c’est f(x) qui va vers 3 quand x va très loin. « f(x) → 3 » donne la droite HORIZONTALE y = 3.' },
+        { si: { choix: 2 }, texte: 'Tu as écrit f(3) = +∞ : la limite parle de x très grand, pas de x = 3.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « constante » : f se rapproche de 3 sans forcément valoir 3. Exemple : 3 + 1/x.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Une limite finie b en ±∞ donne l’asymptote HORIZONTALE y = b : ici y = 3.',
     },
@@ -182,6 +230,11 @@ export const SEANCE_MATHS_LIMITES_ASYMPTOTES: Seance = {
       enonce: 'La droite y = 2x − 1 est asymptote oblique à la courbe de f en +∞ si :',
       format: { kind: 'choix', choix: ['f(x) − (2x − 1) → 0 quand x → +∞', 'f(x) → +∞ quand x → +∞', 'f(x) = 2x − 1 pour x assez grand', 'f(x) → 2 quand x → +∞'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'asymptote-oblique', contexte: 'definition' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « f → +∞ » : beaucoup de fonctions vont vers +∞ sans suivre cette droite (par exemple x²).' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « f(x) = 2x − 1 » : la courbe se rapproche de la droite, elle n’a pas besoin d’être égale.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « f → 2 » : ce serait une asymptote horizontale y = 2, pas une oblique.' },
+      ],
       retourJuste: 'Oui : l’écart vertical entre la courbe et la droite tend vers 0.',
       retourFaux: 'C’est l’écart f(x) − (2x − 1) qui doit tendre vers 0. Tendre vers +∞ ne suffit pas ; être égale n’est pas nécessaire.',
     },
@@ -192,6 +245,11 @@ export const SEANCE_MATHS_LIMITES_ASYMPTOTES: Seance = {
       format: { kind: 'choix', choix: ['Au-dessus', 'En dessous', 'Elles se coupent une infinité de fois', 'On ne peut pas savoir'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'position', contexte: 'x+1' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['position'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu « en dessous » : regarde le signe de l’écart. Pour x > 1, x − 1 > 0, donc 1/(x − 1) > 0 : l’écart est positif.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu qu’elles se coupent : l’écart 1/(x − 1) ne vaut jamais 0, donc elles ne se coupent pas.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu qu’on ne peut pas savoir : si, le signe de l’écart 1/(x − 1) le dit.' },
+      ],
       retourJuste: 'Oui : 1/(x − 1) > 0, donc f(x) > x + 1.',
       retourFaux: 'Pour x > 1, 1/(x − 1) > 0 : f(x) > x + 1, la courbe est au-dessus.',
     },

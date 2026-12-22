@@ -16,6 +16,12 @@ export const SEANCE_MATHS_LIMITES_OPERATIONS: Seance = {
   titre: 'Opérations sur les limites',
   subjectId: 'maths',
   objectif: 'Calculer la limite d’une somme, d’un produit, d’un quotient ou d’une composée, et reconnaître quand les règles ne permettent pas de conclure.',
+  objectifs: [
+    'Calculer la limite d’une somme et d’un produit.',
+    'Reconnaître les 4 formes indéterminées.',
+    'Calculer la limite d’un quotient.',
+    'Calculer la limite d’une composée.',
+  ],
   chapterId: 'limites',
   notions: ['limites'],
   competencyId: 'maths.limites.calcul',
@@ -37,9 +43,11 @@ export const SEANCE_MATHS_LIMITES_OPERATIONS: Seance = {
     { kind: 'explication', id: 'e-regles' },
     { kind: 'question', id: 'q-somme' },
     { kind: 'question', id: 'q-produit' },
+    { kind: 'explication', id: 'e-fi' },
     { kind: 'question', id: 'q-fi' },
     { kind: 'explication', id: 'e-quotient' },
     { kind: 'question', id: 'q-quotient' },
+    { kind: 'explication', id: 'e-composee' },
     { kind: 'question', id: 'q-composee' },
     { kind: 'question', id: 'q-calcul' },
     { kind: 'question', id: 'q-pb-num' },
@@ -58,30 +66,60 @@ export const SEANCE_MATHS_LIMITES_OPERATIONS: Seance = {
       titre: 'Somme et produit',
       approches: [
         {
-          titre: 'Les règles',
-          texte: 'Si les deux limites sont finies, on les ajoute ou on les multiplie.\n\nAvec l’infini : (+∞) + ℓ = +∞ ; (+∞) + (+∞) = +∞ ; un nombre non nul fois ±∞ donne ±∞, avec la RÈGLE DES SIGNES : (−∞) × (−2) = +∞.',
+          titre: 'Les règles, et pourquoi',
+          texte: 'On calcule d’abord la limite de chaque morceau, puis on les assemble.\n\nDeux limites finies : on les ajoute ou on les multiplie. Si f → 2 et g → 5, alors f + g → 7 et f × g → 10.\n\nAvec l’infini :\n• (+∞) + 3 = +∞ : un nombre immense plus 3 reste immense ;\n• (+∞) + (+∞) = +∞ ;\n• un nombre non nul fois ±∞ donne ±∞, avec la RÈGLE DES SIGNES : (−∞) × (−2) = +∞, comme (−) × (−) = (+).',
         },
         {
-          titre: 'Quand les règles ne concluent pas',
-          texte: 'Quatre cas n’ont pas de réponse automatique : (+∞) − (+∞), 0 × ∞, ∞/∞ et 0/0. Ce sont les formes indéterminées : la limite dépend des fonctions, il faut transformer l’écriture.',
+          titre: 'Plus simplement, avec des valeurs',
+          texte: 'Imagine f(x) = 1 000 000 et g(x) = 3 : f + g = 1 000 003, toujours immense. D’où (+∞) + 3 = +∞.\n\nf(x) = −1 000 000 et g(x) = −2 : f × g = 2 000 000, immense et positif. D’où (−∞) × (−2) = +∞.',
         },
       ],
-      exemple: { enonce: 'Limite de $(x^{2} + 1)(−3 + \\frac{1}{x})$ quand x → +∞ ?', etapes: ['$x^{2}$ + 1 → +∞ et −3 + 1/x → −3.', '(+∞) × (−3) : signe moins.', 'La limite est −∞.'] },
+      exemple: { enonce: 'Limite de $(x^{2} + 1)(−3 + \\frac{1}{x})$ quand x → +∞ ?', etapes: ['Premier morceau : x² + 1 devient immense, il tend vers +∞.', 'Second morceau : 1/x tend vers 0, donc −3 + 1/x tend vers −3.', 'On assemble : (+∞) × (−3). Un nombre négatif fois +∞ donne −∞ (règle des signes).', 'La limite est −∞.'] },
+    },
+    {
+      id: 'e-fi',
+      titre: 'Quand les règles ne concluent pas',
+      approches: [
+        {
+          titre: 'Les 4 formes indéterminées',
+          texte: 'Quatre cas n’ont PAS de réponse automatique :\n(+∞) − (+∞) ; 0 × ∞ ; ∞/∞ ; 0/0.\n\nPourquoi : selon les fonctions, le résultat change. x² − x et x − x² sont tous les deux de la forme ∞ − ∞, mais le premier tend vers +∞ et le second vers −∞.\n\nDans ces cas, on ne conclut pas : on transforme l’écriture (séance « Lever une forme indéterminée »).',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Une forme indéterminée, c’est un « match nul » entre deux forces : ∞ − ∞, c’est deux géants qui tirent chacun de leur côté.\n\nOn ne sait pas qui gagne tant qu’on n’a pas regardé de plus près. Ce n’est PAS 0, ni 1.',
+        },
+      ],
+      exemple: { enonce: '(+∞) × 0 : peut-on conclure ?', etapes: ['C’est la forme 0 × ∞, une des 4 formes indéterminées.', 'Par exemple x × (1/x) = 1 tend vers 1, mais x² × (1/x) = x tend vers +∞.', 'Donc on ne peut pas conclure sans transformer l’écriture.'] },
     },
     {
       id: 'e-quotient',
-      titre: 'Quotients et composées',
+      titre: 'Les quotients',
       approches: [
         {
-          titre: 'Diviser par presque 0',
-          texte: 'Si le numérateur tend vers ℓ ≠ 0 et le dénominateur vers 0, le quotient tend vers +∞ ou −∞ (jamais vers 0). Le signe se lit sur ℓ et sur le signe du dénominateur.\n\nDiviser par une quantité qui tend vers ±∞ donne 0.',
+          titre: 'Les deux cas à connaître',
+          texte: 'Diviser par une quantité qui tend vers 0 (numérateur vers ℓ ≠ 0) : le quotient tend vers +∞ ou −∞, jamais vers 0. Pourquoi : 3/0,001 = 3000, 3/0,000 001 = 3 000 000.\n\nLe signe se lit sur le numérateur et sur le signe du dénominateur.\n\nDiviser par une quantité qui tend vers ±∞ (numérateur fini) : le quotient tend vers 0. Pourquoi : 3/1000 = 0,003.',
         },
         {
-          titre: 'Composée',
-          texte: 'Pour $e^{−1/x}$ quand x → +∞ : −1/x tend vers 0, puis $e^{X}$ tend vers $e^{0}$ = 1 quand X → 0. La limite est 1.\n\nOn calcule la limite de l’intérieur, puis celle de la fonction extérieure en ce point.',
+          titre: 'Plus simplement',
+          texte: 'Diviser par un tout petit nombre, c’est multiplier par un très grand : 3 / 0,001 = 3 × 1000.\n\nDiviser par un très grand nombre, c’est rendre tout petit : 3 / 1000 = 0,003.',
         },
       ],
-      exemple: { enonce: 'Limite de 3/x quand x → 0 avec x > 0 ?', etapes: ['Numérateur : 3 > 0.', 'Dénominateur : tend vers 0 en restant positif.', '3 / (petit positif) : +∞.'] },
+      exemple: { enonce: 'Limite de 3/x quand x → 0 avec x > 0 ?', etapes: ['Numérateur : 3, positif.', 'Dénominateur : x tend vers 0 en restant positif (0,1 ; 0,01 ; 0,001…).', '3 divisé par un petit nombre positif : très grand et positif (30 ; 300 ; 3000…).', 'La limite est +∞.'] },
+    },
+    {
+      id: 'e-composee',
+      titre: 'Les composées',
+      approches: [
+        {
+          titre: 'De l’intérieur vers l’extérieur',
+          texte: 'Pour une fonction « dans » une autre, comme $e^{−1/x}$, on avance en deux temps :\n\n1. La limite de l’intérieur : quand x → +∞, −1/x tend vers 0.\n2. La limite de l’extérieur en ce point : $e^{X}$ tend vers $e^{0}$ = 1 quand X → 0.\n\nLa limite de $e^{−1/x}$ est donc 1.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'On pose X = ce qu’il y a à l’intérieur. On cherche vers quoi va X, puis vers quoi va la fonction extérieure quand X y va.\n\nC’est comme suivre un trajet en deux étapes.',
+        },
+      ],
+      exemple: { enonce: 'Limite de $\\sqrt{4 + \\frac{1}{x}}$ quand x → +∞ ?', etapes: ['Intérieur : X = 4 + 1/x. Comme 1/x → 0, X tend vers 4.', 'Extérieur : √X tend vers √4 quand X tend vers 4.', 'La limite est 2.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +181,11 @@ export const SEANCE_MATHS_LIMITES_OPERATIONS: Seance = {
       enonce: 'f(x) → +∞ et g(x) → 3 quand x → +∞. Quelle est la limite de f(x) + g(x) ?',
       format: { kind: 'choix', choix: ['+∞', '3', 'On ne peut pas conclure', '0'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'regle-somme', contexte: 'infini-plus-fini' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu 3 : g tend vers 3, mais f devient immense. Un nombre immense plus 3 reste immense.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu qu’on ne peut pas conclure : si, (+∞) + 3 n’est pas une forme indéterminée. Les 4 formes indéterminées sont ∞ − ∞, 0 × ∞, ∞/∞ et 0/0.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu 0 : rien ne se compense ici. Un nombre immense plus 3 reste immense.' },
+      ],
       retourJuste: 'Oui : ajouter 3 à un très grand nombre donne un très grand nombre.',
       retourFaux: '(+∞) + 3 = +∞ : ce n’est pas une forme indéterminée.',
     },
@@ -153,6 +196,11 @@ export const SEANCE_MATHS_LIMITES_OPERATIONS: Seance = {
       format: { kind: 'choix', choix: ['+∞', '−∞', '−2', 'On ne peut pas conclure'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'regle-produit', contexte: 'moins-infini-negatif' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['signe'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu −∞ : attention à la règle des signes. (−∞) × (−2) : deux signes moins donnent un signe plus.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu −2 : f devient immense (en valeur absolue), le produit aussi.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu qu’on ne peut pas conclure : (−∞) × (−2) n’est pas une forme indéterminée, le nombre −2 n’est pas nul.' },
+      ],
       retourJuste: 'Oui : moins par moins donne plus.',
       retourFaux: '(−∞) × (−2) : signe plus. La limite est +∞.',
     },
@@ -177,6 +225,11 @@ export const SEANCE_MATHS_LIMITES_OPERATIONS: Seance = {
       format: { kind: 'choix', choix: ['+∞', '0', '3', '−∞'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'regle-quotient', contexte: 'positif-sur-zero-plus' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['quotient'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu 0 : c’est l’inverse. Diviser par un nombre qui tend vers 0 donne un très grand nombre : 3/0,001 = 3000.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu 3 : le dénominateur ne tend pas vers 1, il tend vers 0. 3/0,001 = 3000.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu −∞ : regarde les signes. 3 est positif et le dénominateur reste positif : le quotient est positif.' },
+      ],
       retourJuste: 'Oui : 3 divisé par un nombre positif très petit.',
       retourFaux: '3/0,001 = 3000 : diviser par une quantité qui tend vers 0 donne l’infini. Ici le signe est +, donc +∞.',
     },

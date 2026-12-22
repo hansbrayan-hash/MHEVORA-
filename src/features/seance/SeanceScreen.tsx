@@ -294,8 +294,15 @@ function Entree({ seance, entree: e, contexte }: { seance: Seance; entree: Entre
     case 'explication': {
       const ex = seance.explications.find((x) => x.id === e.id)!;
       const ap = ex.approches[e.approche];
+      // Transition (retour du propriétaire) : « Notion 2 sur 4 » quand une nouvelle notion du déroulé commence.
+      const notions = seance.deroule.filter((d) => d.kind === 'explication' && !/^à retenir$/i.test(seance.explications.find((x) => x.id === d.id)?.titre ?? ''));
+      const k = notions.findIndex((d) => d.id === e.id);
+      const etape = k >= 0 && notions.length > 1 ? { k: k + 1, n: notions.length } : null;
       return (
         <View style={styles.prof}>
+          {etape && !e.guidee && !e.ciblee && e.approche === 0 ? (
+            <Text style={[editorial.small, { color: palette.sky800, fontWeight: '700', marginBottom: 6 }]}>{etape.k === 1 ? `Notion 1 sur ${etape.n}` : `Notion suivante · ${etape.k} sur ${etape.n}`}</Text>
+          ) : null}
           <Text style={[editorial.overline, styles.majuscules]}>{e.guidee ? `Pas à pas · ${ap.titre}` : e.approche > 0 ? `Autrement · ${ap.titre}` : e.ciblee ? `Pour t’aider · ${ap.titre}` : ap.titre}</Text>
           <MathTexteCourt t={ex.titre} style={[styles.titreCarte, { marginBottom: 8 }]} />
           <Texte t={ap.texte} />

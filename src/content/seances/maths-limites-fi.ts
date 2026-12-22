@@ -15,6 +15,13 @@ export const SEANCE_MATHS_LIMITES_FI: Seance = {
   titre: 'Lever une forme indéterminée',
   subjectId: 'maths',
   objectif: 'Reconnaître une forme indéterminée et la lever : terme de plus haut degré, factorisation, expression conjuguée.',
+  objectifs: [
+    'Reconnaître une forme indéterminée.',
+    'En ±∞ : garder le terme qui domine (polynômes).',
+    'En ±∞ : fractions rationnelles.',
+    'Forme 0/0 : factoriser par (x − a).',
+    'Racines : l’expression conjuguée.',
+  ],
   chapterId: 'limites',
   notions: ['limites'],
   competencyId: 'maths.limites.calcul',
@@ -37,10 +44,12 @@ export const SEANCE_MATHS_LIMITES_FI: Seance = {
     { kind: 'question', id: 'q-reconnaitre' },
     { kind: 'question', id: 'q-methode' },
     { kind: 'question', id: 'q-moins' },
+    { kind: 'explication', id: 'e-rationnelle' },
     { kind: 'question', id: 'q-rationnelle' },
     { kind: 'question', id: 'q-degres' },
     { kind: 'explication', id: 'e-factoriser' },
     { kind: 'question', id: 'q-zero' },
+    { kind: 'explication', id: 'e-conjuguee' },
     { kind: 'question', id: 'q-pb-methode' },
     { kind: 'question', id: 'q-pb-lim' },
     { kind: 'explication', id: 'e-synthese' },
@@ -57,30 +66,60 @@ export const SEANCE_MATHS_LIMITES_FI: Seance = {
       titre: 'En ±∞ : le terme qui domine',
       approches: [
         {
-          titre: 'Polynômes',
-          texte: '$x^{2} − x$ en +∞ donne ∞ − ∞ : forme indéterminée. On factorise le terme de plus haut degré : $x^{2}(1 − \\frac{1}{x})$, qui tend vers (+∞) × 1 = +∞.\n\nUn polynôme a la limite de son terme de plus haut degré.',
+          titre: 'Polynômes : la méthode',
+          texte: 'x² − x en +∞ donne ∞ − ∞ : forme indéterminée.\n\nLa méthode : mettre en facteur le terme de plus haut degré.\nx² − x = x²(1 − 1/x).\nPourquoi : dans la parenthèse, 1/x tend vers 0, donc la parenthèse tend vers 1. Il reste (+∞) × 1 = +∞.\n\nÀ retenir : en ±∞, un polynôme a la même limite que son terme de plus haut degré.',
         },
         {
-          titre: 'Fractions rationnelles',
-          texte: 'En ±∞, une fraction rationnelle a la limite du quotient de ses termes de plus haut degré.\n\n$\\frac{3x^{2} + 1}{2x^{2} − x}$ se comporte comme $\\frac{3x^{2}}{2x^{2}}$ = 3/2 ; $\\frac{5x + 2}{x^{2} + 1}$ comme 5/x, qui tend vers 0.',
+          titre: 'Plus simplement, avec des valeurs',
+          texte: 'Pour x = 1000 : x² = 1 000 000 et x = 1000. Le terme x² écrase le terme x.\n\nC’est pour ça qu’on ne garde que le terme le plus fort : il décide de la limite.',
         },
       ],
-      exemple: { enonce: 'Limite de $x^{3} − 5x^{2}$ quand x → +∞ ?', etapes: ['Forme ∞ − ∞.', '$x^{3}(1 − \\frac{5}{x})$ : $x^{3}$ → +∞ et 1 − 5/x → 1.', 'La limite est +∞.'] },
+      exemple: { enonce: 'Limite de $x^{3} − 5x^{2}$ quand x → +∞ ?', etapes: ['Forme ∞ − ∞ : on ne peut pas conclure directement.', 'On met x³ en facteur : x³(1 − 5/x).', '5/x tend vers 0, donc la parenthèse tend vers 1.', '(+∞) × 1 : la limite est +∞.'] },
+    },
+    {
+      id: 'e-rationnelle',
+      titre: 'Fractions rationnelles en ±∞',
+      approches: [
+        {
+          titre: 'Le quotient des termes dominants',
+          texte: 'En ±∞, une fraction rationnelle a la même limite que le quotient de ses termes de plus haut degré.\n\n$\\frac{3x^{2} + 1}{2x^{2} − x}$ se comporte comme $\\frac{3x^{2}}{2x^{2}}$ = 3/2 : limite 3/2.\n\n$\\frac{5x + 2}{x^{2} + 1}$ se comporte comme $\\frac{5x}{x^{2}}$ = 5/x : limite 0.\n\nPourquoi : en haut et en bas, le terme de plus haut degré écrase les autres.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'On garde le plus fort en haut, le plus fort en bas, et on simplifie.\n\nMême degré en haut et en bas : la limite est le quotient des coefficients. Degré plus grand en bas : la limite est 0.',
+        },
+      ],
+      exemple: { enonce: 'Limite de $\\frac{4x^{2} − x}{2x^{2} + 7}$ quand x → +∞ ?', etapes: ['En haut, le terme dominant est 4x² ; en bas, 2x².', 'On simplifie : 4x²/2x² = 2.', 'La limite est 2.'] },
     },
     {
       id: 'e-factoriser',
-      titre: 'Forme 0/0 et racines',
+      titre: 'Forme 0/0 : factoriser',
       approches: [
         {
           titre: 'Factoriser par (x − a)',
-          texte: 'Si numérateur et dénominateur s’annulent en a, ils sont tous deux factorisables par (x − a).\n\n$\\frac{x^{2} − 9}{x − 3}$ = $\\frac{(x − 3)(x + 3)}{x − 3}$ = x + 3 pour x ≠ 3 : la limite en 3 est 6.',
+          texte: 'Si le numérateur et le dénominateur valent tous les deux 0 en a, ils sont tous les deux factorisables par (x − a).\n\nExemple en 3 : $\\frac{x^{2} − 9}{x − 3}$.\n1. On factorise : x² − 9 = (x − 3)(x + 3).\n2. On simplifie par (x − 3), possible car x ≠ 3 : il reste x + 3.\n3. On remplace : x + 3 tend vers 6.',
         },
         {
-          titre: 'L’expression conjuguée',
-          texte: 'Pour $\\sqrt{A} − B$ en forme ∞ − ∞, on multiplie et on divise par $\\sqrt{A} + B$ : le numérateur devient A − $B^{2}$, sans racine.',
+          titre: 'Plus simplement',
+          texte: '0/0, c’est un facteur « caché » qui s’annule en haut et en bas. On le fait apparaître, on le barre, et la forme indéterminée disparaît.',
         },
       ],
-      exemple: { enonce: 'Limite de $\\sqrt{x^{2} + 4x} − x$ en +∞ ?', etapes: ['Conjuguée : $\\frac{x^{2} + 4x − x^{2}}{\\sqrt{x^{2} + 4x} + x}$ = $\\frac{4x}{\\sqrt{x^{2} + 4x} + x}$.', 'On factorise x : $\\frac{4}{\\sqrt{1 + 4/x} + 1}$.', 'Limite : 4/2 = 2.'] },
+      exemple: { enonce: '$\\frac{x^{2} + x − 2}{x − 1}$ en 1 ?', etapes: ['En 1 : numérateur 1 + 1 − 2 = 0, dénominateur 0. Forme 0/0.', 'On factorise : x² + x − 2 = (x − 1)(x + 2).', 'On simplifie par (x − 1) : il reste x + 2.', 'Limite : 1 + 2 = 3.'] },
+    },
+    {
+      id: 'e-conjuguee',
+      titre: 'Racines : l’expression conjuguée',
+      approches: [
+        {
+          titre: 'La méthode, et pourquoi',
+          texte: 'Pour $\\sqrt{A} − B$ en forme ∞ − ∞, on multiplie en haut et en bas par $\\sqrt{A} + B$.\n\nPourquoi : (√A − B)(√A + B) = A − B², la racine disparaît.\n\nExemple : $\\sqrt{x^{2} + 4x} − x$ = $\\frac{x^{2} + 4x − x^{2}}{\\sqrt{x^{2} + 4x} + x}$ = $\\frac{4x}{\\sqrt{x^{2} + 4x} + x}$, qu’on sait ensuite traiter.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'C’est l’identité remarquable (a − b)(a + b) = a² − b². Elle transforme une différence avec racine en une expression sans racine en haut.',
+        },
+      ],
+      exemple: { enonce: 'Limite de $\\sqrt{x^{2} + 4x} − x$ en +∞ ?', etapes: ['Forme ∞ − ∞ avec une racine : on prend la conjuguée.', 'On obtient $\\frac{4x}{\\sqrt{x^{2} + 4x} + x}$.', 'On met x en facteur en bas : x(√(1 + 4/x) + 1), et on simplifie par x : $\\frac{4}{\\sqrt{1 + 4/x} + 1}$.', '4/x → 0, donc la limite est 4/(1 + 1) = 2.'] },
     },
     {
       id: 'e-synthese',
@@ -142,6 +181,11 @@ export const SEANCE_MATHS_LIMITES_FI: Seance = {
       enonce: 'Laquelle de ces formes est indéterminée ?',
       format: { kind: 'choix', choix: ['(+∞) − (+∞)', '(+∞) + (+∞)', '(−∞) × (−∞)', '1/(+∞)'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'reconnaitre-fi', contexte: 'moins' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi (+∞) + (+∞) : deux géants qui tirent du même côté, ça donne +∞. Il n’y a rien d’indéterminé.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi (−∞) × (−∞) : règle des signes, ça donne +∞. Ce n’est pas indéterminé.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi 1/(+∞) : diviser 1 par un nombre immense donne presque 0. La limite est 0, ce n’est pas indéterminé.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: '(+∞) + (+∞) = +∞, (−∞) × (−∞) = +∞, 1/(+∞) = 0. Seule ∞ − ∞ est indéterminée.',
     },
@@ -151,6 +195,11 @@ export const SEANCE_MATHS_LIMITES_FI: Seance = {
       enonce: 'En +∞, un polynôme a la même limite que :',
       format: { kind: 'choix', choix: ['son terme de plus haut degré', 'son terme constant', 'la somme de ses coefficients', 'son terme de plus bas degré'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'methode-fi', contexte: 'polynome' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi le terme constant : pour x = 1000, il est écrasé par les termes en x, x²… Il ne compte plus.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi la somme des coefficients : c’est la valeur du polynôme en x = 1, pas sa limite en +∞.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi le terme de plus bas degré : c’est le plus faible en +∞. C’est le plus FORT qui décide.' },
+      ],
       retourJuste: 'Oui : on le factorise par ce terme.',
       retourFaux: 'Le terme de plus haut degré domine : $x^{2}$ − x = $x^{2}$(1 − 1/x) se comporte comme $x^{2}$.',
     },
@@ -161,6 +210,11 @@ export const SEANCE_MATHS_LIMITES_FI: Seance = {
       format: { kind: 'choix', choix: ['+∞', '0', '−∞', '1'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'lever-moins', contexte: 'x2-x' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['moins'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu 0 : ∞ − ∞ ne vaut pas 0. Pour x = 1000 : x² − x = 999 000, immense.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu −∞ : c’est x² qui domine, et il est positif. Pour x = 1000 : x² − x = 999 000.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu 1 : la parenthèse (1 − 1/x) tend vers 1, mais il reste le facteur x², qui tend vers +∞.' },
+      ],
       retourJuste: 'Oui : $x^{2}(1 − \\frac{1}{x})$ → +∞.',
       retourFaux: '∞ − ∞ n’est pas 0. $x^{2}$ − x = $x^{2}(1 − \\frac{1}{x})$ : (+∞) × 1 = +∞.',
     },

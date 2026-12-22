@@ -17,6 +17,11 @@ export const SEANCE_MATHS_LIMITES_RECIPROQUE: Seance = {
   titre: 'La fonction réciproque',
   subjectId: 'maths',
   objectif: 'Justifier qu’une fonction admet une réciproque, calculer f⁻¹(y) ou une expression de f⁻¹, et relier les courbes de f et de f⁻¹.',
+  objectifs: [
+    'Savoir quand une fonction a une réciproque (bijection).',
+    'Calculer f⁻¹(y) et une expression de f⁻¹.',
+    'Relier les courbes de f et de f⁻¹, et leurs variations.',
+  ],
   chapterId: 'limites',
   notions: ['continuite'],
   competencyId: 'maths.limites.tvi',
@@ -37,6 +42,7 @@ export const SEANCE_MATHS_LIMITES_RECIPROQUE: Seance = {
   deroule: [
     { kind: 'explication', id: 'e-sens' },
     { kind: 'question', id: 'q-bijection' },
+    { kind: 'explication', id: 'e-calcul' },
     { kind: 'question', id: 'q-inverse' },
     { kind: 'question', id: 'q-valeur' },
     { kind: 'question', id: 'q-expression' },
@@ -59,30 +65,45 @@ export const SEANCE_MATHS_LIMITES_RECIPROQUE: Seance = {
       titre: 'Remonter de y à x',
       approches: [
         {
-          titre: 'La définition',
-          texte: 'Si f est continue et strictement monotone sur I, chaque y de J = f(I) a UN SEUL antécédent x dans I. On dit que f réalise une BIJECTION de I sur J. On note x = $f^{−1}$(y) : c’est la fonction réciproque, de J dans I.\n\n$f^{−1}$(f(x)) = x et f($f^{−1}$(y)) = y.',
+          titre: 'La définition, pas à pas',
+          texte: 'Une fonction f va de x vers y = f(x). La réciproque f⁻¹ fait le chemin inverse : de y, elle retrouve x.\n\nCe n’est possible que si chaque y a UN SEUL x. C’est le cas si f est continue et strictement monotone sur I : on dit que f réalise une BIJECTION de I sur J = f(I).\n\nAlors f⁻¹(f(x)) = x : f⁻¹ « défait » ce que fait f.',
         },
         {
-          titre: 'Ce n’est pas 1/f',
-          texte: '$f^{−1}$ « défait » f : si f(x) = 2x + 1, alors $f^{−1}$(y) = (y − 1)/2. Ce n’est PAS 1/(2x + 1), l’inverse du nombre f(x).',
+          titre: 'Plus simplement',
+          texte: 'f est une machine : on met x, il sort y. f⁻¹ est la machine qui fait marche arrière : on met y, il ressort x.\n\nPour que la marche arrière marche, chaque sortie y ne doit venir que d’une seule entrée x : c’est ce que garantit « strictement monotone ».',
         },
       ],
-      exemple: { enonce: 'f(x) = 3x − 6 sur ℝ. Expression de $f^{−1}$ ?', etapes: ['On résout y = 3x − 6 : x = (y + 6)/3.', 'Donc $f^{−1}$(x) = (x + 6)/3 (on renomme la variable).', 'Vérification : f((x + 6)/3) = x + 6 − 6 = x.'] },
+      exemple: { enonce: 'f(x) = 2x + 1. Calcule f⁻¹(7).', etapes: ['On cherche le x qui donne 7 : 2x + 1 = 7.', '2x = 6, donc x = 3.', 'f⁻¹(7) = 3. Vérification : f(3) = 7.'] },
+    },
+    {
+      id: 'e-calcul',
+      titre: 'Trouver l’expression de f⁻¹',
+      approches: [
+        {
+          titre: 'La méthode',
+          texte: 'Pour f(x) = 3x − 6 :\n1. On écrit y = 3x − 6.\n2. On isole x : x = (y + 6)/3.\n3. On renomme la variable : f⁻¹(x) = (x + 6)/3.\n\nAttention : f⁻¹ n’est PAS 1/f. Pour f(x) = 2x + 1, f⁻¹(x) = (x − 1)/2, et non 1/(2x + 1).',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'On « défait » les opérations dans l’ordre inverse. f fait « × 3 puis − 6 » ; f⁻¹ fait « + 6 puis ÷ 3 ».',
+        },
+      ],
+      exemple: { enonce: 'f(x) = x³ + 1. Calcule f⁻¹(9).', etapes: ['On cherche x tel que x³ + 1 = 9.', 'x³ = 8.', 'x = 2, donc f⁻¹(9) = 2.'] },
     },
     {
       id: 'e-courbe',
       titre: 'Les deux courbes',
       approches: [
         {
-          titre: 'La symétrie',
-          texte: 'Si A(a ; b) est sur la courbe de f, alors b = f(a), donc a = $f^{−1}$(b) : le point (b ; a) est sur la courbe de $f^{−1}$.\n\nLes deux courbes sont symétriques par rapport à la droite y = x.',
+          titre: 'Symétrie et variations',
+          texte: 'Si le point (a ; b) est sur la courbe de f, alors b = f(a), donc a = f⁻¹(b) : le point (b ; a) est sur la courbe de f⁻¹. On échange x et y.\n\nDonc les deux courbes sont symétriques par rapport à la droite y = x.\n\nEt f⁻¹ a le même sens de variation que f : croissante si f l’est, décroissante si f l’est.',
         },
         {
-          titre: 'Le sens de variation',
-          texte: '$f^{−1}$ a le même sens de variation que f : strictement croissante si f l’est, strictement décroissante si f l’est.',
+          titre: 'Plus simplement',
+          texte: 'Échanger x et y, c’est faire un miroir par rapport à la diagonale y = x. Une courbe qui monte reste une courbe qui monte dans le miroir.',
         },
       ],
-      exemple: { enonce: 'f(x) = $x^{2}$ + 1 sur [0 ; +∞[.', etapes: ['f(0) = 1 et f(x) → +∞ : J = [1 ; +∞[.', 'y = $x^{2}$ + 1 avec x ≥ 0 : x = $\\sqrt{y − 1}$.', '$f^{−1}$(x) = $\\sqrt{x − 1}$ sur [1 ; +∞[, croissante comme f.'] },
+      exemple: { enonce: 'f(x) = x² + 1 sur [0 ; +∞[.', etapes: ['f(0) = 1 et f(x) → +∞ : f va de [0 ; +∞[ vers J = [1 ; +∞[.', 'y = x² + 1 avec x ≥ 0 donne x = √(y − 1).', 'f⁻¹(x) = √(x − 1) sur [1 ; +∞[, croissante comme f.'] },
     },
     {
       id: 'e-synthese',
@@ -144,6 +165,11 @@ export const SEANCE_MATHS_LIMITES_RECIPROQUE: Seance = {
       enonce: 'Pour qu’une fonction f réalise une bijection de l’intervalle I sur f(I), il suffit que f soit :',
       format: { kind: 'choix', choix: ['continue et strictement monotone sur I', 'définie sur I', 'positive sur I', 'dérivable en un point de I'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'theoreme-bijection', contexte: 'enonce' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « définie sur I » : x² est définie sur ℝ, mais 4 a deux antécédents (2 et −2). On ne peut pas remonter.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « positive » : le signe ne compte pas. Ce qui compte, c’est que chaque y ait un seul x.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « dérivable en un point » : il faut une propriété sur tout l’intervalle, continue et strictement monotone.' },
+      ],
       retourJuste: 'Oui : c’est le théorème de la bijection.',
       retourFaux: 'Théorème de la bijection : f continue et strictement monotone sur I réalise une bijection de I sur f(I).',
     },
@@ -154,6 +180,11 @@ export const SEANCE_MATHS_LIMITES_RECIPROQUE: Seance = {
       format: { kind: 'choix', choix: ['x ↦ (x − 1)/2', 'x ↦ 1/(2x + 1)', 'x ↦ 2x − 1', 'x ↦ −2x − 1'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'reconnaitre-reciproque', contexte: '2x+1' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['inverse'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi 1/(2x + 1) : c’est l’inverse du NOMBRE f(x), pas la réciproque. La réciproque défait f : « − 1 puis ÷ 2 ».' },
+        { si: { choix: 2 }, texte: 'Tu as choisi 2x − 1 : vérifie. f(3) = 7, mais 2 × 7 − 1 = 13, pas 3.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi −2x − 1 : vérifie. f(3) = 7, mais −2 × 7 − 1 = −15, pas 3.' },
+      ],
       retourJuste: 'Oui : f((x − 1)/2) = x − 1 + 1 = x.',
       retourFaux: 'y = 2x + 1 donne x = (y − 1)/2. 1/(2x + 1) est l’inverse du nombre f(x), pas la réciproque.',
     },
@@ -184,6 +215,11 @@ export const SEANCE_MATHS_LIMITES_RECIPROQUE: Seance = {
       format: { kind: 'choix', choix: ['à la droite y = x', 'à l’axe des abscisses', 'à l’axe des ordonnées', 'à l’origine'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'courbe-reciproque', contexte: 'symetrie' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['symetrie'] }, { si: { choix: 2 }, hypotheses: ['symetrie'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi l’axe des abscisses : ce miroir change y en −y. Pour f⁻¹, on échange x et y : c’est le miroir y = x.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi l’axe des ordonnées : ce miroir change x en −x. Pour f⁻¹, on échange x et y.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi l’origine : ce serait (a ; b) → (−a ; −b). Pour f⁻¹, c’est (a ; b) → (b ; a).' },
+      ],
       retourJuste: 'Oui : on échange abscisse et ordonnée.',
       retourFaux: '(a ; b) sur la courbe de f donne (b ; a) sur celle de $f^{−1}$ : c’est la symétrie par rapport à y = x.',
     },
@@ -193,6 +229,11 @@ export const SEANCE_MATHS_LIMITES_RECIPROQUE: Seance = {
       enonce: 'f est continue et strictement croissante sur I. Sa réciproque $f^{−1}$ est, sur f(I) :',
       format: { kind: 'choix', choix: ['strictement croissante', 'strictement décroissante', 'constante', 'de sens inconnu'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'sens-reciproque', contexte: 'croissante' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu « décroissante » : le miroir y = x garde le sens. Si x grandit, f(x) grandit, et inversement.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu « constante » : une fonction constante n’a pas de réciproque.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « inconnu » : on le connaît, c’est le même sens que f.' },
+      ],
       retourJuste: 'Oui : même sens de variation.',
       retourFaux: 'Si f est croissante, quand y augmente, son antécédent x augmente aussi : $f^{−1}$ est strictement croissante.',
     },
