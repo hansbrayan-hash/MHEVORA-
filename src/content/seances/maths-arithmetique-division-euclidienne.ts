@@ -16,6 +16,11 @@ export const SEANCE_MATHS_ARITH_DIVISION_EUCLIDIENNE: Seance = {
   titre: 'La division euclidienne',
   subjectId: 'maths',
   objectif: 'Écrire la division euclidienne d’un entier, même négatif, en respectant la condition sur le reste, et s’en servir dans un problème de calendrier ou d’horloge.',
+  objectifs: [
+    'Écrire la division euclidienne, avec la condition sur le reste.',
+    'Diviser un nombre négatif.',
+    'S’en servir pour un calendrier ou une horloge.',
+  ],
   chapterId: 'arithmetique',
   notions: ['pgcd'],
   competencyId: 'maths.arith.congruence',
@@ -54,18 +59,15 @@ export const SEANCE_MATHS_ARITH_DIVISION_EUCLIDIENNE: Seance = {
       titre: 'Faire des paquets, garder le reste',
       approches: [
         {
-          titre: 'Des paquets complets',
-          texte: 'Diviser 47 par 5, c’est faire le plus de paquets de 5 possible : 9 paquets (45), il reste 2. On écrit 47 = 5 × 9 + 2.\n\nLe reste est ce qui ne suffit plus pour un paquet : il est toujours plus petit que 5.',
+          titre: 'L’idée, puis la définition',
+          texte: 'Diviser 47 par 5, c’est faire le plus de paquets de 5 possible : 9 paquets (45), il reste 2. On écrit 47 = 5 × 9 + 2.\n\nLa définition : pour a entier et b ≠ 0, il existe un unique couple (q ; r) tel que a = bq + r avec 0 ≤ r < |b|. q est le quotient, r le reste.\n\nLa condition 0 ≤ r < |b| est essentielle : 47 = 5 × 8 + 7 est juste, mais ce n’est pas la division euclidienne, car 7 ≥ 5 (on pouvait faire un paquet de plus).',
         },
         {
-          titre: 'La définition',
-          texte: 'Pour a entier et b ≠ 0, il existe un unique couple d’entiers (q ; r) tel que a = bq + r avec 0 ≤ r < |b|.\n\nC’est la condition sur r qui rend le couple unique : 47 = 5 × 8 + 7 est juste, mais ce n’est pas la division euclidienne (7 ≥ 5).',
+          titre: 'Plus simplement',
+          texte: 'Le reste, c’est ce qui ne suffit plus pour faire un paquet : il est toujours plus petit que la taille d’un paquet. S’il est trop grand, c’est qu’on a oublié un paquet.',
         },
       ],
-      exemple: {
-        enonce: 'Division euclidienne de 2026 par 7.',
-        etapes: ['7 × 289 = 2023 et 7 × 290 = 2030 > 2026.', 'Donc q = 289 et r = 2026 − 2023 = 3.', '2026 = 7 × 289 + 3, et 0 ≤ 3 < 7.'],
-      },
+      exemple: { enonce: 'Division euclidienne de 2026 par 7.', etapes: ['On cherche le plus grand multiple de 7 qui ne dépasse pas 2026 : 7 × 289 = 2023 (et 7 × 290 = 2030, trop grand).', 'Donc q = 289 et r = 2026 − 2023 = 3.', 'On vérifie la condition : 0 ≤ 3 < 7. Donc 2026 = 7 × 289 + 3.'] },
     },
     {
       id: 'e-negatif',
@@ -73,17 +75,14 @@ export const SEANCE_MATHS_ARITH_DIVISION_EUCLIDIENNE: Seance = {
       approches: [
         {
           titre: 'Le reste reste positif',
-          texte: 'Pour −23 par 4, on cherche le multiple de 4 juste EN DESSOUS de −23 : c’est −24 = 4 × (−6).\n\nAlors −23 = 4 × (−6) + 1 : le reste est 1, et non −3.',
+          texte: 'Pour −23 par 4, le reste doit rester entre 0 et 3. On cherche donc le multiple de 4 juste EN DESSOUS de −23 : c’est −24 = 4 × (−6).\n\nAlors −23 = 4 × (−6) + 1 : le reste est 1, et non −3.\n\nOn s’en sert aussi pour les cycles : le reste dit où l’on tombe dans une semaine (7 jours) ou une journée (24 heures).',
         },
         {
-          titre: 'Sur une droite graduée',
+          titre: 'Plus simplement, sur une droite graduée',
           texte: 'Les multiples de 4 sont …, −28, −24, −20, … Le nombre −23 est entre −24 et −20.\n\nOn part du multiple de gauche (−24) et on avance jusqu’à −23 : on avance de 1. C’est le reste.',
         },
       ],
-      exemple: {
-        enonce: 'Division euclidienne de −17 par 5.',
-        etapes: ['Multiple de 5 juste en dessous de −17 : −20 = 5 × (−4).', '−17 = 5 × (−4) + 3, et 0 ≤ 3 < 5.'],
-      },
+      exemple: { enonce: 'Nous sommes lundi. Quel jour serons-nous dans 100 jours ?', etapes: ['La semaine est un cycle de 7 jours : on divise 100 par 7.', '100 = 7 × 14 + 2 : 14 semaines complètes, plus 2 jours.', 'Les semaines complètes ramènent au lundi ; on avance de 2 jours : mercredi.'] },
     },
     {
       id: 'e-synthese',
@@ -146,6 +145,11 @@ export const SEANCE_MATHS_ARITH_DIVISION_EUCLIDIENNE: Seance = {
       format: { kind: 'choix', choix: ['0 ≤ r < b', '0 ≤ r ≤ b', '−b < r < b', 'r < a'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'condition-reste', contexte: 'b-positif' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['trop-grand'] }, { si: { choix: 2 }, hypotheses: ['reste-negatif'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi r ≤ b : si r = b, on pouvait faire un paquet de plus. Le reste est strictement plus petit que b.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi −b < r < b : le reste de la division euclidienne n’est jamais négatif.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi r < a : ce n’est pas la condition. Le reste se compare au diviseur b, pas au nombre a.' },
+      ],
       retourJuste: 'Oui : le reste est positif ou nul, et strictement plus petit que le diviseur.',
       retourFaux: 'La condition est 0 ≤ r < b : jamais négatif, et strictement plus petit que b.',
     },
@@ -156,6 +160,11 @@ export const SEANCE_MATHS_ARITH_DIVISION_EUCLIDIENNE: Seance = {
       format: { kind: 'choix', choix: ['47 = 5 × 9 + 2', '47 = 5 × 8 + 7', '47 = 5 × 10 − 3', '47 = 4 × 10 + 7'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'reconnaitre-division', contexte: '47-par-5' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['trop-grand'] }, { si: { choix: 2 }, hypotheses: ['reste-negatif'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi 47 = 5 × 8 + 7 : l’égalité est juste, mais 7 ≥ 5. On pouvait faire un paquet de plus.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi 47 = 5 × 10 − 3 : le reste ne peut pas être négatif.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi 47 = 4 × 10 + 7 : ici on divise par 4 ou par 10, pas par 5.' },
+      ],
       retourJuste: 'Oui : 45 + 2 = 47, et 0 ≤ 2 < 5.',
       retourFaux: 'Les quatre égalités sont justes en calcul, mais une seule a un reste entre 0 et 4 : 47 = 5 × 9 + 2.',
     },

@@ -16,6 +16,11 @@ export const SEANCE_MATHS_ARITH_PGCD: Seance = {
   titre: 'PGCD et PPCM avec l’algorithme d’Euclide',
   subjectId: 'maths',
   objectif: 'Calculer un PGCD par l’algorithme d’Euclide, en déduire le PPCM, et reconnaître un problème de PGCD ou de PPCM.',
+  objectifs: [
+    'Calculer un PGCD avec l’algorithme d’Euclide.',
+    'En déduire le PPCM.',
+    'Reconnaître un problème de PGCD ou de PPCM.',
+  ],
   chapterId: 'arithmetique',
   notions: ['pgcd'],
   competencyId: 'maths.arith.bezout',
@@ -34,11 +39,11 @@ export const SEANCE_MATHS_ARITH_PGCD: Seance = {
 
   deroule: [
     { kind: 'explication', id: 'e-euclide' },
-    { kind: 'question', id: 'q-relation' },
     { kind: 'question', id: 'q-methode' },
     { kind: 'question', id: 'q-etape' },
     { kind: 'question', id: 'q-pgcd' },
     { kind: 'explication', id: 'e-ppcm' },
+    { kind: 'question', id: 'q-relation' },
     { kind: 'question', id: 'q-ppcm' },
     { kind: 'question', id: 'q-pb-cote' },
     { kind: 'question', id: 'q-pb-nombre' },
@@ -56,33 +61,30 @@ export const SEANCE_MATHS_ARITH_PGCD: Seance = {
       titre: 'L’algorithme d’Euclide',
       approches: [
         {
-          titre: 'Remplacer par plus petit',
-          texte: 'Si a = bq + r, alors les diviseurs communs de a et b sont ceux de b et r. Donc PGCD(a ; b) = PGCD(b ; r), avec des nombres plus petits.\n\nOn recommence jusqu’à un reste nul. Le PGCD est le DERNIER RESTE NON NUL.',
+          titre: 'La méthode, et pourquoi',
+          texte: 'Pourquoi : si a = bq + r, les diviseurs communs de a et b sont les mêmes que ceux de b et r. Donc PGCD(a ; b) = PGCD(b ; r), avec des nombres plus petits.\n\nLa méthode : on divise, on remplace (a ; b) par (b ; r), et on recommence jusqu’à un reste nul.\n\nLe PGCD est le DERNIER RESTE NON NUL. Exemple : 1071 = 462 × 2 + 147 ; 462 = 147 × 3 + 21 ; 147 = 21 × 7 + 0. PGCD = 21.',
         },
         {
-          titre: 'Sur un exemple',
-          texte: '1071 = 462 × 2 + 147 ; 462 = 147 × 3 + 21 ; 147 = 21 × 7 + 0.\n\nLe dernier reste non nul est 21 : PGCD(1071 ; 462) = 21. Ni le dernier reste (0), ni le dernier quotient (7).',
+          titre: 'Plus simplement',
+          texte: 'À chaque ligne, le diviseur descend à la place du dividende, et le reste à la place du diviseur. Quand le reste devient 0, on regarde la ligne d’avant : son reste est le PGCD.',
         },
       ],
-      exemple: {
-        enonce: 'PGCD(480 ; 135).',
-        etapes: ['480 = 135 × 3 + 75', '135 = 75 × 1 + 60', '75 = 60 × 1 + 15', '60 = 15 × 4 + 0 : PGCD = 15.'],
-      },
+      exemple: { enonce: 'PGCD(480 ; 135).', etapes: ['480 = 135 × 3 + 75.', '135 = 75 × 1 + 60 (le 135 et le 75 ont « descendu »).', '75 = 60 × 1 + 15.', '60 = 15 × 4 + 0 : le reste est nul. Le dernier reste non nul est 15 : PGCD = 15.'] },
     },
     {
       id: 'e-ppcm',
       titre: 'Du PGCD au PPCM',
       approches: [
         {
-          titre: 'La relation',
-          texte: 'Pour a et b strictement positifs : PGCD(a ; b) × PPCM(a ; b) = a × b.\n\nDonc PPCM(a ; b) = a × b ÷ PGCD(a ; b). Le produit a × b est UN multiple commun, mais pas toujours le plus petit.',
+          titre: 'La relation, et quand s’en servir',
+          texte: 'Pour a et b strictement positifs : PGCD(a ; b) × PPCM(a ; b) = a × b.\nDonc PPCM(a ; b) = a × b ÷ PGCD(a ; b).\n\nLequel utiliser dans un problème ?\n• PGCD : partager en parts égales les plus grandes possible (carreaux, bouquets).\n• PPCM : attendre que deux cycles se retrouvent (bus, engrenages).',
         },
         {
-          titre: 'Quand utiliser lequel',
-          texte: 'PGCD : partager en parts égales le plus grandes possible (carreaux, bouquets).\n\nPPCM : attendre que deux cycles se retrouvent (bus, engrenages).',
+          titre: 'Plus simplement',
+          texte: 'Le PGCD est le plus grand « morceau » qui rentre un nombre entier de fois dans les deux. Le PPCM est le premier « rendez-vous » commun aux deux.',
         },
       ],
-      exemple: { enonce: 'PPCM(12 ; 18).', etapes: ['PGCD(12 ; 18) = 6.', 'PPCM = 12 × 18 ÷ 6 = 36.'] },
+      exemple: { enonce: 'PPCM(12 ; 18).', etapes: ['On calcule d’abord le PGCD : 18 = 12 × 1 + 6 ; 12 = 6 × 2 + 0. PGCD = 6.', 'PPCM = 12 × 18 ÷ 6 = 216 ÷ 6 = 36.', 'Vérification : 36 = 12 × 3 = 18 × 2.'] },
     },
     {
       id: 'e-synthese',
@@ -144,6 +146,11 @@ export const SEANCE_MATHS_ARITH_PGCD: Seance = {
       enonce: 'Pour deux entiers a et b strictement positifs, PGCD(a ; b) × PPCM(a ; b) est égal à :',
       format: { kind: 'choix', choix: ['a × b', 'a + b', '1', 'PGCD(a ; b)²'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'relation-pgcd-ppcm', contexte: 'formule' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi a + b : pour 12 et 18, PGCD × PPCM = 6 × 36 = 216 = 12 × 18, pas 30.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi 1 : ce serait vrai seulement pour a = b = 1.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi PGCD² : pour 12 et 18, 6 × 36 = 216, alors que 6² = 36.' },
+      ],
       retourJuste: 'Oui : PGCD × PPCM = ab, d’où PPCM = ab ÷ PGCD.',
       retourFaux: 'PGCD(a ; b) × PPCM(a ; b) = a × b. Par exemple 6 × 36 = 12 × 18.',
     },
@@ -158,6 +165,11 @@ export const SEANCE_MATHS_ARITH_PGCD: Seance = {
       },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'choisir-methode', contexte: '1071-462' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['dernier-reste'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi de lister les diviseurs : c’est possible mais long pour des grands nombres. Euclide va beaucoup plus vite.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi le quotient : le quotient ne donne pas le PGCD. Il faut continuer les divisions jusqu’au reste nul.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi de multiplier : le produit donne un multiple commun, pas un diviseur commun.' },
+      ],
       retourJuste: 'Oui : quelques divisions suffisent, même avec de grands nombres.',
       retourFaux: 'L’algorithme d’Euclide remplace (a ; b) par (b ; r) jusqu’au reste nul. Lister tous les diviseurs serait long ; le quotient n’est pas le PGCD.',
     },

@@ -15,6 +15,11 @@ export const SEANCE_MATHS_ARITH_BEZOUT_GAUSS: Seance = {
   titre: 'Les théorèmes de Bézout et de Gauss',
   subjectId: 'maths',
   objectif: 'Énoncer et utiliser les théorèmes de Bézout et de Gauss avec leurs conditions, et trouver des coefficients de Bézout en remontant l’algorithme d’Euclide.',
+  objectifs: [
+    'Énoncer et utiliser le théorème de Bézout.',
+    'Trouver u et v en remontant l’algorithme d’Euclide.',
+    'Énoncer et utiliser le théorème de Gauss, avec sa condition.',
+  ],
   chapterId: 'arithmetique',
   notions: ['bezout'],
   competencyId: 'maths.arith.bezout',
@@ -37,6 +42,7 @@ export const SEANCE_MATHS_ARITH_BEZOUT_GAUSS: Seance = {
     { kind: 'question', id: 'q-bezout' },
     { kind: 'question', id: 'q-conclure' },
     { kind: 'question', id: 'q-reciproque' },
+    { kind: 'explication', id: 'e-remonter' },
     { kind: 'question', id: 'q-remonter' },
     { kind: 'explication', id: 'e-gauss' },
     { kind: 'question', id: 'q-gauss' },
@@ -59,33 +65,45 @@ export const SEANCE_MATHS_ARITH_BEZOUT_GAUSS: Seance = {
       titre: 'Le théorème de Bézout',
       approches: [
         {
-          titre: 'Ce qu’il dit',
-          texte: 'a et b sont premiers entre eux (PGCD = 1) si et seulement s’il existe des entiers u et v tels que au + bv = 1.\n\n7 × 3 + 5 × (−4) = 1 prouve donc que 7 et 5 sont premiers entre eux.',
+          titre: 'Ce qu’il dit, et pourquoi le 1 compte',
+          texte: 'a et b sont premiers entre eux (PGCD = 1) si et seulement s’il existe des entiers u et v tels que au + bv = 1.\n\nExemple : 7 × 3 + 5 × (−4) = 21 − 20 = 1. Cela prouve que 7 et 5 sont premiers entre eux.\n\nPourquoi : tout diviseur commun de a et b divise au + bv. Si au + bv = 1, ce diviseur divise 1.\n\nPiège : avec au + bv = 2, on sait seulement que le PGCD divise 2 (il vaut 1 ou 2), pas qu’il vaut 2.',
         },
         {
-          titre: 'Pourquoi le 1 compte',
-          texte: 'Tout diviseur commun de a et b divise au + bv. Si au + bv = 1, ce diviseur divise 1 : il vaut ±1.\n\nAvec au + bv = 2, on sait seulement que le PGCD divise 2 : il peut valoir 1 ou 2.',
+          titre: 'Plus simplement',
+          texte: 'Si on arrive à fabriquer le nombre 1 en combinant a et b, alors a et b n’ont aucun diviseur commun à part 1. C’est un « certificat » qu’ils sont premiers entre eux.',
         },
       ],
-      exemple: {
-        enonce: 'Trouver u, v avec 17u + 5v = 1.',
-        etapes: ['17 = 5 × 3 + 2, donc 2 = 17 − 5 × 3.', '5 = 2 × 2 + 1, donc 1 = 5 − 2 × 2.', '1 = 5 − 2 × (17 − 5 × 3) = 5 × 7 − 17 × 2.', 'u = −2 et v = 7.'],
-      },
+      exemple: { enonce: '3 × 4 + 5 × (−2) = 2. Que vaut PGCD(3 ; 5) ?', etapes: ['La combinaison donne 2, pas 1 : on sait seulement que le PGCD divise 2.', 'Mais on trouve aussi 3 × 2 + 5 × (−1) = 1.', 'Donc, par Bézout, PGCD(3 ; 5) = 1.'] },
+    },
+    {
+      id: 'e-remonter',
+      titre: 'Trouver u et v : remonter Euclide',
+      approches: [
+        {
+          titre: 'La méthode',
+          texte: 'Pour trouver u et v avec 17u + 5v = 1 :\n\n1. On écrit l’algorithme d’Euclide : 17 = 5 × 3 + 2, puis 5 = 2 × 2 + 1.\n2. On isole les restes : 2 = 17 − 5 × 3 et 1 = 5 − 2 × 2.\n3. On remplace 2 dans la dernière égalité : 1 = 5 − 2 × (17 − 5 × 3) = 7 × 5 − 2 × 17.\n\nDonc u = −2 et v = 7.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'On fait Euclide en descendant, puis on remonte : chaque reste s’écrit avec les deux nombres d’au-dessus. On remplace, de bas en haut, jusqu’à n’avoir plus que a et b.',
+        },
+      ],
+      exemple: { enonce: 'Trouver u, v avec 7u + 3v = 1.', etapes: ['Euclide : 7 = 3 × 2 + 1.', 'On isole le reste : 1 = 7 − 3 × 2.', 'Donc u = 1 et v = −2. Vérification : 7 − 6 = 1.'] },
     },
     {
       id: 'e-gauss',
       titre: 'Le théorème de Gauss',
       approches: [
         {
-          titre: 'Ce qu’il dit',
-          texte: 'Si a divise bc ET si a est premier avec b, alors a divise c.\n\n9 divise 4n et PGCD(9 ; 4) = 1 : donc 9 divise n.',
+          titre: 'Ce qu’il dit, et sa condition',
+          texte: 'Si a divise bc ET si a est premier avec b, alors a divise c.\n\nExemple : 9 divise 4n, et PGCD(9 ; 4) = 1. Donc 9 divise n.\n\nLa condition est indispensable : 6 divise 4 × 3 = 12, mais 6 ne divise pas 3. Ici 6 et 4 ont le facteur 2 en commun : Gauss ne s’applique pas.',
         },
         {
-          titre: 'Pourquoi l’hypothèse est nécessaire',
-          texte: '6 divise 4 × 3 = 12, mais 6 ne divise pas 3. Ici 6 et 4 ont le facteur 2 en commun : Gauss ne s’applique pas.\n\nLa preuve utilise Bézout : au + bv = 1, donc c = acu + bcv, et a divise les deux termes.',
+          titre: 'Plus simplement',
+          texte: 'Si a divise un produit, mais n’a rien en commun avec le premier facteur, alors tout ce qu’il « prend » vient forcément du second facteur.',
         },
       ],
-      exemple: { enonce: 'n entier tel que 8 divise 5n.', etapes: ['PGCD(8 ; 5) = 1.', 'Par Gauss, 8 divise n : n = 8k, k entier.'] },
+      exemple: { enonce: 'n entier tel que 8 divise 5n.', etapes: ['On vérifie la condition : PGCD(8 ; 5) = 1.', 'Par Gauss, 8 divise n.', 'Donc n = 8k, avec k entier.'] },
     },
     {
       id: 'e-synthese',
@@ -147,6 +165,11 @@ export const SEANCE_MATHS_ARITH_BEZOUT_GAUSS: Seance = {
       enonce: 'Théorème de Bézout : a et b sont premiers entre eux si et seulement si…',
       format: { kind: 'choix', choix: ['il existe des entiers u et v tels que au + bv = 1', 'a et b sont des nombres premiers', 'a + b = 1', 'il existe des entiers u et v tels que au + bv = 2'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'enoncer-bezout', contexte: 'enonce' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « a et b sont premiers » : 8 et 9 ne sont pas premiers, et pourtant ils sont premiers entre eux (8 × (−1) + 9 × 1 = 1).' },
+        { si: { choix: 2 }, texte: 'Tu as choisi a + b = 1 : il faut des coefficients u et v quelconques, pas seulement 1 et 1.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi au + bv = 2 : avec 2, on sait seulement que le PGCD divise 2. Il faut obtenir 1.' },
+      ],
       retourJuste: 'Oui : c’est l’égalité de Bézout avec 1.',
       retourFaux: 'Bézout : PGCD(a ; b) = 1 ⇔ il existe u, v entiers tels que au + bv = 1. (8 et 9 sont premiers entre eux sans être premiers.)',
     },
@@ -156,6 +179,11 @@ export const SEANCE_MATHS_ARITH_BEZOUT_GAUSS: Seance = {
       enonce: 'On a 7 × 3 + 5 × (−4) = 1. Que peut-on en conclure ?',
       format: { kind: 'choix', choix: ['7 et 5 sont premiers entre eux', 'PGCD(7 ; 5) = 3', '7 divise 5', 'Rien de particulier'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'utiliser-bezout', contexte: '7-5' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu PGCD = 3 : 3 est un coefficient, pas le PGCD. La combinaison vaut 1, donc le PGCD est 1.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu « 7 divise 5 » : c’est faux, 5 < 7.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « rien » : obtenir 1 est exactement la condition de Bézout.' },
+      ],
       retourJuste: 'Oui : une égalité au + bv = 1 suffit.',
       retourFaux: '21 − 20 = 1 : on a trouvé u et v avec 7u + 5v = 1. Par Bézout, 7 et 5 sont premiers entre eux.',
     },
@@ -166,6 +194,10 @@ export const SEANCE_MATHS_ARITH_BEZOUT_GAUSS: Seance = {
       format: { kind: 'choix', choix: ['Non : on sait seulement que PGCD(3 ; 5) divise 2 (en fait, il vaut 1)', 'Oui : c’est le théorème de Bézout', 'Oui : 2 est le plus petit nombre obtenu'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'limite-bezout', contexte: '3-5' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['bezout'] }, { si: { choix: 2 }, hypotheses: ['bezout'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu oui par Bézout : Bézout ne marche qu’avec le nombre 1. Avec 2, le PGCD divise 2, sans plus.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu oui car c’est le plus petit : on n’a pas cherché le plus petit, on a trouvé une combinaison. Et on peut obtenir 1 : 3 × 2 + 5 × (−1) = 1.' },
+      ],
       retourJuste: 'Oui : Bézout ne donne le PGCD que pour la valeur 1.',
       retourFaux: 'Le PGCD divise 3 × 4 + 5 × (−2) = 2, donc il vaut 1 ou 2. Comme 2 ne divise pas 3, il vaut 1.',
     },
@@ -187,6 +219,11 @@ export const SEANCE_MATHS_ARITH_BEZOUT_GAUSS: Seance = {
       format: { kind: 'choix', choix: ['a est premier avec b', 'a divise b', 'b divise c', 'a est pair'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'enoncer-gauss', contexte: 'enonce' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['gauss'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « a divise b » : c’est le contraire de ce qu’il faut. a doit n’avoir AUCUN facteur commun avec b.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « b divise c » : ce n’est pas la condition. La condition porte sur a et b.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « a pair » : la parité ne compte pas. Ce qui compte : a premier avec b.' },
+      ],
       retourJuste: 'Oui : a | bc et PGCD(a ; b) = 1 ⇒ a | c.',
       retourFaux: 'L’hypothèse est : a premier avec b. Alors a | bc entraîne a | c.',
     },
@@ -197,6 +234,9 @@ export const SEANCE_MATHS_ARITH_BEZOUT_GAUSS: Seance = {
       format: { kind: 'choix', choix: ['Non : 6 et 4 ne sont pas premiers entre eux (c = 3 : 6 divise 12)', 'Oui, par le théorème de Gauss'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'hypothese-gauss', contexte: '6-4c' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['gauss'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu oui par Gauss : la condition n’est pas vérifiée, 6 et 4 ont le facteur 2 en commun. Contre-exemple : c = 3, 6 divise 12 mais pas 3.' },
+      ],
       retourJuste: 'Oui : Gauss ne s’applique pas, et c = 3 le montre.',
       retourFaux: 'PGCD(6 ; 4) = 2 : Gauss ne s’applique pas. Contre-exemple : c = 3, 4c = 12 est divisible par 6, mais 3 ne l’est pas.',
     },

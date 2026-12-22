@@ -16,6 +16,12 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
   titre: 'Calculer avec les congruences',
   subjectId: 'maths',
   objectif: 'Savoir ce que veut dire a ≡ b [n], calculer un reste avec les opérations et les puissances, et savoir ce qu’on n’a pas le droit de faire (diviser).',
+  objectifs: [
+    'Savoir ce que veut dire a ≡ b [n].',
+    'Calculer un reste avec +, × et les puissances.',
+    'Savoir ce qu’on n’a PAS le droit de faire : diviser.',
+    'Prouver une propriété en examinant tous les restes.',
+  ],
   chapterId: 'arithmetique',
   notions: ['congruences'],
   competencyId: 'maths.arith.congruence',
@@ -39,6 +45,7 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
     { kind: 'question', id: 'q-somme' },
     { kind: 'explication', id: 'e-puissances' },
     { kind: 'question', id: 'q-puissance' },
+    { kind: 'explication', id: 'e-division' },
     { kind: 'question', id: 'q-division' },
     { kind: 'explication', id: 'e-restes' },
     { kind: 'question', id: 'q-pb-cas' },
@@ -57,33 +64,45 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
       titre: 'Même reste',
       approches: [
         {
-          titre: 'Le reste seul compte',
-          texte: 'a ≡ b [n] (« a congru à b modulo n ») veut dire que a et b ont le même reste dans la division par n. C’est la même chose que : n divise a − b.\n\n38 ≡ 3 [7] car 38 = 7 × 5 + 3, et 38 − 3 = 35 = 7 × 5.',
+          titre: 'La définition, et la règle de calcul',
+          texte: 'a ≡ b [n] (« a congru à b modulo n ») veut dire : a et b ont le même reste dans la division par n. C’est la même chose que : n divise a − b.\nExemple : 38 ≡ 3 [7], car 38 = 7 × 5 + 3 (et 38 − 3 = 35 = 7 × 5).\n\nLa règle qui rend les congruences utiles : on peut remplacer chaque nombre par son reste, dans une somme ou un produit.\n17 ≡ 2 [5] et 23 ≡ 3 [5], donc 17 × 23 ≡ 2 × 3 = 6 ≡ 1 [5], sans calculer 17 × 23.',
         },
         {
-          titre: 'Comme une horloge',
-          texte: 'Sur une horloge de 12 heures, 15 h et 3 h tombent au même endroit : 15 ≡ 3 [12].\n\nModulo n, on ne garde que la position sur un cercle de n cases.',
+          titre: 'Plus simplement, comme une horloge',
+          texte: 'Sur une horloge de 12 heures, 15 h et 3 h tombent au même endroit : 15 ≡ 3 [12].\n\nModulo n, on ne garde que la position sur un cercle de n cases. Et pour calculer, on travaille directement avec les positions, des petits nombres.',
         },
       ],
-      exemple: {
-        enonce: 'Reste de 17 × 23 + 41 dans la division par 5.',
-        etapes: ['17 ≡ 2, 23 ≡ 3 et 41 ≡ 1 [5].', '17 × 23 + 41 ≡ 2 × 3 + 1 = 7 ≡ 2 [5].', 'Le reste est 2.'],
-      },
+      exemple: { enonce: 'Reste de 17 × 23 + 41 dans la division par 5.', etapes: ['On remplace chaque nombre par son reste modulo 5 : 17 ≡ 2, 23 ≡ 3, 41 ≡ 1.', 'On calcule avec ces petits nombres : 2 × 3 + 1 = 7.', '7 ≡ 2 [5].', 'Le reste est 2.'] },
     },
     {
       id: 'e-puissances',
       titre: 'Grandes puissances',
       approches: [
         {
-          titre: 'Chercher une puissance congrue à 1',
-          texte: 'Si a ≡ b [n], alors aᵖ ≡ bᵖ [n]. Pour 2¹⁰⁰ modulo 7 : 2³ = 8 ≡ 1 [7].\n\n100 = 3 × 33 + 1, donc 2¹⁰⁰ = (2³)³³ × 2 ≡ 1³³ × 2 = 2 [7].',
+          titre: 'Chercher une puissance qui vaut 1',
+          texte: 'Si a ≡ b [n], alors aᵖ ≡ bᵖ [n].\n\nPour 2¹⁰⁰ modulo 7 :\n1. On cherche une puissance de 2 congrue à 1 : 2³ = 8 ≡ 1 [7].\n2. On divise l’exposant par 3 : 100 = 3 × 33 + 1.\n3. 2¹⁰⁰ = (2³)³³ × 2 ≡ 1³³ × 2 = 2 [7].\n\nPourquoi ça marche : 1 à n’importe quelle puissance reste 1.',
         },
         {
-          titre: 'Le cycle des restes',
-          texte: 'Restes de 2, 2², 2³, 2⁴… modulo 7 : 2, 4, 1, 2, 4, 1… Le cycle a une longueur 3.\n\nOn réduit donc l’exposant modulo 3 (la longueur du cycle), pas modulo 7.',
+          titre: 'Plus simplement : le cycle des restes',
+          texte: 'Restes de 2, 2², 2³, 2⁴… modulo 7 : 2, 4, 1, 2, 4, 1… Ils reviennent tous les 3.\n\nPour 2¹⁰⁰, on cherche où tombe 100 dans ce cycle de 3 : 100 = 3 × 33 + 1, donc comme 2¹ : reste 2.',
         },
       ],
-      exemple: { enonce: 'Reste de 3⁵⁰ modulo 7.', etapes: ['3⁶ ≡ 1 [7] (restes : 3, 2, 6, 4, 5, 1).', '50 = 6 × 8 + 2, donc 3⁵⁰ ≡ 3² = 9 ≡ 2 [7].'] },
+      exemple: { enonce: 'Reste de 3⁵⁰ modulo 7.', etapes: ['On cherche le cycle : 3, 3² = 9 ≡ 2, puis 6, 4, 5, 1. Donc 3⁶ ≡ 1 [7].', 'On divise l’exposant par 6 : 50 = 6 × 8 + 2.', '3⁵⁰ = (3⁶)⁸ × 3² ≡ 1 × 9 ≡ 2 [7].', 'Le reste est 2.'] },
+    },
+    {
+      id: 'e-division',
+      titre: 'Ce qu’on n’a pas le droit de faire',
+      approches: [
+        {
+          titre: 'Pas de division',
+          texte: 'On peut ajouter, multiplier, élever à une puissance. Mais on ne peut PAS diviser en général.\n\nContre-exemple : 4 × 5 = 20 et 4 × 2 = 8, et 20 ≡ 8 [12]. Pourtant 5 n’est pas congru à 2 modulo 12.\n\nPourquoi : 4 et 12 ont un diviseur commun ; « diviser par 4 » perd de l’information.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Simplifier par un nombre, comme dans une équation ordinaire, est un piège avec les congruences. Si tu as envie de diviser, cherche plutôt un contre-exemple.',
+        },
+      ],
+      exemple: { enonce: 'On sait que 6x ≡ 6 [9]. A-t-on x ≡ 1 [9] ?', etapes: ['On essaie x = 4 : 6 × 4 = 24 ≡ 6 [9]. L’hypothèse est vérifiée.', 'Mais 4 n’est pas congru à 1 modulo 9.', 'Donc on ne peut pas diviser par 6 : la réponse est non.'] },
     },
     {
       id: 'e-restes',
@@ -91,14 +110,14 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
       approches: [
         {
           titre: 'Un nombre fini de cas',
-          texte: 'Modulo 3, tout entier est congru à 0, 1 ou 2. Pour prouver une propriété pour TOUS les entiers, il suffit de l’étudier dans ces 3 cas.\n\nC’est une preuve complète, pas une vérification sur quelques exemples.',
+          texte: 'Modulo 3, tout entier est congru à 0, 1 ou 2. Pour prouver une propriété pour TOUS les entiers, il suffit de l’étudier dans ces 3 cas.\n\nExemple : n³ − n est-il toujours divisible par 3 ?\n• n ≡ 0 : 0 − 0 = 0 ;\n• n ≡ 1 : 1 − 1 = 0 ;\n• n ≡ 2 : 8 − 2 = 6 ≡ 0.\nDans les 3 cas, le reste est 0 : c’est prouvé pour tout n.',
         },
         {
-          titre: 'Ce qu’on n’a pas le droit de faire',
-          texte: 'On peut ajouter, multiplier, élever à une puissance. On ne peut PAS diviser en général : 4 × 5 ≡ 4 × 2 [12] (20 ≡ 8), mais 5 n’est pas congru à 2 modulo 12.',
+          titre: 'Plus simplement',
+          texte: 'Il y a une infinité d’entiers, mais seulement 3 restes possibles modulo 3. On vérifie les 3 restes, et on a vérifié tous les entiers.',
         },
       ],
-      exemple: { enonce: 'Si n ≡ 1 [3], reste de n³ − n.', etapes: ['n³ − n ≡ 1 − 1 = 0 [3].'] },
+      exemple: { enonce: 'n² peut-il avoir un reste égal à 2 modulo 3 ?', etapes: ['Les cas : n ≡ 0, 1 ou 2 [3].', 'n² ≡ 0, 1 ou 4 ≡ 1 [3].', 'Le reste de n² est 0 ou 1, jamais 2.'] },
     },
     {
       id: 'e-synthese',
@@ -160,6 +179,11 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
       enonce: 'Dire que a ≡ b [n] signifie :',
       format: { kind: 'choix', choix: ['n divise a − b', 'a divise b − n', 'a − b = n', 'a et b sont tous deux divisibles par n'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definir-congruence', contexte: 'divise-difference' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « a divise b − n » : ce n’est pas ça. C’est n, le module, qui divise la différence a − b.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi a − b = n : la différence peut être n’importe quel multiple de n, pas seulement n. 38 − 3 = 35 = 5 × 7.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « tous deux divisibles par n » : ce n’est qu’un cas particulier (reste 0). 38 et 3 ne sont pas divisibles par 7, et pourtant 38 ≡ 3 [7].' },
+      ],
       retourJuste: 'Oui : n divise a − b, c’est-à-dire que a et b ont le même reste.',
       retourFaux: 'a ≡ b [n] ⇔ n divise a − b. La différence peut valoir n, mais aussi 2n, −n, 0…',
     },
@@ -169,6 +193,11 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
       enonce: 'Laquelle de ces congruences est vraie ?',
       format: { kind: 'choix', choix: ['38 ≡ 3 [7]', '38 ≡ 2 [7]', '−4 ≡ 4 [7]', '15 ≡ 0 [4]'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'reconnaitre-congruence', contexte: 'modulo-7' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi 38 ≡ 2 [7] : 38 = 7 × 5 + 3, le reste est 3.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi −4 ≡ 4 [7] : −4 − 4 = −8 n’est pas un multiple de 7.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi 15 ≡ 0 [4] : 15 = 4 × 3 + 3, le reste est 3.' },
+      ],
       retourJuste: 'Oui : 38 − 3 = 35 = 7 × 5.',
       retourFaux: '38 = 7 × 5 + 3, donc 38 ≡ 3 [7]. −4 ≡ 3 [7] (et non 4) ; 15 ≡ 3 [4].',
     },
@@ -199,6 +228,10 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
       format: { kind: 'choix', choix: ['Non : x = 5 vérifie 4x ≡ 8 [12] et 5 n’est pas congru à 2', 'Oui : on divise les deux membres par 4', 'Oui, car 4 × 2 = 8'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'limite-division', contexte: '4x-modulo-12' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['division'] }, { si: { choix: 2 }, hypotheses: ['division'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu oui, en divisant par 4 : c’est justement interdit. Essaie x = 5 : 4 × 5 = 20 ≡ 8 [12], et pourtant 5 n’est pas congru à 2.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu oui car 4 × 2 = 8 : x = 2 est UNE solution, mais pas la seule. x = 5 marche aussi.' },
+      ],
       retourJuste: 'Oui : 4 × 5 = 20 ≡ 8 [12]. Diviser ferait perdre des solutions.',
       retourFaux: 'x = 5 donne 4x = 20 ≡ 8 [12], mais 5 n’est pas congru à 2 modulo 12. On n’a pas le droit de diviser par 4.',
     },

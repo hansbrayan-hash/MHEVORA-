@@ -15,6 +15,11 @@ export const SEANCE_MATHS_ARITH_NUMERATION: Seance = {
   titre: 'Écrire un entier en base 2 (et en base b)',
   subjectId: 'maths',
   objectif: 'Passer de la base 10 à la base 2 et inversement, comprendre la valeur de chaque chiffre selon sa position, et lire correctement les restes des divisions successives.',
+  objectifs: [
+    'Comprendre la valeur de chaque chiffre selon sa position (les poids).',
+    'Passer de la base 2 à la base 10.',
+    'Passer de la base 10 à la base 2 par divisions successives.',
+  ],
   chapterId: 'arithmetique',
   notions: ['pgcd'],
   competencyId: 'maths.arith.congruence',
@@ -33,9 +38,9 @@ export const SEANCE_MATHS_ARITH_NUMERATION: Seance = {
   deroule: [
     { kind: 'explication', id: 'e-poids' },
     { kind: 'question', id: 'q-poids' },
-    { kind: 'question', id: 'q-methode' },
     { kind: 'question', id: 'q-vers-decimal' },
     { kind: 'explication', id: 'e-vers-binaire' },
+    { kind: 'question', id: 'q-methode' },
     { kind: 'question', id: 'q-etape' },
     { kind: 'question', id: 'q-vers-binaire' },
     { kind: 'question', id: 'q-base-5' },
@@ -49,17 +54,14 @@ export const SEANCE_MATHS_ARITH_NUMERATION: Seance = {
       approches: [
         {
           titre: 'Comme en base 10',
-          texte: 'En base 10, 357 = 3 × 100 + 5 × 10 + 7 × 1 : les poids sont 1, 10, 100… En base 2, les poids sont 1, 2, 4, 8, 16, 32… (les puissances de 2), en partant de la DROITE.\n\n1101₂ = 1 × 8 + 1 × 4 + 0 × 2 + 1 × 1 = 13.',
+          texte: 'En base 10, 357 = 3 × 100 + 5 × 10 + 7 × 1 : les poids sont 1, 10, 100…\n\nEn base 2, il n’y a que les chiffres 0 et 1, et les poids sont les puissances de 2 : 1, 2, 4, 8, 16, 32… en partant de la DROITE.\n\nPour passer en base 10, on additionne les poids des chiffres 1 :\n1101₂ = 1 × 8 + 1 × 4 + 0 × 2 + 1 × 1 = 13.',
         },
         {
-          titre: 'Le chiffre de droite vaut 1',
-          texte: 'Le chiffre le plus à droite a le poids 2⁰ = 1, le suivant 2¹ = 2, puis 2² = 4…\n\nUn nombre de 6 chiffres en base 2 commence donc au poids 2⁵ = 32.',
+          titre: 'Plus simplement',
+          texte: 'Écris les poids au-dessus des chiffres, de droite à gauche : 1, 2, 4, 8… Puis additionne les poids là où il y a un 1.',
         },
       ],
-      exemple: {
-        enonce: 'Écris 101101₂ en base 10.',
-        etapes: ['Poids de droite à gauche : 1, 2, 4, 8, 16, 32.', 'Chiffres 1 aux poids 32, 8, 4 et 1.', '32 + 8 + 4 + 1 = 45.'],
-      },
+      exemple: { enonce: 'Écris 101101₂ en base 10.', etapes: ['On écrit les poids de droite à gauche : 1, 2, 4, 8, 16, 32.', 'Les chiffres 1 sont aux poids 32, 8, 4 et 1.', '32 + 8 + 4 + 1 = 45.'] },
     },
     {
       id: 'e-vers-binaire',
@@ -67,17 +69,14 @@ export const SEANCE_MATHS_ARITH_NUMERATION: Seance = {
       approches: [
         {
           titre: 'Divisions successives',
-          texte: 'On divise par 2, puis on divise le quotient par 2, jusqu’à un quotient nul. Le PREMIER reste est le chiffre des unités (à droite).\n\nOn lit donc les restes du dernier au premier.',
+          texte: 'On divise par 2, puis on divise le quotient par 2, et ainsi de suite jusqu’à un quotient nul.\n\nLe PREMIER reste obtenu est le chiffre des unités (tout à droite). On lit donc les restes du dernier au premier.\n\nPourquoi : chaque division par 2 « enlève » le poids le plus faible ; son reste dit s’il y avait un 1 à cette position.',
         },
         {
-          titre: 'Retirer les puissances de 2',
-          texte: '45 : la plus grande puissance de 2 qui ne dépasse pas 45 est 32. Reste 13 ; puis 8, reste 5 ; puis 4, reste 1 ; puis 1.\n\n45 = 32 + 8 + 4 + 1 : des 1 aux poids 32, 8, 4, 1 et des 0 ailleurs : 101101₂.',
+          titre: 'Plus simplement : retirer les puissances de 2',
+          texte: '45 : la plus grande puissance de 2 qui ne dépasse pas 45 est 32. Il reste 13 ; on retire 8, il reste 5 ; on retire 4, il reste 1 ; on retire 1.\n\n45 = 32 + 8 + 4 + 1 : des 1 aux poids 32, 8, 4, 1 et des 0 ailleurs : 101101₂.',
         },
       ],
-      exemple: {
-        enonce: 'Écris 6 en base 2 par divisions successives.',
-        etapes: ['6 = 2 × 3 + 0 (premier reste : 0).', '3 = 2 × 1 + 1 ; 1 = 2 × 0 + 1.', 'Restes 0, 1, 1 lus à l’envers : 110₂.'],
-      },
+      exemple: { enonce: 'Écris 6 en base 2 par divisions successives.', etapes: ['6 = 2 × 3 + 0 : premier reste 0 (chiffre de droite).', '3 = 2 × 1 + 1 : reste 1.', '1 = 2 × 0 + 1 : reste 1, et le quotient est nul : on s’arrête.', 'On lit les restes du dernier au premier : 110₂. Vérification : 4 + 2 = 6.'] },
     },
     {
       id: 'e-synthese',
@@ -153,6 +152,11 @@ export const SEANCE_MATHS_ARITH_NUMERATION: Seance = {
         bonne: 0,
       },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'choisir-methode', contexte: 'vers-binaire' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi de convertir chaque chiffre : 4 → 100 et 5 → 101 donnerait 100101₂ = 37, pas 45. Les chiffres de 45 n’ont pas de sens en base 2.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi de diviser par 10 : on retrouverait les chiffres en base 10. Pour la base 2, on divise par 2.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi de multiplier par 2 : ça ne fait pas apparaître les chiffres. Ce sont les restes des divisions par 2 qui les donnent.' },
+      ],
       retourJuste: 'Oui : divisions successives par 2.',
       retourFaux: 'On divise par 2, puis le quotient par 2, … et on lit les restes du dernier au premier. Écrire « 4 » et « 5 » séparément donnerait 100101, qui vaut 37.',
     },
@@ -174,6 +178,11 @@ export const SEANCE_MATHS_ARITH_NUMERATION: Seance = {
       format: { kind: 'choix', choix: ['11010', '01011', '10110', '11001'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'lire-restes', contexte: '26' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['ordre-restes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as lu les restes dans l’ordre où ils sont venus : le premier reste est le chiffre de DROITE. Il faut les lire du dernier au premier.' },
+        { si: { choix: 2 }, texte: 'Vérifie : 10110₂ = 16 + 4 + 2 = 22, pas 26.' },
+        { si: { choix: 3 }, texte: 'Vérifie : 11001₂ = 16 + 8 + 1 = 25, pas 26.' },
+      ],
       retourJuste: 'Oui : restes lus du dernier au premier. 16 + 8 + 2 = 26.',
       retourFaux: 'Le premier reste (0) est le chiffre des unités, à droite. On lit 1, 1, 0, 1, 0 : 11010₂ = 16 + 8 + 2 = 26.',
     },

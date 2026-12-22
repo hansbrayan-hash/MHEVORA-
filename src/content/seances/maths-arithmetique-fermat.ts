@@ -15,6 +15,10 @@ export const SEANCE_MATHS_ARITH_FERMAT: Seance = {
   titre: 'Le petit théorème de Fermat',
   subjectId: 'maths',
   objectif: 'Énoncer le petit théorème de Fermat avec ses hypothèses et s’en servir pour trouver le reste d’une grande puissance.',
+  objectifs: [
+    'Énoncer le petit théorème de Fermat et ses deux hypothèses.',
+    'S’en servir pour trouver le reste d’une grande puissance.',
+  ],
   chapterId: 'arithmetique',
   notions: ['congruences'],
   competencyId: 'maths.arith.congruence',
@@ -55,15 +59,15 @@ export const SEANCE_MATHS_ARITH_FERMAT: Seance = {
       titre: 'Ce que dit le théorème',
       approches: [
         {
-          titre: 'L’énoncé',
-          texte: 'Si p est PREMIER et si p ne divise PAS a, alors $a^{p − 1}$ ≡ 1 [p].\n\nExemple : 7 est premier, 7 ne divise pas 3, donc 3⁶ ≡ 1 [7]. Vérification : 3⁶ = 729 = 7 × 104 + 1.',
+          titre: 'L’énoncé et ses deux hypothèses',
+          texte: 'Si p est PREMIER et si p ne divise PAS a, alors $a^{p − 1}$ ≡ 1 [p].\n\nExemple : 7 est premier, 7 ne divise pas 3, donc 3⁶ ≡ 1 [7]. (3⁶ = 729 = 7 × 104 + 1.)\n\nLes deux hypothèses comptent :\n• p pas premier : 2³ = 8 ≡ 0 [4], pas 1 ;\n• p divise a : 7⁶ ≡ 0 [7], pas 1.',
         },
         {
-          titre: 'Les deux hypothèses comptent',
-          texte: 'Si p n’est pas premier, le résultat peut être faux : 2³ = 8 ≡ 0 [4], pas 1.\n\nSi p divise a, aussi : 7⁶ ≡ 0 [7].\n\nForme valable pour tout a (p premier) : aᵖ ≡ a [p].',
+          titre: 'Plus simplement',
+          texte: 'Avec un module premier p, et un nombre a qui n’est pas multiple de p, la puissance p − 1 « retombe » toujours sur 1. C’est un raccourci pour les grandes puissances.',
         },
       ],
-      exemple: { enonce: 'Que vaut 2¹⁰ modulo 11 ?', etapes: ['11 est premier et ne divise pas 2.', 'Fermat : 2¹⁰ ≡ 1 [11] (en effet 1024 = 11 × 93 + 1).'] },
+      exemple: { enonce: 'Que vaut 2¹⁰ modulo 11 ?', etapes: ['Hypothèse 1 : 11 est premier.', 'Hypothèse 2 : 11 ne divise pas 2.', 'Fermat avec p − 1 = 10 : 2¹⁰ ≡ 1 [11]. (En effet 1024 = 11 × 93 + 1.)'] },
     },
     {
       id: 'e-reduire',
@@ -71,14 +75,14 @@ export const SEANCE_MATHS_ARITH_FERMAT: Seance = {
       approches: [
         {
           titre: 'Diviser l’exposant par p − 1',
-          texte: 'Comme $a^{p − 1}$ ≡ 1, on écrit l’exposant n = (p − 1)q + r. Alors aⁿ = $(a^{p − 1})^q$ × aʳ ≡ 1 × aʳ [p].\n\nOn divise l’exposant par p − 1, pas par p.',
+          texte: 'Comme $a^{p − 1}$ ≡ 1 [p], on divise l’exposant n par p − 1 : n = (p − 1)q + r.\nAlors aⁿ = $(a^{p − 1})^{q}$ × aʳ ≡ 1 × aʳ [p].\n\nExemple : 2¹⁰⁰ modulo 7. p − 1 = 6 et 100 = 6 × 16 + 4. Donc 2¹⁰⁰ ≡ 2⁴ = 16 ≡ 2 [7].\n\nAttention : on divise l’exposant par p − 1, pas par p.',
         },
         {
-          titre: 'Un exemple',
-          texte: 'Reste de 2¹⁰⁰ par 7 : p − 1 = 6 et 100 = 6 × 16 + 4. Donc 2¹⁰⁰ ≡ 2⁴ = 16 ≡ 2 [7].',
+          titre: 'Plus simplement',
+          texte: 'Les puissances de a reviennent à 1 toutes les p − 1 fois. On enlève donc des paquets de p − 1 à l’exposant, et on ne garde que ce qui reste.',
         },
       ],
-      exemple: { enonce: 'Reste de 3²⁰ dans la division par 7.', etapes: ['20 = 6 × 3 + 2.', '3²⁰ ≡ 3² = 9 ≡ 2 [7].'] },
+      exemple: { enonce: 'Reste de 3²⁰ dans la division par 7.', etapes: ['7 est premier et ne divise pas 3 : 3⁶ ≡ 1 [7].', 'On divise l’exposant par 6 : 20 = 6 × 3 + 2.', '3²⁰ ≡ 3² = 9 ≡ 2 [7].', 'Le reste est 2.'] },
     },
     {
       id: 'e-synthese',
@@ -141,6 +145,11 @@ export const SEANCE_MATHS_ARITH_FERMAT: Seance = {
       format: { kind: 'choix', choix: ['Si p est premier et ne divise pas a, alors $a^{p − 1}$ ≡ 1 [p]', 'Pour tous entiers a et p, $a^{p − 1}$ ≡ 1 [p]', 'Si p est premier, alors aᵖ ≡ 1 [p]', 'Si p est premier et ne divise pas a, alors $a^{p − 1}$ ≡ 0 [p]'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'enoncer-theoreme', contexte: 'enonce' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['hypotheses'] }, { si: { choix: 2 }, hypotheses: ['exposant'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « pour tous a et p » : sans hypothèses, c’est faux. 2³ = 8 ≡ 0 [4].' },
+        { si: { choix: 2 }, texte: 'Tu as choisi aᵖ ≡ 1 : l’exposant est p − 1. La forme avec aᵖ donne aᵖ ≡ a [p].' },
+        { si: { choix: 3 }, texte: 'Tu as choisi ≡ 0 : c’est 1. Exemple : 3⁶ = 729 = 7 × 104 + 1.' },
+      ],
       retourJuste: 'Oui : deux hypothèses, et l’exposant p − 1.',
       retourFaux: 'Il faut p premier ET p ne divisant pas a ; la conclusion est $a^{p − 1}$ ≡ 1 [p].',
     },
@@ -151,6 +160,11 @@ export const SEANCE_MATHS_ARITH_FERMAT: Seance = {
       format: { kind: 'choix', choix: ['11 est premier et 11 ne divise pas 6', 'Seulement que 11 est premier', 'Seulement que 6 est plus petit que 11', 'Rien : le théorème s’applique toujours'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'verifier-hypotheses', contexte: '6-11' } },
       diagnostics: [{ si: { choix: 3 }, hypotheses: ['hypotheses'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « seulement p premier » : il faut aussi que p ne divise pas a. 7⁶ ≡ 0 [7].' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « 6 < 11 » : ce n’est pas une hypothèse du théorème.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « toujours » : non, il y a deux hypothèses à vérifier.' },
+      ],
       retourJuste: 'Oui : les deux hypothèses.',
       retourFaux: 'Le théorème a deux hypothèses : 11 premier, et 11 ne divise pas 6. Ici les deux sont vraies, donc 6¹⁰ ≡ 1 [11].',
     },
@@ -161,6 +175,11 @@ export const SEANCE_MATHS_ARITH_FERMAT: Seance = {
       format: { kind: 'choix', choix: ['3¹² ≡ 1 [13]', '3⁸ ≡ 1 [9]', '7⁶ ≡ 1 [7]', '5⁷ ≡ 1 [7]'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'reconnaitre-application', contexte: 'liste-13' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['hypotheses'] }, { si: { choix: 2 }, hypotheses: ['hypotheses'] }, { si: { choix: 3 }, hypotheses: ['exposant'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi 3⁸ ≡ 1 [9] : 9 n’est pas premier, et 9 est divisible par 3. Fermat ne s’applique pas.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi 7⁶ ≡ 1 [7] : 7 divise 7, donc 7⁶ ≡ 0 [7].' },
+        { si: { choix: 3 }, texte: 'Tu as choisi 5⁷ ≡ 1 [7] : l’exposant de Fermat pour p = 7 est 6, pas 7.' },
+      ],
       retourJuste: 'Oui : 13 premier, 13 ne divise pas 3, exposant 12 = 13 − 1.',
       retourFaux: '9 n’est pas premier ; 7 divise 7 ; et pour p = 7 l’exposant est 6, pas 7. Seule 3¹² ≡ 1 [13] vient du théorème.',
     },

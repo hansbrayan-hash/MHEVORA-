@@ -15,6 +15,11 @@ export const SEANCE_MATHS_ARITH_PREMIERS: Seance = {
   titre: 'Reconnaître un nombre premier',
   subjectId: 'maths',
   objectif: 'Savoir ce qu’est un nombre premier, tester si un entier l’est en s’arrêtant au bon endroit, et utiliser le crible d’Ératosthène.',
+  objectifs: [
+    'Savoir ce qu’est un nombre premier.',
+    'Tester si un nombre est premier, en s’arrêtant à √n.',
+    'Utiliser le crible d’Ératosthène.',
+  ],
   chapterId: 'arithmetique',
   notions: ['pgcd'],
   competencyId: 'maths.arith.bezout',
@@ -55,14 +60,14 @@ export const SEANCE_MATHS_ARITH_PREMIERS: Seance = {
       approches: [
         {
           titre: 'La définition',
-          texte: 'Un entier naturel p est premier s’il a EXACTEMENT deux diviseurs positifs : 1 et p.\n\n7 est premier (1 et 7). 9 ne l’est pas (1, 3, 9). Et 1 non plus : il n’a qu’un seul diviseur.',
+          texte: 'Un entier naturel p est premier s’il a EXACTEMENT deux diviseurs positifs : 1 et lui-même.\n\n7 est premier (diviseurs 1 et 7). 9 ne l’est pas (1, 3, 9). 1 non plus : il n’a qu’un seul diviseur.\n\nLes premiers inférieurs à 20 : 2, 3, 5, 7, 11, 13, 17, 19. 2 est le seul premier pair.',
         },
         {
-          titre: 'Les briques des entiers',
-          texte: 'Les nombres premiers sont les « briques » : tout entier n ≥ 2 est un produit de nombres premiers. Si 1 était premier, cette écriture ne serait plus unique (6 = 2 × 3 = 1 × 2 × 3).',
+          titre: 'Plus simplement',
+          texte: 'Un nombre premier ne se « casse » pas en produit de deux nombres plus petits : 7 ne s’écrit que 1 × 7. 9, lui, se casse : 9 = 3 × 3.',
         },
       ],
-      exemple: { enonce: 'Les nombres premiers inférieurs à 20.', etapes: ['2, 3, 5, 7, 11, 13, 17, 19.', 'Il y en a 8. 2 est le seul nombre premier pair.'] },
+      exemple: { enonce: '15 et 13 sont-ils premiers ?', etapes: ['15 = 3 × 5 : il a les diviseurs 1, 3, 5, 15. Pas premier.', '13 : on essaie 2, 3 : aucun ne divise 13. Ses seuls diviseurs sont 1 et 13. Premier.'] },
     },
     {
       id: 'e-test',
@@ -70,14 +75,14 @@ export const SEANCE_MATHS_ARITH_PREMIERS: Seance = {
       approches: [
         {
           titre: 'Pourquoi s’arrêter à √n',
-          texte: 'Si n = a × b avec 1 < a ≤ b, alors a × a ≤ n. Un nombre composé a donc un diviseur premier p avec p² ≤ n.\n\nPour 221 : on teste 2, 3, 5, 7, 11, 13 (13² = 169 ≤ 221 < 289 = 17²).',
+          texte: 'Si n = a × b avec 1 < a ≤ b, alors a × a ≤ a × b = n. Donc un nombre qui n’est pas premier a forcément un diviseur premier p avec p² ≤ n.\n\nLa méthode : on teste les premiers 2, 3, 5, 7… tant que p² ≤ n. Si aucun ne divise n, n est premier.\n\nAttention, l’apparence trompe : 91 est impair, ne finit pas par 5, et pourtant 91 = 7 × 13.',
         },
         {
-          titre: 'L’apparence trompe',
-          texte: '91 est impair, ne finit pas par 5, n’est pas multiple de 3… et pourtant 91 = 7 × 13.\n\nOn teste TOUS les premiers jusqu’à √n, pas seulement 2, 3 et 5.',
+          titre: 'Plus simplement',
+          texte: 'Les diviseurs vont par paires (a × b = n), un petit et un grand. Le petit est toujours inférieur à √n : il suffit donc de chercher les petits.',
         },
       ],
-      exemple: { enonce: '221 est-il premier ?', etapes: ['221 n’est divisible ni par 2, 3, 5, 7, ni par 11.', '221 = 13 × 17 : il n’est pas premier.'] },
+      exemple: { enonce: '221 est-il premier ?', etapes: ['√221 ≈ 14,9 : on teste les premiers jusqu’à 13 (13² = 169 ≤ 221, 17² = 289 > 221).', '2, 3, 5, 7, 11 ne divisent pas 221.', '221 = 13 × 17 : il n’est pas premier.'] },
     },
     {
       id: 'e-crible',
@@ -154,6 +159,11 @@ export const SEANCE_MATHS_ARITH_PREMIERS: Seance = {
       enonce: 'Un entier naturel p est premier quand :',
       format: { kind: 'choix', choix: ['il a exactement deux diviseurs positifs : 1 et p', 'il est impair', 'il n’a aucun diviseur', 'il n’est divisible par aucun nombre pair'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definir-premier', contexte: 'definition' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « impair » : 9 et 15 sont impairs et pas premiers. Et 2 est premier et pair.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « aucun diviseur » : tout nombre est divisible par 1 et par lui-même.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « pas divisible par un pair » : 9 n’est divisible par aucun pair, et pourtant 9 = 3 × 3.' },
+      ],
       retourJuste: 'Oui : exactement deux, ni plus ni moins.',
       retourFaux: 'Premier : exactement deux diviseurs positifs, 1 et lui-même. 2 est premier et pair ; 9 est impair et composé.',
     },
@@ -164,6 +174,11 @@ export const SEANCE_MATHS_ARITH_PREMIERS: Seance = {
       format: { kind: 'choix', choix: ['97', '91', '1', '87'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'reconnaitre-premier', contexte: 'moins-de-100' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['apparence'] }, { si: { choix: 2 }, hypotheses: ['un'] }, { si: { choix: 3 }, hypotheses: ['apparence'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi 91 : 91 = 7 × 13. Il faut tester 7 aussi, pas seulement 2, 3 et 5.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi 1 : 1 n’a qu’un seul diviseur. Un premier en a exactement deux.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi 87 : 8 + 7 = 15 est multiple de 3, donc 87 = 3 × 29.' },
+      ],
       retourJuste: 'Oui : 97 n’est divisible ni par 2, 3, 5 ni 7.',
       retourFaux: '91 = 7 × 13 et 87 = 3 × 29 sont composés ; 1 n’est pas premier. 97 n’a aucun diviseur premier ≤ 9 : il est premier.',
     },
@@ -174,6 +189,11 @@ export const SEANCE_MATHS_ARITH_PREMIERS: Seance = {
       format: { kind: 'choix', choix: ['13, car 13² = 169 ≤ 221 < 17² = 289', '110, la moitié de 221', '5, il suffit de tester 2, 3 et 5', '221 lui-même'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'borne-racine', contexte: '221' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['apparence'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi la moitié : c’est beaucoup trop. Si 221 = a × b, le plus petit des deux est au plus √221 ≈ 14,9.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi de tester 2, 3 et 5 : c’est insuffisant. 91 = 7 × 13 passe ces tests et n’est pas premier.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi 221 : on peut s’arrêter bien avant, à √221 ≈ 14,9.' },
+      ],
       retourJuste: 'Oui : un nombre composé a un diviseur premier p avec p² ≤ n.',
       retourFaux: 'Si 221 = a × b avec a ≤ b, alors a² ≤ 221. On teste donc les premiers jusqu’à 13 (17² = 289 dépasse 221).',
     },

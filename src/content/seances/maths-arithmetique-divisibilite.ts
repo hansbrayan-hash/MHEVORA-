@@ -15,6 +15,11 @@ export const SEANCE_MATHS_ARITH_DIVISIBILITE: Seance = {
   titre: 'Divisibilité dans ℤ',
   subjectId: 'maths',
   objectif: 'Savoir ce que veut dire « a divise b » dans ℤ, compter les diviseurs d’un entier et utiliser les combinaisons pour trouver un diviseur inconnu.',
+  objectifs: [
+    'Savoir ce que veut dire « a divise b ».',
+    'Trouver tous les diviseurs d’un entier dans ℤ (négatifs compris).',
+    'Combiner deux divisibilités pour trouver un diviseur inconnu.',
+  ],
   chapterId: 'arithmetique',
   notions: ['pgcd'],
   competencyId: 'maths.arith.congruence',
@@ -61,36 +66,30 @@ export const SEANCE_MATHS_ARITH_DIVISIBILITE: Seance = {
       titre: 'Ce que veut dire « a divise b »',
       approches: [
         {
-          titre: 'Une égalité avec un entier',
-          texte: 'a divise b (on écrit a | b) quand on peut écrire b = k × a avec k ENTIER. On dit aussi : b est un multiple de a.\n\nAttention au sens : dans « 3 | 12 », c’est 12 le multiple : 12 = 4 × 3.',
+          titre: 'La définition, avec les signes',
+          texte: 'a divise b (on écrit a | b) quand on peut écrire b = k × a avec k ENTIER. On dit aussi : b est un multiple de a.\n\nAttention au sens : dans « 3 | 12 », c’est 12 le multiple, car 12 = 4 × 3.\n\nDans ℤ, les négatifs comptent : −42 = (−7) × 6, donc 6 divise −42. Et chaque diviseur positif a un opposé qui divise aussi : 6 a pour diviseurs 1, 2, 3, 6 et −1, −2, −3, −6.\n\nCas à connaître : tout entier divise 0, car 0 = 0 × a.',
         },
         {
-          titre: 'En rangées',
-          texte: 'a | b veut dire : on peut ranger b objets en rangées de a, sans reste. 12 objets se rangent par 3 (4 rangées), mais pas par 5.\n\nDans ℤ, les signes ne gênent pas : −42 = (−7) × 6, donc 6 divise −42, et −6 aussi.',
+          titre: 'Plus simplement, en rangées',
+          texte: 'a | b veut dire : on peut ranger b objets en rangées de a, sans reste. 12 objets se rangent par 3 (4 rangées), mais pas par 5.\n\nPour compter les diviseurs dans ℤ : on trouve les positifs, puis on double (on ajoute les négatifs).',
         },
       ],
-      exemple: {
-        enonce: 'Donne tous les diviseurs de 6 dans ℤ.',
-        etapes: ['Diviseurs positifs : 1, 2, 3, 6.', 'Chacun a son opposé : −1, −2, −3, −6.', 'Il y en a donc 8.'],
-      },
+      exemple: { enonce: 'Donne tous les diviseurs de 6 dans ℤ.', etapes: ['On cherche les positifs : 6 = 1 × 6 = 2 × 3. Diviseurs positifs : 1, 2, 3, 6.', 'Chacun a son opposé : −1, −2, −3, −6.', 'Il y en a donc 4 × 2 = 8.'] },
     },
     {
       id: 'e-combinaison',
       titre: 'Combiner pour éliminer n',
       approches: [
         {
-          titre: 'La propriété',
-          texte: 'Si d divise b et d divise c, alors d divise toute combinaison bu + cv (u, v entiers).\n\nOn s’en sert pour faire disparaître n : si d divise 3n + 11 et d divise n + 2, alors d divise (3n + 11) − 3(n + 2) = 5.',
+          titre: 'La propriété, et à quoi elle sert',
+          texte: 'Si d divise b et d divise c, alors d divise toute combinaison bu + cv (u, v entiers).\nPourquoi : si b = k·d et c = m·d, alors bu + cv = (ku + mv)·d.\n\nÀ quoi ça sert : faire disparaître n. Si d divise 3n + 11 et n + 2, on calcule (3n + 11) − 3(n + 2) = 5 : le n disparaît. Donc d divise 5.\n\nEnsuite, on liste TOUS les diviseurs de 5, négatifs compris : −5, −1, 1, 5.',
         },
         {
-          titre: 'Pourquoi c’est vrai',
-          texte: 'Si b = k·d et c = m·d, alors bu + cv = (ku + mv)·d, et ku + mv est un entier.\n\nUne fois le nombre fixe trouvé (ici 5), on liste TOUS ses diviseurs, négatifs compris.',
+          titre: 'Plus simplement',
+          texte: 'On a deux expressions avec n. On les combine (multiplier, soustraire) pour qu’il ne reste qu’un nombre fixe. Tout diviseur des deux divise ce nombre.',
         },
       ],
-      exemple: {
-        enonce: 'Pour quels entiers n le nombre n + 1 divise-t-il n + 4 ?',
-        etapes: ['n + 4 = (n + 1) + 3, donc n + 1 divise 3.', 'n + 1 ∈ {−3 ; −1 ; 1 ; 3}.', 'n ∈ {−4 ; −2 ; 0 ; 2} : 4 entiers.'],
-      },
+      exemple: { enonce: 'Pour quels entiers n le nombre n + 1 divise-t-il n + 4 ?', etapes: ['n + 1 divise n + 1 et n + 4, donc il divise la différence : (n + 4) − (n + 1) = 3.', 'Les diviseurs de 3 dans ℤ : −3, −1, 1, 3.', 'n + 1 = −3, −1, 1 ou 3, donc n = −4, −2, 0 ou 2.', 'Il y a 4 entiers.'] },
     },
     {
       id: 'e-synthese',
@@ -156,6 +155,11 @@ export const SEANCE_MATHS_ARITH_DIVISIBILITE: Seance = {
       format: { kind: 'choix', choix: ['il existe un entier k tel que −42 = 6k', 'il existe un entier k tel que 6 = −42k', 'la division de −42 par 6 a un reste non nul', '−42 est plus petit que 6'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definir-divise', contexte: '6-et-moins-42' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['ordre'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as écrit 6 = −42k : c’est le sens inverse. « 6 divise −42 » veut dire que −42 est un multiple de 6.' },
+        { si: { choix: 2 }, texte: 'Tu as parlé d’un reste non nul : c’est le contraire. 6 divise −42 veut dire que la division tombe juste, sans reste.' },
+        { si: { choix: 3 }, texte: 'Tu as parlé de taille : « divise » ne compare pas les tailles, il parle de multiples.' },
+      ],
       retourJuste: 'Oui : −42 = 6 × (−7), et −7 est entier.',
       retourFaux: '6 | −42 veut dire −42 = 6 × k avec k entier. Ici k = −7 convient.',
     },
@@ -166,6 +170,11 @@ export const SEANCE_MATHS_ARITH_DIVISIBILITE: Seance = {
       format: { kind: 'choix', choix: ['0 divise 5', '5 divise 0', '4 divise 2', '3 divise 10'], bonne: 1 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'reconnaitre-divise', contexte: 'cas-limites' } },
       diagnostics: [{ si: { choix: 0 }, hypotheses: ['ordre'] }, { si: { choix: 2 }, hypotheses: ['ordre'] }],
+      pourquoiFaux: [
+        { si: { choix: 0 }, texte: 'Tu as choisi « 0 divise 5 » : il faudrait 5 = k × 0 = 0, impossible.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « 4 divise 2 » : 2 n’est pas un multiple de 4 (2 = 0,5 × 4, et 0,5 n’est pas entier).' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « 3 divise 10 » : 10 = 3 × 3 + 1, il reste 1.' },
+      ],
       retourJuste: 'Oui : 0 = 0 × 5, donc 5 divise 0. Tout entier divise 0.',
       retourFaux: '5 | 0 car 0 = 0 × 5. En revanche 0 ne divise pas 5 (0 × k vaut toujours 0), 4 ne divise pas 2 et 3 ne divise pas 10.',
     },
@@ -187,6 +196,11 @@ export const SEANCE_MATHS_ARITH_DIVISIBILITE: Seance = {
       format: { kind: 'choix', choix: ['d divise 1, donc d = 1 ou d = −1', 'd divise n', 'd = 2', 'rien, car n est inconnu'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'combiner', contexte: '2n+7-et-n+3' } },
       aide: 'Calcule (2n + 7) − 2(n + 3).',
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu « d divise n » : rien ne le dit. Combine : (2n + 7) − 2(n + 3) = 1.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu d = 2 : 2 ne divise pas 2n + 7, qui est impair.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « rien » : justement, on peut faire disparaître n en combinant : (2n + 7) − 2(n + 3) = 1.' },
+      ],
       retourJuste: 'Oui : d divise (2n + 7) − 2(n + 3) = 1.',
       retourFaux: 'd divise toute combinaison : (2n + 7) − 2(n + 3) = 1. Donc d divise 1 : d = 1 ou d = −1.',
     },
