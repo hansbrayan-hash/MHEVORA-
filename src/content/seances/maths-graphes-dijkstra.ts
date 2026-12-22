@@ -339,6 +339,11 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
       format: { kind: 'choix', choix: ['C', 'B', 'D', 'F'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'choisir-sommet', contexte: 'apres-A' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['choix-sommet'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'B a 7, mais C a 3 : on fixe le PLUS PETIT des non fixés.' },
+        { si: { choix: 2 }, texte: 'D est à ∞ : on n’en connaît encore aucun trajet.' },
+        { si: { choix: 3 }, texte: 'F est à ∞ : on fixe le plus petit, C (3).' },
+      ],
       retourJuste: 'Oui : C a la plus petite distance provisoire (3). Aucun trajet ne peut l’atteindre plus vite.',
       retourFaux: 'On fixe le sommet non fixé de plus petite distance provisoire : C (3), pas B (7). D et F sont encore à ∞.',
     },
@@ -384,6 +389,11 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
       format: { kind: 'choix', choix: ['A → C → B → D → F', 'A → C → E → F', 'A → B → D → F', 'A → C → D → F'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'lire-chemin', contexte: 'A-vers-F' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['provisoire-definitive'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'A → C → E → F mesure 3 + 5 + 6 = 14, plus long que 12.' },
+        { si: { choix: 2 }, texte: 'A → B → D → F mesure 7 + 4 + 3 = 14. B est mieux atteint par C (5).' },
+        { si: { choix: 3 }, texte: 'A → C → D → F mesure 3 + 8 + 3 = 14.' },
+      ],
       retourJuste: 'Oui : F vient de D, D de B, B de C, C de A. Et 3 + 2 + 4 + 3 = 12.',
       retourFaux: 'On remonte les provenances : F ← D ← B ← C ← A. Les trois autres trajets mesurent 14.',
     },
