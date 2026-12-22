@@ -16,6 +16,11 @@ export const SEANCE_MATHS_PROBABILITES_TOTALES: Seance = {
   titre: 'Probabilités totales',
   subjectId: 'maths',
   objectif: 'Calculer la probabilité d’un événement en découpant l’univers selon une partition, à l’aide d’un arbre.',
+  objectifs: [
+    'Savoir ce qu’est une partition de l’univers.',
+    'Appliquer la formule des probabilités totales.',
+    'Lire un arbre, puis « remonter » l’arbre.',
+  ],
   chapterId: 'probabilites',
   notions: ['variable-aleatoire'],
   competencyId: 'maths.proba.loi',
@@ -58,30 +63,30 @@ export const SEANCE_MATHS_PROBABILITES_TOTALES: Seance = {
       titre: 'Découper l’univers',
       approches: [
         {
-          titre: 'Partition',
-          texte: 'B₁, …, Bₙ forment une partition de l’univers s’ils sont deux à deux incompatibles et si leur réunion est l’univers : chaque issue est dans un, et un seul, Bᵢ.\n\nExemple simple : B et son contraire $\\bar{B}$.',
+          titre: 'Partition et formule',
+          texte: 'B₁, …, Bₙ forment une partition de l’univers s’ils sont deux à deux incompatibles et si leur réunion est l’univers : chaque issue est dans un, et un seul, Bᵢ. Exemple : B et son contraire $\\bar{B}$.\n\nFormule des probabilités totales :\nP(A) = P(B₁) × $P_{B₁}(A)$ + … + P(Bₙ) × $P_{Bₙ}(A)$.\nChaque terme est P(A ∩ Bᵢ) : on additionne les morceaux de A, un par partie.\n\nSur un arbre, les branches issues d’un même nœud ont une somme égale à 1 : $P_{B}(\\bar{A})$ = 1 − $P_{B}(A)$.',
         },
         {
-          titre: 'La formule',
-          texte: 'P(A) = P(B₁) × $P_{B₁}(A)$ + … + P(Bₙ) × $P_{Bₙ}(A)$.\n\nChaque terme est la probabilité de A ∩ Bᵢ : on additionne les morceaux de A, un par partie.',
+          titre: 'Plus simplement',
+          texte: 'On coupe l’univers en morceaux qui ne se chevauchent pas. On calcule la part de A dans chaque morceau, puis on additionne.',
         },
       ],
-      exemple: { enonce: 'P(B) = 0,3, $P_{B}(A)$ = 0,5, $P_{\\bar{B}}(A)$ = 0,2.', etapes: ['P(A ∩ B) = 0,3 × 0,5 = 0,15.', 'P(A ∩ $\\bar{B}$) = 0,7 × 0,2 = 0,14.', 'P(A) = 0,29.'] },
+      exemple: { enonce: 'P(B) = 0,3, $P_{B}(A)$ = 0,5, $P_{\\bar{B}}(A)$ = 0,2 : calcule P(A).', etapes: ['Morceau dans B : 0,3 × 0,5 = 0,15.', 'Morceau dans $\\bar{B}$ : P($\\bar{B}$) = 0,7, donc 0,7 × 0,2 = 0,14.', 'P(A) = 0,15 + 0,14 = 0,29.'] },
     },
     {
       id: 'e-arbre',
       titre: 'Sur un arbre',
       approches: [
         {
-          titre: 'Lire l’arbre',
-          texte: 'Premier niveau : la partition (M₁ : 0,6 ; M₂ : 0,4). Deuxième niveau : les conditionnelles (D sachant M₁ : 0,05…).\nLes branches issues d’un même nœud ont une somme égale à 1.\n\nP(D) = somme des produits le long de TOUS les chemins qui mènent à D.',
+          titre: 'Lire l’arbre, puis le remonter',
+          texte: 'Premier niveau : la partition (M₁ : 0,6 ; M₂ : 0,4). Deuxième niveau : les conditionnelles (D sachant M₁ : 0,05 ; D sachant M₂ : 0,1).\n\nP(D) = somme des produits le long de TOUS les chemins qui mènent à D.\n\nRemonter l’arbre : une fois P(D) connue, $P_{D}(M₁) = \\frac{P(M₁ ∩ D)}{P(D)}$. C’est la probabilité qu’une pièce défectueuse vienne de M₁.',
         },
         {
-          titre: 'Remonter l’arbre',
-          texte: 'Une fois P(D) connue : $P_{D}(M₁) = \\frac{P(M₁ ∩ D)}{P(D)}$. C’est la probabilité qu’une pièce défectueuse vienne de M₁.',
+          titre: 'Plus simplement',
+          texte: 'On repère tous les chemins qui finissent en D, on multiplie le long de chacun, on additionne. Pour « remonter », on divise le chemin voulu par ce total.',
         },
       ],
-      exemple: { enonce: 'Machines : P(D).', etapes: ['Chemin M₁ puis D : 0,6 × 0,05 = 0,03.', 'Chemin M₂ puis D : 0,4 × 0,1 = 0,04.', 'P(D) = 0,07.'] },
+      exemple: { enonce: 'Machines : P(D), puis $P_{D}(M₁)$.', etapes: ['Chemin M₁ puis D : 0,6 × 0,05 = 0,03. Chemin M₂ puis D : 0,4 × 0,1 = 0,04.', 'P(D) = 0,03 + 0,04 = 0,07.', '$P_{D}(M₁)$ = 0,03/0,07 = 3/7.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +148,11 @@ export const SEANCE_MATHS_PROBABILITES_TOTALES: Seance = {
       enonce: 'Des événements B₁, …, Bₙ forment une partition de l’univers si :',
       format: { kind: 'choix', choix: ['ils sont deux à deux incompatibles et leur réunion est l’univers', 'ils sont indépendants', 'ils ont la même probabilité', 'leur réunion est l’univers, même s’ils se recouvrent'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'partition', contexte: 'definition' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'L’indépendance n’a rien à voir : une partition, ce sont des morceaux sans chevauchement qui couvrent tout.' },
+        { si: { choix: 2 }, texte: 'Les morceaux peuvent avoir des probabilités différentes.' },
+        { si: { choix: 3 }, texte: 'S’ils se recouvrent, certaines issues seraient comptées deux fois.' },
+      ],
       retourJuste: 'Oui : chaque issue est dans une seule partie.',
       retourFaux: 'Deux à deux incompatibles ET de réunion égale à l’univers.',
     },
@@ -153,6 +163,11 @@ export const SEANCE_MATHS_PROBABILITES_TOTALES: Seance = {
       format: { kind: 'choix', choix: ['P(B)$P_{B}(A)$ + P($\\bar{B}$)$P_{\\bar{B}}(A)$', '$P_{B}(A)$ + $P_{\\bar{B}}(A)$', 'P(B)$P_{B}(A)$', 'P(B) + $P_{B}(A)$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'formule', contexte: 'deux-parties' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['ponderation'] }, { si: { choix: 2 }, hypotheses: ['branche'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Il faut pondérer chaque conditionnelle par la probabilité de sa partie.' },
+        { si: { choix: 2 }, texte: 'Il manque le morceau de A dans $\\bar{B}$.' },
+        { si: { choix: 3 }, texte: 'On multiplie P(B) par $P_{B}(A)$, on n’additionne pas.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Un terme par partie, chacun pondéré : P(B)$P_{B}(A)$ + P($\\bar{B}$)$P_{\\bar{B}}(A)$.',
     },
@@ -162,6 +177,11 @@ export const SEANCE_MATHS_PROBABILITES_TOTALES: Seance = {
       enonce: 'Sur un arbre pondéré, les probabilités portées par les branches issues d’un même nœud ont pour somme :',
       format: { kind: 'choix', choix: ['1', 'la probabilité du nœud', '0', 'cela dépend de l’arbre'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'noeud', contexte: 'arbre' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Les branches issues d’un nœud décrivent tous les cas possibles à partir de ce nœud : leur somme vaut 1.' },
+        { si: { choix: 2 }, texte: 'La somme vaut 1 : on est forcément sur l’une des branches.' },
+        { si: { choix: 3 }, texte: 'C’est toujours 1, quel que soit l’arbre.' },
+      ],
       retourJuste: 'Oui : elles forment une partition, sachant le nœud.',
       retourFaux: 'Les branches d’un nœud décrivent tous les cas possibles : leur somme vaut 1.',
     },
