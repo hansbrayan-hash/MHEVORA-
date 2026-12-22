@@ -21,6 +21,7 @@ import { useActivityTimer } from '@/tracking/useActivityTimer';
 import { STATUT_LABEL } from '@/tutor/diagnostic';
 import { actionsDuResume, bilanDeLaSeance, dejaPoseesDuJournal, dejaPoseesDuResume, erreursDeLaSeance, preuvesDeLaSeance, refDeSeance, resultatDeLaSeance, resumeDe, type BilanDeLaSeance } from '@/tutor/journal';
 import { actionsPossibles, appliquer, demarrer, rejouer } from '@/tutor/moteur';
+import { objectifsDeLaSeance } from '@/tutor/objectifsSeance';
 import type { Action, Contexte, EntreeFil, EtatDifficulte, EtatSeance, Question, Role, Seance } from '@/tutor/types';
 
 /**
@@ -90,6 +91,9 @@ function SeanceRunner({ seance, resumeId }: { seance: Seance; resumeId?: string 
     etatRef.current = etat;
   }, [etat]);
   const termine = etat.courant.kind === 'fin';
+  // Page d'ouverture (retour du propriétaire) : ce qu'on va apprendre, puis « Démarrer la séance ». Une séance reprise
+  // ou déjà commencée s'ouvre directement là où l'élève s'était arrêté.
+  const [demarree, setDemarree] = useState(() => session.reprise || session.actions.length > 0);
   const onInteraction = useActivityTimer(session.activityId, () => (etatRef.current.courant.kind === 'fin' ? undefined : resumeDe(etatRef.current)));
 
   const agir = useCallback(
@@ -123,13 +127,15 @@ function SeanceRunner({ seance, resumeId }: { seance: Seance; resumeId?: string 
         </PressableScale>
         <Text style={[editorial.overline, styles.majuscules, { marginTop: 14 }]}>Séance guidée · {chapterLabel(seance.subjectId, seance.chapterId)}</Text>
         <Text style={[editorial.display, { marginTop: 6 }]}>{seance.titre}</Text>
-        <Text style={[editorial.meta, { marginTop: 6 }]}>{seance.objectif}</Text>
+        {demarree || termine || !seance.objectifs?.length ? <Text style={[editorial.meta, { marginTop: 6 }]}>{seance.objectif}</Text> : null}
+        {!demarree && !termine ? (
+          <Ouverture seance={seance} conseils={conseils} onDemarrer={() => setDemarree(true)} />
+        ) : (
+          <>
         <View style={styles.provisoire}>
           <Ionicons name="information-circle-outline" size={16} color={palette.orange600} />
           <Text style={[editorial.small, { color: ink.body, flex: 1 }]}>Contenu provisoire · Rédigé par MHÉVORA, à relire par un enseignant.</Text>
         </View>
-        {seance.limite ? <Text style={[editorial.small, { color: ink.body, marginTop: 8 }]}>{seance.limite}</Text> : null}
-        {conseils.length && !termine ? <ConseilPrerequis conseils={conseils} /> : null}
         <Progression faites={faites} total={evalQuestions.length} />
         {session.reprise ? <Text style={[editorial.meta, { marginTop: 10 }]}>Séance reprise là où tu t’étais arrêté.</Text> : null}
 
@@ -140,7 +146,40 @@ function SeanceRunner({ seance, resumeId }: { seance: Seance; resumeId?: string 
         </View>
 
         {termine ? <Bilan seance={seance} etat={etat} /> : <Commandes seance={seance} etat={etat} agir={agir} />}
+          </>
+        )}
       </ScrollView>
+    </View>
+  );
+}
+
+/**
+ * Page d'ouverture d'une séance : les objectifs un par un, le bouton « Démarrer la séance », puis, en bas et sans
+ * obligation, le conseil de prérequis. Rien n'est demandé ni évalué ici.
+ */
+function Ouverture({ seance, conseils, onDemarrer }: { seance: Seance; conseils: ConseilDePrerequis[]; onDemarrer: () => void }) {
+  const objectifs = objectifsDeLaSeance(seance);
+  const nbQuestions = seance.questions.filter((q) => q.evaluation && seance.deroule.some((e) => e.id === q.id)).length;
+  return (
+    <View style={{ marginTop: 18 }}>
+      <Text style={[editorial.overline, styles.majuscules]}>{seance.objectifs?.length ? 'Tu vas savoir' : 'Au programme'}</Text>
+      <View style={{ marginTop: 8, gap: 10 }}>
+        {objectifs.map((o, k) => (
+          <View key={k} style={styles.objectif}>
+            <View style={styles.objectifNumero}>
+              <Text style={[editorial.small, { color: palette.white, fontWeight: '700' }]}>{k + 1}</Text>
+            </View>
+            <Text style={[editorial.body, { flex: 1 }]}>{o}</Text>
+          </View>
+        ))}
+      </View>
+      <Text style={[editorial.small, { marginTop: 12 }]}>{`On commence par les bases, puis ${nbQuestions} questions pour vérifier, une à la fois.`}</Text>
+      <View style={{ marginTop: 16 }}>
+        <Bouton label="Démarrer la séance" icone="play" onPress={onDemarrer} />
+      </View>
+      {conseils.length ? <ConseilPrerequis conseils={conseils} /> : null}
+      <Text style={[editorial.small, { color: ink.meta, marginTop: 14 }]}>Contenu provisoire · rédigé par MHÉVORA, à relire par un enseignant.</Text>
+      {seance.limite ? <Text style={[editorial.small, { color: ink.meta, marginTop: 6 }]}>{seance.limite}</Text> : null}
     </View>
   );
 }
@@ -686,7 +725,9 @@ function Bilan({ seance, etat }: { seance: Seance; etat: EtatSeance }) {
 const SUCCES = '#2C7A52';
 
 const styles = StyleSheet.create({
-  conseil: { marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: 'rgba(14,116,144,0.07)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(14,116,144,0.25)' },
+  objectif: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  objectifNumero: { width: 24, height: 24, borderRadius: 12, backgroundColor: palette.sky600, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  conseil: { marginTop: 18, padding: 12, borderRadius: 12, backgroundColor: 'rgba(14,116,144,0.07)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(14,116,144,0.25)' },
   page: { flex: 1, backgroundColor: ink.paper },
   quitter: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' },
   provisoire: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: 12, backgroundColor: palette.orange50, borderRadius: 10, padding: 10 },

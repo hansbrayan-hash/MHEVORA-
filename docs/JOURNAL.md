@@ -1939,6 +1939,30 @@ Avec l'autorisation explicite du propriétaire (commit, push et version de prév
 Non vérifié : installation sur un vrai téléphone (pas d'émulateur Android ici). Le dépôt GitHub est public : la branche
 et la pré-version sont visibles par tous.
 
+## Étape 73 — Retours du premier test du propriétaire sur téléphone (22 décembre 2026)
+
+Retours dits à voix haute pendant le test (séances Diophantiennes, Espaces vectoriels, Familles libres, Croissances
+comparées), et réponses :
+- **page d'ouverture** de chaque séance (les 94) : objectifs numérotés un par un, « On commence par les bases, puis N
+  questions », bouton « Démarrer la séance », puis en bas le conseil de prérequis (toujours sans obligation). Une séance
+  reprise s'ouvre directement là où l'élève s'était arrêté. Les objectifs viennent du nouveau champ `objectifs`, sinon
+  des titres des explications (`src/tutor/objectifsSeance.ts`) ;
+- **ne jamais demander avant d'enseigner** : test automatique sur les 94 séances (un théorème nommé dans une question
+  doit avoir été nommé avant dans la séance). Défaut réel corrigé : Diophantiennes demandait Gauss avant de le rappeler ;
+  plus « bijection » (réciproque) et « linéariser » (Moivre-Euler) nommés avant d'être demandés ;
+- **pourquoi cette réponse est fausse** : nouveau champ `pourquoiFaux` (par réponse fausse), dit tout de suite après
+  « Ce n'est pas la réponse attendue », sans donner la bonne réponse (la correction reste après l'analyse, principe
+  conservé). Vérifié par la validation (motif faux, formules, longueur) ;
+- **séances pilotes réécrites** : Diophantiennes (plan en 3 étapes ; étape 1 avec le pourquoi ; étape 2 avec les
+  astuces « à vue », « remonter Euclide », « si c n'est pas 1 » ; étape 3 geste par geste avec le pourquoi et le
+  rappel de Gauss, et une version « plus simplement ») ; Familles libres (définition reformulée « si … alors », et
+  « Je n'ai pas compris » donne l'idée simple avant le critère de calcul) ; Espace vectoriel (« Je n'ai pas compris »
+  part des vecteurs du plan) ; Croissances comparées (ln x / x : pourquoi la limite est 0, avec des valeurs) ;
+  `pourquoiFaux` écrit pour 13 questions.
+
+Reste à faire (après validation du modèle par le propriétaire) : la même réécriture et les « pourquoi » pour les autres
+séances. Tests : 543, typecheck, lint des fichiers touchés ; captures web 360 px de la page d'ouverture.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.

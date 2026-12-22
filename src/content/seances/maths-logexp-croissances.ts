@@ -153,8 +153,13 @@ export const SEANCE_MATHS_LOGEXP_CROISSANCES: Seance = {
       format: { kind: 'choix', choix: ['0', '+∞', '1', 'e'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'limite-reference', contexte: 'ln-sur-x' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['hierarchie'] }, { si: { choix: 2 }, hypotheses: ['quotient'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu +∞ : c’est vrai que ln x et x tendent tous les deux vers +∞, mais cela ne suffit pas pour connaître la limite du quotient. Ce qui compte, c’est lequel grandit le plus vite.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu 1 : ce serait le cas si ln x et x grandissaient à la même vitesse. Ce n’est pas le cas : compare par exemple ln(1000) ≈ 6,9 et 1000.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu e : le nombre e n’apparaît pas dans cette limite. Ce qui compte, c’est lequel de ln x ou de x grandit le plus vite.' },
+      ],
       retourJuste: 'Oui : x l’emporte sur ln x.',
-      retourFaux: 'x grandit beaucoup plus vite que ln x : la limite est 0.',
+      retourFaux: 'La limite est 0. Pourquoi : ln x tend bien vers +∞, mais très lentement (ln(1000) ≈ 6,9 ; ln(1 000 000) ≈ 13,8), alors que x, lui, vaut 1000 puis 1 000 000.\n\nLe quotient $\\frac{\\ln x}{x}$ vaut donc environ 0,007 puis 0,000 014 : le dénominateur grandit infiniment plus vite que le numérateur, le quotient se rapproche de 0.\n\nÀ retenir : en +∞, x l’emporte sur ln x, donc $\\frac{\\ln x}{x}$ → 0.',
     },
     {
       id: 'q-classer',

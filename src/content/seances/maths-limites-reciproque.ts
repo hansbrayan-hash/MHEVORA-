@@ -60,7 +60,7 @@ export const SEANCE_MATHS_LIMITES_RECIPROQUE: Seance = {
       approches: [
         {
           titre: 'La définition',
-          texte: 'Si f est continue et strictement monotone sur I, chaque y de J = f(I) a UN SEUL antécédent x dans I. On note x = $f^{−1}$(y) : c’est la fonction réciproque, de J dans I.\n\n$f^{−1}$(f(x)) = x et f($f^{−1}$(y)) = y.',
+          texte: 'Si f est continue et strictement monotone sur I, chaque y de J = f(I) a UN SEUL antécédent x dans I. On dit que f réalise une BIJECTION de I sur J. On note x = $f^{−1}$(y) : c’est la fonction réciproque, de J dans I.\n\n$f^{−1}$(f(x)) = x et f($f^{−1}$(y)) = y.',
         },
         {
           titre: 'Ce n’est pas 1/f',

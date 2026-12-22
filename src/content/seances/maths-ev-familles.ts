@@ -63,10 +63,14 @@ export const SEANCE_MATHS_EV_FAMILLES: Seance = {
       approches: [
         {
           titre: 'La définition',
-          texte: '$(u_1, …, u_p)$ est LIBRE si $λ_1u_1 + … + λ_pu_p = 0$ entraîne que tous les $λ_i$ sont nuls. Sinon, elle est LIÉE : l’un des vecteurs est combinaison des autres.\n\nLibre veut dire : « pas de vecteur en trop ».',
+          texte: 'La famille $(u_1, …, u_p)$ est LIBRE si la seule façon d’obtenir le vecteur nul est de prendre tous les coefficients nuls :\nsi $λ_1u_1 + … + λ_pu_p = 0$, alors $λ_1 = … = λ_p = 0$.\n\nSinon, elle est LIÉE : l’un des vecteurs s’écrit avec les autres.\n\nLibre veut dire : « pas de vecteur en trop ».',
         },
         {
-          titre: 'Deux vecteurs de ℝ²',
+          titre: 'L’idée, simplement',
+          texte: 'Une famille est libre quand AUCUN de ses vecteurs ne peut s’écrire avec les autres. Chacun apporte une direction nouvelle.\n\nu = (1 ; 0) et v = (0 ; 1) : impossible d’écrire v avec u seul. La famille est libre.\n\nu = (1 ; 2) et w = (2 ; 4) : w = 2u, w n’apporte rien de nouveau, il est « en trop ». La famille est liée.',
+        },
+        {
+          titre: 'Deux vecteurs de ℝ² : un calcul rapide',
           texte: '(a ; b) et (c ; d) sont liés si et seulement si ad − bc = 0 : ils sont alors colinéaires.\n\nTrois vecteurs de ℝ² sont toujours liés.',
         },
       ],
@@ -160,9 +164,14 @@ export const SEANCE_MATHS_EV_FAMILLES: Seance = {
       id: 'q-libre',
       accompagnement: { nouveauxCas: ['v-base', 'v-libre'] },
       enonce: 'La famille $(u_1, …, u_p)$ est libre si :',
-      format: { kind: 'choix', choix: ['$λ_1u_1 + … + λ_pu_p = 0$ entraîne $λ_1 = … = λ_p = 0$', 'tout vecteur de E est une combinaison des $u_i$', 'aucun des $u_i$ n’est nul', 'elle contient autant de vecteurs que la dimension de E'], bonne: 0 },
+      format: { kind: 'choix', choix: ['si $λ_1u_1 + … + λ_pu_p = 0$, alors $λ_1 = … = λ_p = 0$', 'tout vecteur de E est une combinaison des $u_i$', 'aucun des $u_i$ n’est nul', 'elle contient autant de vecteurs que la dimension de E'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-libre', contexte: 'definition' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['libre-generatrice'] }, { si: { choix: 3 }, hypotheses: ['cardinal'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « tout vecteur de E est une combinaison des uᵢ » : c’est la définition d’une famille GÉNÉRATRICE, pas libre. Libre veut dire « pas de vecteur en trop », génératrice veut dire « assez de vecteurs pour tout fabriquer ».' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « aucun des uᵢ n’est nul » : cela ne suffit pas. (1 ; 2) et (2 ; 4) sont non nuls, mais (2 ; 4) = 2·(1 ; 2) : la famille est liée.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « autant de vecteurs que la dimension » : le nombre de vecteurs ne suffit pas. (1 ; 2) et (2 ; 4) sont deux vecteurs de ℝ², de dimension 2, et pourtant liés.' },
+      ],
       retourJuste: 'Oui : seule la combinaison nulle donne le vecteur nul.',
       retourFaux: 'Libre : la seule combinaison égale à 0 est celle dont tous les coefficients sont nuls. « Tout vecteur est combinaison » définit une famille génératrice.',
     },
@@ -173,6 +182,10 @@ export const SEANCE_MATHS_EV_FAMILLES: Seance = {
       format: { kind: 'choix', choix: ['Le plan des vecteurs (x ; y ; 0)', 'Tout ℝ³, puisqu’elle est libre', 'La droite des vecteurs (x ; 0 ; 0)'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'reconnaitre-generatrice', contexte: 'R3-plan' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['libre-generatrice'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « tout ℝ³, puisqu’elle est libre » : libre ne veut pas dire génératrice. Avec deux vecteurs de troisième coordonnée 0, on ne fabrique que des vecteurs (x ; y ; 0).' },
+        { si: { choix: 2 }, texte: 'Tu as choisi la droite (x ; 0 ; 0) : tu as oublié le second vecteur (0 ; 1 ; 0). Avec les deux, on fabrique x(1 ; 0 ; 0) + y(0 ; 1 ; 0) = (x ; y ; 0).' },
+      ],
       retourJuste: 'Oui : x(1 ; 0 ; 0) + y(0 ; 1 ; 0) = (x ; y ; 0).',
       retourFaux: 'Ses combinaisons sont x(1 ; 0 ; 0) + y(0 ; 1 ; 0) = (x ; y ; 0) : le plan z = 0. Libre ne veut pas dire génératrice de ℝ³.',
     },
@@ -183,6 +196,11 @@ export const SEANCE_MATHS_EV_FAMILLES: Seance = {
       format: { kind: 'choix', choix: ['libre et génératrice de E', 'libre', 'génératrice de E', 'de vecteurs non nuls'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-base', contexte: 'definition' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['libre-generatrice'] }, { si: { choix: 2 }, hypotheses: ['libre-generatrice'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « libre » seulement : il faut aussi qu’elle soit génératrice. (1 ; 0 ; 0) seul est libre, mais ne fabrique pas tout ℝ³.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « génératrice » seulement : il faut aussi qu’elle soit libre, sinon il y a un vecteur en trop et les coordonnées ne sont plus uniques.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « vecteurs non nuls » : cela ne suffit pas. Une base doit être libre ET génératrice.' },
+      ],
       retourJuste: 'Oui : les deux propriétés à la fois.',
       retourFaux: 'Une base est libre ET génératrice. L’une des deux seulement ne suffit pas.',
     },
@@ -208,6 +226,10 @@ export const SEANCE_MATHS_EV_FAMILLES: Seance = {
       format: { kind: 'choix', choix: ['Non : (2 ; 4 ; 0) = 2·(1 ; 2 ; 0), elle est liée', 'Oui : elle a 3 vecteurs et dim ℝ³ = 3', 'Oui : aucun vecteur n’est nul'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'reconnaitre-base', contexte: 'R3-liee' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['cardinal'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu oui car il y a 3 vecteurs : le nombre est bon, mais il faut aussi que la famille soit libre. Or (2 ; 4 ; 0) = 2·(1 ; 2 ; 0) : un vecteur est en trop.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu oui car aucun vecteur n’est nul : cela ne suffit pas. (2 ; 4 ; 0) s’écrit avec (1 ; 2 ; 0), la famille est liée.' },
+      ],
       retourJuste: 'Oui : le bon nombre de vecteurs ne suffit pas.',
       retourFaux: '(2 ; 4 ; 0) = 2·(1 ; 2 ; 0) : la famille est liée, donc ce n’est pas une base, malgré ses 3 vecteurs.',
     },
@@ -237,6 +259,10 @@ export const SEANCE_MATHS_EV_FAMILLES: Seance = {
       format: { kind: 'choix', choix: ['(u, v, w) est libre ; avec 3 vecteurs dans ℝ³, c’est une base', '(u, v, w) est libre, mais on ne sait rien de plus', '(u, v, w) engendre un plan de ℝ³'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'conclure-base', contexte: 'uvw' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['libre-generatrice'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu « on ne sait rien de plus » : si. Dans ℝ³, de dimension 3, une famille libre de 3 vecteurs est automatiquement une base.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu « un plan » : trois vecteurs libres dans ℝ³ ne restent pas dans un plan, ils engendrent tout ℝ³.' },
+      ],
       retourJuste: 'Oui : en dimension 3, trois vecteurs libres forment une base.',
       retourFaux: 'La famille est libre. Comme dim ℝ³ = 3 et qu’elle compte 3 vecteurs, c’est une base : elle est aussi génératrice.',
     },

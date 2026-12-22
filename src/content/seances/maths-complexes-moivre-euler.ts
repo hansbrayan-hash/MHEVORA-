@@ -58,7 +58,7 @@ export const SEANCE_MATHS_CPLX_MOIVRE_EULER: Seance = {
         },
         {
           titre: 'Euler',
-          texte: 'cos θ = ($e^{iθ}$ + $e^{−iθ}$) / 2 et sin θ = ($e^{iθ}$ − $e^{−iθ}$) / (2i).\n\nAttention au i au dénominateur du sinus.',
+          texte: 'cos θ = ($e^{iθ}$ + $e^{−iθ}$) / 2 et sin θ = ($e^{iθ}$ − $e^{−iθ}$) / (2i).\n\nAttention au i au dénominateur du sinus.\n\nElle sert à LINÉARISER : écrire cos³x ou sin²x comme une somme de cos(kx) et sin(kx), qu’on sait intégrer (trouver une primitive).',
         },
       ],
       exemple: { enonce: 'Vérifie la formule d’Euler pour cos θ.', etapes: ['$e^{iθ}$ = cos θ + i sin θ et $e^{−iθ}$ = cos θ − i sin θ.', 'Leur somme vaut 2 cos θ.'] },

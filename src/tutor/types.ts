@@ -102,6 +102,12 @@ export interface Question {
   aide?: string;
   /** Réponses fausses qui suggèrent une ou plusieurs hypothèses (identifiants d'hypothèses de la séance). */
   diagnostics?: { si: Motif; hypotheses: string[] }[];
+  /**
+   * Pourquoi CETTE réponse fausse ne convient pas (retour du propriétaire, 22/12) : dit tout de suite après la réponse,
+   * sans donner la bonne réponse (la correction complète vient après l'analyse). Ex. : « +∞ : ce serait vrai si ln x
+   * grandissait aussi vite que x ; or… ».
+   */
+  pourquoiFaux?: { si: Motif; texte: string }[];
   /** Retour après une bonne réponse. */
   retourJuste: string;
   /** Explication montrée après une réponse fausse (la bonne démarche). */
@@ -151,6 +157,11 @@ export interface Seance {
   titre: string;
   /** Ce que l'élève saura faire à la fin (court). */
   objectif: string;
+  /**
+   * Ce que l'élève saura faire, un point par ligne (« Savoir … »), montré sur la page d'ouverture de la séance.
+   * Absent : la page d'ouverture liste les titres des explications du déroulé (sauf « À retenir »).
+   */
+  objectifs?: string[];
   subjectId: SubjectId;
   chapterId: string;
   notions: string[];

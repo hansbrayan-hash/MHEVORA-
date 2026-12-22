@@ -17,6 +17,12 @@ export const SEANCE_MATHS_ARITH_DIOPHANTIENNES: Seance = {
   titre: 'Résoudre ax + by = c dans ℤ',
   subjectId: 'maths',
   objectif: 'Savoir si l’équation ax + by = c a des solutions entières, trouver une solution particulière, en déduire toutes les solutions et s’en servir.',
+  objectifs: [
+    'Savoir si l’équation ax + by = c a des solutions entières (étape 1 : le PGCD).',
+    'Trouver une solution particulière, à vue ou par l’algorithme d’Euclide (étape 2).',
+    'En déduire toutes les solutions : soustraire, factoriser, appliquer Gauss (étape 3).',
+    'S’en servir dans un problème : une solution précise, le nombre de solutions.',
+  ],
   chapterId: 'arithmetique',
   notions: ['bezout'],
   competencyId: 'maths.arith.bezout',
@@ -34,12 +40,16 @@ export const SEANCE_MATHS_ARITH_DIOPHANTIENNES: Seance = {
   },
   limite: 'La rédaction complète (soustraction, Gauss, réciproque) se fait sur papier ; la séance vérifie les choix d’étapes et les résultats.',
 
+  // Retour du propriétaire (test du 22/12) : le plan en 3 étapes d'abord, puis chaque étape ENSEIGNÉE avant d'être
+  // demandée (Gauss n'est plus demandé avant d'être rappelé), avec à chaque geste ce qu'on fait et pourquoi.
   deroule: [
+    { kind: 'explication', id: 'e-plan' },
     { kind: 'explication', id: 'e-methode' },
     { kind: 'question', id: 'q-existence' },
-    { kind: 'question', id: 'q-methode' },
+    { kind: 'explication', id: 'e-particuliere' },
     { kind: 'question', id: 'q-particuliere' },
     { kind: 'explication', id: 'e-gauss' },
+    { kind: 'question', id: 'q-methode' },
     { kind: 'question', id: 'q-forme' },
     { kind: 'question', id: 'q-encadree' },
     { kind: 'question', id: 'q-compter' },
@@ -55,34 +65,72 @@ export const SEANCE_MATHS_ARITH_DIOPHANTIENNES: Seance = {
 
   explications: [
     {
-      id: 'e-methode',
-      titre: 'Existence et solution particulière',
+      id: 'e-plan',
+      titre: 'Le plan en 3 étapes',
       approches: [
         {
-          titre: 'Y a-t-il des solutions ?',
-          texte: 'ax + by = c a des solutions entières si et seulement si PGCD(a ; b) divise c.\n\n6x + 9y = 10 : PGCD = 3 ne divise pas 10, aucune solution (le membre de gauche est toujours multiple de 3).',
+          titre: 'Les trois étapes',
+          texte: 'Résoudre ax + by = c dans ℤ, c’est chercher tous les couples d’entiers (x ; y) qui vérifient l’égalité. On avance toujours dans le même ordre :\n\n1. Vérifier qu’il y a des solutions (avec le PGCD).\n2. Trouver UNE solution, dite particulière.\n3. En déduire TOUTES les solutions.\n\nOn va voir chaque étape, une par une, avec un exemple.',
         },
         {
-          titre: 'Une solution particulière',
-          texte: 'On la cherche à vue, ou en remontant l’algorithme d’Euclide.\n\n3x + 5y = 1 : 3 × 2 + 5 × (−1) = 1, donc (2 ; −1) convient.',
+          titre: 'Avec une image',
+          texte: 'Pense à des colis de 4 kg et de 7 kg : combien en prendre pour faire exactement 1 kg de différence, ou 30 kg ?\n\nD’abord on se demande si c’est possible (étape 1). Puis on trouve UNE façon de faire (étape 2). Enfin, à partir de celle-là, on trouve toutes les autres (étape 3).',
         },
       ],
-      exemple: { enonce: '8x + 12y = 20 a-t-elle des solutions ?', etapes: ['PGCD(8 ; 12) = 4 et 4 divise 20 : oui.', 'On simplifie par 4 : 2x + 3y = 5, avec par exemple (1 ; 1).'] },
+      exemple: { enonce: 'Pour 3x + 5y = 1, que donne chaque étape ?', etapes: ['Étape 1 : PGCD(3 ; 5) = 1, et 1 divise 1 : il y a des solutions.', 'Étape 2 : 3 × 2 + 5 × (−1) = 1, donc (2 ; −1) est une solution.', 'Étape 3 : on en déduira toutes les solutions (on le voit plus loin).'] },
+    },
+    {
+      id: 'e-methode',
+      titre: 'Étape 1 : y a-t-il des solutions ?',
+      approches: [
+        {
+          titre: 'La règle',
+          texte: 'ax + by = c a des solutions entières si et seulement si PGCD(a ; b) divise c.\n\nPourquoi : ax + by est toujours un multiple du PGCD de a et b. Si c n’en est pas un multiple, l’égalité est impossible.',
+        },
+        {
+          titre: 'Sur un exemple',
+          texte: '6x + 9y = 10.\n\n6x + 9y = 3(2x + 3y) : c’est toujours un multiple de 3, quels que soient x et y.\n\nOr 10 n’est pas un multiple de 3. Donc aucune solution.',
+        },
+      ],
+      exemple: { enonce: '8x + 12y = 20 a-t-elle des solutions ?', etapes: ['PGCD(8 ; 12) = 4.', '4 divise 20 : oui, il y a des solutions.', 'On simplifie tout de suite par 4 : 2x + 3y = 5. C’est cette équation qu’on résout ensuite.'] },
+    },
+    {
+      id: 'e-particuliere',
+      titre: 'Étape 2 : trouver une solution particulière',
+      approches: [
+        {
+          titre: 'Astuce 1 : chercher à vue',
+          texte: 'Quand les nombres sont petits, on essaie x = 0, 1, 2, −1… et on regarde si y tombe juste.\n\n3x + 5y = 1 : avec x = 2, il faut 5y = 1 − 6 = −5, donc y = −1. Le couple (2 ; −1) convient.\n\nOn vérifie toujours : 3 × 2 + 5 × (−1) = 6 − 5 = 1.',
+        },
+        {
+          titre: 'Astuce 2 : remonter l’algorithme d’Euclide',
+          texte: 'Quand les nombres sont grands, on ne devine pas : on écrit l’algorithme d’Euclide, puis on le remonte.\n\n17x + 5y = 1 : 17 = 3 × 5 + 2, puis 5 = 2 × 2 + 1.\n\nDonc 1 = 5 − 2 × 2 = 5 − 2 × (17 − 3 × 5) = 7 × 5 − 2 × 17. Solution : (−2 ; 7).',
+        },
+        {
+          titre: 'Si c n’est pas 1',
+          texte: 'Pour 3x + 5y = 4 : on trouve d’abord une solution de 3x + 5y = 1, ici (2 ; −1), puis on multiplie par 4 : (8 ; −4).\n\nVérification : 3 × 8 + 5 × (−4) = 24 − 20 = 4.',
+        },
+      ],
+      exemple: { enonce: 'Trouve une solution de 4x + 7y = 1.', etapes: ['On essaie x = 1 : 7y = −3, pas entier.', 'x = 2 : 7y = 1 − 8 = −7, donc y = −1.', 'Vérification : 4 × 2 + 7 × (−1) = 1. Solution (2 ; −1).'] },
     },
     {
       id: 'e-gauss',
-      titre: 'Toutes les solutions',
+      titre: 'Étape 3 : toutes les solutions',
       approches: [
         {
-          titre: 'Soustraire puis Gauss',
-          texte: '4x + 7y = 1 et 4 × 2 + 7 × (−1) = 1. En soustrayant : 4(x − 2) = −7(y + 1).\n\n7 divise 4(x − 2) et 7 est premier avec 4 : par Gauss, 7 divise x − 2. Donc x = 2 + 7k, puis y = −1 − 4k.',
+          titre: 'Les gestes, et pourquoi',
+          texte: 'Exemple : 4x + 7y = 1, avec la solution particulière (2 ; −1).\n\n1. On écrit les deux égalités l’une sous l’autre : 4x + 7y = 1 et 4 × 2 + 7 × (−1) = 1.\n2. On les soustrait. Pourquoi : le 1 disparaît. On obtient 4(x − 2) + 7(y + 1) = 0, donc 4(x − 2) = −7(y + 1).\n3. On a maintenant un PRODUIT. C’est ce qu’il faut pour utiliser le théorème de Gauss.\n\n4. Rappel de Gauss : si un nombre divise un produit et qu’il est premier avec l’un des facteurs, il divise l’autre. Ici 7 divise 4(x − 2) et 7 est premier avec 4, donc 7 divise x − 2 : x = 2 + 7k.\n\n5. On remplace dans 4(x − 2) = −7(y + 1) : 4 × 7k = −7(y + 1), donc y = −1 − 4k.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'On part d’UNE solution qui marche : (2 ; −1).\n\nPour en trouver une autre, on fait avancer x de 7 et reculer y de 4 : 4 × 7 et 7 × 4 se compensent, le total reste 1.\n\nDonc x = 2 + 7k et y = −1 − 4k. Le théorème de Gauss sert à prouver qu’il n’y en a PAS d’autres.',
         },
         {
           titre: 'Le coefficient de l’AUTRE inconnue',
-          texte: 'x avance de 7 (le coefficient de y) et y recule de 4 (le coefficient de x) : 4 × 7k − 7 × 4k = 0.\n\nCela ne marche que si les coefficients sont premiers entre eux : sinon on divise d’abord par le PGCD.',
+          texte: 'x avance du coefficient de y (7) et y recule du coefficient de x (4).\n\nCela ne marche que si les coefficients sont premiers entre eux : sinon on divise d’abord par le PGCD (étape 1).',
         },
       ],
-      exemple: { enonce: 'Résous 3x + 5y = 1.', etapes: ['Solution particulière (2 ; −1).', '3(x − 2) = −5(y + 1) ; 5 premier avec 3 : 5 divise x − 2.', 'x = 2 + 5k, y = −1 − 3k, k ∈ ℤ.'] },
+      exemple: { enonce: 'Résous 3x + 5y = 1.', etapes: ['Solution particulière : (2 ; −1).', 'On soustrait : 3(x − 2) = −5(y + 1).', '5 divise 3(x − 2) et 5 est premier avec 3 : par Gauss, 5 divise x − 2, donc x = 2 + 5k.', 'On remplace : 3 × 5k = −5(y + 1), donc y = −1 − 3k, avec k ∈ ℤ.'] },
     },
     {
       id: 'e-synthese',
@@ -144,6 +192,11 @@ export const SEANCE_MATHS_ARITH_DIOPHANTIENNES: Seance = {
       enonce: 'L’équation 6x + 9y = 10 a-t-elle des solutions entières ?',
       format: { kind: 'choix', choix: ['Non : PGCD(6 ; 9) = 3 ne divise pas 10', 'Oui : une telle équation en a toujours', 'Oui : 6 et 9 sont non nuls', 'On ne peut pas savoir sans les chercher'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'existence', contexte: '6-9-10' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu « une telle équation en a toujours » : ce n’est pas le cas. 6x + 9y est toujours un multiple de 3, quels que soient x et y entiers. Il ne peut donc jamais valoir un nombre qui n’est pas multiple de 3.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu « 6 et 9 sont non nuls » : cela ne suffit pas. Ce qui décide, c’est le PGCD de 6 et 9, et s’il divise le second membre.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « on ne peut pas savoir » : si, on le sait sans chercher les solutions. C’est le rôle de l’étape 1 : regarder si le PGCD des coefficients divise le second membre.' },
+      ],
       retourJuste: 'Oui : 6x + 9y est toujours un multiple de 3, et 10 n’en est pas un.',
       retourFaux: 'Il y a des solutions si et seulement si PGCD(6 ; 9) = 3 divise 10. Ce n’est pas le cas : aucune solution.',
     },
@@ -153,6 +206,11 @@ export const SEANCE_MATHS_ARITH_DIOPHANTIENNES: Seance = {
       enonce: 'On arrive à 5(x − 3) = −7(y + 2). Quel théorème permet d’affirmer que 7 divise x − 3 ?',
       format: { kind: 'choix', choix: ['Le théorème de Gauss', 'Le théorème de Bézout', 'Le petit théorème de Fermat', 'La division euclidienne'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'choisir-methode', contexte: 'gauss' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi Bézout : Bézout sert à dire si deux nombres sont premiers entre eux (au + bv = 1). Ici, on veut passer de « 7 divise un produit » à « 7 divise un des facteurs » : c’est exactement ce que fait Gauss.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi Fermat : le petit théorème de Fermat parle de puissances (a^(p−1) ≡ 1 [p]). Il n’y a pas de puissance ici, mais un produit dont on veut tirer une divisibilité.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi la division euclidienne : elle sert à écrire a = bq + r. Ici, on a un produit, 5(x − 3), divisible par 7, et on veut savoir ce que divise 7.' },
+      ],
       retourJuste: 'Oui : 7 divise 5(x − 3) et 7 est premier avec 5.',
       retourFaux: 'C’est Gauss : 7 divise le produit 5(x − 3) et 7 est premier avec 5, donc 7 divise x − 3. Bézout sert à l’existence.',
     },
@@ -162,6 +220,11 @@ export const SEANCE_MATHS_ARITH_DIOPHANTIENNES: Seance = {
       enonce: 'Lequel de ces couples est solution de 3x + 5y = 1 ?',
       format: { kind: 'choix', choix: ['(2 ; −1)', '(1 ; 1)', '(−2 ; 1)', '(2 ; 1)'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'solution-particuliere', contexte: '3-5' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi (1 ; 1) : remplace pour vérifier. 3 × 1 + 5 × 1 = 8, pas 1. Une solution particulière se vérifie toujours en remplaçant.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi (−2 ; 1) : remplace pour vérifier. 3 × (−2) + 5 × 1 = −6 + 5 = −1, pas 1. Attention aux signes.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi (2 ; 1) : remplace pour vérifier. 3 × 2 + 5 × 1 = 11, pas 1. Il faut que 5y compense 6 pour arriver à 1.' },
+      ],
       retourJuste: 'Oui : 6 − 5 = 1.',
       retourFaux: 'On remplace : 3 × 2 + 5 × (−1) = 1. Les autres donnent 8, −1 et 11.',
     },
@@ -172,6 +235,11 @@ export const SEANCE_MATHS_ARITH_DIOPHANTIENNES: Seance = {
       format: { kind: 'choix', choix: ['x = 2 + 7k', 'x = 2 + 4k', 'x = 7 + 2k', 'x = 2k'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'forme-generale', contexte: '4-7' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['echange'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as écrit x = 2 + 4k : 4 est le coefficient de x lui-même. Or c’est 7 qui divise x − 2, puisque 4(x − 2) = −7(y + 1). x avance donc du coefficient de l’AUTRE inconnue.' },
+        { si: { choix: 2 }, texte: 'Tu as écrit x = 7 + 2k : le point de départ doit être la solution particulière, x₀ = 2, et le pas est 7. C’est x = 2 + 7k.' },
+        { si: { choix: 3 }, texte: 'Tu as écrit x = 2k : il manque le point de départ. Toutes les solutions partent de la solution particulière (2 ; −1).' },
+      ],
       retourJuste: 'Oui : 7 divise x − 2.',
       retourFaux: '4(x − 2) = −7(y + 1) : 7 divise x − 2, donc x = 2 + 7k (et y = −1 − 4k).',
     },
@@ -201,6 +269,11 @@ export const SEANCE_MATHS_ARITH_DIOPHANTIENNES: Seance = {
       enonce: 'Lequel de ces chargements fait exactement 79 kg ?',
       format: { kind: 'choix', choix: ['11 colis de 5 kg et 3 de 8 kg', '3 colis de 5 kg et 11 de 8 kg', '7 colis de 5 kg et 5 de 8 kg', '15 colis de 5 kg et 1 de 8 kg'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'solution-particuliere', contexte: 'colis' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi 3 colis de 5 kg et 11 de 8 kg : 3 × 5 + 11 × 8 = 15 + 88 = 103 kg. Tu as inversé les deux nombres.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi 7 colis de 5 kg et 5 de 8 kg : 7 × 5 + 5 × 8 = 35 + 40 = 75 kg, pas 79.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi 15 colis de 5 kg et 1 de 8 kg : 15 × 5 + 8 = 83 kg, pas 79.' },
+      ],
       retourJuste: 'Oui : 55 + 24 = 79.',
       retourFaux: '5 × 11 + 8 × 3 = 55 + 24 = 79. Les autres donnent 103, 75 et 83.',
     },

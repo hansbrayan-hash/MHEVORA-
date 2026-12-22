@@ -60,8 +60,12 @@ export const SEANCE_MATHS_EV_STRUCTURE: Seance = {
           texte: 'Un espace vectoriel réel est un ensemble E où l’on sait additionner deux éléments et multiplier un élément par un réel, SANS SORTIR de E, avec les règles de calcul des vecteurs.\n\nSes éléments s’appellent des vecteurs, même si ce sont des fonctions ou des polynômes.',
         },
         {
-          titre: 'Des exemples',
-          texte: 'ℝ² et ℝ³ (on calcule coordonnée par coordonnée) ; l’ensemble des polynômes ; l’ensemble des fonctions de ℝ dans ℝ.\n\nChacun a un vecteur nul : (0 ; 0), le polynôme nul, la fonction x ↦ 0.',
+          titre: 'Plus simplement, avec les vecteurs du plan',
+          texte: 'Tu connais déjà les vecteurs du plan : on peut en ADDITIONNER deux, et MULTIPLIER un vecteur par un nombre (2u, −u…). Le résultat est encore un vecteur du plan.\n\nUn espace vectoriel, c’est n’importe quel ensemble où ces deux mêmes opérations marchent de la même façon, sans jamais en sortir.\n\nC’est tout : deux opérations, l’addition et la multiplication par un réel.',
+        },
+        {
+          titre: 'D’autres ensembles qui marchent pareil',
+          texte: 'Les couples (x ; y) de ℝ² : (1 ; 2) + (3 ; 0) = (4 ; 2), et 2 × (1 ; 2) = (2 ; 4). On calcule coordonnée par coordonnée.\n\nLes polynômes aussi : on peut additionner deux polynômes et multiplier un polynôme par un réel, on obtient encore un polynôme. On les appelle donc aussi des « vecteurs ».',
         },
       ],
       exemple: { enonce: 'Dans ℝ³, calcule 2u − v pour u = (1 ; 0 ; 3) et v = (4 ; −1 ; 2).', etapes: ['2u = (2 ; 0 ; 6).', '2u − v = (2 − 4 ; 0 + 1 ; 6 − 2) = (−2 ; 1 ; 4).'] },

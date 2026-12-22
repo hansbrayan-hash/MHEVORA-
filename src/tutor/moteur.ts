@@ -290,7 +290,10 @@ function repondre(s: Seance, e: EtatSeance, m: MomentQuestion, valeur: string, a
   if (enDiagnostic) {
     e.fil.push({ kind: 'retour', id: q.id, texte: PHRASE_REPONSE_NOTEE, ton: 'neutre' });
     if (!juste) enDiagnostic.aMontrer = [...(enDiagnostic.aMontrer ?? []), q.id];
-  } else if (m.role === 'principale' && !juste) e.fil.push({ kind: 'retour', id: q.id, texte: PHRASE_PAS_ATTENDUE, ton: 'faux' });
+  } else if (m.role === 'principale' && !juste) {
+    const pourquoi = q.pourquoiFaux?.find((p) => correspond(q, valeur, p.si))?.texte;
+    e.fil.push({ kind: 'retour', id: q.id, texte: pourquoi ? `${PHRASE_PAS_ATTENDUE} ${pourquoi}` : PHRASE_PAS_ATTENDUE, ton: 'faux' });
+  }
   else e.fil.push({ kind: 'retour', id: q.id, texte: juste ? q.retourJuste : q.retourFaux, ton: juste ? 'juste' : 'faux' });
 
   switch (m.role) {

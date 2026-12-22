@@ -176,6 +176,11 @@ export function problemesDeSeance(S: Seance, opts: OptionsValidation = {}): stri
     if (q.contexte && !(S.contextes ?? []).some((c) => c.id === q.contexte)) p.push(`${q.id} : contexte ${q.contexte} introuvable`);
     for (const [t, ou] of [[q.enonce, 'énoncé'], [q.retourJuste, 'retour juste'], [q.retourFaux, 'retour faux'], [q.aide ?? '', 'indice']] as const) p.push(...problemesDeFormules(t, `${q.id} ${ou}`));
     if (q.enonce.length > A.enonce) p.push(`${q.id} : énoncé trop long (${q.enonce.length} > ${A.enonce}) — utiliser un énoncé partagé`);
+    for (const pf of q.pourquoiFaux ?? []) {
+      if (!motifFaux(q, pf.si)) p.push(`${q.id} : « pourquoi faux » sur une réponse qui n’est pas fausse`);
+      p.push(...problemesDeFormules(pf.texte, `${q.id} pourquoi faux`));
+      if (pf.texte.length > A.retour) p.push(`${q.id} : « pourquoi faux » trop long (${pf.texte.length} > ${A.retour})`);
+    }
     for (const t of [q.retourJuste, q.retourFaux]) if (t.length > A.retour) p.push(`${q.id} : retour trop long (${t.length} > ${A.retour})`);
     if (q.figure) for (const e of problemesDeFigure(q.figure)) p.push(`${q.id} figure : ${e}`);
   }
