@@ -16,6 +16,10 @@ export const SEANCE_MATHS_EQUADIFF_CONDITIONS_INITIALES: Seance = {
   titre: 'Conditions initiales',
   subjectId: 'maths',
   objectif: 'Trouver l’unique solution d’une équation différentielle qui vérifie des conditions initiales.',
+  objectifs: [
+    'Trouver la solution qui vérifie une condition, au premier ordre.',
+    'Utiliser deux conditions, au second ordre (y et y′).',
+  ],
   chapterId: 'equa-diff',
   notions: ['equa-diff'],
   competencyId: 'maths.equadiff.resoudre',
@@ -58,15 +62,15 @@ export const SEANCE_MATHS_EQUADIFF_CONDITIONS_INITIALES: Seance = {
       titre: 'Au premier ordre : une condition',
       approches: [
         {
-          titre: 'Unicité',
-          texte: 'Pour tous x₀ et y₀, l’équation y′ = ay + b a UNE seule solution telle que y(x₀) = y₀. La condition fixe la constante C.',
+          titre: 'Unicité, et les étapes dans l’ordre',
+          texte: 'Pour tous x₀ et y₀, l’équation y′ = ay + b a UNE seule solution telle que y(x₀) = y₀. La condition fixe la constante C.\n\n1. Écrire TOUTES les solutions : $Ce^{ax} − \\frac{b}{a}$.\n2. Remplacer x par x₀ et y par y₀.\n3. Résoudre en C.\n\nLa condition s’applique à la solution complète, constante $−\\frac{b}{a}$ comprise.',
         },
         {
-          titre: 'Dans le bon ordre',
-          texte: '1. Écrire TOUTES les solutions : $Ce^{ax} − \\frac{b}{a}$.\n2. Remplacer x par x₀ et y par y₀.\n3. Résoudre en C.\n\nLa condition s’applique à la solution complète, constante $−\\frac{b}{a}$ comprise.',
+          titre: 'Plus simplement',
+          texte: 'La famille de solutions a un « bouton » C. La condition dit par quel point passer : on règle le bouton pour y passer.',
         },
       ],
-      exemple: { enonce: 'y′ = −2y + 6, y(0) = 1.', etapes: ['y = $Ce^{−2x}$ + 3.', 'y(0) = C + 3 = 1 : C = −2.', 'y = 3 − $2e^{−2x}$.'] },
+      exemple: { enonce: 'y′ = −2y + 6, y(0) = 1.', etapes: ['Toutes les solutions : y = $Ce^{−2x}$ + 3.', 'En x = 0 : y(0) = C + 3 = 1.', 'C = −2, donc y = 3 − $2e^{−2x}$.'] },
     },
     {
       id: 'e-second',
@@ -74,14 +78,14 @@ export const SEANCE_MATHS_EQUADIFF_CONDITIONS_INITIALES: Seance = {
       approches: [
         {
           titre: 'Deux constantes, deux conditions',
-          texte: 'Les solutions contiennent A et B : il faut y(x₀) ET y′(x₀). Il faut donc DÉRIVER la forme générale avant d’écrire la seconde condition.',
+          texte: 'Les solutions contiennent A et B : il faut deux conditions, y(x₀) ET y′(x₀).\nIl faut donc DÉRIVER la forme générale avant d’écrire la seconde condition.\n\ny = $Ae^{x} + Be^{2x}$ et y′ = $Ae^{x} + 2Be^{2x}$.\ny(0) = 0 donne A + B = 0 ; y′(0) = 1 donne A + 2B = 1. Donc B = 1 et A = −1.',
         },
         {
-          titre: 'Sur un exemple',
-          texte: 'y = $Ae^{x} + Be^{2x}$, y′ = $Ae^{x} + 2Be^{2x}$.\ny(0) = 0 : A + B = 0.\ny′(0) = 1 : A + 2B = 1.\nDonc B = 1 et A = −1.',
+          titre: 'Plus simplement',
+          texte: 'Deux boutons, A et B : il faut deux renseignements, la position de départ y(x₀) et la vitesse de départ y′(x₀).',
         },
       ],
-      exemple: { enonce: 'y″ + 4y = 0, y(0) = 1, y′(0) = 6.', etapes: ['y = A cos 2x + B sin 2x ; y′ = −2A sin 2x + 2B cos 2x.', 'y(0) = A = 1 ; y′(0) = 2B = 6, B = 3.', 'y = cos 2x + 3 sin 2x.'] },
+      exemple: { enonce: 'y″ + 4y = 0, y(0) = 1, y′(0) = 6.', etapes: ['y = A cos 2x + B sin 2x ; on dérive : y′ = −2A sin 2x + 2B cos 2x.', 'y(0) = A = 1 (cos 0 = 1, sin 0 = 0).', 'y′(0) = 2B = 6, donc B = 3.', 'y = cos 2x + 3 sin 2x.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +147,11 @@ export const SEANCE_MATHS_EQUADIFF_CONDITIONS_INITIALES: Seance = {
       enonce: 'Combien de solutions de y′ = ay + b vérifient y(x₀) = y₀ ?',
       format: { kind: 'choix', choix: ['Exactement une', 'Aucune', 'Deux', 'Une infinité'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'unicite', contexte: 'premier-ordre' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Il y en a une : on peut toujours régler C pour passer par le point.' },
+        { si: { choix: 2 }, texte: 'La condition fixe C de façon unique : une seule solution.' },
+        { si: { choix: 3 }, texte: 'Sans condition il y en a une infinité. La condition en choisit une seule.' },
+      ],
       retourJuste: 'Oui : la condition fixe C.',
       retourFaux: 'Il existe une unique solution : la condition fixe la constante C.',
     },
@@ -183,6 +192,11 @@ export const SEANCE_MATHS_EQUADIFF_CONDITIONS_INITIALES: Seance = {
       enonce: 'Pour obtenir une unique solution de y″ + ay′ + by = 0, il faut connaître :',
       format: { kind: 'choix', choix: ['y(x₀) et y′(x₀)', 'y(x₀) seulement', 'y′(x₀) seulement', 'y(x₀), y′(x₀) et y″(x₀)'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'nombre-conditions', contexte: 'second-ordre' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Deux constantes A et B : une seule condition ne suffit pas.' },
+        { si: { choix: 2 }, texte: 'Il faut aussi y(x₀) : deux conditions pour deux constantes.' },
+        { si: { choix: 3 }, texte: 'Deux conditions suffisent pour deux constantes : y″(x₀) est imposée par l’équation.' },
+      ],
       retourJuste: 'Oui : deux constantes, deux conditions.',
       retourFaux: 'Deux constantes A et B : il faut deux conditions, y(x₀) et y′(x₀).',
     },
@@ -193,6 +207,11 @@ export const SEANCE_MATHS_EQUADIFF_CONDITIONS_INITIALES: Seance = {
       format: { kind: 'choix', choix: ['2B', 'B', '−2A', 'A'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'derivee', contexte: 'trigo' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['derivee'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as oublié le facteur 2 : (sin 2x)′ = 2 cos 2x.' },
+        { si: { choix: 2 }, texte: '−2A sin(0) = 0 : ce terme disparaît en 0. Il reste 2B.' },
+        { si: { choix: 3 }, texte: 'A est y(0), pas y′(0).' },
+      ],
       retourJuste: 'Oui : y′ = −2A sin 2x + 2B cos 2x.',
       retourFaux: 'y′(x) = −2A sin 2x + 2B cos 2x, donc y′(0) = 2B.',
     },
@@ -203,6 +222,11 @@ export const SEANCE_MATHS_EQUADIFF_CONDITIONS_INITIALES: Seance = {
       format: { kind: 'choix', choix: ['A + B = 0 et A + 2B = 1', 'A + B = 0 et A + B = 1', 'A + B = 1 et A + 2B = 0', 'A = 0 et B = 1'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'systeme', contexte: 'un-deux' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['derivee'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Il faut dériver : y′(0) = A + 2B, pas A + B.' },
+        { si: { choix: 2 }, texte: 'Tu as échangé les deux conditions : y(0) = 0 et y′(0) = 1.' },
+        { si: { choix: 3 }, texte: 'Il faut écrire les conditions et résoudre, pas deviner.' },
+      ],
       retourJuste: 'Oui : B = 1, A = −1.',
       retourFaux: 'y′ = $Ae^{x} + 2Be^{2x}$ : y′(0) = A + 2B.',
     },
