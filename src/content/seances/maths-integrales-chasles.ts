@@ -15,6 +15,11 @@ export const SEANCE_MATHS_INTEGRALES_CHASLES: Seance = {
   titre: 'La relation de Chasles',
   subjectId: 'maths',
   objectif: 'Découper ou regrouper des intégrales avec la relation de Chasles, notamment pour une valeur absolue.',
+  objectifs: [
+    'Découper ou regrouper des intégrales avec la relation de Chasles.',
+    'Inverser les bornes.',
+    'Intégrer une valeur absolue en découpant.',
+  ],
   chapterId: 'integrales',
   notions: ['integrale'],
   competencyId: 'maths.integrales.calcul',
@@ -57,15 +62,15 @@ export const SEANCE_MATHS_INTEGRALES_CHASLES: Seance = {
       titre: 'La relation de Chasles',
       approches: [
         {
-          titre: 'L’énoncé',
-          texte: '$\\int_{a}^{c} f$ = $\\int_{a}^{b} f$ + $\\int_{b}^{c} f$, que b soit entre a et c ou non.\n\nLa borne d’arrivée du premier morceau est la borne de départ du second : les morceaux se RACCORDENT en b.',
+          titre: 'L’énoncé, et les bornes inversées',
+          texte: '$\\int_{a}^{c} f$ = $\\int_{a}^{b} f$ + $\\int_{b}^{c} f$, que b soit entre a et c ou non.\nLa borne d’arrivée du premier morceau est la borne de départ du second : les morceaux se RACCORDENT en b.\n\nCas c = a : $\\int_{a}^{b} f$ + $\\int_{b}^{a} f$ = $\\int_{a}^{a} f$ = 0.\nDonc $\\int_{b}^{a} f$ = $−\\int_{a}^{b} f$ : inverser les bornes change le signe.',
         },
         {
-          titre: 'Bornes inversées',
-          texte: 'Avec c = a : $\\int_{a}^{b} f$ + $\\int_{b}^{a} f$ = $\\int_{a}^{a} f$ = 0. Donc $\\int_{b}^{a} f$ = $−\\int_{a}^{b} f$.',
+          titre: 'Plus simplement',
+          texte: 'Comme un trajet : aller de 0 à 2, puis de 2 à 5, c’est aller de 0 à 5. Il faut que le deuxième morceau commence là où le premier s’arrête.',
         },
       ],
-      exemple: { enonce: '$\\int_{0}^{2} f$ = 3 et $\\int_{2}^{5} f$ = 4.', etapes: ['Les morceaux se raccordent en 2.', '$\\int_{0}^{5} f$ = 3 + 4 = 7.'] },
+      exemple: { enonce: '$\\int_{0}^{5} f$ = 7 et $\\int_{0}^{2} f$ = 3 : calcule $\\int_{2}^{5} f$.', etapes: ['Chasles : $\\int_{0}^{5} f$ = $\\int_{0}^{2} f$ + $\\int_{2}^{5} f$.', 'Donc 7 = 3 + $\\int_{2}^{5} f$.', '$\\int_{2}^{5} f$ = 4.'] },
     },
     {
       id: 'e-abs',
@@ -73,14 +78,14 @@ export const SEANCE_MATHS_INTEGRALES_CHASLES: Seance = {
       approches: [
         {
           titre: 'Découper là où le signe change',
-          texte: '|u| vaut u où u ≥ 0 et −u où u ≤ 0. On découpe l’intervalle au point où u s’annule, puis on applique Chasles.',
+          texte: '|u| vaut u là où u ≥ 0, et −u là où u ≤ 0.\n1. On cherche où u s’annule.\n2. On découpe l’intervalle en ce point (Chasles).\n3. Sur chaque morceau, on enlève la valeur absolue avec le bon signe, et on calcule.',
         },
         {
-          titre: 'Sur l’exemple',
-          texte: '$\\int_{-1}^{2} |x|\\,dx$ = $\\int_{-1}^{0} (−x)\\,dx$ + $\\int_{0}^{2} x\\,dx$ = $\\frac{1}{2}$ + 2 = $\\frac{5}{2}$.',
+          titre: 'Plus simplement',
+          texte: 'La valeur absolue change de formule en un point. On coupe en deux à cet endroit, et chaque moitié devient une intégrale ordinaire.',
         },
       ],
-      exemple: { enonce: '$\\int_{-2}^{2} |x|\\,dx$.', etapes: ['Découpe en 0.', '$\\int_{-2}^{0} (−x)\\,dx$ = 2 ; $\\int_{0}^{2} x\\,dx$ = 2.', 'Total : 4.'] },
+      exemple: { enonce: '$\\int_{-1}^{2} |x|\\,dx$.', etapes: ['|x| change de formule en 0 : on découpe en 0.', 'Sur [−1 ; 0], |x| = −x : $\\int_{-1}^{0} (−x)\\,dx$ = [−x²/2] = 0 − (−1/2) = 1/2.', 'Sur [0 ; 2], |x| = x : $\\int_{0}^{2} x\\,dx$ = 2.', 'Total : 1/2 + 2 = 5/2.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +148,11 @@ export const SEANCE_MATHS_INTEGRALES_CHASLES: Seance = {
       format: { kind: 'choix', choix: ['$\\int_{a}^{c} f$ = $\\int_{a}^{b} f$ + $\\int_{b}^{c} f$', '$\\int_{a}^{c} f$ = $\\int_{a}^{b} f$ − $\\int_{b}^{c} f$', '$\\int_{a}^{c} f$ = $\\int_{a}^{b} f$ + $\\int_{a}^{c} f$', '$\\int_{a}^{c} f$ = $\\int_{a}^{b} f$ × $\\int_{b}^{c} f$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition', contexte: 'enonce' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['raccord'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as soustrait : les deux morceaux s’ajoutent.' },
+        { si: { choix: 2 }, texte: 'Le deuxième morceau doit partir de b, pas de a : sinon [a ; c] est compté deux fois.' },
+        { si: { choix: 3 }, texte: 'Tu as multiplié : Chasles est une SOMME de morceaux.' },
+      ],
       retourJuste: 'Oui : les morceaux se raccordent en b.',
       retourFaux: '$\\int_{a}^{c} f$ = $\\int_{a}^{b} f$ + $\\int_{b}^{c} f$.',
     },
@@ -161,6 +171,10 @@ export const SEANCE_MATHS_INTEGRALES_CHASLES: Seance = {
       enonce: 'L’égalité $\\int_{0}^{3} f$ = $\\int_{0}^{5} f$ + $\\int_{5}^{3} f$ est-elle vraie, alors que 5 n’est pas entre 0 et 3 ?',
       format: { kind: 'choix', choix: ['Oui : b n’a pas besoin d’être entre a et c', 'Non : il faut 0 ≤ 5 ≤ 3', 'Seulement si f est positive'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'ordre', contexte: 'b-dehors' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'b n’a pas besoin d’être entre a et c : on va de 0 à 5, puis on revient de 5 à 3. Les morceaux se raccordent.' },
+        { si: { choix: 2 }, texte: 'Le signe de f ne joue aucun rôle dans Chasles.' },
+      ],
       retourJuste: 'Oui : les morceaux se raccordent en 5.',
       retourFaux: 'Chasles vaut pour tout b de l’intervalle de continuité : on va de 0 à 5, puis de 5 à 3.',
     },
@@ -181,6 +195,9 @@ export const SEANCE_MATHS_INTEGRALES_CHASLES: Seance = {
       format: { kind: 'choix', choix: ['Non : [2 ; 3] serait compté deux fois', 'Oui : elle vaut 9'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'raccord', contexte: 'chevauchement' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['raccord'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Les morceaux ne se raccordent pas : le premier s’arrête en 3, le second part de 2. [2 ; 3] serait compté deux fois.' },
+      ],
       retourJuste: 'Oui : les morceaux ne se raccordent pas.',
       retourFaux: 'Les intervalles se chevauchent sur [2 ; 3] : la somme ne donne pas $\\int_{0}^{5} f$.',
     },

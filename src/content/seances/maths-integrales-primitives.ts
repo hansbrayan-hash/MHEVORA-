@@ -16,6 +16,12 @@ export const SEANCE_MATHS_INTEGRALES_PRIMITIVES: Seance = {
   titre: 'Primitives',
   subjectId: 'maths',
   objectif: 'Trouver une primitive avec le tableau usuel et les formes composées, et celle qui vérifie une condition.',
+  objectifs: [
+    'Savoir ce qu’est une primitive.',
+    'Connaître le tableau des primitives usuelles.',
+    'Reconnaître les formes composées (u′eᵘ, u′/u, u′uⁿ).',
+    'Trouver la primitive qui vérifie une condition.',
+  ],
   chapterId: 'integrales',
   notions: ['primitives'],
   competencyId: 'maths.integrales.calcul',
@@ -36,8 +42,9 @@ export const SEANCE_MATHS_INTEGRALES_PRIMITIVES: Seance = {
   deroule: [
     { kind: 'explication', id: 'e-primitive' },
     { kind: 'question', id: 'q-def' },
-    { kind: 'question', id: 'q-usuelle' },
     { kind: 'question', id: 'q-constante' },
+    { kind: 'explication', id: 'e-usuelles' },
+    { kind: 'question', id: 'q-usuelle' },
     { kind: 'question', id: 'q-puissance' },
     { kind: 'question', id: 'q-inverse' },
     { kind: 'explication', id: 'e-formes' },
@@ -59,29 +66,44 @@ export const SEANCE_MATHS_INTEGRALES_PRIMITIVES: Seance = {
       approches: [
         {
           titre: 'La définition',
-          texte: 'F est une primitive de f sur I si F′ = f sur I. On remonte de la dérivée à la fonction.\n\nDeux primitives d’une même fonction diffèrent d’une constante : si F convient, F + 5 convient aussi.',
+          texte: 'F est une primitive de f sur I si F′ = f sur I. On remonte de la dérivée à la fonction.\n\nDeux primitives d’une même fonction diffèrent d’une constante : si F convient, F + 5 convient aussi (la dérivée d’une constante est 0).\nExemple : x² + 3 et x² − 1 sont deux primitives de 2x.\n\nToujours contrôler en dérivant.',
         },
         {
-          titre: 'Les primitives usuelles',
-          texte: '$x^{n}$ → $\\frac{x^{n+1}}{n + 1}$ (n ≠ −1)\n$\\frac{1}{x}$ → ln x sur ]0 ; +∞[\n$e^{x}$ → $e^{x}$\ncos x → sin x ; sin x → −cos x',
+          titre: 'Plus simplement',
+          texte: 'Dériver, c’est aller de F vers f. Chercher une primitive, c’est faire le chemin inverse : « quelle fonction a pour dérivée f ? »',
         },
       ],
-      exemple: { enonce: 'Une primitive de $x^{4}$.', etapes: ['n = 4 : on monte à $x^{5}$ et on divise par 5.', 'F(x) = $\\frac{x^{5}}{5}$.', 'Contrôle : F′(x) = $x^{4}$.'] },
+      exemple: { enonce: 'Trouve une primitive de 3x².', etapes: ['On cherche F telle que F′(x) = 3x².', 'On sait que (x³)′ = 3x².', 'F(x) = x³ convient, et aussi x³ + c pour toute constante c.'] },
+    },
+    {
+      id: 'e-usuelles',
+      titre: 'Les primitives usuelles',
+      approches: [
+        {
+          titre: 'Le tableau',
+          texte: 'On lit le tableau des dérivées à l’envers :\n$x^{n}$ → $\\frac{x^{n+1}}{n + 1}$ (n ≠ −1) : on monte l’exposant et on divise par le nouveau ;\n$\\frac{1}{x}$ → ln x sur ]0 ; +∞[ ;\n$e^{x}$ → $e^{x}$ ;\ncos x → sin x ;\nsin x → −cos x (car (−cos x)′ = sin x).',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Pour une puissance : on ajoute 1 à l’exposant, puis on divise par ce nouvel exposant. Pour le reste, on se demande « qu’est-ce qui se dérive en ça ? ».',
+        },
+      ],
+      exemple: { enonce: 'Une primitive de $x^{4}$.', etapes: ['n = 4 : on monte à $x^{5}$.', 'On divise par le nouvel exposant 5 : F(x) = $\\frac{x^{5}}{5}$.', 'Contrôle : F′(x) = 5x⁴/5 = $x^{4}$.'] },
     },
     {
       id: 'e-formes',
       titre: 'Les formes composées',
       approches: [
         {
-          titre: 'Reconnaître u′',
-          texte: '$u′e^{u}$ → $e^{u}$ ; $\\frac{u′}{u}$ → ln |u| ; $u′u^{n}$ → $\\frac{u^{n+1}}{n + 1}$.\n\nIl faut que u′ soit présent. S’il manque seulement un facteur constant, on l’ajuste.',
+          titre: 'Reconnaître u′, ajuster le facteur',
+          texte: '$u′e^{u}$ → $e^{u}$ ; $\\frac{u′}{u}$ → ln |u| ; $u′u^{n}$ → $\\frac{u^{n+1}}{n + 1}$.\n\nIl faut que u′ soit présent. S’il manque seulement un facteur constant, on l’ajuste.\n$xe^{x^{2}}$ : u = x², u′ = 2x. On écrit $xe^{x^{2}}$ = $\\frac{1}{2}$ × $2xe^{x^{2}}$, donc une primitive est $\\frac{1}{2}e^{x^{2}}$.\n\nCondition : toutes les primitives s’écrivent F + c. Une condition comme F(0) = 3 fixe c.',
         },
         {
-          titre: 'Ajuster le facteur',
-          texte: '$xe^{x^{2}}$ : avec u = $x^{2}$, u′ = 2x. On écrit $xe^{x^{2}}$ = $\\frac{1}{2}$ × $2xe^{x^{2}}$, donc une primitive est $\\frac{1}{2}e^{x^{2}}$.\n\nContrôle par la dérivée : $(\\frac{1}{2}e^{x^{2}})′$ = $xe^{x^{2}}$.',
+          titre: 'Plus simplement',
+          texte: 'On cherche la « poupée cachée » u et on vérifie que sa dérivée est là, à un nombre près. On corrige le nombre, et on contrôle en dérivant.',
         },
       ],
-      exemple: { enonce: 'Une primitive de $\\frac{x}{x^{2} + 1}$.', etapes: ['u = $x^{2} + 1$, u′ = 2x.', '$\\frac{x}{x^{2} + 1}$ = $\\frac{1}{2}$ × $\\frac{2x}{x^{2} + 1}$.', 'F(x) = $\\frac{1}{2}$ln($x^{2} + 1$).'] },
+      exemple: { enonce: 'Une primitive de $\\frac{x}{x^{2} + 1}$.', etapes: ['u = x² + 1, u′ = 2x : il manque un facteur 2.', 'On l’ajuste : $\\frac{x}{x^{2} + 1}$ = $\\frac{1}{2}$ × $\\frac{2x}{x^{2} + 1}$, de la forme u′/u.', 'F(x) = $\\frac{1}{2}$ln(x² + 1). Contrôle : F′(x) = ½ × 2x/(x² + 1).'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +165,11 @@ export const SEANCE_MATHS_INTEGRALES_PRIMITIVES: Seance = {
       enonce: 'F est une primitive de f sur I lorsque, pour tout x de I :',
       format: { kind: 'choix', choix: ['F′(x) = f(x)', 'f′(x) = F(x)', 'F(x) = f(x) + c', 'F(x) × f(x) = 1'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition', contexte: 'derivee' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as inversé : c’est F qu’on dérive pour retrouver f.' },
+        { si: { choix: 2 }, texte: 'Tu as écrit F = f + c : F et f ne sont pas du même « étage ». C’est F′ = f.' },
+        { si: { choix: 3 }, texte: 'Tu as pensé à un inverse : primitive veut dire « dont la dérivée est f ».' },
+      ],
       retourJuste: 'Oui : on dérive F pour retrouver f.',
       retourFaux: 'C’est F qu’on dérive : F′ = f.',
     },
@@ -152,6 +179,11 @@ export const SEANCE_MATHS_INTEGRALES_PRIMITIVES: Seance = {
       enonce: 'Une primitive de cos x sur ℝ est :',
       format: { kind: 'choix', choix: ['sin x', '−sin x', '−cos x', 'cos x'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'usuelle', contexte: 'cos' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as mis un signe moins : (−sin x)′ = −cos x. Il faut sin x, car (sin x)′ = cos x.' },
+        { si: { choix: 2 }, texte: '(−cos x)′ = sin x : c’est la primitive de sin, pas de cos.' },
+        { si: { choix: 3 }, texte: '(cos x)′ = −sin x : cos n’est pas sa propre primitive.' },
+      ],
       retourJuste: 'Oui : (sin x)′ = cos x.',
       retourFaux: '(sin x)′ = cos x : une primitive de cos x est sin x.',
     },
@@ -161,6 +193,11 @@ export const SEANCE_MATHS_INTEGRALES_PRIMITIVES: Seance = {
       enonce: 'F(x) = $x^{2} + 3$ et G(x) = $x^{2} − 1$. Sont-elles toutes deux des primitives de 2x ?',
       format: { kind: 'choix', choix: ['Oui : elles diffèrent d’une constante', 'Non : une fonction n’a qu’une primitive', 'Seulement F', 'Seulement G'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'constante', contexte: 'carre' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu « une seule primitive » : ajouter une constante ne change pas la dérivée. Il y en a une infinité.' },
+        { si: { choix: 2 }, texte: 'G′(x) = 2x aussi : les constantes 3 et −1 disparaissent en dérivant.' },
+        { si: { choix: 3 }, texte: 'F′(x) = 2x aussi : les constantes 3 et −1 disparaissent en dérivant.' },
+      ],
       retourJuste: 'Oui : F′ = G′ = 2x.',
       retourFaux: 'F′(x) = G′(x) = 2x : ce sont deux primitives, qui diffèrent de 4.',
     },
@@ -182,6 +219,11 @@ export const SEANCE_MATHS_INTEGRALES_PRIMITIVES: Seance = {
       format: { kind: 'choix', choix: ['ln x', '$\\frac{x^{0}}{0}$', '$−\\frac{1}{x^{2}}$', '$e^{x}$'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'inverse', contexte: 'un-sur-x' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['puissance'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as appliqué la règle des puissances avec n = −1 : elle donne une division par 0, d’où le cas spécial ln x.' },
+        { si: { choix: 2 }, texte: 'Tu as dérivé 1/x au lieu de chercher une primitive.' },
+        { si: { choix: 3 }, texte: '($e^{x}$)′ = $e^{x}$, pas 1/x. C’est (ln x)′ qui vaut 1/x.' },
+      ],
       retourJuste: 'Oui : la règle des puissances ne s’applique pas pour n = −1.',
       retourFaux: '(ln x)′ = $\\frac{1}{x}$. ($−\\frac{1}{x^{2}}$ est la DÉRIVÉE de $\\frac{1}{x}$.)',
     },

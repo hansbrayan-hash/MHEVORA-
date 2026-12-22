@@ -15,6 +15,11 @@ export const SEANCE_MATHS_INTEGRALES_LINEARITE: Seance = {
   titre: 'Linéarité de l’intégrale',
   subjectId: 'maths',
   objectif: 'Calculer une intégrale par linéarité, sans l’étendre aux produits.',
+  objectifs: [
+    'Séparer une somme et sortir une constante d’une intégrale.',
+    'Savoir pourquoi c’est vrai.',
+    'Savoir qu’on ne peut pas séparer un produit.',
+  ],
   chapterId: 'integrales',
   notions: ['integrale'],
   competencyId: 'maths.integrales.calcul',
@@ -57,30 +62,30 @@ export const SEANCE_MATHS_INTEGRALES_LINEARITE: Seance = {
       titre: 'La linéarité',
       approches: [
         {
-          titre: 'L’énoncé',
-          texte: '$\\int_{a}^{b} (αf + βg)$ = $α\\int_{a}^{b} f$ + $β\\int_{a}^{b} g$.\n\nOn peut sortir les constantes multiplicatives et séparer une somme.',
+          titre: 'L’énoncé, et pourquoi',
+          texte: '$\\int_{a}^{b} (αf + βg)$ = $α\\int_{a}^{b} f$ + $β\\int_{a}^{b} g$.\nOn peut séparer une somme et sortir les constantes multiplicatives.\n\nCas particulier : $\\int_{a}^{b} k\\,dx$ = k(b − a), car kx est une primitive de k.\n\nPourquoi : si F′ = f et G′ = g, alors (αF + βG)′ = αf + βg. Donc αF + βG est une primitive de αf + βg, et le crochet donne le résultat.',
         },
         {
-          titre: 'Pourquoi c’est vrai',
-          texte: 'Si F et G sont des primitives de f et g, alors (αF + βG)′ = αf + βg : αF + βG est une primitive de αf + βg. Le crochet donne le résultat.',
+          titre: 'Plus simplement',
+          texte: 'Une intégrale d’une somme, c’est la somme des intégrales. Et un nombre en facteur peut sortir devant.',
         },
       ],
-      exemple: { enonce: '$\\int_{0}^{\\pi} (2\\sin x + 1)\\,dx$.', etapes: ['= $2\\int_{0}^{\\pi} \\sin x\\,dx$ + $\\int_{0}^{\\pi} 1\\,dx$.', '= 2 × 2 + π.', '= 4 + π.'] },
+      exemple: { enonce: '$\\int_{0}^{\\pi} (2\\sin x + 1)\\,dx$.', etapes: ['On sépare : 2$\\int_{0}^{\\pi} \\sin x\\,dx$ + $\\int_{0}^{\\pi} 1\\,dx$.', 'On sait que $\\int_{0}^{\\pi} \\sin x\\,dx$ = 2, et $\\int_{0}^{\\pi} 1\\,dx$ = 1 × (π − 0) = π.', 'Résultat : 2 × 2 + π = 4 + π.'] },
     },
     {
       id: 'e-limites',
       titre: 'Ce que la linéarité ne permet pas',
       approches: [
         {
-          titre: 'Pas de produit',
-          texte: '$\\int_{0}^{1} x × x\\,dx$ = $\\frac{1}{3}$, mais $(\\int_{0}^{1} x\\,dx)^{2}$ = $\\frac{1}{4}$. L’intégrale d’un produit n’est pas le produit des intégrales (pour un produit, voir l’intégration par parties).',
+          titre: 'Pas de produit : décomposer d’abord',
+          texte: '$\\int_{0}^{1} x × x\\,dx$ = $\\int_{0}^{1} x^{2}\\,dx$ = $\\frac{1}{3}$, mais $(\\int_{0}^{1} x\\,dx)^{2}$ = $\\frac{1}{4}$.\nL’intégrale d’un produit n’est PAS le produit des intégrales (pour un produit, on verra l’intégration par parties).\n\nUn quotient comme $\\frac{x^{2} + 1}{x}$ se décompose d’abord en x + $\\frac{1}{x}$ : ensuite seulement on intègre terme à terme.',
         },
         {
-          titre: 'Décomposer d’abord',
-          texte: 'Un quotient comme $\\frac{x^{2} + 1}{x}$ se décompose en $x + \\frac{1}{x}$ : ensuite seulement on intègre terme à terme.',
+          titre: 'Plus simplement',
+          texte: 'La linéarité marche pour les « + » et les nombres devant. Pour un « × » ou un « ÷ » entre fonctions, il faut d’abord transformer l’expression.',
         },
       ],
-      exemple: { enonce: '$\\int_{1}^{2} \\frac{x^{2} + 1}{x}\\,dx$.', etapes: ['= $\\int_{1}^{2} x\\,dx$ + $\\int_{1}^{2} \\frac{1}{x}\\,dx$.', '= $\\frac{3}{2}$ + ln 2.'] },
+      exemple: { enonce: '$\\int_{1}^{2} \\frac{x^{2} + 1}{x}\\,dx$.', etapes: ['On décompose : $\\frac{x^{2} + 1}{x}$ = x + $\\frac{1}{x}$.', 'On sépare : $\\int_{1}^{2} x\\,dx$ = [x²/2] = 2 − 1/2 = 3/2 ; $\\int_{1}^{2} \\frac{1}{x}\\,dx$ = ln 2.', 'Résultat : $\\frac{3}{2}$ + ln 2.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +148,11 @@ export const SEANCE_MATHS_INTEGRALES_LINEARITE: Seance = {
       format: { kind: 'choix', choix: ['$α\\int_{a}^{b} f$ + $β\\int_{a}^{b} g$', '$\\int_{a}^{b} f$ + $\\int_{a}^{b} g$ + α + β', '$αβ\\int_{a}^{b} fg$', '$(α + β)\\int_{a}^{b} (f + g)$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition', contexte: 'enonce' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['produit'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as ajouté α et β : ce sont des facteurs, ils restent devant les intégrales.' },
+        { si: { choix: 2 }, texte: 'Tu as fait un produit : la linéarité sépare une SOMME, pas un produit.' },
+        { si: { choix: 3 }, texte: 'Tu as regroupé les coefficients : α va avec f, β avec g.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'On sépare la somme et on sort les constantes : $α\\int f$ + $β\\int g$.',
     },
@@ -153,6 +163,11 @@ export const SEANCE_MATHS_INTEGRALES_LINEARITE: Seance = {
       format: { kind: 'choix', choix: ['k(b − a)', 'k', 'kb', '0'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'constante', contexte: 'general' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['constante'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as oublié la longueur de l’intervalle : $\\int_{a}^{b} k\\,dx$ = [kx] = kb − ka.' },
+        { si: { choix: 2 }, texte: 'Tu as oublié de soustraire ka : [kx] de a à b vaut kb − ka.' },
+        { si: { choix: 3 }, texte: 'L’intégrale d’une constante non nulle n’est pas nulle (sauf si a = b).' },
+      ],
       retourJuste: 'Oui : un rectangle de largeur b − a.',
       retourFaux: '$[kx]_{a}^{b}$ = k(b − a).',
     },
@@ -163,6 +178,11 @@ export const SEANCE_MATHS_INTEGRALES_LINEARITE: Seance = {
       format: { kind: 'choix', choix: ['Si F′ = f et G′ = g, alors (F + G)′ = f + g', 'Parce que f + g est positive', 'Parce que F × G est une primitive de f + g', 'C’est une convention'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'justifier', contexte: 'somme' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['produit'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Le signe n’intervient pas : la linéarité marche pour toutes les fonctions continues.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi F × G : sa dérivée est F′G + FG′, pas f + g.' },
+        { si: { choix: 3 }, texte: 'Ce n’est pas une convention : ça se démontre avec les primitives.' },
+      ],
       retourJuste: 'Oui : F + G est une primitive de f + g.',
       retourFaux: 'La dérivée d’une somme est la somme des dérivées : F + G est une primitive de f + g.',
     },
@@ -205,6 +225,9 @@ export const SEANCE_MATHS_INTEGRALES_LINEARITE: Seance = {
       format: { kind: 'choix', choix: ['Non : elle vaut $\\frac{1}{3}$', 'Oui : $\\frac{1}{4}$'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'produit', contexte: 'x-fois-x' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['produit'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as multiplié les intégrales : x × x = x², et $\\int_{0}^{1} x^{2}\\,dx$ = 1/3, pas 1/4.' },
+      ],
       retourJuste: 'Oui : $\\int_{0}^{1} x^{2}\\,dx$ = $\\frac{1}{3}$.',
       retourFaux: '$x × x$ = $x^{2}$ et $\\int_{0}^{1} x^{2}\\,dx$ = $\\frac{1}{3}$ ≠ $\\frac{1}{4}$.',
     },

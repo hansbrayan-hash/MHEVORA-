@@ -15,6 +15,11 @@ export const SEANCE_MATHS_INTEGRALES_CALCUL: Seance = {
   titre: 'Calculer une intégrale',
   subjectId: 'maths',
   objectif: 'Calculer une intégrale avec une primitive et interpréter son signe et la fonction intégrale.',
+  objectifs: [
+    'Calculer une intégrale avec une primitive.',
+    'Connaître les cas simples : bornes égales, bornes inversées.',
+    'Dériver une fonction intégrale sans la calculer.',
+  ],
   chapterId: 'integrales',
   notions: ['integrale'],
   competencyId: 'maths.integrales.calcul',
@@ -57,30 +62,30 @@ export const SEANCE_MATHS_INTEGRALES_CALCUL: Seance = {
       titre: 'L’intégrale par une primitive',
       approches: [
         {
-          titre: 'La définition',
-          texte: 'Si f est continue sur I et F une primitive de f, pour a et b dans I :\n$\\int_{a}^{b} f(x)\\,dx$ = $F(b) − F(a)$, noté $[F(x)]_{a}^{b}$.\n\nOn évalue la PRIMITIVE, borne du haut moins borne du bas.',
+          titre: 'La définition, et pourquoi la constante ne gêne pas',
+          texte: 'Si f est continue sur I et F une primitive de f, pour a et b dans I :\n$\\int_{a}^{b} f(x)\\,dx$ = $F(b) − F(a)$, noté $[F(x)]_{a}^{b}$.\n\nOn évalue la PRIMITIVE : borne du haut moins borne du bas.\n\nLa constante ne gêne pas : (F(b) + c) − (F(a) + c) = F(b) − F(a).\nEt si les deux bornes sont égales, F(a) − F(a) = 0.',
         },
         {
-          titre: 'Pourquoi la constante ne gêne pas',
-          texte: 'Avec F + c au lieu de F : (F(b) + c) − (F(a) + c) = F(b) − F(a). N’importe quelle primitive donne le même résultat.',
+          titre: 'Plus simplement',
+          texte: 'Trois gestes : trouver une primitive, la calculer en haut, la calculer en bas, puis soustraire.',
         },
       ],
-      exemple: { enonce: '$\\int_{0}^{\\pi} \\sin x\\,dx$.', etapes: ['Une primitive : −cos x.', '$[−\\cos x]_{0}^{\\pi}$ = (−cos π) − (−cos 0).', '= 1 + 1 = 2.'] },
+      exemple: { enonce: 'Calcule $\\int_{0}^{\\pi} \\sin x\\,dx$.', etapes: ['Primitive de sin : −cos x.', 'En haut : −cos π = 1. En bas : −cos 0 = −1.', 'Résultat : 1 − (−1) = 2.'] },
     },
     {
       id: 'e-signe',
       titre: 'Signe et fonction intégrale',
       approches: [
         {
-          titre: 'Le signe',
-          texte: 'Si a ≤ b et f ≥ 0 sur [a ; b], l’intégrale est positive. Si les bornes sont dans l’ordre inverse, le signe change : $\\int_{b}^{a} f$ = $−\\int_{a}^{b} f$. Et $\\int_{a}^{a} f$ = 0.',
+          titre: 'Le signe, puis la fonction intégrale',
+          texte: 'Si a ≤ b et f ≥ 0 sur [a ; b], l’intégrale est positive.\nSi les bornes sont dans l’ordre inverse, le signe change : $\\int_{b}^{a} f$ = $−\\int_{a}^{b} f$.\n\nFonction intégrale : F(x) = $\\int_{a}^{x} f(t)\\,dt$ est la primitive de f qui s’annule en a.\nDonc F′(x) = f(x) : on n’a même pas besoin de calculer l’intégrale.',
         },
         {
-          titre: 'La fonction intégrale',
-          texte: 'F(x) = $\\int_{a}^{x} f(t)\\,dt$ est la primitive de f qui s’annule en a. Donc F′(x) = f(x) : on n’a même pas besoin de calculer l’intégrale.',
+          titre: 'Plus simplement',
+          texte: 'Intégrer « à l’envers » (de droite à gauche) change le signe. Et si la borne du haut est x, dériver redonne simplement la fonction sous l’intégrale.',
         },
       ],
-      exemple: { enonce: 'F(x) = $\\int_{0}^{x} e^{−t^{2}}\\,dt$.', etapes: ['F(0) = 0.', 'F′(x) = $e^{−x^{2}}$ > 0 : F est croissante.'] },
+      exemple: { enonce: 'F(x) = $\\int_{0}^{x} e^{−t^{2}}\\,dt$ : sens de variation.', etapes: ['F est une fonction intégrale : F′(x) = $e^{−x^{2}}$ (on remplace t par x).', 'Une exponentielle est toujours positive : F′(x) > 0.', 'F est croissante, sans avoir calculé l’intégrale.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +148,11 @@ export const SEANCE_MATHS_INTEGRALES_CALCUL: Seance = {
       format: { kind: 'choix', choix: ['F(b) − F(a)', 'F(a) − F(b)', 'f(b) − f(a)', 'F(b) + F(a)'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition', contexte: 'crochet' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['inverse'] }, { si: { choix: 2 }, hypotheses: ['avec-f'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as inversé l’ordre : c’est borne du HAUT moins borne du bas.' },
+        { si: { choix: 2 }, texte: 'Tu as évalué f : on évalue la PRIMITIVE F.' },
+        { si: { choix: 3 }, texte: 'Tu as additionné : on soustrait F(a) à F(b).' },
+      ],
       retourJuste: 'Oui : borne du haut moins borne du bas, dans la primitive.',
       retourFaux: '$\\int_{a}^{b} f$ = F(b) − F(a).',
     },
@@ -204,6 +214,10 @@ export const SEANCE_MATHS_INTEGRALES_CALCUL: Seance = {
       format: { kind: 'choix', choix: ['négative', 'positive', 'nulle'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'signe', contexte: 'bornes-inversees' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['inverse'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'x² + 1 est positive, mais les bornes vont de 1 à 0, à l’envers : le signe change.' },
+        { si: { choix: 2 }, texte: 'Elle n’est pas nulle : les bornes sont différentes et la fonction ne s’annule pas.' },
+      ],
       retourJuste: 'Oui : c’est $−\\int_{0}^{1} (x^{2} + 1)\\,dx$, et cette intégrale est positive.',
       retourFaux: 'La fonction est positive, mais les bornes sont inversées : le résultat est l’opposé d’une intégrale positive.',
     },
@@ -213,6 +227,11 @@ export const SEANCE_MATHS_INTEGRALES_CALCUL: Seance = {
       enonce: 'F(x) = $\\int_{1}^{x} \\ln t\\,dt$ pour x > 0. Que vaut F′(x) ?',
       format: { kind: 'choix', choix: ['ln x', 'x ln x − x', '$\\frac{1}{x}$', 'ln x − ln 1 − 1'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'fonction-integrale', contexte: 'ln' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as donné une primitive de ln : c’est F elle-même (à une constante près). On demande F′.' },
+        { si: { choix: 2 }, texte: 'Tu as dérivé ln : F′ est la fonction SOUS l’intégrale, ln x, pas sa dérivée.' },
+        { si: { choix: 3 }, texte: 'Inutile de calculer : F′(x) = ln x directement.' },
+      ],
       retourJuste: 'Oui : F est la primitive de ln qui s’annule en 1.',
       retourFaux: 'F est une primitive de ln : F′(x) = ln x, sans rien calculer.',
     },
