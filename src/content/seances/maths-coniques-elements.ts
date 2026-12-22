@@ -266,7 +266,9 @@ En tout point $M$ du tracé, $MF + MF' =$ la longueur de la ficelle. C’est la 
 
 Ses sommets sont $(\pm a ; 0)$ et $(0 ; \pm b)$ : on les lit en posant $y = 0$, puis $x = 0$. Le grand axe, de longueur $2a$, est horizontal.
 
-Ses foyers sont SUR le grand axe, À L’INTÉRIEUR de l’ellipse : $(\pm c ; 0)$ avec $c^2 = a^2 - b^2$.`,
+Ses foyers sont SUR le grand axe, À L’INTÉRIEUR de l’ellipse : $(\pm c ; 0)$ avec $c^2 = a^2 - b^2$.
+
+Son excentricité est $e = \dfrac{c}{a}$ (et non $\dfrac{b}{a}$) : comme $c < a$, $e < 1$.`,
           figure: ELLIPSE_COURS,
         },
         {
@@ -291,7 +293,9 @@ Si le plus grand dénominateur est sous $y^2$, le grand axe est vertical : les f
           titre: 'Ce qui change',
           texte: r`L’hyperbole $\dfrac{x^2}{a^2} - \dfrac{y^2}{b^2} = 1$ a deux branches. Ses sommets sont $(\pm a ; 0)$ ; elle ne coupe pas l’axe des ordonnées.
 
-Ses foyers $(\pm c ; 0)$ sont À L’EXTÉRIEUR des sommets, avec cette fois $c^2 = a^2 + b^2$. Donc $c > a$ et $e = \dfrac{c}{a} > 1$.`,
+Ses foyers $(\pm c ; 0)$ sont À L’EXTÉRIEUR des sommets, avec cette fois $c^2 = a^2 + b^2$. Donc $c > a$ et $e = \dfrac{c}{a} > 1$.
+
+Asymptotes : les droites $y = \dfrac{b}{a}x$ et $y = -\dfrac{b}{a}x$, dont les branches se rapprochent loin du centre.`,
           figure: HYPERBOLE_COURS,
         },
         {

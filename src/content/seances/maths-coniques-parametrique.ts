@@ -35,6 +35,11 @@ export const SEANCE_MATHS_CONIQUES_PARAMETRIQUE: Seance = {
   titre: 'Représentation paramétrique d’une conique',
   subjectId: 'maths',
   objectif: 'Utiliser une représentation paramétrique d’une ellipse, d’une hyperbole ou d’une parabole.',
+  objectifs: [
+    'Connaître une représentation paramétrique de chaque conique.',
+    'Savoir pourquoi elle convient (éliminer le paramètre).',
+    'Savoir ce que représente t.',
+  ],
   chapterId: 'coniques',
   notions: ['coniques'],
   competencyId: 'maths.coniques.elements',
@@ -77,15 +82,15 @@ export const SEANCE_MATHS_CONIQUES_PARAMETRIQUE: Seance = {
       titre: 'Décrire une conique avec un paramètre',
       approches: [
         {
-          titre: 'Les trois représentations',
-          texte: 'Ellipse x²/a² + y²/b² = 1 : x = a cos t, y = b sin t, t ∈ [0 ; 2π[.\nHyperbole x²/a² − y²/b² = 1 : x = a / cos t, y = b tan t (cos t ≠ 0).\nParabole y² = 2px : x = t²/(2p), y = t, t réel.\n\nLe coefficient a, lu sous x², va avec x.',
+          titre: 'Les trois représentations, et pourquoi',
+          texte: 'Ellipse x²/a² + y²/b² = 1 : x = a cos t, y = b sin t, t ∈ [0 ; 2π[.\nHyperbole x²/a² − y²/b² = 1 : x = a / cos t, y = b tan t (cos t ≠ 0).\nParabole y² = 2px : x = t²/(2p), y = t, t réel.\nLe coefficient a, lu sous x², va avec x.\n\nPourquoi (on élimine t) : pour l’ellipse, x/a = cos t et y/b = sin t, donc x²/a² + y²/b² = cos²t + sin²t = 1. Pour la parabole, t = y, donc x = y²/(2p).',
         },
         {
-          titre: 'Éliminer le paramètre',
-          texte: 'Ellipse : x/a = cos t et y/b = sin t, donc x²/a² + y²/b² = cos²t + sin²t = 1.\nHyperbole : 1/cos²t − tan²t = 1.\nParabole : t = y, donc x = y²/(2p).',
+          titre: 'Plus simplement',
+          texte: 'Quand t avance, le point (x ; y) se promène sur la courbe. Pour l’ellipse, c’est le cercle (cos t ; sin t) étiré de a en largeur et de b en hauteur.',
         },
       ],
-      exemple: { enonce: 'x²/25 + y²/9 = 1, t = π/3.', etapes: ['x = 5 cos(π/3) = 5/2.', 'y = 3 sin(π/3) = 3√3/2.'] },
+      exemple: { enonce: 'x²/25 + y²/9 = 1, point de paramètre t = π/3.', etapes: ['a = 5 (sous x²) et b = 3.', 'x = 5 cos(π/3) = 5 × 1/2 = 5/2.', 'y = 3 sin(π/3) = 3√3/2.'] },
     },
     {
       id: 'e-sens',
@@ -165,6 +170,11 @@ export const SEANCE_MATHS_CONIQUES_PARAMETRIQUE: Seance = {
       format: { kind: 'choix', choix: ['x = a cos t, y = b sin t', 'x = b cos t, y = a sin t', 'x = a / cos t, y = b tan t', 'x = a t, y = b t'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'formule', contexte: 'ellipse' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['axes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as échangé a et b : a, lu sous x², va avec x.' },
+        { si: { choix: 2 }, texte: 'a/cos t et b tan t, c’est l’hyperbole.' },
+        { si: { choix: 3 }, texte: '(at ; bt) décrit une droite, pas une ellipse.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Ellipse : x = a cos t, y = b sin t.',
     },
@@ -175,6 +185,11 @@ export const SEANCE_MATHS_CONIQUES_PARAMETRIQUE: Seance = {
       format: { kind: 'choix', choix: ['x = t²/(2p), y = t', 'x = t, y = t²/(2p)', 'x = 2p t², y = t', 'x = p cos t, y = p sin t'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'formule-parabole', contexte: 'parabole' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['axes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as échangé x et y : c’est y qui est au carré dans y² = 2px, donc y = t.' },
+        { si: { choix: 2 }, texte: 'x = t²/(2p) : on divise par 2p, on ne multiplie pas.' },
+        { si: { choix: 3 }, texte: 'Cosinus et sinus décrivent un cercle, pas une parabole.' },
+      ],
       retourJuste: 'Oui : y = t, puis x = y²/(2p).',
       retourFaux: 'On pose y = t ; l’équation donne x = t²/(2p).',
     },
@@ -184,6 +199,11 @@ export const SEANCE_MATHS_CONIQUES_PARAMETRIQUE: Seance = {
       enonce: 'Pourquoi le point (a cos t ; b sin t) est-il sur l’ellipse x²/a² + y²/b² = 1 pour tout t ?',
       format: { kind: 'choix', choix: ['Parce que cos²t + sin²t = 1', 'Parce que cos t + sin t = 1', 'Parce que a > b', 'Ce n’est vrai que pour t = 0'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'elimination', contexte: 'ellipse' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'cos t + sin t n’est pas toujours 1 (pour t = π/4, il vaut √2). Ce sont les CARRÉS dont la somme vaut 1.' },
+        { si: { choix: 2 }, texte: 'a > b n’intervient pas : c’est cos²t + sin²t = 1.' },
+        { si: { choix: 3 }, texte: 'C’est vrai pour tout t, grâce à cos²t + sin²t = 1.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'x²/a² + y²/b² = cos²t + sin²t = 1.',
     },
