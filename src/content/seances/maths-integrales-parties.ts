@@ -197,7 +197,9 @@ Le crochet $\left[u\,v\right]_a^b$ vaut $u(b)\,v(b) - u(a)\,v(a)$, et un signe M
           titre: 'Quand l’employer',
           texte: r`L’intégration par parties sert pour un PRODUIT de deux fonctions de natures différentes : un polynôme fois $e^x$, $\sin x$ ou $\cos x$ ; un polynôme fois $\ln x$.
 
-Mais d’abord, on cherche une primitive directe : $2x\,e^{x^2}$ est de la forme $u'\,e^u$, de primitive $e^{x^2}$. Pas besoin de parties.`,
+Mais d’abord, on cherche une primitive directe : $2x\,e^{x^2}$ est de la forme $u'\,e^u$, de primitive $e^{x^2}$. Pas besoin de parties.
+
+Choisir : $u$ est celle qui se SIMPLIFIE en la dérivant (un polynôme perd un degré, $\ln x$ devient $\dfrac{1}{x}$) ; $v'$ est celle dont on connaît une primitive. Avec $\ln x$, on prend toujours $u = \ln x$.`,
         },
         {
           titre: 'Choisir u et v′',
@@ -435,6 +437,11 @@ $v' = x^2$ : $v = \dfrac{x^3}{3}$, pas $2x$.`,
       },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'enoncer-formule', contexte: 'avec-bornes' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['signe'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as mis un + : la formule a un signe MOINS devant la nouvelle intégrale.' },
+        { si: { choix: 2 }, texte: 'Dans la nouvelle intégrale, on a u′ × v (v est une primitive de v′), pas u′ × v′.' },
+        { si: { choix: 3 }, texte: 'Le crochet est [u v] aux deux bornes, pas u′(b)v(b).' },
+      ],
       retourJuste: r`Oui : on dérive $u$, on intègre $v'$, et un signe moins précède la nouvelle intégrale.`,
       retourFaux: r`La formule vient de $(u\,v)' = u'\,v + u\,v'$ : $\int_a^b u\,v' = \left[u\,v\right]_a^b - \int_a^b u'\,v$. Le crochet porte sur $u\,v$ aux deux bornes, et un MOINS précède la nouvelle intégrale.`,
     },
@@ -448,6 +455,11 @@ $v' = x^2$ : $v = \dfrac{x^3}{3}$, pas $2x$.`,
         bonne: 0,
       },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'choisir-methode', contexte: 'polynome-trigo' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: '2x cos(x²) est de la forme u′ cos u : primitive directe sin(x²), pas besoin de parties.' },
+        { si: { choix: 2 }, texte: 'x² + 1 est un polynôme : primitive directe.' },
+        { si: { choix: 3 }, texte: 'cos x a une primitive directe, sin x.' },
+      ],
       retourJuste: r`Oui : $x\cos x$ est le produit d’un polynôme et d’un cosinus, sans primitive directe. Les autres ont une primitive immédiate.`,
       retourFaux: r`$x\cos x$ est un produit sans primitive directe : c’est le cas de l’intégration par parties. $2x\cos(x^2)$ est de la forme $u'\cos u$, de primitive $\sin(x^2)$ ; les deux autres sont immédiates.`,
     },
@@ -462,6 +474,11 @@ $v' = x^2$ : $v = \dfrac{x^3}{3}$, pas $2x$.`,
       },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'choisir-u', contexte: 'x-ln' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['choix-u'] }, { si: { choix: 2 }, hypotheses: ['choix-u'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Avec v′ = ln x, il faudrait une primitive de ln x, qu’on n’a pas encore. Bloqué.' },
+        { si: { choix: 2 }, texte: 'Un choix bloque (pas de primitive de ln x) : ils ne sont pas équivalents.' },
+        { si: { choix: 3 }, texte: 'On peut : u = ln x se simplifie en 1/x.' },
+      ],
       retourJuste: r`Oui : $\ln x$ se simplifie en $\dfrac{1}{x}$, et $u'\,v = \dfrac{1}{x} \times \dfrac{x^2}{2} = \dfrac{x}{2}$ est simple.`,
       retourFaux: r`Avec $v' = \ln x$, il faudrait une primitive de $\ln x$, qu’on n’a pas encore. Avec $u = \ln x$ et $v' = x$ : $u'\,v = \dfrac{x}{2}$, très simple. $\ln x$ se met toujours en $u$.`,
     },

@@ -16,6 +16,11 @@ export const SEANCE_MATHS_INTEGRALES_INEGALITE_MOYENNE: Seance = {
   titre: 'Encadrer une intégrale',
   subjectId: 'maths',
   objectif: 'Comparer et encadrer des intégrales avec la positivité et l’inégalité de la moyenne.',
+  objectifs: [
+    'Comparer deux intégrales sans les calculer.',
+    'Utiliser l’inégalité de la moyenne.',
+    'Trouver m et M sur tout l’intervalle.',
+  ],
   chapterId: 'integrales',
   notions: ['integrale'],
   competencyId: 'maths.integrales.calcul',
@@ -59,29 +64,29 @@ export const SEANCE_MATHS_INTEGRALES_INEGALITE_MOYENNE: Seance = {
       approches: [
         {
           titre: 'Les deux propriétés',
-          texte: 'Si a ≤ b et f ≥ 0 sur [a ; b], alors $\\int_{a}^{b} f$ ≥ 0.\nSi a ≤ b et f ≤ g sur [a ; b], alors $\\int_{a}^{b} f$ ≤ $\\int_{a}^{b} g$.\n\nLa condition a ≤ b est indispensable : avec les bornes inversées, l’inégalité change de sens.',
+          texte: 'Si a ≤ b et f ≥ 0 sur [a ; b], alors $\\int_{a}^{b} f$ ≥ 0.\nSi a ≤ b et f ≤ g sur [a ; b], alors $\\int_{a}^{b} f$ ≤ $\\int_{a}^{b} g$.\n\nLa condition a ≤ b est indispensable : avec les bornes inversées, l’inégalité change de sens.\n\nExemple : sur [0 ; 1], x³ ≤ x² (multiplier par x ≤ 1 rapetisse). Donc $\\int_{0}^{1} x^{3}\\,dx$ ≤ $\\int_{0}^{1} x^{2}\\,dx$, sans calcul.',
         },
         {
-          titre: 'Comparer sans calculer',
-          texte: 'Sur [0 ; 1], $x^{3}$ ≤ $x^{2}$. Donc $\\int_{0}^{1} x^{3}\\,dx$ ≤ $\\int_{0}^{1} x^{2}\\,dx$, sans aucun calcul.',
+          titre: 'Plus simplement',
+          texte: 'Si une courbe est toujours sous une autre, l’aire sous la première est plus petite. Il suffit de comparer les fonctions.',
         },
       ],
-      exemple: { enonce: '$\\int_{1}^{2} \\frac{1}{x^{2}}$ et $\\int_{1}^{2} \\frac{1}{x}$.', etapes: ['Sur [1 ; 2], x ≥ 1 donc $\\frac{1}{x^{2}}$ ≤ $\\frac{1}{x}$.', 'Donc $\\int_{1}^{2} \\frac{1}{x^{2}}$ ≤ $\\int_{1}^{2} \\frac{1}{x}$.'] },
+      exemple: { enonce: 'Compare $\\int_{1}^{2} \\frac{1}{x^{2}}\\,dx$ et $\\int_{1}^{2} \\frac{1}{x}\\,dx$.', etapes: ['Sur [1 ; 2], x ≥ 1, donc x² ≥ x.', 'En passant à l’inverse : $\\frac{1}{x^{2}}$ ≤ $\\frac{1}{x}$.', 'Les bornes sont dans l’ordre (1 ≤ 2) : $\\int_{1}^{2} \\frac{1}{x^{2}}$ ≤ $\\int_{1}^{2} \\frac{1}{x}$.'] },
     },
     {
       id: 'e-moyenne',
       titre: 'L’inégalité de la moyenne',
       approches: [
         {
-          titre: 'L’énoncé',
-          texte: 'Si a ≤ b et m ≤ f ≤ M sur [a ; b] :\nm(b − a) ≤ $\\int_{a}^{b} f$ ≤ M(b − a).\n\nC’est la comparaison avec les constantes m et M, dont les intégrales valent m(b − a) et M(b − a).',
+          titre: 'L’énoncé, et comment trouver m et M',
+          texte: 'Si a ≤ b et m ≤ f ≤ M sur [a ; b] :\nm(b − a) ≤ $\\int_{a}^{b} f$ ≤ M(b − a).\nC’est la comparaison avec les constantes m et M.\n\nm et M doivent encadrer f sur TOUT l’intervalle :\n• si f est monotone, ce sont les valeurs aux bornes ;\n• sinon, on cherche les extremums. Pour x² sur [−1 ; 2], le minimum est 0 (atteint en 0, pas aux bornes), le maximum est 4.',
         },
         {
-          titre: 'Trouver m et M',
-          texte: 'm et M encadrent f sur TOUT l’intervalle. Si f est monotone, ce sont les valeurs aux bornes. Sinon, il faut chercher les extremums : pour $x^{2}$ sur [−1 ; 2], le minimum est 0, atteint en 0.',
+          titre: 'Plus simplement',
+          texte: 'L’aire sous la courbe est coincée entre deux rectangles : un de hauteur m (le plus bas), un de hauteur M (le plus haut), de même largeur b − a.',
         },
       ],
-      exemple: { enonce: 'I = $\\int_{0}^{1} \\frac{1}{1 + x^{2}}\\,dx$.', etapes: ['$\\frac{1}{2}$ ≤ f ≤ 1 sur [0 ; 1].', '$\\frac{1}{2}$ × 1 ≤ I ≤ 1 × 1.', '0,5 ≤ I ≤ 1 (en fait I = $\\frac{\\pi}{4}$ ≈ 0,785).'] },
+      exemple: { enonce: 'Encadre I = $\\int_{0}^{1} \\frac{1}{1 + x^{2}}\\,dx$.', etapes: ['f est décroissante sur [0 ; 1] : M = f(0) = 1 et m = f(1) = 1/2.', 'Longueur : b − a = 1.', '0,5 × 1 ≤ I ≤ 1 × 1, soit 0,5 ≤ I ≤ 1 (en fait I = π/4 ≈ 0,785).'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +148,11 @@ export const SEANCE_MATHS_INTEGRALES_INEGALITE_MOYENNE: Seance = {
       enonce: 'Si a ≤ b et f ≤ g sur [a ; b], alors :',
       format: { kind: 'choix', choix: ['$\\int_{a}^{b} f$ ≤ $\\int_{a}^{b} g$', '$\\int_{a}^{b} f$ ≥ $\\int_{a}^{b} g$', '$\\int_{a}^{b} f$ = $\\int_{a}^{b} g$', 'On ne peut rien dire'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'comparaison', contexte: 'enonce' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as inversé : la fonction la plus petite a la plus petite intégrale.' },
+        { si: { choix: 2 }, texte: 'Les fonctions ne sont pas égales, les intégrales non plus en général.' },
+        { si: { choix: 3 }, texte: 'On peut conclure, puisque a ≤ b : l’ordre des fonctions passe aux intégrales.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'L’intégrale conserve l’ordre quand a ≤ b.',
     },
@@ -152,6 +162,10 @@ export const SEANCE_MATHS_INTEGRALES_INEGALITE_MOYENNE: Seance = {
       enonce: 'Sans calcul, compare A = $\\int_{0}^{1} x^{3}\\,dx$ et B = $\\int_{0}^{1} x^{2}\\,dx$.',
       format: { kind: 'choix', choix: ['A ≤ B', 'A ≥ B', 'A = B'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'comparer', contexte: 'puissances' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Sur [0 ; 1], x³ ≤ x² : par exemple 0,5³ = 0,125 < 0,25. Donc A ≤ B.' },
+        { si: { choix: 2 }, texte: 'x³ et x² ne sont égales qu’en 0 et 1 : A = 1/4 et B = 1/3.' },
+      ],
       retourJuste: 'Oui : $x^{3}$ ≤ $x^{2}$ sur [0 ; 1].',
       retourFaux: 'Pour 0 ≤ x ≤ 1, $x^{3}$ = x × $x^{2}$ ≤ $x^{2}$ : A ≤ B.',
     },
@@ -161,6 +175,10 @@ export const SEANCE_MATHS_INTEGRALES_INEGALITE_MOYENNE: Seance = {
       enonce: 'f est positive sur [0 ; 2]. Que peut-on dire de $\\int_{2}^{0} f(x)\\,dx$ ?',
       format: { kind: 'choix', choix: ['Elle est négative ou nulle', 'Elle est positive', 'Elle est nulle'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'ordre', contexte: 'bornes-inversees' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Les bornes vont de 2 à 0, à l’envers : le signe change. Elle est négative ou nulle.' },
+        { si: { choix: 2 }, texte: 'Elle n’est nulle que si f est nulle. En général, elle est négative.' },
+      ],
       retourJuste: 'Oui : c’est l’opposé de $\\int_{0}^{2} f$ ≥ 0.',
       retourFaux: 'Bornes inversées : $\\int_{2}^{0} f$ = $−\\int_{0}^{2} f$ ≤ 0.',
     },
@@ -171,6 +189,11 @@ export const SEANCE_MATHS_INTEGRALES_INEGALITE_MOYENNE: Seance = {
       format: { kind: 'choix', choix: ['m(b − a) ≤ $\\int_{a}^{b} f$ ≤ M(b − a)', 'm ≤ $\\int_{a}^{b} f$ ≤ M', 'f(a) ≤ $\\int_{a}^{b} f$ ≤ f(b)', '$\\frac{m}{b − a}$ ≤ $\\int_{a}^{b} f$ ≤ $\\frac{M}{b − a}$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'enonce', contexte: 'general' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['longueur'] }, { si: { choix: 2 }, hypotheses: ['extremums'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as oublié de multiplier par la longueur b − a.' },
+        { si: { choix: 2 }, texte: 'f(a) et f(b) ne sont pas forcément le minimum et le maximum de f.' },
+        { si: { choix: 3 }, texte: 'Tu as divisé : il faut MULTIPLIER par b − a (aire d’un rectangle).' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'On intègre m ≤ f ≤ M : m(b − a) ≤ $\\int_{a}^{b} f$ ≤ M(b − a).',
     },

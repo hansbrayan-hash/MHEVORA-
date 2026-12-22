@@ -15,6 +15,11 @@ export const SEANCE_MATHS_INTEGRALES_VALEUR_MOYENNE: Seance = {
   titre: 'Valeur moyenne d’une fonction',
   subjectId: 'maths',
   objectif: 'Calculer et interpréter la valeur moyenne d’une fonction sur un intervalle.',
+  objectifs: [
+    'Calculer la valeur moyenne d’une fonction.',
+    'L’interpréter (rectangle de même aire, vitesse moyenne).',
+    'Savoir qu’elle ne dépend pas que des bornes.',
+  ],
   chapterId: 'integrales',
   notions: ['integrale'],
   competencyId: 'maths.integrales.calcul',
@@ -57,15 +62,15 @@ export const SEANCE_MATHS_INTEGRALES_VALEUR_MOYENNE: Seance = {
       titre: 'La valeur moyenne',
       approches: [
         {
-          titre: 'La définition',
-          texte: 'Pour a < b, la valeur moyenne de f sur [a ; b] est :\nμ = $\\frac{1}{b − a}\\int_{a}^{b} f(x)\\,dx$.\n\nOn intègre, PUIS on divise par la longueur de l’intervalle.',
+          titre: 'La définition, et le rectangle de même aire',
+          texte: 'Pour a < b, la valeur moyenne de f sur [a ; b] est :\nμ = $\\frac{1}{b − a}\\int_{a}^{b} f(x)\\,dx$.\nOn intègre, PUIS on divise par la longueur de l’intervalle.\n\nInterprétation : μ(b − a) = $\\int_{a}^{b} f$. Si f ≥ 0, le rectangle de hauteur μ et de base [a ; b] a la même aire que le domaine sous la courbe.\n\nLa valeur moyenne d’une constante est cette constante.',
         },
         {
-          titre: 'Le rectangle de même aire',
-          texte: 'μ(b − a) = $\\int_{a}^{b} f$ : si f ≥ 0, le rectangle de hauteur μ et de base [a ; b] a la même aire que le domaine sous la courbe. μ « égalise » la fonction.',
+          titre: 'Plus simplement',
+          texte: 'Imagine que la courbe est de l’eau dans un bac : on la laisse se stabiliser à plat. La hauteur atteinte, c’est la valeur moyenne.',
         },
       ],
-      exemple: { enonce: 'Valeur moyenne de sin sur [0 ; π].', etapes: ['$\\int_{0}^{\\pi} \\sin x\\,dx$ = 2.', 'μ = $\\frac{2}{\\pi}$ ≈ 0,64.'] },
+      exemple: { enonce: 'Valeur moyenne de sin sur [0 ; π].', etapes: ['Intégrale : $\\int_{0}^{\\pi} \\sin x\\,dx$ = [−cos x] = 1 + 1 = 2.', 'Longueur : π − 0 = π.', 'μ = $\\frac{2}{\\pi}$ ≈ 0,64.'] },
     },
     {
       id: 'e-bornes',
@@ -73,14 +78,14 @@ export const SEANCE_MATHS_INTEGRALES_VALEUR_MOYENNE: Seance = {
       approches: [
         {
           titre: 'Toutes les valeurs comptent',
-          texte: 'La valeur moyenne tient compte de TOUTES les valeurs de f sur [a ; b], pas seulement de f(a) et f(b).\n\nPour $x^{2}$ sur [0 ; 2] : $\\frac{f(0) + f(2)}{2}$ = 2, mais μ = $\\frac{1}{2}$ × $\\frac{8}{3}$ = $\\frac{4}{3}$.',
+          texte: 'La valeur moyenne tient compte de TOUTES les valeurs de f sur [a ; b], pas seulement de f(a) et f(b).\nPour x² sur [0 ; 2] : $\\frac{f(0) + f(2)}{2}$ = 2, mais μ = $\\frac{1}{2}$ × $\\frac{8}{3}$ = $\\frac{4}{3}$.\n\nSeulement pour une fonction affine, μ = $\\frac{f(a) + f(b)}{2}$.\n\nEn physique : la vitesse moyenne est la valeur moyenne de la vitesse, c’est-à-dire la distance parcourue (l’intégrale de v) divisée par la durée.',
         },
         {
-          titre: 'Le cas affine',
-          texte: 'Pour une fonction affine seulement, μ = $\\frac{f(a) + f(b)}{2}$. Pour toute autre fonction, il faut l’intégrale.',
+          titre: 'Plus simplement',
+          texte: 'La moyenne de tes notes ne se calcule pas avec la première et la dernière seulement. Pareil ici : toutes les valeurs comptent, d’où l’intégrale.',
         },
       ],
-      exemple: { enonce: 'μ de $x^{3}$ sur [0 ; 1].', etapes: ['$\\int_{0}^{1} x^{3}\\,dx$ = $\\frac{1}{4}$.', 'μ = $\\frac{1}{4}$, et non $\\frac{0 + 1}{2}$.'] },
+      exemple: { enonce: 'v(t) = 3t² sur [0 ; 2] : vitesse moyenne.', etapes: ['Distance : $\\int_{0}^{2} 3t^{2}\\,dt$ = [t³] = 8 m.', 'Durée : 2 s.', 'Vitesse moyenne : 8/2 = 4 m/s (et non (0 + 12)/2 = 6).'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +148,11 @@ export const SEANCE_MATHS_INTEGRALES_VALEUR_MOYENNE: Seance = {
       format: { kind: 'choix', choix: ['$\\frac{1}{b − a}\\int_{a}^{b} f(x)\\,dx$', '$\\int_{a}^{b} f(x)\\,dx$', '$\\frac{f(a) + f(b)}{2}$', '$\\frac{F(b) + F(a)}{2}$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition', contexte: 'formule' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['division'] }, { si: { choix: 2 }, hypotheses: ['bornes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as oublié de diviser par la longueur b − a.' },
+        { si: { choix: 2 }, texte: 'Tu as fait la moyenne des bornes : c’est juste seulement pour une fonction affine.' },
+        { si: { choix: 3 }, texte: 'Tu as fait la moyenne des primitives : on divise F(b) − F(a) par b − a.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'μ = $\\frac{1}{b − a}\\int_{a}^{b} f$.',
     },
@@ -163,6 +173,11 @@ export const SEANCE_MATHS_INTEGRALES_VALEUR_MOYENNE: Seance = {
       format: { kind: 'choix', choix: ['a la même aire que le domaine sous la courbe', 'a une aire égale à μ', 'touche la courbe en a et en b', 'est toujours au-dessus de la courbe'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'interpretation', contexte: 'rectangle' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['division'] }, { si: { choix: 2 }, hypotheses: ['bornes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'L’aire du rectangle est μ × (b − a), pas μ.' },
+        { si: { choix: 2 }, texte: 'Le rectangle n’a aucune raison de toucher la courbe aux bornes.' },
+        { si: { choix: 3 }, texte: 'Il est au-dessus à certains endroits et au-dessous à d’autres : les aires se compensent.' },
+      ],
       retourJuste: 'Oui : μ(b − a) = $\\int_{a}^{b} f$.',
       retourFaux: 'Son aire μ(b − a) est égale à $\\int_{a}^{b} f$, l’aire sous la courbe.',
     },
@@ -195,6 +210,9 @@ export const SEANCE_MATHS_INTEGRALES_VALEUR_MOYENNE: Seance = {
       format: { kind: 'choix', choix: ['Non : elle vaut $\\frac{4}{3}$', 'Oui'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'bornes', contexte: 'carre' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['bornes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'La moyenne des bornes ne marche que pour une fonction affine. Ici μ = (1/2) × 8/3 = 4/3.' },
+      ],
       retourJuste: 'Oui : $\\frac{1}{2}$ × $\\frac{8}{3}$.',
       retourFaux: 'μ = $\\frac{1}{2}\\int_{0}^{2} x^{2}\\,dx$ = $\\frac{1}{2}$ × $\\frac{8}{3}$ = $\\frac{4}{3}$.',
     },
