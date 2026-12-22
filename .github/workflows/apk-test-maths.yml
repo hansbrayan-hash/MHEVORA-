@@ -1,0 +1,86 @@
+# Version de TEST Android de MHÉVORA (mathématiques Terminale C), construite en mode DÉMONSTRATION :
+#  - EXPO_PUBLIC_APP_ENV=demo : aucune requête vers un serveur, données enregistrées à part (« mhevora-demo.* »),
+#    profil fictif ; aucune donnée réelle d'élève n'est lue ni envoyée ;
+#  - signée avec la clé de débogage d'Expo : à installer à la main, ce n'est PAS une version publiée sur un store ;
+#  - pas de déploiement en production.
+# Elle se construit seulement pour la branche des mathématiques (ou à la demande), à partir du commit exact poussé :
+# le nom du fichier et la note de la pré-version donnent ce commit.
+name: APK de test (maths Terminale C, démonstration)
+
+on:
+  push:
+    branches: [maths-terminale-c]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      EXPO_PUBLIC_APP_ENV: demo
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Vérifications (types et tests)
+        run: |
+          npx tsc --noEmit
+          npm test
+
+      - name: Projet Android
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Construction de l'APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Nom du fichier
+        id: nom
+        run: |
+          court="${GITHUB_SHA::7}"
+          echo "court=$court" >> "$GITHUB_OUTPUT"
+          cp android/app/build/outputs/apk/release/app-release.apk "MHEVORA-maths-test-$court.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHEVORA-maths-test-${{ steps.nom.outputs.court }}
+          path: MHEVORA-maths-test-${{ steps.nom.outputs.court }}.apk
+          retention-days: 30
+
+      - name: Pré-version de test (téléchargement direct sur le téléphone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-maths-${{ steps.nom.outputs.court }}
+          target_commitish: ${{ github.sha }}
+          name: "Version de TEST — maths Terminale C (${{ steps.nom.outputs.court }})"
+          prerelease: true
+          make_latest: false
+          files: MHEVORA-maths-test-${{ steps.nom.outputs.court }}.apk
+          body: |
+            Version de **test** de MHÉVORA (mathématiques Terminale C), en mode **démonstration**.
+            Ce n'est pas une version officielle et elle n'est pas publiée sur un store.
+
+            - Construite à partir du commit ${{ github.sha }} de la branche `${{ github.ref_name }}`.
+            - Mode démonstration : aucune connexion à un serveur, aucune donnée réelle d'élève ; les données restent sur le téléphone.
+            - Signée avec une clé de test : Android demande d'autoriser l'installation d'applications de source inconnue.
+            - Les autres matières n'ont pas encore reçu l'adaptation des mathématiques.
