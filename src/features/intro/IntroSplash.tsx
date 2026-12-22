@@ -280,7 +280,8 @@ function Letter({ ch, index, progress, small = false, shine }: { ch: string; ind
 }
 
 const styles = StyleSheet.create({
-  root: { zIndex: 100, elevation: 100, backgroundColor: BG_BASE[1] },
+  // overflow : les halos décoratifs dépassent du cadre ; sans découpe, un navigateur mobile élargissait la page (audit H).
+  root: { zIndex: 100, elevation: 100, backgroundColor: BG_BASE[1], overflow: 'hidden' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   abs: { position: 'absolute' },
   bar: { overflow: 'hidden' },

@@ -7,7 +7,9 @@ import { SUBJECTS } from '@/constants/curriculum';
 import { lastDays } from '@/features/progress/model';
 import { AnimatedNumber, Reveal, ScrollReveal, usePreferences } from '@/motion';
 import { masteryHistory } from '@/services/progressService';
-import { colors, palette, radius, spacing } from '@/theme';
+import { MathTexteCourt } from '@/math/MathView';
+import { colors, palette, radius, spacing, typography } from '@/theme';
+import { libelleAffiche } from '@/tracking/objectives';
 import type { CompetencyState } from '@/tracking/competencies';
 import { NOTION_STATUS_LABEL, type NotionState, type NotionStatus } from '@/tracking/notions';
 import { MIN_EVALUATIONS_FOR_RATE, type Stats } from '@/tracking/stats';
@@ -66,10 +68,10 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
           <Kpi label={stats.activities > stats.distinct ? 'activités différentes' : stats.distinct > 1 ? 'activités' : 'activité'} tint={tint}>
             <AnimatedNumber value={stats.distinct} variant="subtitle" />
           </Kpi>
-          <Kpi label="notions confirmées" tint={tint}>
+          <Kpi label="notions maîtrisées" tint={tint}>
             <AnimatedNumber value={stats.notionStates.filter((n) => n.status === 'mastered').length} variant="subtitle" />
           </Kpi>
-          <Kpi label="compétences confirmées" tint={tint}>
+          <Kpi label="compétences maîtrisées" tint={tint}>
             <AnimatedNumber value={stats.confirmed.length} variant="subtitle" />
           </Kpi>
         </Card>
@@ -126,7 +128,7 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
       <ScrollReveal>
         <SectionHeader title="Compétences" />
         <Card style={{ gap: spacing.md }}>
-          <AppText variant="overline" tint={colors.success}>Confirmées · {stats.confirmed.length}</AppText>
+          <AppText variant="overline" tint={colors.success}>Maîtrisées · {stats.confirmed.length}</AppText>
           {stats.confirmed.map((c) => (
             <CompetencyRow key={c.id} c={c} />
           ))}
@@ -136,7 +138,7 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
             <CompetencyRow key={c.id} c={c} index={i} />
           ))}
           <AppText variant="caption" color="textMuted">
-            Une compétence est confirmée après 3 réussites autonomes, dans au moins 2 situations différentes et sur 2 jours, la dernière évaluation étant réussie. Poser une question ou lire un cours ne suffit pas.
+            Une compétence est maîtrisée après 3 réussites autonomes, dans au moins 2 situations différentes et sur 2 jours, la dernière évaluation étant réussie. Poser une question ou lire un cours ne suffit pas.
           </AppText>
         </Card>
       </ScrollReveal>
@@ -148,7 +150,7 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
             {stats.recurringErrors.slice(0, 6).map((e) => (
               <View key={e.code} style={styles.row}>
                 <Ionicons name={e.resolved ? 'checkmark-circle' : 'alert-circle'} size={18} color={e.resolved ? colors.success : palette.orange600} />
-                <AppText variant="caption" style={{ flex: 1 }}>{e.label}</AppText>
+                <MathTexteCourt t={libelleAffiche(e.code, e.label)} style={[typography.caption, { flex: 1, color: colors.text }]} />
                 <AppText variant="caption" color="textSecondary">{e.count}×{e.resolved ? ' · corrigée depuis' : ''}</AppText>
               </View>
             ))}
@@ -186,7 +188,7 @@ export function StatsPanel({ stats, subjectId, today }: { stats: Stats; subjectI
             </AppText>
           )}
           <AppText variant="caption" color="textMuted">
-            Une question ou la lecture d’un cours fait découvrir ou étudier une notion, sans la valider. Elle est confirmée après plusieurs réussites autonomes dans des situations différentes.
+            Une question ou la lecture d’un cours fait découvrir ou étudier une notion, sans la valider. Elle est maîtrisée après plusieurs réussites autonomes dans des situations différentes.
           </AppText>
         </Card>
       </ScrollReveal>

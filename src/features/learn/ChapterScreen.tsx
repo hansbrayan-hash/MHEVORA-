@@ -8,6 +8,7 @@ import { EText } from '@/components/editorial';
 import { PressableScale } from '@/components/ui';
 import { SUBJECTS, subjectDisplayName } from '@/constants/curriculum';
 import { chaptersOf, findChapter } from '@/content/programme';
+import { seancesDuChapitre } from '@/content/seances';
 import { BackLink, EditorialScroll, PAD } from '@/features/progress/blocks';
 import { Reveal } from '@/motion';
 import { fonts, ink, palette } from '@/theme';
@@ -58,6 +59,29 @@ export function ChapterScreen({ subjectId, chapterId }: { subjectId: SubjectId; 
       </LinearGradient>
 
       <View style={{ paddingHorizontal: PAD, marginTop: 18 }}>
+        {seancesDuChapitre(subjectId, chapterId).map((se) => {
+          const ref = `seance:${se.id}`;
+          const miennes = activities.filter((a) => !a.deleted && a.refId === ref);
+          const enCours = miennes.some((a) => a.status !== 'completed' && a.status !== 'abandoned' && Array.isArray(a.resume?.actions) && (a.resume!.actions as unknown[]).length > 0);
+          const faites = miennes.filter((a) => a.status === 'completed').length;
+          const etat = enCours ? 'Reprendre là où tu t’étais arrêté' : faites ? `Séance faite ${faites} fois · tu peux la refaire` : 'Nouvelle séance';
+          return (
+            <PressableScale key={se.id} onPress={() => router.push({ pathname: '/seance/[id]', params: { id: se.id } })} accessibilityLabel={`Séance guidée : ${se.titre}. ${etat}`} pressedScale={0.99} style={{ marginBottom: 22 }}>
+              <View style={[styles.card, styles.seance, { borderColor: soft(subject.tint, 0.4) }]}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <EText variant="overline" tint={dark}>Séance guidée avec le professeur</EText>
+                  <EText variant="rowTitle" style={{ marginTop: 4 }}>{fr(se.titre)}</EText>
+                  <EText variant="meta" style={{ marginTop: 3 }}>Explications, questions et aide adaptée à tes réponses.</EText>
+                  <EText variant="small" style={{ marginTop: 6 }} tint={enCours ? palette.orange600 : undefined}>{etat}</EText>
+                  <EText variant="small" style={{ marginTop: 2 }}>Rédigé par MHÉVORA, à relire par un enseignant.</EText>
+                </View>
+                <View style={[styles.play, { backgroundColor: subject.tint }]}>
+                  <Ionicons name="school-outline" size={18} color={palette.white} />
+                </View>
+              </View>
+            </PressableScale>
+          );
+        })}
         <Step n={1} title="Le cours" tint={subject.tint} active={lessons.length > 0}>
           {lessons.length ? (
             lessons.map((l) => {
@@ -156,6 +180,7 @@ function soft(hex: string, amount: number): string {
 }
 
 const styles = StyleSheet.create({
+  seance: { borderWidth: 1.5 },
   title: { fontFamily: fonts.serif, fontSize: 33, lineHeight: 39, letterSpacing: -0.3, color: ink.text, marginTop: 8 },
   notions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 18 },
   notion: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(19,36,58,0.14)', maxWidth: '100%' },

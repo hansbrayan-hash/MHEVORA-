@@ -80,8 +80,8 @@ export function progressHeadline(stats: Stats, today: Date, subjectName: (id: Su
   if (justConfirmed) {
     return {
       kind: 'confirmed',
-      title: { before: 'Tu viens de confirmer ', em: `« ${justConfirmed.label} »`, after: '.' },
-      body: `${justConfirmed.successes} réussites autonomes, dans des situations différentes et sur plusieurs jours : c’est une compétence confirmée.`,
+      title: { before: 'Tu viens de maîtriser ', em: `« ${justConfirmed.label} »`, after: '.' },
+      body: `${justConfirmed.successes} réussites autonomes, dans des situations différentes et sur plusieurs jours : c’est une compétence maîtrisée.`,
       action: { label: `Voir le bilan de ${subjectName(justConfirmed.subjectId).toLowerCase()}`, target: { type: 'subject', subjectId: justConfirmed.subjectId, tab: 'progression' } },
     };
   }
@@ -91,7 +91,7 @@ export function progressHeadline(stats: Stats, today: Date, subjectName: (id: Su
     const first = stats.confirmed.length === 0;
     return {
       kind: 'almost',
-      title: { before: 'Tu es tout près de confirmer ', em: first ? 'ta première compétence.' : 'une nouvelle compétence.', after: '' },
+      title: { before: 'Tu es tout près de maîtriser ', em: first ? 'ta première compétence.' : 'une nouvelle compétence.', after: '' },
       body: `« ${almost.label} » : ${almost.successes} ${plural(almost.successes, 'réussite', 'réussites')} sur ${almost.attempts}. Il te manque ${missingSentence(almost.gaps)}.`,
       action: { label: `S’entraîner en ${subjectName(almost.subjectId).toLowerCase()}`, target: { type: 'subject', subjectId: almost.subjectId, tab: 'entrainement' } },
     };
@@ -143,7 +143,7 @@ export function progressHeadline(stats: Stats, today: Date, subjectName: (id: Su
   return {
     kind: 'week',
     title: { before: 'Chaque réussite autonome ', em: 'compte.', after: '' },
-    body: `${stats.distinct} ${plural(stats.distinct, 'activité différente', 'activités différentes')} jusqu’ici. Une compétence est confirmée après 3 réussites autonomes, dans 2 situations et sur 2 jours.`,
+    body: `${stats.distinct} ${plural(stats.distinct, 'activité différente', 'activités différentes')} jusqu’ici. Une compétence est maîtrisée après 3 réussites autonomes, dans 2 situations et sur 2 jours.`,
     action: { label: 'Choisir une activité', target: { type: 'learn' } },
   };
 }
@@ -153,7 +153,7 @@ export function subjectLead(stats: Stats): string {
   if (!stats.activities) return 'Commence par un cours ou un questionnaire : ton bilan se construira au fil de ton travail.';
   if (stats.confirmed.length) {
     const n = stats.confirmed.length;
-    return `${n} ${plural(n, 'compétence confirmée', 'compétences confirmées')} ici, dont « ${stats.confirmed[0].label} ».`;
+    return `${n} ${plural(n, 'compétence maîtrisée', 'compétences maîtrisées')} ici, dont « ${stats.confirmed[0].label} ».`;
   }
   const ordered = byCloseness(stats.inProgress);
   const best = ordered.find((c) => c.successes > 0 && !c.gaps.last);

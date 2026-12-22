@@ -1,8 +1,10 @@
-import { chapterGuide, dimensionsOf, type ChapterObjective, type Dimension } from '@/content/objectives';
+import { chapterGuide, dimensionsOf, objectifsDuChapitreDe, type ChapterObjective, type Dimension } from '@/content/objectives';
 import { DECKS, QUIZZES } from '@/content/practice';
 import { chaptersOf, competencyLabel, type ChapterPlan } from '@/content/programme';
 import type { SubjectId } from '@/types/education';
-import { judgeEvidence, type EvidenceItem } from './competencies';
+import { SEANCES } from '@/content/seances';
+import { contexteDePreuve, judgeEvidence, type EvidenceItem } from './competencies';
+import { estAcquis, indexDesErreursConfirmees, parametresDe, partiesDuPerimetre, premiereReponseSeulement, suivreUnite, type SuiviMaitrise } from './maitrise';
 import type { Activity, Evidence } from './types';
 
 /**
@@ -48,7 +50,7 @@ export interface ResolvedEvidence {
 }
 
 const ITEM_LEVEL = new Map<string, Dimension>();
-const ITEM_INFO = new Map<string, { label: string; explanation?: string; kind: 'quiz' | 'deck'; parentId: string; parentTitle: string }>();
+const ITEM_INFO = new Map<string, { label: string; explanation?: string; kind: 'quiz' | 'deck' | 'seance'; parentId: string; parentTitle: string }>();
 for (const quiz of QUIZZES)
   for (const qu of quiz.questions) {
     ITEM_LEVEL.set(`${quiz.id}.${qu.id}`, qu.level);
@@ -59,7 +61,59 @@ for (const deck of DECKS)
     ITEM_LEVEL.set(`${deck.id}.${c.id}`, 'connaissance');
     ITEM_INFO.set(`${deck.id}.${c.id}`, { label: c.front, explanation: c.back, kind: 'deck', parentId: deck.id, parentTitle: deck.title });
   }
+// Séances du professeur adaptatif : seules les questions évaluées (pas les sondes) sont des éléments.
+for (const seance of SEANCES) {
+  const evaluees = seance.questions.filter((qu) => qu.evaluation);
+  for (const qu of evaluees) {
+    ITEM_LEVEL.set(`${seance.id}.${qu.id}`, qu.evaluation!.niveau);
+    ITEM_INFO.set(`${seance.id}.${qu.id}`, { label: libelleDistinct(seance, evaluees, qu), explanation: qu.retourFaux, kind: 'seance', parentId: seance.id, parentTitle: seance.titre });
+  }
+}
+
+/**
+ * Libellé affiché d'une question de séance (phase H de la mission). Une question et sa variante partagent souvent le
+ * même énoncé (« Quelle est l'abscisse de G ? ») dans deux situations différentes : affichées telles quelles, elles
+ * semblaient être un doublon. Quand l'énoncé est partagé, on ajoute le titre de la situation s'il les distingue, sinon
+ * « version n » (ordre de la séance). Affichage seulement : les identifiants, les preuves et le journal sont inchangés.
+ */
+function libelleDistinct(seance: (typeof SEANCES)[number], evaluees: (typeof SEANCES)[number]['questions'], qu: (typeof SEANCES)[number]['questions'][number]): string {
+  const memes = evaluees.filter((x) => x.enonce === qu.enonce);
+  if (memes.length < 2) return qu.enonce;
+  const titre = (x: typeof qu) => seance.contextes?.find((c) => c.id === x.contexte)?.titre ?? '';
+  const titres = memes.map(titre);
+  const distincts = titres.every((t) => t) && new Set(titres).size === titres.length;
+  return `${qu.enonce} (${distincts ? titre(qu) : `version ${memes.indexOf(qu) + 1}`})`;
+}
 export const itemInfo = (itemId: string) => ITEM_INFO.get(itemId);
+/**
+ * Libellé à afficher pour une erreur ou une question enregistrée dans le journal : le libellé actuel de la question
+ * quand le code en désigne une (distingue une question de sa variante), sinon le libellé enregistré, inchangé.
+ * Le journal n'est jamais réécrit.
+ */
+export const libelleAffiche = (code: string, enregistre: string): string => ITEM_INFO.get(code)?.label ?? enregistre;
+
+/**
+ * Libellés à afficher pour la liste « Réponses » d'une activité. Pour une séance, la liste enregistrée suit l'ordre des
+ * questions évaluées auxquelles l'élève a répondu : on retrouve ainsi chaque question, et une question posée avec sa
+ * variante dans la même séance n'apparaît plus deux fois sous le même libellé. Au moindre écart, les libellés
+ * enregistrés sont gardés tels quels (le journal n'est jamais réécrit).
+ */
+export function libellesDesReponses(a: Pick<Activity, 'refId' | 'evidence'> & { result?: { answers?: { prompt: string }[] } }): string[] {
+  const enregistres = (a.result?.answers ?? []).map((x) => x.prompt);
+  const seance = a.refId?.startsWith('seance:') ? SEANCES.find((x) => x.id === a.refId!.slice('seance:'.length)) : undefined;
+  if (!seance) return enregistres;
+  const posees = new Set(a.evidence.map((e) => e.itemId));
+  const questions = seance.questions.filter((q) => q.evaluation && posees.has(`${seance.id}.${q.id}`));
+  if (questions.length !== enregistres.length || questions.some((q, k) => q.enonce !== enregistres[k])) return enregistres;
+  return questions.map((q) => ITEM_INFO.get(`${seance.id}.${q.id}`)?.label ?? q.enonce);
+}
+/**
+ * Référence d'un élément dans la cartographie et dans les preuves de correction du catalogue : « tache:… » pour une
+ * question de séance, « question:… » sinon (écriture historique, inchangée pour les questionnaires et les cartes).
+ */
+export const refDElement = (itemId: string): string => `${ITEM_INFO.get(itemId)?.kind === 'seance' ? 'tache' : 'question'}:${itemId}`;
+/** Niveau évalué par une question ou une carte (même table que pour les objectifs). */
+export const itemLevel = (itemId: string): Dimension | undefined => ITEM_LEVEL.get(itemId);
 
 /**
  * Élément précis de chaque preuve. Les anciennes preuves (sans `itemId`) d'un questionnaire ou d'un paquet
@@ -102,7 +156,7 @@ export function resolveEvidence(a: Activity): ResolvedEvidence[] {
       outcome: e.outcome,
       verified: e.independent && !e.selfReported,
       selfReported: !!e.selfReported,
-      context: `${a.kind}:${a.refId ?? a.id}`,
+      context: contexteDePreuve(a, e),
       at: e.at,
     };
   });
@@ -178,6 +232,7 @@ export type Recommendation =
   | { type: 'lesson'; id: string; section: number; reason: string }
   | { type: 'quiz'; id: string; title: string; reason: string }
   | { type: 'deck'; id: string; title: string; reason: string }
+  | { type: 'seance'; id: string; title: string; reason: string }
   | { type: 'lab'; competencyId: string; reason: string };
 
 export interface ObjectiveProgress {
@@ -195,9 +250,33 @@ export interface ObjectiveProgress {
   recommendations: Recommendation[];
   /** Niveaux visés qu'aucune activité MHÉVORA n'évalue encore. */
   unassessable: Dimension[];
+  /** Suivi après l'acquisition (mathématiques, phase B) ; `null` pour les autres matières (règles inchangées). */
+  maitrise: SuiviMaitrise | null;
+  /** Objectifs du chapitre où cet objectif se travaille en séance (objectif de synthèse ou hors application). */
+  travailleDans: { id: string; label: string; state: AcquisitionState }[];
+  /** Objectif qu'aucune activité de MHÉVORA ne peut confirmer : la phrase dite à l'élève. */
+  horsApplication?: string;
 }
 
 const LAB_COMPETENCY = /^pct\.dosage\./;
+
+/**
+ * Pour un objectif `uneReussiteParQuestion` : seule la PREMIÈRE réussite autonome de chaque question est une preuve.
+ * Les réussites suivantes sur la même question restent des tentatives réussies (dernier résultat), mais ne sont plus
+ * vérifiées : elles ne comptent ni comme réussite, ni comme jour, ni comme situation. Même règle que pour la
+ * compétence (competencies.ts, preuvesDeCompetence). Les échecs et les réussites aidées sont inchangés.
+ */
+export function uneReussiteParQuestion(ev: ResolvedEvidence[]): ResolvedEvidence[] {
+  const vues = new Set<string>();
+  return [...ev]
+    .sort((a, b) => a.at - b.at)
+    .map((e) => {
+      if (!e.itemId || e.outcome !== 'success' || !e.verified) return e;
+      if (vues.has(e.itemId)) return { ...e, verified: false };
+      vues.add(e.itemId);
+      return e;
+    });
+}
 
 function objectiveMatches(o: ChapterObjective, e: ResolvedEvidence) {
   return e.itemId ? !!o.items?.includes(e.itemId) : !!o.competencies?.includes(e.competencyId);
@@ -214,15 +293,76 @@ function assessableLevels(o: ChapterObjective): Set<Dimension> {
   return s;
 }
 
+/**
+ * État d'un objectif. Un objectif de synthèse (`travailleDans`, phase I) prend son état dans les objectifs où il se
+ * travaille : maîtrisé seulement s'ils le sont tous (chacun suit R1 à R11) et qu'aucune de ses propres erreurs n'est
+ * encore à reprendre. Ses propres questions restent des preuves affichées, jamais suffisantes seules. Un objectif
+ * « hors application » garde son propre état (jamais maîtrisé par les séances) : les objectifs liés disent seulement
+ * où s'entraîner.
+ */
 export function evaluateObjective(o: ChapterObjective, subjectId: SubjectId, activities: Activity[]): ObjectiveProgress {
+  const propre = evaluerSeul(o, subjectId, activities);
+  if (!o.travailleDans?.length) return propre;
+  const freres = objectifsDuChapitreDe(o.id);
+  const sous = o.travailleDans
+    .map((id) => freres.find((x) => x.id === id))
+    .filter((x): x is ChapterObjective => !!x)
+    .map((x) => evaluerSeul(x, subjectId, activities));
+  const travailleDans = sous.map((x) => ({ id: x.objective.id, label: x.objective.label, state: x.state }));
+  if (o.horsApplication || !sous.length) return { ...propre, travailleDans };
+  const dimensions = propre.dimensions.map((d): DimensionProgress => {
+    const leurs = sous.map((x) => x.dimensions.find((y) => y.id === d.id));
+    const acquis = leurs.every((y) => y?.status === 'acquired');
+    const commence = d.status !== 'to_assess' || leurs.some((y) => y && y.status !== 'to_assess');
+    return {
+      id: d.id,
+      status: acquis ? 'acquired' : commence ? 'in_progress' : 'to_assess',
+      successes: leurs.reduce((n, y) => n + (y?.successes ?? 0), d.successes),
+      attempts: leurs.reduce((n, y) => n + (y?.attempts ?? 0), d.attempts),
+      selfReportedOnly: false,
+      assessable: d.assessable || leurs.some((y) => y?.assessable),
+      missing: acquis ? [] : sous.filter((_, i) => leurs[i]?.status !== 'acquired').map((x) => `ce niveau dans « ${x.objective.label} »`),
+    };
+  });
+  const erreurOuverte = propre.errors.some((e) => !e.resolved);
+  let state: AcquisitionState = 'not_studied';
+  if (sous.every((x) => x.state === 'mastered') && !erreurOuverte) state = 'mastered';
+  else if (propre.state === 'consolidating' || propre.state === 'mastered' || sous.some((x) => x.state === 'consolidating' || x.state === 'mastered')) state = 'consolidating';
+  else if (propre.state === 'discovered' || sous.some((x) => x.state === 'discovered')) state = 'discovered';
+  return {
+    ...propre,
+    state,
+    dimensions,
+    toAssess: propre.toAssess && sous.every((x) => x.toAssess),
+    recommendations: [...sous.flatMap((x) => x.recommendations.slice(0, 1)), ...propre.recommendations],
+    unassessable: dimensions.filter((d) => !d.assessable).map((d) => d.id),
+    travailleDans,
+  };
+}
+
+/** Éléments par lesquels un objectif se travaille : les siens et ceux des objectifs où il se travaille en séance. */
+export function elementsDeLObjectif(o: ChapterObjective): string[] {
+  const freres = o.travailleDans?.length ? objectifsDuChapitreDe(o.id) : [];
+  return [...(o.items ?? []), ...(o.travailleDans ?? []).flatMap((id) => freres.find((x) => x.id === id)?.items ?? [])];
+}
+
+function evaluerSeul(o: ChapterObjective, subjectId: SubjectId, activities: Activity[]): ObjectiveProgress {
   const live = activities.filter((a) => !a.deleted && a.subjectId === subjectId && a.classification.status === 'confirmed');
   const evidence = live.flatMap(resolveEvidence).filter((e) => objectiveMatches(o, e));
   const assessable = assessableLevels(o);
-  const dimensions = o.dimensions.map((d) => judgeDimension(d, evidence.filter((e) => e.level === d), assessable.has(d)));
+  // Preuves de maîtrise : toutes, sauf pour un objectif protégé (une réussite par question). Le reste du suivi
+  // (questions réussies, erreurs, recommandations) garde toutes les preuves.
+  // Mathématiques (phase B, R2) : seule la première réponse à une question peut prouver l'acquisition.
+  const pourMaitrise = premiereReponseSeulement(o.uneReussiteParQuestion ? uneReussiteParQuestion(evidence) : evidence);
+  const dimensions = o.dimensions.map((d) => judgeDimension(d, pourMaitrise.filter((e) => e.level === d), assessable.has(d)));
+  // Suivi après l'acquisition (phase B) : chaque objectif garde son périmètre propre (ses questions).
+  const params = parametresDe(subjectId);
+  const tousAcquis = (ps: ResolvedEvidence[]) => o.dimensions.length > 0 && o.dimensions.every((d) => judgeDimension(d, ps.filter((e) => e.level === d), assessable.has(d)).status === 'acquired');
+  const maitrise: SuiviMaitrise | null = params ? suivreUnite(evidence, params, tousAcquis, indexDesErreursConfirmees(live), partiesDuPerimetre(o.items ?? [])) : null;
 
   const studied = live.some((a) => (a.kind === 'lesson' && o.lesson && a.refId === o.lesson.id && (a.status === 'completed' || a.activeMs >= 60_000)) || ((a.kind === 'question' || a.kind === 'document') && a.notions.some((n) => o.notions.includes(n))));
   let state: AcquisitionState = 'not_studied';
-  if (dimensions.length && dimensions.every((d) => d.status === 'acquired')) state = 'mastered';
+  if (maitrise ? estAcquis(maitrise) : dimensions.length && dimensions.every((d) => d.status === 'acquired')) state = 'mastered';
   else if (evidence.length) state = 'consolidating';
   else if (studied) state = 'discovered';
 
@@ -267,7 +407,7 @@ export function evaluateObjective(o: ChapterObjective, subjectId: SubjectId, act
   const need = (d: Dimension) => dimensions.find((x) => x.id === d && x.status !== 'acquired');
   const knowledgeGap = need('connaissance');
   if (o.lesson && (!studied || knowledgeGap || errors.some((e) => !e.resolved))) recommendations.push({ type: 'lesson', id: o.lesson.id, section: o.lesson.section, reason: studied ? 'Revoir la méthode' : 'Découvrir la notion' });
-  const parents = new Map<string, { kind: 'quiz' | 'deck'; title: string; levels: Set<Dimension> }>();
+  const parents = new Map<string, { kind: 'quiz' | 'deck' | 'seance'; title: string; levels: Set<Dimension> }>();
   for (const it of o.items ?? []) {
     const info = ITEM_INFO.get(it);
     if (!info) continue;
@@ -277,7 +417,7 @@ export function evaluateObjective(o: ChapterObjective, subjectId: SubjectId, act
   }
   for (const [id, p] of parents) {
     if (![...p.levels].some((l) => need(l))) continue;
-    recommendations.push(p.kind === 'quiz' ? { type: 'quiz', id, title: p.title, reason: 'S’entraîner' } : { type: 'deck', id, title: p.title, reason: 'Mémoriser' });
+    recommendations.push(p.kind === 'quiz' ? { type: 'quiz', id, title: p.title, reason: 'S’entraîner' } : p.kind === 'seance' ? { type: 'seance', id, title: p.title, reason: 'Travailler avec le professeur' } : { type: 'deck', id, title: p.title, reason: 'Mémoriser' });
   }
   const lab = o.competencies?.find((c) => LAB_COMPETENCY.test(c));
   if (lab && need('application')) recommendations.push({ type: 'lab', competencyId: lab, reason: 'Appliquer au laboratoire' });
@@ -294,6 +434,9 @@ export function evaluateObjective(o: ChapterObjective, subjectId: SubjectId, act
     errors,
     recommendations,
     unassessable: o.dimensions.filter((d) => !assessable.has(d)),
+    maitrise,
+    travailleDans: [],
+    horsApplication: o.horsApplication,
   };
 }
 
@@ -304,6 +447,8 @@ export interface ChapterProgress {
   /** Objectifs rédigés (provisoires) ; vide = objectifs à rédiger. */
   objectives: ObjectiveProgress[];
   mastered: number;
+  /** Objectifs que MHÉVORA peut confirmer (tous sauf ceux « hors application ») : base du compte « maîtrisés ». */
+  evaluables: number;
   /** Activités comptées dans ce chapitre (toutes tentatives). */
   activities: number;
   /** Erreurs non résolues du chapitre (tous objectifs). */
@@ -317,12 +462,15 @@ export function evaluateChapter(subjectId: SubjectId, chapter: ChapterPlan, numb
   const mine = activities.filter((a) => !a.deleted && a.subjectId === subjectId && a.classification.status === 'confirmed' && a.chapterId === chapter.id && counted(a));
   const guide = chapterGuide(subjectId, chapter.id);
   const objectives = (guide?.objectives ?? []).map((o) => evaluateObjective(o, subjectId, activities));
-  const mastered = objectives.filter((o) => o.state === 'mastered').length;
+  // Un objectif « hors application » (rédaction corrigée sur papier) n'entre pas dans le compte : MHÉVORA ne peut pas
+  // le confirmer, il ne doit ni empêcher ni prétendre la maîtrise du chapitre (il reste affiché, avec son état).
+  const comptes = objectives.filter((o) => !o.objective.horsApplication);
+  const mastered = comptes.filter((o) => o.state === 'mastered').length;
   let state: AcquisitionState = 'not_studied';
-  if (objectives.length && mastered === objectives.length) state = 'mastered';
+  if (comptes.length && mastered === comptes.length) state = 'mastered';
   else if (mine.some((a) => a.evidence.length) || objectives.some((o) => o.state === 'consolidating' || o.state === 'mastered')) state = 'consolidating';
   else if (mine.length || objectives.some((o) => o.state === 'discovered')) state = 'discovered';
-  return { chapter, number, state, objectives, mastered, activities: mine.length, openErrors: objectives.reduce((n, o) => n + o.errors.filter((e) => !e.resolved).length, 0) };
+  return { chapter, number, state, objectives, mastered, evaluables: comptes.length, activities: mine.length, openErrors: objectives.reduce((n, o) => n + o.errors.filter((e) => !e.resolved).length, 0) };
 }
 
 /** Tous les chapitres du programme d'une matière, dans l'ordre du plan (jamais seulement ceux déjà travaillés). */

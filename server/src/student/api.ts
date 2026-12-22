@@ -4,11 +4,13 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve, sep } from 'node:path';
 import type { Config } from '../config.ts';
 import { audit, now, type DB } from '../db.ts';
-import { HttpError, readBody, readJson, send, SECURITY_HEADERS } from '../api/http.ts';
+import { HttpError, readBody, readJsonObject, send, SECURITY_HEADERS } from '../api/http.ts';
 import { analyzeDocument, ocrImage } from '../extract/document.ts';
 import { classify } from '../classify/classifier.ts';
 import { RateLimiter } from '../security/rateLimit.ts';
 import { authenticate, listActivities, registerStudent, studentSummary, upsertActivities } from './store.ts';
+import { resolveSubmissionAlias } from './accounts.ts';
+import { clientIp, type TrustedProxies } from '../security/clientIp.ts';
 
 /**
  * API élève : /api/student/…
@@ -41,7 +43,7 @@ function studentFilePath(dataDir: string, studentId: string, sha: string, ext: s
   return abs;
 }
 
-export async function studentApi(deps: { db: DB; cfg: Config; registrations?: RateLimiter }, req: IncomingMessage, res: ServerResponse, parts: string[], url: URL) {
+export async function studentApi(deps: { db: DB; cfg: Config; registrations?: RateLimiter; trusted?: TrustedProxies }, req: IncomingMessage, res: ServerResponse, parts: string[], url: URL) {
   const { db, cfg } = deps;
   const registrations = (deps.registrations ??= registrationLimiter());
   const m = req.method;
@@ -54,8 +56,8 @@ export async function studentApi(deps: { db: DB; cfg: Config; registrations?: Ra
   }
 
   if (a === 'register' && m === 'POST') {
-    if (!registrations.hit(req.socket.remoteAddress ?? '?')) throw new HttpError(429, 'Trop d’inscriptions depuis cet appareil, réessaie plus tard.');
-    const body = await readJson(req, 4096);
+    if (!registrations.hit(clientIp(req, deps.trusted ?? null))) throw new HttpError(429, 'Trop d’inscriptions depuis cet appareil, réessaie plus tard.');
+    const body = await readJsonObject(req, 4096);
     const out = registerStudent(db, typeof body.localId === 'string' ? body.localId : null);
     audit(db, out.studentId, 'student.register', out.studentId);
     return send(res, 201, out, cors);
@@ -65,7 +67,7 @@ export async function studentApi(deps: { db: DB; cfg: Config; registrations?: Ra
   if (!studentId) throw new HttpError(401, 'Élève non identifié');
 
   if (a === 'activities' && !b && m === 'POST') {
-    const body = await readJson(req, 4 * 1024 * 1024);
+    const body = await readJsonObject(req, 4 * 1024 * 1024);
     if (!Array.isArray(body.activities) || body.activities.length > 200) throw new HttpError(400, 'Liste d’activités attendue (200 au plus par envoi)');
     return send(res, 200, upsertActivities(db, studentId, body.activities), cors);
   }
@@ -103,7 +105,9 @@ export async function studentApi(deps: { db: DB; cfg: Config; registrations?: Ra
     return send(res, 201, { ...analysis, id, duplicate: false }, cors);
   }
   if (a === 'submissions' && b && m === 'GET') {
-    const row = db.prepare('SELECT * FROM student_submissions WHERE id = ? AND student_id = ?').get(b, studentId) as Record<string, string | number> | undefined;
+    // Identifiant direct, ou alias laissé par la fusion d'un historique anonyme (même fichier déjà présent dans le compte).
+    const subId = (db.prepare('SELECT 1 FROM student_submissions WHERE id = ? AND student_id = ?').get(b, studentId) ? b : resolveSubmissionAlias(db, studentId, b)) ?? b;
+    const row = db.prepare('SELECT * FROM student_submissions WHERE id = ? AND student_id = ?').get(subId, studentId) as Record<string, string | number> | undefined;
     if (!row) throw new HttpError(404, 'Pièce introuvable');
     if (c === 'file') {
       const [sid, file] = String(row.storage_path).split('/');

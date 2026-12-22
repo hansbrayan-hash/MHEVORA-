@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { MathTexteCourt, texteEnClair } from '@/math/MathView';
 import { useReduceMotion } from '@/motion/useMotion';
 import { editorial, ink, palette, spacing, type EditorialVariant } from '@/theme';
 import { upperChildren } from '@/utils/uppercase';
@@ -48,14 +49,19 @@ export function ERow({ title, meta, dot, end, onPress, last, chevron = !!onPress
     <View style={[styles.row, last && styles.rowLast]}>
       {dot ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <EText variant={light ? 'rowTitleLight' : 'rowTitle'}>{title}</EText>
+        {title.includes('$') ? (
+          // Énoncé avec formules (questions de séance) : mis en page, jamais affiché en code brut.
+          <MathTexteCourt t={title} style={editorial[light ? 'rowTitleLight' : 'rowTitle']} />
+        ) : (
+          <EText variant={light ? 'rowTitleLight' : 'rowTitle'}>{title}</EText>
+        )}
         {meta ? <EText variant="meta" style={{ marginTop: 2 }}>{meta}</EText> : null}
       </View>
       {end}
       {chevron ? <Ionicons name="chevron-forward" size={18} color={ink.faint} style={{ marginTop: 1 }} /> : null}
     </View>
   );
-  return onPress ? <PressableScale onPress={onPress} accessibilityLabel={accessibilityLabel ?? title} pressedScale={0.99}>{body}</PressableScale> : body;
+  return onPress ? <PressableScale onPress={onPress} accessibilityLabel={accessibilityLabel ?? texteEnClair(title)} pressedScale={0.99}>{body}</PressableScale> : body;
 }
 
 /** Fraction « 3/3 » + légende, alignée à droite d'une ligne. */

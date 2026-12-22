@@ -19,6 +19,6 @@ export function Chip({ label, color = colors.primaryDark, background = colors.pr
 }
 
 const styles = StyleSheet.create({
-  base: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  base: { alignSelf: 'flex-start', maxWidth: '100%', borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   text: { fontWeight: '700' },
 });

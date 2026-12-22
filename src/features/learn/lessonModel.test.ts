@@ -58,6 +58,11 @@ test('tous les cours : structure complète, provisoires, rattachés à un chapit
     assert.ok(chapter.lessonIds.includes(l.id), `${l.id} absent des lessonIds`);
     for (const id of l.notionIds ?? []) assert.ok((chapter.notions ?? []).some((n) => n.id === id), `${l.id} : notion ${id}`);
   }
+  // Chaque cours annoncé par un chapitre existe vraiment.
+  const ids = new Set(listLessons().map((l) => l.id));
+  for (const [subject, chapters] of Object.entries(PROGRAMME_TLE)) {
+    for (const ch of chapters ?? []) for (const id of ch.lessonIds) assert.ok(ids.has(id), `${subject}/${ch.id} : cours ${id} introuvable`);
+  }
   // Chaque chapitre de mathématiques du plan a désormais son cours.
   for (const ch of PROGRAMME_TLE.maths ?? []) assert.ok(ch.lessonIds.length > 0, ch.id);
 });
@@ -82,4 +87,9 @@ test('illustrations calculées : suite vers 2 et courbe de dosage', () => {
   assert.ok(phStrongAcid(14.9) < 4 && phStrongAcid(15.1) > 10);
   const c = phCurve(30, 0.25);
   assert.ok(c.every((p, i) => i === 0 || p.ph >= c[i - 1].ph));
+});
+
+test('typographie : les formules $…$ ne sont pas modifiées ; un « $ » isolé ne pose pas de problème', () => {
+  assert.equal(frenchTypo('À retenir : $\\vec{AG} = \\frac{3}{5}\\vec{AB}$, donc AG = 6.'), 'À retenir\u00a0: $\\vec{AG} = \\frac{3}{5}\\vec{AB}$, donc AG\u00a0=\u00a06.');
+  assert.equal(frenchTypo('Prix : 5 $'), 'Prix\u00a0: 5 $');
 });

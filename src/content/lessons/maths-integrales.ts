@@ -50,6 +50,15 @@ export const lessonMathsIntegrales: Lesson = {
     { type: 'property', kind: 'propriete', title: 'Valeur moyenne', text: 'La valeur moyenne de f sur [a ; b] (a < b) est :', formula: 'μ = (1/(b − a)) ∫ₐᵇ f(x) dx' },
     { type: 'property', kind: 'propriete', title: 'Inégalité de la moyenne', text: 'Si m ≤ f ≤ M sur [a ; b] avec a ≤ b :', formula: 'm(b − a) ≤ ∫ₐᵇ f(x) dx ≤ M(b − a)' },
 
+    // Complément de la phase I (sous-chapitre au cours absent ou partiel) : rédigé par MHÉVORA, à relire.
+    { type: 'property', kind: 'propriete', title: 'Changement de variable affine', text: 'Si f est continue et α ≠ 0, on pose u = αx + β : du = α dx, et les bornes a et b deviennent αa + β et αb + β.', formula: '∫ₐᵇ f(αx + β) dx = (1/α) × ∫ f(u) du,\nde u = αa + β à u = αb + β' },
+    {
+      type: 'example', title: 'Changer de variable', statement: 'Calcule I = ∫₀¹ (2x + 1)³ dx.',
+      steps: ['On pose u = 2x + 1 : du = 2 dx, donc dx = du/2.', 'Bornes : x = 0 donne u = 1 ; x = 1 donne u = 3.', 'I = (1/2) ∫₁³ u³ du = (1/2) [u⁴/4]₁³ = (1/2) × (81 − 1)/4.'],
+      result: 'I = 10.',
+    },
+    { type: 'note', kind: 'attention', text: 'Change aussi les bornes, et n’oublie pas le facteur 1/α : dx n’est pas égal à du.' },
+
     { type: 'section', title: 'Intégration par parties' },
     { type: 'property', kind: 'theoreme', title: 'Formule d’intégration par parties', text: 'Si u et v sont dérivables à dérivées continues sur [a ; b] :', formula: '∫ₐᵇ u(x)v′(x) dx = [u(x)v(x)]ₐᵇ − ∫ₐᵇ u′(x)v(x) dx' },
     { type: 'note', kind: 'astuce', text: 'Choisis pour u la fonction qui se simplifie en la dérivant (un polynôme, ou ln x), et pour v′ celle dont tu connais une primitive.' },

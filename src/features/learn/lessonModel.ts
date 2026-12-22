@@ -8,6 +8,12 @@ import type { Activity } from '@/tracking/types';
 
 /** Espaces insécables : avant « : ; ! ? », dans les guillemets, entre un nombre et son unité. */
 export function frenchTypo(s: string): string {
+  // Les formules `$…$` sont laissées telles quelles : leur mise en page gère elle-même les espaces (audit phase H).
+  if (!s.includes('$')) return typoDuTexte(s);
+  return s.split(/(\$[^$]*\$)/).map((x, k) => (k % 2 ? x : typoDuTexte(x))).join('');
+}
+
+function typoDuTexte(s: string): string {
   return s
     .replace(/ ([:;!?»])/g, ' $1')
     .replace(/« /g, '« ')

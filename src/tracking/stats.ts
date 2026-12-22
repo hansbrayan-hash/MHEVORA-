@@ -1,5 +1,5 @@
 import { isStudentSubject, TERMINALE_C } from '@/constants/subjects';
-import { findChapter } from '@/content/programme';
+import { chapterLabel } from '@/content/programme';
 import { addDays, isoDay, MIN_ACTIVE_MINUTES, type DayActivity } from '@/features/progress/model';
 import type { SubjectId } from '@/types/education';
 import { EVALUATIVE_KINDS, evaluateCompetencies, type CompetencyState } from './competencies';
@@ -153,7 +153,7 @@ export function computeStats(all: Activity[], opts: { subjectId?: SubjectId; tod
     if (a.status === 'completed' || a.evidence.length) pedagogicalDays.add(key);
     if (a.subjectId && a.chapterId && a.classification.status === 'confirmed') {
       const k = `${a.subjectId}/${a.chapterId}`;
-      const c = chapterMap.get(k) ?? { subjectId: a.subjectId, chapterId: a.chapterId, title: findChapter(a.subjectId, a.chapterId)?.title ?? a.chapterId, activities: 0, distinct: 0, minutes: 0 };
+      const c = chapterMap.get(k) ?? { subjectId: a.subjectId, chapterId: a.chapterId, title: chapterLabel(a.subjectId, a.chapterId), activities: 0, distinct: 0, minutes: 0 };
       c.activities++;
       addKey(chapterKeys, k, a);
       c.distinct = chapterKeys.get(k)!.size;

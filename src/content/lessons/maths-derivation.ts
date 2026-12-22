@@ -43,7 +43,19 @@ export const lessonMathsDerivation: Lesson = {
       result: 'f′(x) = x/√(x² + 1) et g′(x) = 3 cos(3x − 1).',
     },
     { type: 'property', kind: 'theoreme', title: 'Dérivée d’une bijection réciproque', text: 'Si f est dérivable et strictement monotone sur I, et si f′(x) ≠ 0, alors la réciproque f⁻¹ est dérivable en y = f(x) et :', formula: '(f⁻¹)′(y) = 1 / f′(f⁻¹(y))' },
+    // Complément de la phase I (sous-chapitre au cours absent ou partiel) : rédigé par MHÉVORA, à relire.
+    { type: 'property', kind: 'theoreme', title: 'Théorème des accroissements finis', text: 'Si f est continue sur [a ; b] et dérivable sur ]a ; b[, il existe au moins un réel c de ]a ; b[ tel que :', formula: 'f(b) − f(a) = f′(c)(b − a)' },
+    { type: 'note', kind: 'remarque', text: 'En au moins un point, la tangente est parallèle à la corde qui joint (a ; f(a)) et (b ; f(b)). Le théorème dit que c existe, pas où il se trouve. L’inégalité ci-dessous s’en déduit.' },
     { type: 'property', kind: 'theoreme', title: 'Inégalité des accroissements finis', text: 'Si m ≤ f′(x) ≤ M sur [a ; b], alors :', formula: 'm(b − a) ≤ f(b) − f(a) ≤ M(b − a)' },
+
+    // Complément de la phase I (sous-chapitre au cours absent ou partiel) : rédigé par MHÉVORA, à relire.
+    { type: 'definition', term: 'Dérivées successives', text: 'Si f′ est dérivable, sa dérivée f″ est la dérivée seconde de f. De proche en proche, la dérivée n-ième est f⁽ⁿ⁾ = (f⁽ⁿ⁻¹⁾)′ (au-delà de f″, on écrit f⁽³⁾, f⁽⁴⁾…).' },
+    {
+      type: 'example', title: 'Dérivées qui se répètent', statement: 'Calcule les dérivées successives de f(x) = sin x et de g(x) = e²ˣ.',
+      steps: ['f′(x) = cos x, f″(x) = −sin x, f⁽³⁾(x) = −cos x, f⁽⁴⁾(x) = sin x : on revient à f tous les 4 rangs.', 'g′(x) = 2e²ˣ, g″(x) = 4e²ˣ : chaque dérivation multiplie par 2.'],
+      result: 'f⁽ⁿ⁾ dépend du reste de n dans la division par 4 ; g⁽ⁿ⁾(x) = 2ⁿe²ˣ.',
+    },
+    { type: 'note', kind: 'remarque', text: 'f″ sert à étudier la convexité : si f″ ≥ 0 sur I, f est convexe (courbe au-dessus de ses tangentes) ; si f″ s’annule en changeant de signe, la courbe a un point d’inflexion.' },
 
     { type: 'section', title: 'Variations et extremums' },
     { type: 'property', kind: 'theoreme', title: 'Signe de la dérivée', text: 'Sur un intervalle : si f′ > 0 (sauf en des points isolés), f est strictement croissante ; si f′ < 0, f est strictement décroissante ; si f′ = 0, f est constante.' },

@@ -9,6 +9,7 @@ import { PressableScale } from '@/components/ui';
 import { SUBJECTS, subjectDisplayName } from '@/constants/curriculum';
 import { QUIZZES } from '@/content/practice';
 import { mockTip } from '@/data/mock/home';
+import { propositionsAAfficher, type PropositionVue } from '@/tracking/propositions';
 import { EditorialScroll, Pad, PAD } from '@/features/progress/blocks';
 import { Reveal, ScrollReveal, usePreferences } from '@/motion';
 import { useProgress } from '@/services/progressService';
@@ -23,7 +24,9 @@ import { previousWeek, weekSummaryText, weekView, welcomeLine, workDaysText, typ
 
 /**
  * Accueil (Phase 2) : ce que l'élève fait MAINTENANT. Une seule action principale (« Pour aujourd'hui ») :
- * l'activité à reprendre, sinon la suggestion du jour, sinon le choix d'un chapitre. Le bilan reste dans Progression.
+ * l'activité à reprendre, sinon la proposition du moteur d'orientation (le seul professeur qui choisit la prochaine
+ * activité, mission mathématiques phase G), sinon — pour une matière sans référentiel — la suggestion de questionnaire,
+ * sinon le choix d'un chapitre. Le bilan reste dans Progression.
  * Toutes les données viennent du journal d'activités ; seul le conseil de méthode est un contenu éditorial fixe.
  * Les anciens composants de l'accueil (dossier ./components) sont conservés dans le projet.
  */
@@ -38,9 +41,11 @@ export function HomeScreenPhase2() {
   const prefs = usePreferences();
   const insets = useSafeAreaInsets();
   const dayKey = today.toDateString();
-  const suggestion = useMemo(() => suggestQuiz(activities, QUIZZES, profile.subjects, today), [activities, profile.subjects, dayKey]);
+  const prochaine = useMemo(() => propositionsAAfficher(activities, { matieres: profile.subjects }, today.getTime())[0] ?? null, [activities, profile.subjects, dayKey]);
+  // Questionnaire suggéré : seulement si le moteur d'orientation n'a rien (matières sans référentiel, comme l'anglais).
+  const suggestion = useMemo(() => (prochaine ? null : suggestQuiz(activities, QUIZZES, profile.subjects, today)), [prochaine, activities, profile.subjects, dayKey]);
   const resume = stats.resumable[0];
-  const next: NextStep = resume ? 'resume' : suggestion ? 'suggestion' : 'learn';
+  const next: NextStep = resume ? 'resume' : prochaine || suggestion ? 'suggestion' : 'learn';
   const week = weekView(days, today);
   const { student } = profile;
   const date = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -71,11 +76,23 @@ export function HomeScreenPhase2() {
         </Pad>
 
         <Reveal index={1}>
-          <TodayBlock resume={resume} stats={stats} suggestion={suggestion} />
+          <TodayBlock resume={resume} stats={stats} prochaine={prochaine} suggestion={suggestion} />
         </Reveal>
       </LinearGradient>
 
-      {/* La suggestion n'apparaît ici que si le bloc principal est déjà occupé par une reprise. */}
+      {/* La proposition (ou la suggestion) n'apparaît ici que si le bloc principal est déjà occupé par une reprise. */}
+      {resume && prochaine ? (
+        <ScrollReveal>
+          <Pad style={{ marginTop: 40 }}>
+            <EText variant="overline" tint={palette.orange600}>Ensuite · {subjectDisplayName(prochaine.subjectId)} · {prochaine.libelleDecision}</EText>
+            <EText variant="section" style={{ marginTop: 10 }}>{prochaine.sousChapitre}</EText>
+            <EText variant="body" style={{ marginTop: 8 }}>{fr(prochaine.raison)}</EText>
+            <PressableScale onPress={() => ouvrir(prochaine)} accessibilityLabel={`${prochaine.libelleDecision} : ${prochaine.activite.titre}, ${prochaine.activite.type}`} style={{ alignSelf: 'flex-start', marginTop: 12 }} hitSlop={8}>
+              <EText variant="link">{`${prochaine.activite.titre} (${prochaine.activite.type}) →`}</EText>
+            </PressableScale>
+          </Pad>
+        </ScrollReveal>
+      ) : null}
       {resume && suggestion ? (
         <ScrollReveal>
           <Pad style={{ marginTop: 40 }}>
@@ -106,9 +123,10 @@ export function HomeScreenPhase2() {
 
 const REASON: Record<Suggestion['reason'], string> = { retry: 'à\u00a0reprendre', new: 'nouveau', review: 'révision' };
 const startQuiz = (s: Suggestion) => router.push({ pathname: '/entrainement/[id]', params: { id: s.quiz.id } });
+const ouvrir = (p: PropositionVue) => router.push(p.activite.lien);
 
-/** Bloc principal : une seule action. Reprise → suggestion du jour → choix d'un chapitre. */
-function TodayBlock({ resume, stats, suggestion }: { resume: Activity | undefined; stats: Stats; suggestion: Suggestion | null }) {
+/** Bloc principal : une seule action. Reprise → proposition du moteur → suggestion de questionnaire → choix d'un chapitre. */
+function TodayBlock({ resume, stats, prochaine, suggestion }: { resume: Activity | undefined; stats: Stats; prochaine: PropositionVue | null; suggestion: Suggestion | null }) {
   let over: string, title: string, body: string, label: string, onPress: () => void;
   if (resume) {
     const n = stats.attemptsByKey[attemptKey(resume)] ?? 1;
@@ -118,6 +136,12 @@ function TodayBlock({ resume, stats, suggestion }: { resume: Activity | undefine
     body = `${[(resume.subjectId ? subjectDisplayName(resume.subjectId) : 'Matière à confirmer'), ACTIVITY_KIND_LABEL[resume.kind].toLowerCase(), n > 1 ? `${n} tentatives` : 'commencé'].join(' · ')}. Tu reprends là où tu en étais.`;
     label = 'Reprendre';
     onPress = () => router.push({ pathname: '/activite/[id]', params: { id: resume.id } });
+  } else if (prochaine) {
+    over = `Pour aujourd’hui · ${subjectDisplayName(prochaine.subjectId)} · ${prochaine.libelleDecision}`;
+    title = prochaine.sousChapitre;
+    body = `${prochaine.raison} ${prochaine.activite.titre} : ${prochaine.activite.type}.`;
+    label = 'Commencer';
+    onPress = () => ouvrir(prochaine);
   } else if (suggestion) {
     over = `Suggestion du jour · ${subjectDisplayName(suggestion.quiz.subjectId)}`;
     title = suggestion.quiz.title;

@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
  * Base de données MHÉVORA (SQLite intégré à Node.js : aucune dépendance, un seul fichier).
  * Les migrations sont versionnées et appliquées au démarrage.
  */
-const MIGRATIONS: string[] = [
+export const MIGRATIONS: string[] = [
   `
   CREATE TABLE sources (
     domain TEXT PRIMARY KEY,
@@ -266,6 +266,78 @@ const MIGRATIONS: string[] = [
   UPDATE student_activities
      SET subject = 'litterature', data = replace(data, '"subjectId":"langue-francaise"', '"subjectId":"litterature"')
    WHERE subject = 'langue-francaise' AND chapter IN ('dissertation-litteraire', 'commentaire-compose', 'oeuvres', 'litterature-africaine');
+  `,
+  // 7 — Comptes élèves (pseudonyme + mot de passe), sessions, rattachement et fusion des historiques anonymes.
+  // Ajouts seulement : aucune ligne existante n'est modifiée ; l'identifiant d'élève reste la clé des activités et des pièces.
+  `
+  ALTER TABLE students ADD COLUMN anonymous_revoked_at TEXT;
+  ALTER TABLE students ADD COLUMN merged_into TEXT REFERENCES students(id);
+  ALTER TABLE students ADD COLUMN merged_at TEXT;
+  ALTER TABLE students ADD COLUMN link_declined_at TEXT;
+
+  CREATE TABLE accounts (
+    id TEXT PRIMARY KEY,
+    pseudo TEXT NOT NULL,
+    pseudo_key TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    recovery_hash TEXT NOT NULL,
+    display_name TEXT NOT NULL,
+    class_level TEXT NOT NULL,
+    series TEXT NOT NULL,
+    school TEXT,
+    student_id TEXT NOT NULL UNIQUE REFERENCES students(id),
+    failed_login_count INTEGER NOT NULL DEFAULT 0,
+    locked_until INTEGER,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    password_changed_at TEXT NOT NULL
+  );
+
+  CREATE TABLE sessions (
+    id TEXT PRIMARY KEY,
+    account_id TEXT NOT NULL REFERENCES accounts(id),
+    token_hash TEXT NOT NULL UNIQUE,
+    device_label TEXT,
+    created_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    revoked_at INTEGER,
+    revoke_reason TEXT
+  );
+  CREATE INDEX sessions_account ON sessions(account_id);
+
+  CREATE TABLE student_merges (
+    id TEXT PRIMARY KEY,
+    account_id TEXT NOT NULL REFERENCES accounts(id),
+    source_student_id TEXT NOT NULL REFERENCES students(id),
+    target_student_id TEXT NOT NULL REFERENCES students(id),
+    created_at TEXT NOT NULL,
+    activities_moved INTEGER NOT NULL DEFAULT 0,
+    activity_conflicts INTEGER NOT NULL DEFAULT 0,
+    submissions_moved INTEGER NOT NULL DEFAULT 0,
+    submissions_aliased INTEGER NOT NULL DEFAULT 0,
+    undone_at TEXT
+  );
+
+  CREATE TABLE student_merge_items (
+    merge_id TEXT NOT NULL REFERENCES student_merges(id),
+    seq INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    row_id TEXT NOT NULL,
+    before TEXT,
+    after_rev INTEGER,
+    PRIMARY KEY (merge_id, seq)
+  );
+
+  CREATE TABLE student_submission_aliases (
+    id TEXT NOT NULL,
+    submission_id TEXT NOT NULL REFERENCES student_submissions(id),
+    student_id TEXT NOT NULL REFERENCES students(id),
+    merge_id TEXT NOT NULL REFERENCES student_merges(id),
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (id, merge_id)
+  );
+  CREATE INDEX student_submission_aliases_student ON student_submission_aliases(student_id, id);
   `,
 ];
 

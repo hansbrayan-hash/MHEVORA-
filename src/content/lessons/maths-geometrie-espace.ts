@@ -26,6 +26,9 @@ export const lessonMathsGeometrieEspace: Lesson = {
     { type: 'property', kind: 'propriete', title: 'Orthogonalité', text: '→u et →v sont orthogonaux si et seulement si →u·→v = 0.' },
 
     { type: 'section', title: 'Produit vectoriel' },
+    // Complément de la phase I (sous-chapitre au cours absent ou partiel) : rédigé par MHÉVORA, à relire.
+    { type: 'definition', term: 'Base directe', text: 'Une base (→u, →v, →w) de l’espace est directe si, avec la main droite, le pouce suit →u, l’index →v et le majeur →w ; sinon elle est indirecte. Le repère usuel (O ; →i, →j, →k) est choisi direct.' },
+    { type: 'list', items: ['Échanger deux vecteurs change l’orientation : (→j, →i, →k) est indirecte.', 'Remplacer un vecteur par son opposé la change aussi : (→i, →j, −→k) est indirecte.', 'Une permutation circulaire la conserve : (→j, →k, →i) est directe.'] },
     { type: 'definition', term: 'Produit vectoriel', text: 'Le produit vectoriel →u ∧ →v est le vecteur orthogonal à →u et à →v, tel que (→u, →v, →u ∧ →v) soit direct, et de norme ‖→u‖·‖→v‖·|sin θ|, où θ est l’angle entre →u et →v.' },
     { type: 'formula', formula: '→u ∧ →v = (yz′ − zy′ ; zx′ − xz′ ; xy′ − yx′)', caption: 'En coordonnées' },
     {

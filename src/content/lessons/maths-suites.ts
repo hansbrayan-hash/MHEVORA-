@@ -57,6 +57,18 @@ export const lessonMathsSuites: Lesson = {
       result: '32 000 bactéries',
     },
 
+    // Complément de la phase I (sous-chapitre au cours absent ou partiel) : rédigé par MHÉVORA, à relire.
+    { type: 'method', title: 'Suite arithmético-géométrique uₙ₊₁ = a·uₙ + b (a ≠ 1)', steps: [
+      'Cherche le réel ℓ tel que ℓ = aℓ + b, soit ℓ = b/(1 − a).',
+      'Pose vₙ = uₙ − ℓ : alors vₙ₊₁ = a·vₙ, donc (vₙ) est géométrique de raison a.',
+      'Conclus : vₙ = v₀·aⁿ, donc uₙ = ℓ + aⁿ(u₀ − ℓ).',
+    ] },
+    {
+      type: 'example', title: 'Une suite qui se stabilise', statement: 'u₀ = 5 et uₙ₊₁ = 0,5·uₙ + 2. Exprime uₙ en fonction de n et trouve sa limite.',
+      steps: ['ℓ = 0,5ℓ + 2 donne ℓ = 4.', 'vₙ = uₙ − 4 est géométrique de raison 0,5, avec v₀ = 1.', 'Donc uₙ = 4 + 0,5ⁿ ; comme 0 < 0,5 < 1, 0,5ⁿ tend vers 0.'],
+      result: 'uₙ = 4 + 0,5ⁿ, et (uₙ) converge vers 4.',
+    },
+
     { type: 'section', title: 'Sens de variation' },
     { type: 'definition', term: 'Suite croissante, décroissante', text: 'La suite (uₙ) est croissante si, pour tout n, uₙ₊₁ ≥ uₙ. Elle est décroissante si, pour tout n, uₙ₊₁ ≤ uₙ. Elle est monotone si elle est croissante ou décroissante.' },
     { type: 'method', title: 'Étudier le sens de variation', steps: [

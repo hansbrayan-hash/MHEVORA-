@@ -1,3 +1,4 @@
+import { SEANCES } from '@/content/seances';
 /// <reference types="node" />
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,7 +29,12 @@ function quizAct(id: string, answers: (number | null)[], at: number, subjectId: 
 const objective = (s: string, c: string, id: string) => chapterGuide(s as never, c)!.objectives.find((o) => o.id === id)!;
 
 test('contenus : objectifs rattachés à des chapitres, notions et éléments existants', () => {
-  const items = new Set([...QUIZZES.flatMap((q) => q.questions.map((x) => `${q.id}.${x.id}`)), ...DECKS.flatMap((d) => d.cards.map((c) => `${d.id}.${c.id}`))]);
+  const items = new Set([
+    ...QUIZZES.flatMap((q) => q.questions.map((x) => `${q.id}.${x.id}`)),
+    ...DECKS.flatMap((d) => d.cards.map((c) => `${d.id}.${c.id}`)),
+    // Questions évaluées des séances du professeur adaptatif (les sondes ne sont pas des éléments).
+    ...SEANCES.flatMap((se) => se.questions.filter((x) => x.evaluation).map((x) => `${se.id}.${x.id}`)),
+  ]);
   const ids = new Set<string>();
   for (const [key, g] of Object.entries(CHAPTER_GUIDES)) {
     const [s, c] = key.split('/');
@@ -76,11 +82,17 @@ test('flashcards seules : connaissance acquise (auto-évaluation), jamais la ma�
   const acts = [0, 1].map((k) => act({ kind: 'flashcards', refId: d.id, chapterId: 'derivation', startedAt: T0 + k * DAY, evidence: scoreDeck(d, d.cards.map(() => true), T0 + k * DAY).evidence }));
   const p = evaluateObjective(objective('maths', 'derivation', 'maths.derivation.o1'), 'maths', acts);
   const know = p.dimensions.find((x) => x.id === 'connaissance')!;
-  assert.equal(know.status, 'acquired');
-  assert.equal(know.selfReportedOnly, true);
+  // Phase I : « dérivées usuelles » est un objectif de synthèse, travaillé dans les séances « composée » et « dérivées
+  // successives ». Les cartes (auto-évaluation) restent des preuves affichées, mais ne suffisent plus seules : la
+  // connaissance est « en cours » tant que ces séances ne l'ont pas confirmée.
+  assert.equal(know.status, 'in_progress');
+  assert.equal(know.selfReportedOnly, false);
+  assert.equal(know.successes, 10, 'les cartes des deux jours restent comptées comme réponses');
   assert.equal(p.dimensions.find((x) => x.id === 'application')!.status, 'to_assess');
   assert.notEqual(p.state, 'mastered');
-  assert.deepEqual(p.unassessable, ['comprehension', 'application'], 'aucune activité n’évalue encore ces niveaux');
+  assert.deepEqual(p.unassessable, [], 'les séances liées évaluent les trois niveaux');
+  assert.deepEqual(p.travailleDans.map((x) => x.id), ['maths.derivation.o4', 'maths.derivation.o3']);
+  assert.equal(p.succeeded.length, 5, 'les cartes réussies restent affichées');
 });
 
 test('erreur réelle : réponse fausse listée sans cause inventée, résolue après une réussite', () => {
@@ -128,8 +140,10 @@ test('liste des chapitres : tout le programme, dans l’ordre, même non étudi�
   const list = subjectChapters('maths', [quizAct('quiz-maths-suites-1', [0, 0, 0, 0, 0], T0, 'maths', 'suites')]);
   assert.deepEqual(list.map((c) => c.chapter.id), chaptersOf('maths').map((c) => c.id));
   assert.equal(list.find((c) => c.chapter.id === 'suites')!.state, 'consolidating');
+  // Chapitre non travaillé : « non étudié », même avec ses objectifs rédigés (phase E : 4 séances).
+  assert.equal(list.find((c) => c.chapter.id === 'isometries-espace')!.state, 'not_studied');
+  assert.equal(list.find((c) => c.chapter.id === 'isometries-espace')!.objectives.length, 4);
   assert.equal(list.find((c) => c.chapter.id === 'coniques')!.state, 'not_studied');
-  assert.equal(list.find((c) => c.chapter.id === 'coniques')!.objectives.length, 0, 'objectifs à rédiger');
   assert.equal(list[2].number, 3);
   // Une activité supprimée ou d'un autre élève n'est pas comptée : le journal filtre déjà par élève ; ici les supprimées.
   const del = evaluateChapter('maths', chaptersOf('maths')[2], 3, [{ ...quizAct('quiz-maths-suites-1', [0, 0, 0, 0, 0], T0, 'maths', 'suites'), deleted: true }]);

@@ -34,6 +34,11 @@ export interface Config {
   analyze: { ocr: boolean; maxOcrPages: number; ocrDpi: number };
   /** Imports massifs : nombre de documents analysés en parallèle. */
   importConcurrency: number;
+  /**
+   * Proxys de confiance (adresses ou plages CIDR) dont on lit l'en-tête X-Forwarded-For pour connaître l'adresse réelle
+   * de l'élève. Vide par défaut : aucun en-tête n'est cru (voir src/security/clientIp.ts).
+   */
+  trustedProxies: string[];
 }
 
 export function loadConfig(overrides: Partial<Config> = {}): Config {
@@ -53,6 +58,7 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     behindProxy: Boolean(process.env.HTTPS_PROXY || process.env.https_proxy),
     analyze: { ocr: process.env.OCR_ENABLED !== '0', maxOcrPages: num(process.env.OCR_MAX_PAGES, 30), ocrDpi: num(process.env.OCR_DPI, 300) },
     importConcurrency: Math.max(1, num(process.env.IMPORT_CONCURRENCY, Math.max(1, Math.min(4, availableParallelism() - 1)))),
+    trustedProxies: (process.env.TRUSTED_PROXIES ?? '').split(',').map((s) => s.trim()).filter(Boolean),
     ...overrides,
   };
 }

@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { now, type DB } from '../db.ts';
+import { authenticateSession, isSessionToken } from './accounts.ts';
 
 /**
  * Comptes élèves et journal pédagogique côté serveur.
@@ -20,10 +21,18 @@ export function registerStudent(db: DB, localId: string | null): { studentId: st
   return { studentId, token };
 }
 
-export function authenticate(db: DB, authorization: string | undefined): string | null {
+/**
+ * Élève de la requête : session d'un compte (« mhs_… », voir accounts.ts) ou jeton anonyme d'appareil.
+ * Un jeton anonyme révoqué (historique rattaché à un compte) ou fusionné ne donne plus accès à rien.
+ */
+export function authenticate(db: DB, authorization: string | undefined, t = Date.now()): string | null {
   const token = authorization?.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
   if (token.length < 20 || token.length > 200) return null;
-  const row = db.prepare('SELECT id FROM students WHERE token_hash = ?').get(hashToken(token)) as { id: string } | undefined;
+  if (isSessionToken(token)) {
+    const s = authenticateSession(db, authorization, t);
+    if (s) return s.studentId;
+  }
+  const row = db.prepare('SELECT id FROM students WHERE token_hash = ? AND anonymous_revoked_at IS NULL AND merged_into IS NULL').get(hashToken(token)) as { id: string } | undefined;
   if (!row) return null;
   db.prepare('UPDATE students SET last_seen_at = ? WHERE id = ?').run(now(), row.id);
   return row.id;

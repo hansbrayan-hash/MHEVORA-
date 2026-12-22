@@ -33,6 +33,14 @@ export class RateLimiter {
     return true;
   }
 
+  /** Rend la dernière tentative comptée (par exemple une connexion réussie, qui ne doit pas consommer la limite). */
+  release(key: string) {
+    const list = this.hits.get(key);
+    if (!list?.length) return;
+    list.pop();
+    if (!list.length) this.hits.delete(key);
+  }
+
   reset(key: string) {
     this.hits.delete(key);
   }

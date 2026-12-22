@@ -19,13 +19,15 @@ export const SUBJECTS: Record<SubjectId, Subject> = {
   physique: { id: 'physique', name: 'Physique', shortName: 'Physique', icon: 'magnet-outline', tint: palette.orange600, tintSoft: palette.orange100 },
   chimie: { id: 'chimie', name: 'Chimie', shortName: 'Chimie', icon: 'flask-outline', tint: '#C4572B', tintSoft: '#FBE6DC' },
   ecm: { id: 'ecm', name: 'Éducation à la citoyenneté et à la morale', shortName: 'ECM', icon: 'people-outline', tint: '#4F7A3A', tintSoft: '#E8F1E2' },
-  svt: { id: 'svt', name: 'Sciences de la Vie et de la Terre', shortName: 'SVT', icon: 'leaf-outline', tint: '#2F9E76', tintSoft: '#E1F4EC' },
+  // SVTEEHB : sciences de la vie et de la Terre, éducation à l'environnement, hygiène et biotechnologie.
+  svt: { id: 'svt', name: 'SVTEEHB', shortName: 'SVTEEHB', icon: 'leaf-outline', tint: '#2F9E76', tintSoft: '#E1F4EC' },
   informatique: { id: 'informatique', name: 'Informatique', shortName: 'Info', icon: 'code-slash-outline', tint: '#6B63D9', tintSoft: '#ECEBFB' },
   'langue-francaise': { id: 'langue-francaise', name: 'Langue française', shortName: 'Langue fr.', icon: 'text-outline', tint: '#C2654A', tintSoft: '#F8E7E1' },
   litterature: { id: 'litterature', name: 'Littérature', shortName: 'Littérature', icon: 'library-outline', tint: '#8E5A86', tintSoft: '#F3E6F0' },
   anglais: { id: 'anglais', name: 'Anglais', shortName: 'Anglais', icon: 'chatbubbles-outline', tint: palette.sky800, tintSoft: palette.sky50 },
   philosophie: { id: 'philosophie', name: 'Philosophie', shortName: 'Philo', icon: 'bulb-outline', tint: '#A0783C', tintSoft: palette.beige100 },
-  'histoire-geo': { id: 'histoire-geo', name: 'Histoire-Géographie', shortName: 'Histoire-Géo', icon: 'earth-outline', tint: '#3C8DA0', tintSoft: '#E2F2F5' },
+  // Géographie : identifiant historique « histoire-geo » conservé (historique des élèves) ; l'histoire n'est pas au programme de Terminale C.
+  'histoire-geo': { id: 'histoire-geo', name: 'Géographie', shortName: 'Géographie', icon: 'earth-outline', tint: '#3C8DA0', tintSoft: '#E2F2F5' },
 };
 
 /** Matières principales par série (les matières communes sont ajoutées ensuite). */
@@ -46,10 +48,10 @@ export function getSubjectsFor(classLevel: ClassLevel, series: Series): Subject[
 
 /**
  * Nom d'affichage complet d'une matière (jamais d'abréviation ambiguë).
- * Seuls les sigles officiels et connus de tous restent en sigle : ECM, SVT.
+ * Seuls les sigles officiels et connus de tous restent en sigle : ECM, SVTEEHB.
  */
 export function subjectDisplayName(id: SubjectId): string {
   if (id === 'ecm') return 'ECM';
-  if (id === 'svt') return 'SVT';
+  if (id === 'svt') return 'SVTEEHB';
   return SUBJECTS[id].name;
 }

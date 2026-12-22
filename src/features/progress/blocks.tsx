@@ -14,6 +14,7 @@ import { masteryHistory } from '@/services/progressService';
 import { editorial, ink, palette, spacing } from '@/theme';
 import { activityCountText } from '@/tracking/attempts';
 import { CONFIRMATION_RULES, type CompetencyState } from '@/tracking/competencies';
+import { libelleAffiche } from '@/tracking/objectives';
 import { NOTION_STATUS_LABEL, type NotionState, type NotionStatus } from '@/tracking/notions';
 import { MIN_EVALUATIONS_FOR_RATE, type Stats } from '@/tracking/stats';
 import type { SubjectId } from '@/types/education';
@@ -79,7 +80,7 @@ function criteria(c: CompetencyState): { ok: boolean; label: string }[] {
 function CompetencyItem({ c, open, onToggle, showSubject, last }: { c: CompetencyState; open: boolean; onToggle: () => void; showSubject: boolean; last: boolean }) {
   const confirmed = c.status === 'confirmed';
   const where = showSubject ? `${SUBJECTS[c.subjectId].shortName} · ` : '';
-  const meta = confirmed ? `${where}Compétence confirmée` : `${where}Manque : ${missingShort(c.gaps)}`;
+  const meta = confirmed ? `${where}Compétence maîtrisée` : `${where}Manque : ${missingShort(c.gaps)}`;
   return (
     <View style={[open && styles.open]}>
       <PressableScale onPress={onToggle} accessibilityLabel={`${c.label}, ${meta}${open ? ', replier' : ', voir le détail'}`} accessibilityState={{ expanded: open }} pressedScale={0.99}>
@@ -110,7 +111,7 @@ export function CompetencySection({ stats, showSubject = false, visible = 3 }: {
   const shown = all ? list : list.slice(0, visible);
   const nc = stats.confirmed.length;
   const intro = list.length
-    ? `${nc} ${nc > 1 ? 'confirmées' : 'confirmée'} · ${stats.inProgress.length} en cours de validation`
+    ? `${nc} ${nc > 1 ? 'maîtrisées' : 'maîtrisée'} · ${stats.inProgress.length} en consolidation. Une compétence est un savoir-faire large ; le suivi de chaque chapitre la découpe en objectifs plus précis, suivis à part.`
     : 'Elles apparaîtront après ta première évaluation (questionnaire, exercice ou simulation). Poser une question ou lire un cours ne suffit pas à en valider une.';
   return (
     <ESection title="Compétences" intro={intro}>
@@ -207,11 +208,14 @@ export function NotionDossier({ notions, showSubject }: { notions: NotionState[]
   );
 }
 
+/** Première lettre en majuscule (certaines causes d'erreur sont rédigées comme une phrase adressée à l'élève). */
+const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export function ErrorList({ errors }: { errors: Stats['recurringErrors'] }) {
   return (
     <View>
       {errors.map((e, i) => (
-        <ERow key={e.code} title={e.label} light dot={e.resolved ? palette.success : palette.orange600} meta={`${e.count} fois${e.resolved ? ' · dépassée depuis' : ''}`} last={i === errors.length - 1} />
+        <ERow key={e.code} title={majuscule(libelleAffiche(e.code, e.label))} light dot={e.resolved ? palette.success : palette.orange600} meta={`${e.count} fois${e.resolved ? ' · dépassée depuis' : ''}`} last={i === errors.length - 1} />
       ))}
     </View>
   );
@@ -231,7 +235,9 @@ export function ReadingHelp() {
   return (
     <View style={{ gap: 10 }}>
       <EText variant="body">« Bonnes réponses » : part des réponses justes dans tes évaluations. Ce taux s’affiche à partir de {MIN_EVALUATIONS_FOR_RATE} évaluations ; avant, un tiret n’est pas un échec. Une réponse partielle compte comme incorrecte.</EText>
-      <EText variant="body">« Compétence confirmée » : 3 réussites autonomes, dans au moins 2 situations différentes et sur 2 jours, la dernière évaluation étant réussie. Poser une question ou lire un cours ne suffit pas.</EText>
+      <EText variant="body">« Compétence maîtrisée » : 3 réussites autonomes, dans au moins 2 situations différentes et sur 2 jours, la dernière évaluation étant réussie. Poser une question ou lire un cours ne suffit pas.</EText>
+      <EText variant="body">« Objectif maîtrisé » (suivi d’un chapitre) : une étape plus précise, maîtrisée quand chacun de ses niveaux (connaître, comprendre, appliquer) l’est. Une compétence regroupe souvent plusieurs objectifs : l’une peut être maîtrisée avant l’autre, sans contradiction.</EText>
+      <EText variant="body">« Erreur confirmée » : une erreur constatée par une règle de vérification. Une « difficulté probable » ou un « point incertain » ne sont pas encore des erreurs avérées.</EText>
       <EText variant="body">Les durées sont calculées sur le temps exact puis arrondies à l’affichage : la somme des matières peut différer d’une minute du total.</EText>
     </View>
   );

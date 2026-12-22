@@ -62,11 +62,28 @@ export const lessonDosageAcideBase: Lesson = {
       modes: ['practice'],
     },
 
+    { type: 'section', title: 'Dosage d’un acide faible par une base forte' },
+    { type: 'text', text: 'La réaction support AH + HO⁻ → A⁻ + H₂O est totale. La relation Ca · Va = Cb · VE reste valable, mais la courbe pH = f(Vb) change d’allure : le pH de départ est plus élevé, le saut de pH est moins grand et le pH à l’équivalence est supérieur à 7, car la solution contient alors la base faible A⁻.' },
+    { type: 'property', kind: 'propriete', title: 'Demi-équivalence', text: 'Quand on a versé la moitié du volume équivalent, la moitié de l’acide a été transformée : [AH] = [A⁻], donc :', formula: 'pH(VE/2) = pKa' },
+    { type: 'note', kind: 'astuce', text: 'Choisis un indicateur coloré dont la zone de virage contient le pH à l’équivalence : BBT (6,0 à 7,6) pour acide fort – base forte, phénolphtaléine (8,2 à 10) pour acide faible – base forte, hélianthine (3,1 à 4,4) pour base faible – acide fort.' },
+    {
+      type: 'example', title: 'Dosage de l’acide éthanoïque',
+      statement: 'On dose Va = 20,0 mL d’acide éthanoïque par la soude à Cb = 0,10 mol/L. L’équivalence est obtenue pour VE = 12,0 mL et, pour Vb = 6,0 mL, le pH vaut 4,8. Calcule Ca, donne le pKa et choisis un indicateur.',
+      steps: [
+        'Ca = Cb · VE / Va = 0,10 × 12,0 / 20,0 = 0,060 mol/L.',
+        'Vb = 6,0 mL = VE/2 : c’est la demi-équivalence, donc pKa = 4,8.',
+        'Le pH à l’équivalence est basique (environ 8,7) : la phénolphtaléine convient.',
+      ],
+      result: 'Ca = 0,060 mol/L ; pKa = 4,8 ; indicateur : phénolphtaléine.',
+    },
+    { type: 'note', kind: 'remarque', text: 'Pour une base faible dosée par un acide fort, c’est l’inverse : le pH à l’équivalence est inférieur à 7, et à la demi-équivalence on lit encore pH = pKa du couple.' },
+
     { type: 'summary', items: [
       'Doser, c’est déterminer une concentration inconnue grâce à une réaction totale et rapide.',
       'À l’équivalence : Ca · Va = Cb · VE.',
       'Acide fort – base forte à 25 °C : pH = 7 à l’équivalence.',
       'L’équivalence se repère par le saut de pH ou par un indicateur coloré (BBT).',
+      'Acide faible – base forte : pH > 7 à l’équivalence et pH = pKa à la demi-équivalence.',
     ] },
   ],
 };

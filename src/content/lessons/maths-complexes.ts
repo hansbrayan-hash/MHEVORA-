@@ -103,6 +103,16 @@ export const lessonMathsComplexes: Lesson = {
       formula: 'z_k = e^(2ikπ/n),   k = 0, 1, …, n − 1',
     },
     { type: 'note', kind: 'remarque', text: 'Pour n = 3, les solutions sont 1, j = e^(2iπ/3) et j² ; on a 1 + j + j² = 0.' },
+    // Complément de la phase I (sous-chapitre au cours absent ou partiel) : rédigé par MHÉVORA, à relire.
+    {
+      type: 'property', kind: 'propriete', title: 'Racines n-ièmes d’un nombre complexe', text: 'Soit a = r e^(iθ) avec r > 0 et n ≥ 2. L’équation zⁿ = a a exactement n solutions ; leurs images sont les sommets d’un polygone régulier à n côtés, inscrit dans le cercle de centre O et de rayon ⁿ√r.',
+      formula: 'z_k = ⁿ√r × e^(i(θ + 2kπ)/n),   k = 0, 1, …, n − 1',
+    },
+    {
+      type: 'example', title: 'Racines cubiques de 8i', statement: 'Résous z³ = 8i.',
+      steps: ['8i = 8 e^(iπ/2) : r = 8, donc ³√8 = 2, et θ = π/2.', 'z_k = 2 e^(i(π/6 + 2kπ/3)) pour k = 0, 1, 2.', 'k = 0 : 2 e^(iπ/6) = √3 + i ; k = 1 : 2 e^(5iπ/6) = −√3 + i ; k = 2 : 2 e^(3iπ/2) = −2i.'],
+      result: 'S = { √3 + i ; −√3 + i ; −2i }.',
+    },
 
     { type: 'section', title: 'Écriture complexe des transformations' },
     { type: 'text', text: 'Une transformation du plan associe à tout point M d’affixe z un point M′ d’affixe z′. Son écriture complexe donne z′ en fonction de z.' },

@@ -78,6 +78,15 @@ export const lessonMathsLimites: Lesson = {
       result: '0,6 < α < 0,7.',
     },
     { type: 'note', kind: 'attention', text: 'Le théorème des valeurs intermédiaires donne l’existence, pas l’unicité. Pour l’unicité, il faut la stricte monotonie.' },
+    // Complément de la phase I (sous-chapitre au cours absent ou partiel) : rédigé par MHÉVORA, à relire.
+    { type: 'definition', term: 'Fonction réciproque', text: 'Si f est continue et strictement monotone sur I, chaque y de J = f(I) a un seul antécédent x dans I. La fonction réciproque f⁻¹, de J dans I, associe à y cet antécédent : y = f(x) équivaut à x = f⁻¹(y).' },
+    { type: 'property', kind: 'propriete', title: 'Propriétés de f⁻¹', text: 'f⁻¹ est continue et strictement monotone sur J, de même sens de variation que f. Dans un repère orthonormé, les courbes de f et de f⁻¹ sont symétriques par rapport à la droite d’équation y = x.' },
+    {
+      type: 'example', title: 'Une réciproque', statement: 'f(x) = x² + 1 sur [0 ; +∞[. Détermine f⁻¹.',
+      steps: ['f est continue et strictement croissante sur [0 ; +∞[, et f([0 ; +∞[) = [1 ; +∞[.', 'Pour y ≥ 1 : y = x² + 1 avec x ≥ 0 donne x = √(y − 1).'],
+      result: 'f⁻¹(y) = √(y − 1) sur [1 ; +∞[.',
+    },
+    { type: 'note', kind: 'attention', text: 'f⁻¹ n’est pas 1/f : f⁻¹ « défait » f, alors que 1/f(x) est l’inverse du nombre f(x).' },
 
     {
       type: 'summary', items: [

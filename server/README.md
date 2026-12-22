@@ -119,4 +119,24 @@ Toutes les activités scolaires de l'élève (questions, épreuves importées, c
 - `GET /api/student/submissions/:id[/file]` : uniquement pour l'élève propriétaire.
 
 Chaque requête est limitée aux données de l'élève du jeton : un élève ne peut ni lire ni modifier les données d'un autre.
-Limite actuelle : le jeton identifie un appareil, ce n'est pas encore une connexion scolaire avec mot de passe.
+Les routes `/api/student/*` acceptent un jeton d'appareil anonyme ou une session de compte (`mhs_…`).
+
+## Comptes élèves (`/api/account/*`)
+
+Pseudonyme unique + mot de passe (12 à 128 caractères, utilisé exactement comme saisi), profil (nom d'affichage, classe,
+série, établissement facultatif). Aucun e-mail ni numéro de téléphone. Logique : `src/student/accounts.ts`.
+
+- `POST /api/account/register` : `{ pseudo, password, displayName, classLevel, series, school?, deviceLabel?, anonymousToken?, linkAnonymous? }`
+  → session + **code de récupération affiché une seule fois**. Avec `anonymousToken`, `linkAnonymous` (true/false) est obligatoire.
+- `POST /api/account/login` · `POST /api/account/logout` · `POST /api/account/logout-all`
+- `GET /api/account/me` · `GET /api/account/sessions` · `POST /api/account/sessions/:id/revoke`
+- `POST /api/account/password` : `{ currentPassword, newPassword }` (toutes les sessions révoquées, nouvelle session).
+- `POST /api/account/recover` : `{ pseudo, recoveryCode, newPassword }` (nouveau code, toutes les sessions révoquées).
+- `POST /api/account/attach-anonymous` : `{ anonymousToken, password, confirm: true }` — fusion explicite et transactionnelle
+  de l'historique anonyme du téléphone dans le compte. Annulable par la fonction `undoMerge` (pas d'adresse web) si rien n'a changé depuis.
+
+Sessions : 60 jours sans usage, 180 jours au plus. Blocage d'un compte après 5 échecs (15 min, puis 30, puis 60 au plus).
+Chaque tentative est comptée avant la vérification ; une seule tentative à la fois par compte (sinon 429).
+Au plus 4 calculs de mot de passe simultanés et 32 en attente : au-delà, réponse 503 (réessayer plus tard).
+Un corps de requête qui n'est pas un objet JSON reçoit une réponse 400.
+Derrière un hébergeur : régler `TRUSTED_PROXIES` (voir `.env.example`).

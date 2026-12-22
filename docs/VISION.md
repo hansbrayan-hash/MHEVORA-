@@ -97,8 +97,8 @@ donc non publiées) ; S2 non commencée.
 ## Repères techniques (état actuel)
 
 - **Matières de Terminale C** : configuration centrale unique dans `src/constants/subjects.ts`
-  (10 matières : Mathématiques, Physique, Chimie, Informatique, Philosophie, Langue française,
-  Littérature, Histoire-Géographie, ECM, Anglais).
+  (11 matières : Mathématiques, Physique, Chimie, Informatique, SVTEEHB (identifiant `svt`), Philosophie,
+  Langue française, Littérature, Géographie (identifiant `histoire-geo`), ECM, Anglais).
 - **Journal d'activités unique** : `src/tracking/` (enregistrement, synchronisation, statistiques,
   compétences, notions). Ne pas créer de second système de statistiques ou d'enregistrement.
 - **Profil élève** : `src/services/studentProfile.ts` (compte de démonstration tant que les vrais comptes

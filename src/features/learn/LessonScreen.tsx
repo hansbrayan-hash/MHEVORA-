@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Extrapolation, FadeIn, interpolate, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EText, PrimaryPill } from '@/components/editorial';
@@ -287,6 +287,17 @@ function Block({ block, number, tint }: { block: LessonBlock; number?: number; t
           ) : null}
         </View>
       );
+    case 'code':
+      // Le code reste tel quel : pas de typographie française (« ; » et « : » font partie du langage).
+      return (
+        <View style={{ marginTop: 18 }}>
+          {block.language ? <EText variant="overline" tint={ink.meta}>{block.language}</EText> : null}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.code} contentContainerStyle={{ padding: 14 }}>
+            <Text style={styles.codeText} selectable>{block.code}</Text>
+          </ScrollView>
+          {block.caption ? <EText variant="meta" style={{ marginTop: 8 }}>{fr(block.caption)}</EText> : null}
+        </View>
+      );
     case 'keypoint':
       return (
         <View style={[styles.definition, { borderLeftColor: tint }]}>
@@ -445,6 +456,8 @@ const styles = StyleSheet.create({
   term: { fontFamily: fonts.sansSemi, fontSize: 16.5, lineHeight: 23, color: ink.text, marginTop: 4 },
   definition: { marginTop: 22, paddingLeft: 16, borderLeftWidth: 3, paddingVertical: 2 },
   box: { marginTop: 22, padding: 18, borderRadius: 16 },
+  code: { marginTop: 6, borderRadius: 12, backgroundColor: palette.beige100 },
+  codeText: { fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }), fontSize: 13, lineHeight: 20, color: ink.text },
   formula: { marginTop: 4, paddingVertical: 16, paddingHorizontal: 14, borderRadius: 14, backgroundColor: palette.beige100, alignItems: 'center', gap: 6 },
   formulaText: { fontFamily: fonts.sansMedium, fontSize: 18, lineHeight: 27, color: ink.text, textAlign: 'center' },
   legend: { marginTop: 12, gap: 6 },

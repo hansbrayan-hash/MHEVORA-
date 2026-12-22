@@ -76,6 +76,12 @@ export interface Evidence {
   itemId?: string;
   /** Niveau démontré (connaissance, compréhension, application…), voir content/objectives.ts. Absent = déduit à la lecture. */
   level?: Dimension;
+  /**
+   * Situation précise dans une activité qui en contient plusieurs (séance du professeur adaptatif : « capacité/contexte »).
+   * Deux preuves d'une même activité ne comptent pour deux situations que si leurs situations diffèrent. Absent : la
+   * situation est l'activité elle-même (règle inchangée pour les questionnaires, le LAB et les anciennes données).
+   */
+  situation?: string;
 }
 
 export interface DetectedError {
@@ -83,6 +89,12 @@ export interface DetectedError {
   label: string;
   competencyId?: string;
   severity?: 'minor' | 'major' | 'critical';
+  /**
+   * Moment où l'erreur a été observée dans l'activité (facultatif). Absent : la fin de l'activité, comme avant.
+   * Sert aux séances du professeur, où un nouveau cas réussi APRÈS l'erreur, dans la même activité, compte pour sa
+   * correction (la règle de correction elle-même ne change pas).
+   */
+  at?: number;
 }
 
 export interface Activity {

@@ -48,13 +48,36 @@ Sauvegarde réelle effectuée sur la base du serveur le 10/12/2026 : restauratio
 ## 3. Ce qui manque — plan par chantier
 
 ### Comptes et authentification (chantier 6)
-- Vrais comptes élèves : mot de passe protégé par une fonction de hachage lente (scrypt), sessions avec
-  expiration et révocation, déconnexion de tous les appareils.
-- Limitation des tentatives de connexion par compte et par adresse.
-- Récupération de compte sans e-mail obligatoire (code délivré par l'établissement ou le parent).
+- **Fait côté serveur (H1, 19 décembre 2026, non déployé)** : comptes pseudonyme + mot de passe (scrypt, sel propre,
+  12 à 128 caractères utilisés exactement comme saisis), sessions `mhs_` (empreinte SHA-256, 60 jours sans usage, 180 jours
+  au plus, révocation, déconnexion de tous les appareils), blocage persistant par compte et limites par adresse et par
+  pseudonyme, code de récupération de 80 bits à usage unique (empreinte scrypt), aucun secret dans les journaux (testé),
+  adresse réelle lue seulement derrière un proxy de confiance (`TRUSTED_PROXIES`), rattachement et fusion des historiques
+  anonymes explicites, transactionnels et annulables. Tests : `server/test/accounts.test.ts`.
+- **Corrigé après l'audit de sécurité (B1, B2, B3, N1, 19 décembre 2026)** :
+  - B1 : chaque tentative (connexion, vérification du mot de passe, récupération, inscription) est comptée **avant** le
+    calcul scrypt, de façon atomique ; une seule tentative à la fois par compte ; au plus 4 calculs scrypt simultanés et
+    32 en attente, au-delà réponse 503 « serveur occupé » sans compter de tentative.
+  - B2 : une connexion n'ouvre de session que si le mot de passe n'a pas changé pendant sa vérification ; un changement de
+    mot de passe ne s'applique que si le mot de passe vérifié est toujours en place (sinon 409).
+  - B3 : le code de récupération est consommé par une écriture conditionnelle unique : deux demandes simultanées → une seule réussit.
+  - N1 : un corps JSON `null`, tableau, texte, nombre ou mal formé → réponse 400 (plus d'erreur 500).
+  - Tests reproduisant les attaques de l'audit : `server/test/accounts-concurrency.test.ts`.
+- **Limites connues, non corrigées (à traiter plus tard)** :
+  - N2 : `undoMerge` ne vérifie pas les activités créées après la fusion dans le compte qui feraient référence à une pièce
+    déplacée ; elle n'a aucun contrôle d'autorisation (acceptable tant qu'aucune adresse web ne l'appelle).
+  - N3 : quiconque connaît un pseudonyme peut bloquer ce compte (5 échecs → 15 min et plus) ; le code de récupération
+    passe outre ce blocage par compte, mais pas les limites par adresse.
+  - N4 : limites par adresse et par pseudonyme en mémoire : remises à zéro au redémarrage, propres à un seul serveur,
+    plus anciennes entrées oubliées au-delà de 50 000.
+  - N5 : l'inscription révèle qu'un pseudonyme existe déjà (inévitable pour un choix de pseudonyme, limité par adresse).
+  - N6 : CORS ouvert (`*`) : sans cookie, donc sans risque de requête forgée, mais à restreindre aux origines connues au déploiement (H4).
+  - N7 : `student_merge_items` garde des copies des lignes fusionnées : à effacer avec le compte (droit de suppression).
+- Reste : écrans de l'application (H2), suppression de compte, rôles enseignant et administrateur.
 - Rôles : élève, enseignant, administrateur d'établissement, administrateur MHÉVORA ; un compte nominatif par
   administrateur (aujourd'hui : un seul jeton partagé, journal au nom « admin »).
 - Sur le téléphone : jeton dans le stockage chiffré du système (aujourd'hui : stockage privé de l'application, non chiffré).
+  Préparé en H2.0 pour les comptes : coffre `expo-secure-store` (`src/account/sessionStorage.ts`), pas encore utilisé par les écrans.
 - Aujourd'hui, perdre le téléphone = perdre l'accès au journal sauvegardé sur le serveur.
 
 ### Données des élèves

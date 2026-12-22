@@ -7,11 +7,15 @@
  * 3. Chaque étape affiche l'état réel de la fonctionnalité : disponible, partiel ou en développement.
  *    Rien n'est présenté comme disponible s'il ne l'est pas.
  */
+import { TERMINALE_C } from '@/constants/subjects';
 import { listLessons } from '@/content';
 import type { ActivityKind } from '@/tracking/types';
 
-/** Nombre réel de cours complets (jamais écrit en dur : il suit le contenu). */
+/** Nombres réels (jamais écrits en dur : ils suivent la configuration et le contenu). */
+const SUBJECT_COUNT = TERMINALE_C.length;
 const COURSES = listLessons().length;
+/** Matières de l'élève qui ont au moins un cours : les cours ne couvrent pas encore toutes les matières. */
+const SUBJECTS_WITH_COURSES = TERMINALE_C.filter((s) => listLessons().some((l) => l.subjectId === s)).length;
 
 export type StepStatus = 'ok' | 'part' | 'dev';
 export type ObjectKey = 'matieres' | 'matieres-pull' | 'cours' | 'question' | 'exercices' | 'lab' | 'progression';
@@ -44,7 +48,7 @@ export interface Step {
 export const STEPS: Step[] = [
   { key: 'univers', a: 0, b: 4.2, chip: '1 / 7 · L’univers', title: 'Bienvenue dans\nton univers MHÉVORA', phases: [] },
   {
-    key: 'matieres', a: 4.2, b: 9.2, chip: '2 / 7 · Tes matières', title: '10 matières,\nun même chemin', obj: 'matieres', obj2: 'matieres-pull', swapAt: 2.4,
+    key: 'matieres', a: 4.2, b: 9.2, chip: '2 / 7 · Tes matières', title: `${SUBJECT_COUNT} matières,\nun même chemin`, obj: 'matieres', obj2: 'matieres-pull', swapAt: 2.4,
     phases: [{ status: ['ok', 'Disponible'], cta: 'Ouvrir Apprendre', route: '/apprendre', card: 'apprendre' }],
   },
   {
@@ -53,7 +57,7 @@ export const STEPS: Step[] = [
   },
   {
     key: 'cours', a: 14, b: 19, chip: '4 / 7 · Un cours', title: 'Un cours qu’on\nparcourt', obj: 'cours',
-    phases: [{ status: ['part', `Partiel · ${COURSES} cours complets pour l’instant`], cta: 'Ouvrir le cours', route: 'lecon-suites', card: 'cours' }],
+    phases: [{ status: ['part', `Partiel · ${COURSES} cours enregistrés, dans ${SUBJECTS_WITH_COURSES} matières sur ${SUBJECT_COUNT}`], cta: 'Ouvrir le cours', route: 'lecon-suites', card: 'cours' }],
   },
   {
     key: 'questions', a: 19, b: 25.5, chip: '5 / 7 · Questions et exercices', title: 'Tu demandes,\ntu t’entraînes', obj: 'question', obj2: 'exercices', swapAt: 3.3, phase2At: 3.3,

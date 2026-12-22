@@ -33,6 +33,13 @@ export async function readJson(req: IncomingMessage, maxBytes = 256 * 1024): Pro
 }
 
 
+/** Corps JSON qui doit être un OBJET : null, tableau, texte ou nombre sont refusés (400), jamais d'erreur interne. */
+export async function readJsonObject(req: IncomingMessage, maxBytes = 256 * 1024): Promise<Record<string, unknown>> {
+  const v: unknown = await readJson(req, maxBytes);
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new HttpError(400, 'Corps de requête invalide : un objet JSON est attendu.');
+  return v as Record<string, unknown>;
+}
+
 /** Corps brut (fichier envoyé par l'élève), borné en taille. */
 export async function readBody(req: IncomingMessage, maxBytes: number): Promise<Buffer> {
   const declared = Number(req.headers['content-length'] ?? 0);

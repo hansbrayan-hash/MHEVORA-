@@ -21,7 +21,7 @@ import { MAX_POINTS_PER_DAY, pointsSummary } from './points';
 /**
  * Progression (décision 1) : une page courte.
  *  1. le résumé de la semaine, mot pour mot celui de l'Accueil ;
- *  2. les 10 matières, chacune avec un cercle : chapitres travaillés / chapitres du plan (avancement, pas maîtrise) ;
+ *  2. les 11 matières, chacune avec un cercle : chapitres travaillés / chapitres du plan (avancement, pas maîtrise) ;
  *  3. la régularité sur 12 semaines, avec les points ;
  *  4. l'accès à Mon journal.
  * La maîtrise, les compétences et le détail restent dans le Bilan de chaque matière ; les chiffres détaillés dans Mon journal.

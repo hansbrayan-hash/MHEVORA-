@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Em, EText } from '@/components/editorial';
 import { PressableScale } from '@/components/ui';
 import { subjectDisplayName } from '@/constants/curriculum';
+import { MathTexteCourt } from '@/math/MathView';
+import { propositionsAAfficher, type PropositionVue } from '@/tracking/propositions';
 import { EditorialScroll, Pad } from '@/features/progress/blocks';
 import { Reveal } from '@/motion';
 import { useProgress } from '@/services/progressService';
@@ -22,7 +24,9 @@ import { UniversStage } from './univers/UniversStage';
 
 /**
  * Accueil (Phase 3) : en-tête, message d'accueil, grande animation, et un rappel discret
- * seulement s'il existe réellement une activité à reprendre.
+ * seulement s'il existe réellement une activité à reprendre. Sinon, le même rappel discret porte la proposition du
+ * moteur d'orientation (mission mathématiques, phase G : un seul professeur choisit la prochaine activité).
+ * Une seule action à la fois.
  * Les matières, les raccourcis et les chiffres sont dans Apprendre et Progression ;
  * l'accueil précédent est conservé dans HomeScreenPhase2.tsx (et ses composants dans ./components).
  *
@@ -42,6 +46,7 @@ export function HomeScreen() {
   const resume = stats.resumable[0];
   const choice = useMemo(() => chooseScene(activities, resume, profile.subjects), [activities, resume, profile.subjects]);
   const univers = useMemo(() => ({ subjects: profile.subjects, worked: stats.chapters }), [profile.subjects, stats.chapters]);
+  const prochaine = useMemo(() => (resume ? null : (propositionsAAfficher(activities, { matieres: profile.subjects }, today.getTime())[0] ?? null)), [resume, activities, profile.subjects, today]);
   const { student } = profile;
   const date = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -82,8 +87,28 @@ export function HomeScreen() {
         )}
       </View>
 
-      {resume ? <ResumeReminder activity={resume} attempts={stats.attemptsByKey[attemptKey(resume)] ?? 1} /> : null}
+      {resume ? <ResumeReminder activity={resume} attempts={stats.attemptsByKey[attemptKey(resume)] ?? 1} /> : prochaine ? <PropositionReminder p={prochaine} /> : null}
     </EditorialScroll>
+  );
+}
+
+/** Proposition du professeur, dans le même rappel discret : la décision, le sous-chapitre et la raison. */
+function PropositionReminder({ p }: { p: PropositionVue }) {
+  return (
+    <Reveal index={2}>
+      <PressableScale onPress={() => router.push(p.activite.lien)} accessibilityLabel={`${p.libelleDecision} : ${p.sousChapitre}. ${p.raison} ${p.activite.titre}, ${p.activite.type}.`} style={styles.reminder} pressedScale={0.98}>
+        <View style={[styles.reminderDot, { backgroundColor: palette.sky600 }]} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <EText variant="small" tint={ink.meta}>{fr(`Pour aujourd’hui · ${subjectDisplayName(p.subjectId)} · ${p.libelleDecision}`)}</EText>
+          <EText variant="rowTitle" style={{ marginTop: 3 }} numberOfLines={2}>{fr(p.sousChapitre)}</EText>
+          <MathTexteCourt t={fr(p.raison)} style={[editorial.small, { marginTop: 3 }]} />
+        </View>
+        <View style={styles.reminderGo}>
+          <EText variant="link" style={{ fontSize: 13.5 }}>Ouvrir</EText>
+          <Ionicons name="arrow-forward" size={15} color={palette.sky600} />
+        </View>
+      </PressableScale>
+    </Reveal>
   );
 }
 

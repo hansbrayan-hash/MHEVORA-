@@ -1,8 +1,9 @@
 import { isStudentSubject } from '@/constants/subjects';
-import { chaptersOf, COMPETENCY_NOTIONS, findNotion } from '@/content/programme';
+import { chaptersOf, COMPETENCY_NOTIONS, findNotion, NOTION_DU_SOUS_CHAPITRE, RETIRED_NOTIONS } from '@/content/programme';
 import type { SubjectId } from '@/types/education';
-import { EVALUATIVE_KINDS, evidenceItem, judgeEvidence, type EvidenceItem } from './competencies';
-import type { Activity } from './types';
+import { confirmeeAvec, EVALUATIVE_KINDS, judgeEvidence, preuvesAQualifier, preuvesDeCompetence } from './competencies';
+import { estAcquis, indexDesErreursConfirmees, parametresDe, SOUS_CHAPITRES_EVALUES, sousChapitresDeLElement, suivreUnite, type SuiviMaitrise } from './maitrise';
+import type { Activity, Evidence } from './types';
 
 /**
  * Dossier pédagogique : ce que MHÉVORA comprend, notion par notion, à partir du journal d'activités.
@@ -44,6 +45,8 @@ export interface NotionState {
   lastAt: number;
   /** Pour une notion pratiquée : ce qui manque pour la considérer maîtrisée. */
   missing: string[];
+  /** Suivi après l'acquisition (mathématiques, phase B) ; `null` pour les autres matières (règles inchangées). */
+  maitrise?: SuiviMaitrise | null;
 }
 
 const EXPOSURE_KINDS = new Set(['question', 'document']);
@@ -56,8 +59,35 @@ function notionsOfCompetency(subjectId: SubjectId, competencyId: string): string
   return mapped.filter((n) => known.has(n));
 }
 
+/**
+ * Notions évaluées par une preuve (phase B, R10) : d'abord par les sous-chapitres de l'élément évalué
+ * (`NOTION_DU_SOUS_CHAPITRE`) ; à défaut seulement, par la compétence (`COMPETENCY_NOTIONS`, dernier recours).
+ */
+export function notionsDeLaPreuve(subjectId: SubjectId, e: Pick<Evidence, 'competencyId' | 'itemId'>): string[] {
+  const parSousChapitre = [...new Set(sousChapitresDeLElement(e.itemId).map((k) => NOTION_DU_SOUS_CHAPITRE[k]).filter(Boolean))];
+  const known = new Set(chaptersOf(subjectId).flatMap((c) => (c.notions ?? []).map((n) => n.id)));
+  const directes = parSousChapitre.filter((n) => known.has(n));
+  return directes.length ? directes : notionsOfCompetency(subjectId, e.competencyId);
+}
+
+/**
+ * Règle « en difficulté » (inchangée) : au moins deux évaluations, avec un taux de réussite inférieur à 50 %,
+ * ou une dernière évaluation échouée après au moins deux échecs. Exportée pour être partagée, pas redéfinie.
+ */
+export function enDifficulte(j: Pick<ReturnType<typeof judgeEvidence>, 'attempts' | 'level' | 'last' | 'failures'>): boolean {
+  return j.attempts >= 2 && ((j.level ?? 0) < 0.5 || (j.last?.outcome === 'failure' && j.failures >= 2));
+}
+
+/** Parties d'une notion (R10) : ses sous-chapitres (table directe) qu'au moins un contenu évalue. */
+function partiesDeLaNotion(subjectId: SubjectId, notionId: string): string[] {
+  return Object.entries(NOTION_DU_SOUS_CHAPITRE)
+    .filter(([k, n]) => n === notionId && k.startsWith(`${subjectId}/`) && SOUS_CHAPITRES_EVALUES.has(k))
+    .map(([k]) => k)
+    .sort();
+}
+
 export function evaluateNotions(activities: Activity[]): NotionState[] {
-  type Acc = { subjectId: SubjectId; notionId: string; questions: number; studied: number; items: EvidenceItem[]; lastAt: number };
+  type Acc = { subjectId: SubjectId; notionId: string; questions: number; studied: number; items: { a: Activity; e: Evidence }[]; lastAt: number };
   const acc = new Map<string, Acc>();
   const get = (subjectId: SubjectId, notionId: string) => {
     const key = `${subjectId}/${notionId}`;
@@ -80,22 +110,27 @@ export function evaluateNotions(activities: Activity[]): NotionState[] {
     }
     if (!EVALUATIVE_KINDS.includes(a.kind)) continue;
     for (const ev of a.evidence) {
-      const targets = notionsOfCompetency(subjectId, ev.competencyId);
+      const targets = notionsDeLaPreuve(subjectId, ev);
       for (const notionId of targets.length ? targets : a.notions) {
         const e = get(subjectId, notionId);
-        e.items.push(evidenceItem(a, ev));
+        e.items.push({ a, e: ev });
         e.lastAt = Math.max(e.lastAt, ev.at);
       }
     }
   }
 
+  const erreursConfirmees = indexDesErreursConfirmees(activities);
   return [...acc.entries()]
     .map(([key, e]) => {
       const info = findNotion(e.subjectId, e.notionId);
-      const j = judgeEvidence(e.items);
+      const j = judgeEvidence(preuvesDeCompetence(e.items));
+      // Mathématiques (phase B) : suivi après l'acquisition, sur le périmètre propre de la notion (ses sous-chapitres).
+      const params = parametresDe(e.subjectId);
+      const maitrise: SuiviMaitrise | null = params ? suivreUnite(preuvesAQualifier(e.items), params, confirmeeAvec, erreursConfirmees, partiesDeLaNotion(e.subjectId, e.notionId)) : null;
       let status: NotionStatus;
-      if (j.attempts && j.confirmed) status = 'mastered';
-      else if (j.attempts >= 2 && ((j.level ?? 0) < 0.5 || (j.last?.outcome === 'failure' && j.failures >= 2))) status = 'difficulty';
+      if (maitrise ? estAcquis(maitrise) : j.attempts && j.confirmed) status = 'mastered';
+      else if (maitrise?.statut === 'fragilise') status = 'difficulty';
+      else if (enDifficulte(j)) status = 'difficulty';
       else if (j.attempts) status = 'practiced';
       else if (e.studied) status = 'studied';
       else status = 'discovered';
@@ -104,7 +139,7 @@ export function evaluateNotions(activities: Activity[]): NotionState[] {
         subjectId: e.subjectId,
         notionId: e.notionId,
         chapterId: info?.chapterId ?? null,
-        label: info?.label ?? e.notionId,
+        label: info?.label ?? RETIRED_NOTIONS[e.subjectId]?.[e.notionId] ?? e.notionId,
         status,
         questions: e.questions,
         studied: e.studied,
@@ -113,6 +148,7 @@ export function evaluateNotions(activities: Activity[]): NotionState[] {
         level: j.level,
         lastAt: e.lastAt,
         missing: status === 'mastered' || !j.attempts ? [] : j.missing,
+        maitrise,
       } satisfies NotionState;
     })
     .sort((a, b) => b.lastAt - a.lastAt);

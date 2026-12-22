@@ -41,3 +41,24 @@ test('chapitres : cas réel « Maths : 0 chapitre avec contenu » → Suites, No
   // Une autre matière n'emprunte jamais le contenu d'un chapitre de même identifiant.
   assert.deepEqual(practiceForChapter('physique', 'suites', subjectCovers).quizzes, []);
 });
+
+test('Géographie : les chapitres d’histoire sont retirés, l’historique reste lisible', async () => {
+  const { chaptersOf, chapterLabel, findChapter, RETIRED_CHAPTERS } = await import('./programme');
+  const ids = chaptersOf('histoire-geo').map((c) => c.id);
+  assert.ok(!ids.includes('relations-internationales') && !ids.includes('decolonisation'));
+  assert.ok(ids.length > 0);
+  assert.equal(findChapter('histoire-geo', 'decolonisation'), undefined);
+  // Une activité ancienne rattachée à un chapitre retiré garde un libellé lisible.
+  assert.equal(chapterLabel('histoire-geo', 'decolonisation'), RETIRED_CHAPTERS['histoire-geo']!.decolonisation);
+  // Aucun identifiant retiré ne réapparaît dans le programme.
+  for (const id of Object.keys(RETIRED_CHAPTERS['histoire-geo']!)) assert.ok(!ids.includes(id), id);
+});
+
+test('Géographie : les 6 chapitres du programme reçu, anciens identifiants conservés, aucun cours inventé', () => {
+  const geo = PROGRAMME_TLE['histoire-geo'] ?? [];
+  assert.deepEqual(geo.map((c) => c.id), ['diversite-cameroun', 'activites-traditionnelles', 'economie-moderne', 'mondialisation', 'puissances', 'afrique-developpement']);
+  // Les notions déjà suivies chez les élèves gardent leur identifiant.
+  const notionIds = geo.flatMap((c) => (c.notions ?? []).map((x) => x.id));
+  for (const id of ['mondialisation', 'puissances', 'developpement']) assert.ok(notionIds.includes(id), id);
+  for (const c of geo) assert.deepEqual(c.lessonIds, [], `${c.id} : aucun cours n'existe encore`);
+});

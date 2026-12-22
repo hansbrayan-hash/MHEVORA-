@@ -55,7 +55,7 @@ test('un seul mot et une seule phrase à la fois ; mouvement, transformation pui
   assert.equal(phraseOpacity(0, STILL_LOOP), 1);
 });
 
-test('scènes : chaque scène a 4 mots et 4 phrases ; les 10 matières sont prévues', () => {
+test('scènes : chaque scène a 4 mots et 4 phrases ; les 11 matières sont prévues', () => {
   for (const s of Object.values(SCENES)) {
     assert.equal(s.words.length, 4);
     assert.equal(s.phrases.length, 4);

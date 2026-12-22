@@ -93,7 +93,7 @@ test('libellés de ce qui manque', () => {
 test('phrase d’en-tête de l’espace matière', () => {
   assert.match(subjectLead(stats({ activities: 0 })), /Commence/);
   assert.equal(subjectLead(stats({ inProgress: [derivee, limite] })), '« Étudier la limite d’une suite » avance bien : 3 réussites sur 3. « Dériver une fonction » demande encore du travail.');
-  assert.match(subjectLead(stats({ confirmed: [comp({ id: 'x', label: 'X', status: 'confirmed' })] })), /1 compétence confirmée ici, dont « X »/);
+  assert.match(subjectLead(stats({ confirmed: [comp({ id: 'x', label: 'X', status: 'confirmed' })] })), /1 compétence maîtrisée ici, dont « X »/);
 });
 
 test('conseil d’après ce qui manque', () => {

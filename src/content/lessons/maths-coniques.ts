@@ -79,6 +79,15 @@ export const lessonMathsConiques: Lesson = {
         'Revenir aux coordonnées de départ pour donner les éléments.',
       ],
     },
+    // Complément de la phase I (sous-chapitre au cours absent ou partiel) : rédigé par MHÉVORA, à relire.
+    { type: 'property', kind: 'propriete', title: 'Tangente en un point M₀(x₀ ; y₀) de la conique', text: 'Règle du dédoublement : on remplace x² par x·x₀, y² par y·y₀ et 2x par x + x₀, sans changer les signes.', formula: 'Ellipse x²/a² + y²/b² = 1 : x·x₀/a² + y·y₀/b² = 1\nHyperbole x²/a² − y²/b² = 1 : x·x₀/a² − y·y₀/b² = 1\nParabole y² = 2px : y·y₀ = p(x + x₀)' },
+    {
+      type: 'example', title: 'Tangente à une ellipse', statement: 'E : x²/18 + y²/2 = 1. Vérifie que M₀(3 ; 1) est sur E et donne la tangente en M₀.',
+      steps: ['9/18 + 1/2 = 1 : M₀ est bien sur E.', 'Dédoublement : 3x/18 + 1·y/2 = 1, soit x/6 + y/2 = 1.'],
+      result: 'T : x + 3y = 6.',
+    },
+    { type: 'property', kind: 'propriete', title: 'Représentations paramétriques', text: 'Chaque point de la conique s’écrit avec un seul paramètre t :', formula: 'Ellipse : x = a cos t, y = b sin t (t ∈ [0 ; 2π[)\nHyperbole : x = a / cos t, y = b tan t (cos t ≠ 0)\nParabole y² = 2px : x = t²/(2p), y = t' },
+    { type: 'note', kind: 'attention', text: 'Pour une ellipse, t n’est pas l’angle (Ox, OM) : c’est celui du point du cercle de centre O et de rayon a qui a la même abscisse que M. Les deux coïncident seulement pour un cercle (a = b).' },
 
     {
       type: 'summary', items: [

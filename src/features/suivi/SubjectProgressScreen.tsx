@@ -68,7 +68,7 @@ export function SubjectProgressScreen({ subjectId }: { subjectId: SubjectId }) {
 function ChapterRow({ c, subjectId, tint, last }: { c: ChapterProgress; subjectId: SubjectId; tint: string; last: boolean }) {
   const meta = [
     ACQUISITION_LABEL[c.state],
-    c.objectives.length ? `${c.mastered}/${c.objectives.length} ${c.objectives.length > 1 ? 'objectifs maîtrisés' : 'objectif maîtrisé'}` : 'objectifs à rédiger',
+    c.objectives.length ? `${c.mastered}/${c.evaluables} ${c.evaluables > 1 ? 'objectifs maîtrisés' : 'objectif maîtrisé'}` : 'objectifs à rédiger',
     c.openErrors ? plural(c.openErrors, 'point à reprendre', 'points à reprendre') : null,
   ].filter(Boolean).join(' · ');
   const open = () => router.push({ pathname: '/suivi/[matiere]/[chapitre]', params: { matiere: subjectId, chapitre: c.chapter.id } });

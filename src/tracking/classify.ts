@@ -32,7 +32,7 @@ const SUBJECT_NAMES: Partial<Record<SubjectId, string[]>> = {
   chimie: ['chimie', 'chimique'],
   informatique: ['informatique', 'programmation'],
   philosophie: ['philosophie', 'philo ', 'philosophique'],
-  'histoire-geo': ['histoire', 'geographie', 'histoire-geo'],
+  'histoire-geo': ['geographie', 'histoire-geo'],
   ecm: [' ecm ', 'education a la citoyennete', 'citoyennete'],
   anglais: ['anglais', 'english'],
   'langue-francaise': ['francais', 'langue francaise', 'grammaire', 'orthographe', 'conjugaison'],
@@ -47,7 +47,7 @@ const SUBJECT_HINTS: Partial<Record<SubjectId, string[]>> = {
   chimie: ['mol', 'concentration', 'solution', 'reaction', 'molecule', 'formule semi-developpee'],
   anglais: [' the ', ' and ', ' is ', ' are ', ' what ', ' why '],
   philosophie: ['penser', 'philosophe', 'l\'homme', 'pensee'],
-  'histoire-geo': ['guerre', 'pays', 'siecle', 'colonial'],
+  'histoire-geo': ['pays', 'population', 'climat', 'relief', 'region', 'economie'],
 };
 
 const count = (text: string, kw: string) => {

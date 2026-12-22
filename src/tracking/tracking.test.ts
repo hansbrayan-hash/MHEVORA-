@@ -34,24 +34,30 @@ test('chimie, physique, philosophie, histoire, anglais, informatique', () => {
   assert.equal(classifyText('Lors du dosage, comment repérer l’équivalence avec l’indicateur coloré et calculer le pH ?', C).chapterId, 'acide-base');
   assert.equal(classifyText('Un projectile est lancé, calculer la portée et la flèche de la trajectoire parabolique', C).subjectId, 'physique');
   assert.equal(classifyText('Comment trouver la problématique d’une dissertation de philosophie sur la liberté ?', C).subjectId, 'philosophie');
-  assert.equal(classifyText('Expliquer les causes de la guerre froide et le rôle de l’OTAN', C).chapterId, 'relations-internationales');
+  assert.equal(classifyText('Expliquer le rôle des firmes multinationales dans la mondialisation et le commerce international', C).chapterId, 'mondialisation');
+  // L'histoire n'est pas au programme de Terminale C : une question d'histoire n'est rattachée à aucun chapitre retiré.
+  assert.notEqual(classifyText('Expliquer les causes de la guerre froide et le rôle de l’OTAN', C).chapterId, 'relations-internationales');
   assert.equal(classifyText('Read the text and answer the following questions. Use the present perfect.', C).subjectId, 'anglais');
   assert.equal(classifyText('Écrire un algorithme avec une boucle tant que puis une requête SQL SELECT', C).subjectId, 'informatique');
 });
 
-test('configuration centrale : 10 matières de Terminale C ; physique/chimie et langue française/littérature séparées', async () => {
+test('configuration centrale : 11 matières de Terminale C (dont la SVTEEHB) ; physique/chimie et langue française/littérature séparées', async () => {
   const { SUBJECTS } = await import('@/constants/curriculum').catch(() => ({ SUBJECTS: null as never }));
-  assert.deepEqual(C.subjects, ['maths', 'physique', 'chimie', 'informatique', 'philosophie', 'langue-francaise', 'litterature', 'histoire-geo', 'ecm', 'anglais']);
-  assert.ok(!C.subjects.includes('pct') && !C.subjects.includes('svt') && !C.subjects.includes('francais' as never));
+  assert.deepEqual(C.subjects, ['maths', 'physique', 'chimie', 'informatique', 'svt', 'philosophie', 'langue-francaise', 'litterature', 'histoire-geo', 'ecm', 'anglais']);
+  assert.ok(!C.subjects.includes('pct') && !C.subjects.includes('francais' as never));
   if (SUBJECTS) {
     assert.equal(SUBJECTS['langue-francaise'].name, 'Langue française');
     assert.equal(SUBJECTS.litterature.name, 'Littérature');
+    assert.equal(SUBJECTS.svt.name, 'SVTEEHB');
+    assert.equal(SUBJECTS['histoire-geo'].name, 'Géographie');
   }
   // Commentaire composé → Littérature ; contraction de texte → Langue française.
   assert.equal(classifyText('Faites le commentaire composé de ce poème : relevez les figures de style (métaphore, anaphore)', C).subjectId, 'litterature');
   assert.equal(classifyText('Faites la contraction de ce texte au quart de sa longueur, puis la discussion', C).subjectId, 'langue-francaise');
-  // Une matière hors configuration n'est jamais proposée, même si le texte la nomme.
-  assert.notEqual(classifyText('Expliquez la photosynthèse et la mitose dans la cellule végétale', C).subjectId, 'svt');
+  // Une matière hors configuration n'est jamais proposée, même si le texte la nomme (l'ancienne PCT regroupée).
+  assert.notEqual(classifyText('Exercice de PCT : physique-chimie-technologie', C).subjectId, 'pct');
+  // La SVTEEHB fait désormais partie de la configuration : une question de génétique y est rattachée.
+  assert.equal(classifyText('Expliquez le brassage interchromosomique lors de la méiose et le croisement test', C).subjectId, 'svt');
 });
 
 test('identification incertaine : confirmation demandée, rien d’inventé', () => {
@@ -95,12 +101,24 @@ test('confirmation : 3 réussites autonomes, 2 situations, 2 jours, dernière r�
   assert.deepEqual(ok[0].missing, []);
   assert.deepEqual(ok[0].gaps, { successes: 0, context: false, day: false, last: false, recent: false });
 
+  // Hors mathématiques (règles inchangées) : un échec récent empêche la confirmation.
+  const pct = (e: Evidence): Evidence => ({ ...e, competencyId: 'pct.dosage.calcul', label: 'Calcul' });
   const fail = evaluateCompetencies([
-    act({ id: 'a', kind: 'quiz', refId: 'quiz1', evidence: [ev('success', T0), ev('success', T0 + 1000)] }),
-    act({ id: 'b', kind: 'exercise', refId: 'ex7', evidence: [ev('success', T0 + DAY), ev('failure', T0 + 2 * DAY)] }),
+    act({ id: 'a', kind: 'quiz', refId: 'quiz1', subjectId: 'pct', evidence: [pct(ev('success', T0)), pct(ev('success', T0 + 1000))] }),
+    act({ id: 'b', kind: 'exercise', refId: 'ex7', subjectId: 'pct', evidence: [pct(ev('success', T0 + DAY)), pct(ev('failure', T0 + 2 * DAY))] }),
   ]);
   assert.equal(fail[0].status, 'in_progress', 'un échec récent empêche la confirmation');
   assert.equal(fail[0].gaps.last, true);
+  assert.equal(fail[0].maitrise, null, 'règles inchangées hors mathématiques');
+
+  // Mathématiques (phase B, R5) : un échec isolé après la confirmation ouvre « à revérifier », sans effacer l'acquis.
+  const doute = evaluateCompetencies([
+    act({ id: 'a', kind: 'quiz', refId: 'quiz1', evidence: [ev('success', T0), ev('success', T0 + 1000)] }),
+    act({ id: 'b', kind: 'exercise', refId: 'ex7', evidence: [ev('success', T0 + DAY), ev('failure', T0 + 2 * DAY)] }),
+  ]);
+  assert.equal(doute[0].status, 'confirmed');
+  assert.equal(doute[0].maitrise?.statut, 'a-reverifier');
+  assert.equal(doute[0].maitrise?.etabliLe, T0 + DAY);
 });
 
 test('réussites avec aide ou auto-déclarées : pas des preuves suffisantes', () => {

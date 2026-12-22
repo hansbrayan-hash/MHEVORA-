@@ -112,14 +112,6 @@ export const DECKS: FlashcardDeck[] = [
     ],
   },
   {
-    id: 'cards-hg-dates', subjectId: 'histoire-geo', chapterId: 'decolonisation', title: 'Repères : Cameroun',
-    cards: [
-      { id: 'c1', front: 'Indépendance du Cameroun oriental (sous tutelle française)', back: '1er janvier 1960', competencyId: 'hg.reperes.cameroun' },
-      { id: 'c2', front: 'Réunification avec le Southern Cameroons', back: '1er octobre 1961', competencyId: 'hg.reperes.cameroun' },
-      { id: 'c3', front: 'Création de l’État unitaire (République unie du Cameroun)', back: '20 mai 1972', competencyId: 'hg.reperes.cameroun' },
-    ],
-  },
-  {
     id: 'cards-ecm-institutions', subjectId: 'ecm', chapterId: 'institutions', title: 'Institutions du Cameroun',
     cards: [
       { id: 'c1', front: 'Les deux chambres du Parlement camerounais', back: 'L’Assemblée nationale et le Sénat', competencyId: 'ecm.institutions.connaitre' },

@@ -6,7 +6,9 @@ import { AppText, Button, Card, Chip, EmptyState, PressableScale, Screen } from 
 import { SUBJECTS } from '@/constants/curriculum';
 import { findChapter } from '@/content/programme';
 import { DOC_TYPE_LABEL } from '@/services/libraryService';
-import { colors, palette, radius, spacing } from '@/theme';
+import { MathTexteCourt } from '@/math/MathView';
+import { colors, palette, radius, spacing, typography } from '@/theme';
+import { libelleAffiche, libellesDesReponses } from '@/tracking/objectives';
 import { minutesOf, OUTCOME_LABEL } from '@/tracking/stats';
 import { completeActivity, deleteActivity, getActivities, startActivity, updateActivity, useActivity } from '@/tracking/store';
 import { ACTIVITY_KIND_LABEL, type Activity } from '@/tracking/types';
@@ -39,7 +41,8 @@ export function ActivityScreen({ id }: { id: string }) {
           {new Date(a.startedAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })} · {Math.max(1, Math.round(minutesOf(a)))} min de travail réel
         </AppText>
         {s && !pending ? (
-          <View style={styles.row}>
+          // Retour à la ligne : un titre de chapitre long ne fait plus déborder l'écran (320 px, audit phase H).
+          <View style={[styles.row, { flexWrap: 'wrap' }]}>
             <Chip label={`${s.name}${chapter ? ` › ${chapter.title}` : ''}`} color={s.tint} background={s.tintSoft} />
             <PressableScale onPress={() => setEditing((e) => !e)} accessibilityLabel="Modifier le classement">
               <AppText variant="caption" color="primaryDark" style={{ fontWeight: '700' }}>{editing ? 'Fermer' : 'Modifier'}</AppText>
@@ -77,7 +80,7 @@ export function ActivityScreen({ id }: { id: string }) {
             {a.result.answers.map((x, i) => (
               <View key={i} style={styles.row}>
                 <Ionicons name={x.correct ? 'checkmark-circle' : 'close-circle'} size={16} color={x.correct ? colors.success : colors.danger} />
-                <AppText variant="caption" style={{ flex: 1 }}>{x.prompt} — {x.answer}</AppText>
+                <MathTexteCourt t={`${libellesDesReponses(a)[i] ?? x.prompt} — ${x.answer}`} style={[typography.caption, { flex: 1, color: colors.text }]} />
               </View>
             ))}
           </Card>
@@ -99,11 +102,11 @@ export function ActivityScreen({ id }: { id: string }) {
           <Card variant="muted" style={{ gap: spacing.xs }}>
             <AppText variant="bodyStrong">Erreurs détectées</AppText>
             {a.errors.map((e) => (
-              <AppText key={e.code} variant="caption" color="textSecondary">• {e.label}</AppText>
+              <MathTexteCourt key={e.code} t={`• ${libelleAffiche(e.code, e.label)}`} style={[typography.caption, { color: colors.textSecondary }]} />
             ))}
           </Card>
         ) : null}
-        {(a.kind === 'document' || a.kind === 'exercise' || a.kind === 'correction') && !pending ? <ResultEntry a={a} followUps={followUps} /> : null}
+        {(a.kind === 'document' || a.kind === 'exercise' || a.kind === 'correction') && !pending && !a.refId?.startsWith('seance:') ? <ResultEntry a={a} followUps={followUps} /> : null}
         <Button
           label="Supprimer de mon historique"
           icon="trash-outline"
@@ -126,6 +129,7 @@ function Resume({ a }: { a: Activity }) {
   const go = () => {
     if ((a.kind === 'quiz' || a.kind === 'flashcards') && a.refId) router.push({ pathname: '/entrainement/[id]', params: { id: a.refId, resume: a.id } });
     else if (a.kind === 'lesson' && a.refId) router.push({ pathname: '/lecon/[id]', params: { id: a.refId } });
+    else if (a.kind === 'exercise' && a.refId?.startsWith('seance:')) router.push({ pathname: '/seance/[id]', params: { id: a.refId.slice('seance:'.length), resume: a.id } });
     else if (a.kind === 'question') {
       const hint = a.resume?.hint as string | null | undefined;
       if (hint) router.push({ pathname: '/matiere/[id]', params: { id: hint, tab: 'question' } });
@@ -183,7 +187,7 @@ function ResultEntry({ a, followUps }: { a: Activity; followUps: Activity[] }) {
           Après correction ({new Date(f.startedAt).toLocaleDateString('fr-FR')}) : {a.result?.score ?? '?'} % → {f.result?.score ?? '?'} %
         </AppText>
       ))}
-      <AppText variant="caption" color="textMuted">Une note déclarée sert à suivre ton évolution ; elle ne suffit pas à confirmer une compétence.</AppText>
+      <AppText variant="caption" color="textMuted">Une note déclarée sert à suivre ton évolution ; elle ne suffit pas à montrer qu’une compétence est maîtrisée.</AppText>
     </Card>
   );
 }

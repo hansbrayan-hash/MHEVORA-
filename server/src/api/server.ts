@@ -12,6 +12,9 @@ import type { Flag } from '../classify/quality.ts';
 import type { FileStore } from '../storage/files.ts';
 import { HttpError, readJson, send, SECURITY_HEADERS } from './http.ts';
 import { registrationLimiter, studentApi } from '../student/api.ts';
+import { accountApi } from '../student/accountApi.ts';
+import { accountLimiters } from '../student/accounts.ts';
+import { parseTrustedProxies } from '../security/clientIp.ts';
 import { RateLimiter } from '../security/rateLimit.ts';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -64,6 +67,9 @@ export function createApi(deps: { db: DB; cfg: Config; runner: JobRunner; store:
   // Anti force brute : 10 jetons administrateur erronés en 15 minutes bloquent l'adresse 15 minutes.
   const adminFailures = new RateLimiter(10, 15 * 60_000);
   const registrations = registrationLimiter();
+  const limiters = accountLimiters();
+  // Proxys de confiance (TRUSTED_PROXIES) : une entrée invalide arrête le démarrage plutôt que de croire n'importe quel en-tête.
+  const trusted = parseTrustedProxies(cfg.trustedProxies ?? []);
 
   const getDoc = (id: number) => {
     const r = db.prepare('SELECT * FROM documents WHERE id = ?').get(id) as Record<string, unknown> | undefined;
@@ -221,7 +227,8 @@ export function createApi(deps: { db: DB; cfg: Config; runner: JobRunner; store:
       if (path === '/admin' || path.startsWith('/admin/')) return staticAdmin(res, path);
       if (path === '/api/health') return send(res, 200, { ok: true, searchProvider: cfg.searchProvider });
       if (path.startsWith('/api/library')) return library(req, res, path.split('/').slice(3).filter(Boolean), url);
-      if (path.startsWith('/api/student/')) return await studentApi({ db, cfg, registrations }, req, res, path.split('/').slice(3).filter(Boolean), url);
+      if (path.startsWith('/api/student/')) return await studentApi({ db, cfg, registrations, trusted }, req, res, path.split('/').slice(3).filter(Boolean), url);
+      if (path.startsWith('/api/account/')) return await accountApi({ db, trusted, limiters }, req, res, path.split('/').slice(3).filter(Boolean));
       if (path.startsWith('/api/admin/')) {
         const ip = req.socket.remoteAddress ?? '?';
         if (adminFailures.blocked(ip)) throw new HttpError(429, 'Trop de tentatives : réessayez dans 15 minutes.');

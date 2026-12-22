@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { TERMINALE_C } from '@/constants/subjects';
 import { listLessons } from '@/content';
 import { restTime, SIGNATURE_AT, stepForActivity, stepIndexAt, STEPS, TOTAL } from './timeline';
 
@@ -49,7 +50,13 @@ test('étape utile : déduite de l’activité réellement à reprendre', () => 
   assert.equal(STEPS[stepForActivity(null)].key, 'matieres');
 });
 
-test('le nombre de cours annoncé suit le contenu réel', () => {
+test('le nombre de cours annoncé suit le contenu réel, sans laisser croire que toutes les matières en ont', () => {
   const cours = STEPS.find((s) => s.key === 'cours')!.phases[0].status[1];
-  assert.match(cours, new RegExp(`${listLessons().length} cours complets`));
+  const avecCours = TERMINALE_C.filter((s) => listLessons().some((l) => l.subjectId === s)).length;
+  assert.match(cours, new RegExp(`${listLessons().length} cours enregistrés, dans ${avecCours} matières sur ${TERMINALE_C.length}`));
+});
+
+test('le nombre de matières annoncé suit la configuration centrale', () => {
+  const titre = STEPS.find((s) => s.key === 'matieres')!.title;
+  assert.ok(titre.startsWith(`${TERMINALE_C.length} matières`), titre);
 });
