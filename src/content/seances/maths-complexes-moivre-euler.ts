@@ -16,6 +16,11 @@ export const SEANCE_MATHS_CPLX_MOIVRE_EULER: Seance = {
   titre: 'Moivre, Euler et la linéarisation',
   subjectId: 'maths',
   objectif: 'Connaître les formules de Moivre et d’Euler, et s’en servir pour linéariser cos²x, sin²x, cos³x ou sin³x.',
+  objectifs: [
+    'Connaître la formule de Moivre.',
+    'Connaître les formules d’Euler.',
+    'Linéariser cos²x, sin²x, cos³x pour pouvoir les intégrer.',
+  ],
   chapterId: 'complexes',
   notions: ['forme-exponentielle'],
   competencyId: 'maths.complexes.forme',
@@ -34,8 +39,9 @@ export const SEANCE_MATHS_CPLX_MOIVRE_EULER: Seance = {
 
   deroule: [
     { kind: 'explication', id: 'e-formules' },
-    { kind: 'question', id: 'q-euler' },
     { kind: 'question', id: 'q-moivre' },
+    { kind: 'explication', id: 'e-euler' },
+    { kind: 'question', id: 'q-euler' },
     { kind: 'question', id: 'q-methode' },
     { kind: 'explication', id: 'e-lineariser' },
     { kind: 'question', id: 'q-cos2' },
@@ -50,33 +56,48 @@ export const SEANCE_MATHS_CPLX_MOIVRE_EULER: Seance = {
   explications: [
     {
       id: 'e-formules',
-      titre: 'Les deux formules',
+      titre: 'La formule de Moivre',
       approches: [
         {
-          titre: 'Moivre',
-          texte: '($e^{iθ}$)ⁿ = $e^{inθ}$, c’est-à-dire (cos θ + i sin θ)ⁿ = cos(nθ) + i sin(nθ).\n\nElle sert à exprimer cos(nθ) et sin(nθ) avec des puissances de cos θ et sin θ.',
+          titre: 'L’énoncé, et d’où il vient',
+          texte: 'Comme $e^{iθ}$ = cos θ + i sin θ, et ($e^{iθ}$)ⁿ = $e^{inθ}$, on obtient la formule de Moivre :\n(cos θ + i sin θ)ⁿ = cos(nθ) + i sin(nθ).\n\nAttention : ce n’est PAS cosⁿθ + i sinⁿθ. La puissance passe DANS l’angle.\n\nElle sert à exprimer cos(nθ) et sin(nθ) avec des puissances de cos θ et sin θ.',
         },
         {
-          titre: 'Euler',
-          texte: 'cos θ = ($e^{iθ}$ + $e^{−iθ}$) / 2 et sin θ = ($e^{iθ}$ − $e^{−iθ}$) / (2i).\n\nAttention au i au dénominateur du sinus.\n\nElle sert à LINÉARISER : écrire cos³x ou sin²x comme une somme de cos(kx) et sin(kx), qu’on sait intégrer (trouver une primitive).',
+          titre: 'Plus simplement',
+          texte: '$e^{iθ}$ est un quart de tour, un demi-tour… selon θ. L’élever à la puissance n, c’est tourner n fois de θ, donc de nθ.',
         },
       ],
-      exemple: { enonce: 'Vérifie la formule d’Euler pour cos θ.', etapes: ['$e^{iθ}$ = cos θ + i sin θ et $e^{−iθ}$ = cos θ − i sin θ.', 'Leur somme vaut 2 cos θ.'] },
+      exemple: { enonce: 'Avec n = 2, que donne Moivre ?', etapes: ['(cos θ + i sin θ)² = cos(2θ) + i sin(2θ).', 'En développant à gauche : cos²θ − sin²θ + 2i cos θ sin θ.', 'On identifie : cos(2θ) = cos²θ − sin²θ et sin(2θ) = 2 sin θ cos θ.'] },
+    },
+    {
+      id: 'e-euler',
+      titre: 'Les formules d’Euler',
+      approches: [
+        {
+          titre: 'Les deux formules, et à quoi elles servent',
+          texte: 'En ajoutant et en soustrayant $e^{iθ}$ = cos θ + i sin θ et $e^{−iθ}$ = cos θ − i sin θ :\ncos θ = ($e^{iθ}$ + $e^{−iθ}$) / 2 ;\nsin θ = ($e^{iθ}$ − $e^{−iθ}$) / (2i).\nAttention au i au dénominateur du sinus.\n\nElles servent à LINÉARISER : écrire cos³x ou sin²x comme une somme de cos(kx) et sin(kx), sans puissance. On sait alors en trouver une primitive.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Les deux nombres $e^{iθ}$ et $e^{−iθ}$ sont symétriques. Leur moyenne donne la partie réelle, cos θ. Leur demi-différence donne i sin θ.',
+        },
+      ],
+      exemple: { enonce: 'Vérifie la formule d’Euler pour cos θ.', etapes: ['$e^{iθ}$ = cos θ + i sin θ et $e^{−iθ}$ = cos θ − i sin θ.', 'En les ajoutant, les i sin θ s’annulent : 2 cos θ.', 'On divise par 2 : cos θ = ($e^{iθ}$ + $e^{−iθ}$)/2.'] },
     },
     {
       id: 'e-lineariser',
       titre: 'Linéariser : supprimer les puissances',
       approches: [
         {
-          titre: 'La méthode',
-          texte: '1. Remplacer cos x et sin x par les formules d’Euler. 2. Développer avec le binôme. 3. Regrouper $e^{ikx}$ et $e^{−ikx}$ pour retrouver des cos(kx) ou sin(kx).\n\nOn obtient une somme sans puissance, facile à intégrer.',
+          titre: 'La méthode en 3 gestes',
+          texte: '1. On remplace cos x (ou sin x) par sa formule d’Euler.\n2. On développe la puissance (identité remarquable ou binôme).\n3. On regroupe $e^{ikx}$ et $e^{−ikx}$ pour retrouver des cos(kx), avec Euler à l’envers.\n\nExemple : cos²x = ($e^{ix}$ + $e^{−ix}$)²/4 = ($e^{2ix}$ + 2 + $e^{−2ix}$)/4 = (2cos 2x + 2)/4 = (1 + cos 2x)/2.',
         },
         {
-          titre: 'Sur cos²x',
-          texte: 'cos²x = ($e^{ix}$ + $e^{−ix}$)² / 4 = ($e^{2ix}$ + 2 + $e^{−2ix}$) / 4 = (2cos 2x + 2) / 4 = (1 + cos 2x) / 2.',
+          titre: 'Plus simplement',
+          texte: 'On traduit en exponentielles, on calcule comme avec des puissances ordinaires, puis on retraduit en cosinus. Les puissances de cos disparaissent, il ne reste que des cos(kx).',
         },
       ],
-      exemple: { enonce: 'Linéarise sin²x.', etapes: ['sin²x = ($e^{ix}$ − $e^{−ix}$)² / (2i)² = ($e^{2ix}$ − 2 + $e^{−2ix}$) / (−4).', '= (2cos 2x − 2) / (−4) = (1 − cos 2x) / 2.'] },
+      exemple: { enonce: 'Linéarise sin²x.', etapes: ['sin x = ($e^{ix}$ − $e^{−ix}$)/(2i), et (2i)² = −4.', 'sin²x = ($e^{2ix}$ − 2 + $e^{−2ix}$)/(−4).', 'On regroupe : $e^{2ix}$ + $e^{−2ix}$ = 2cos 2x, donc sin²x = (2cos 2x − 2)/(−4).', 'sin²x = (1 − cos 2x)/2. Contrôle en x = 0 : 0 = (1 − 1)/2.'] },
     },
     {
       id: 'e-synthese',
@@ -138,6 +159,11 @@ export const SEANCE_MATHS_CPLX_MOIVRE_EULER: Seance = {
       enonce: 'Quelle est la formule d’Euler pour cos θ ?',
       format: { kind: 'choix', choix: ['($e^{iθ}$ + $e^{−iθ}$) / 2', '($e^{iθ}$ − $e^{−iθ}$) / 2', '($e^{iθ}$ + $e^{−iθ}$) / (2i)', '$e^{iθ}$ + $e^{−iθ}$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'formule-euler', contexte: 'cos' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as mis un signe moins : la différence donne 2i sin θ. Pour cos θ, on AJOUTE.' },
+        { si: { choix: 2 }, texte: 'Tu as mis 2i au dénominateur : le i va avec la formule du sinus, pas du cosinus.' },
+        { si: { choix: 3 }, texte: 'Tu as oublié de diviser par 2 : la somme vaut 2 cos θ.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: '$e^{iθ}$ + $e^{−iθ}$ = 2 cos θ, donc cos θ = ($e^{iθ}$ + $e^{−iθ}$) / 2.',
     },
@@ -148,6 +174,11 @@ export const SEANCE_MATHS_CPLX_MOIVRE_EULER: Seance = {
       format: { kind: 'choix', choix: ['(cos θ + i sin θ)ⁿ = cos(nθ) + i sin(nθ)', '(cos θ + i sin θ)ⁿ = cosⁿθ + i sinⁿθ', '(cos θ + i sin θ)ⁿ = n cos θ + i n sin θ', 'cos(nθ) = n cos θ'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'formule-moivre', contexte: 'enonce' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['binome'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as élevé cos et sin à la puissance n : c’est l’erreur classique. La puissance passe dans l’angle : cos(nθ).' },
+        { si: { choix: 2 }, texte: 'Tu as multiplié par n : la puissance ne se transforme pas en produit. Elle passe dans l’angle.' },
+        { si: { choix: 3 }, texte: 'Tu as écrit cos(nθ) = n cos θ : c’est faux, par exemple cos(2 × π/2) = −1, alors que 2 cos(π/2) = 0.' },
+      ],
       retourJuste: 'Oui : c’est ($e^{iθ}$)ⁿ = $e^{inθ}$.',
       retourFaux: '($e^{iθ}$)ⁿ = $e^{inθ}$ : (cos θ + i sin θ)ⁿ = cos(nθ) + i sin(nθ). La puissance ne se distribue pas sur la somme.',
     },
@@ -157,6 +188,11 @@ export const SEANCE_MATHS_CPLX_MOIVRE_EULER: Seance = {
       enonce: 'Pour trouver une primitive de cos³x, que fait-on d’abord ?',
       format: { kind: 'choix', choix: ['On linéarise cos³x avec les formules d’Euler', 'On remplace cos³x par cos(3x)', 'On intègre par parties', 'On dérive cos³x'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'choisir-methode', contexte: 'primitive-cos3' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as remplacé cos³x par cos(3x) : ce sont deux fonctions différentes. En x = π/3 : cos³ = 1/8, cos(π) = −1.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi l’intégration par parties : on peut tourner en rond. La linéarisation donne directement une somme facile à intégrer.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi de dériver : on cherche une primitive, il faut aller dans l’autre sens.' },
+      ],
       retourJuste: 'Oui : une somme de cos(kx) s’intègre directement.',
       retourFaux: 'On linéarise : cos³x = (cos 3x + 3cos x)/4, dont une primitive est sin(3x)/12 + 3sin(x)/4. cos³x n’est pas cos(3x).',
     },

@@ -16,6 +16,11 @@ export const SEANCE_MATHS_CPLX_EQUATIONS: Seance = {
   titre: 'Résoudre une équation dans ℂ',
   subjectId: 'maths',
   objectif: 'Résoudre une équation du second degré à coefficients réels quand Δ < 0, et trouver les racines carrées d’un nombre complexe.',
+  objectifs: [
+    'Résoudre une équation du second degré quand Δ < 0.',
+    'Savoir que les deux solutions sont conjuguées.',
+    'Trouver les racines carrées d’un nombre complexe.',
+  ],
   chapterId: 'complexes',
   notions: ['equations-complexes'],
   competencyId: 'maths.complexes.equation',
@@ -58,30 +63,30 @@ export const SEANCE_MATHS_CPLX_EQUATIONS: Seance = {
       titre: 'Le second degré quand Δ < 0',
       approches: [
         {
-          titre: 'La formule',
-          texte: 'az² + bz + c = 0 (a, b, c réels), Δ = b² − 4ac. Si Δ < 0 : z = (−b ± i$\\sqrt{−Δ}$) / (2a).\n\nDans ℂ, il y a toujours des solutions : −Δ > 0 a une racine carrée réelle, et le i fait le reste.',
+          titre: 'La méthode, et pourquoi',
+          texte: 'Pour az² + bz + c = 0 (a, b, c réels), on calcule d’abord Δ = b² − 4ac, comme d’habitude.\n\nSi Δ < 0 : −Δ est positif, il a une racine carrée réelle. Avec i, on écrit Δ = (i√(−Δ))². Les solutions sont :\nz = (−b ± i$\\sqrt{−Δ}$) / (2a).\n\nCes deux solutions sont CONJUGUÉES l’une de l’autre (seul le signe devant i change).',
         },
         {
-          titre: 'Un exemple',
-          texte: 'z² − 2z + 5 = 0 : Δ = 4 − 20 = −16, √16 = 4. z = (2 ± 4i)/2 = 1 ± 2i.\n\nVérification : (1 + 2i)² − 2(1 + 2i) + 5 = −3 + 4i − 2 − 4i + 5 = 0.',
+          titre: 'Plus simplement',
+          texte: 'Dans les réels, Δ < 0 voulait dire « pas de solution ». Dans ℂ, on remplace simplement √Δ par i√(−Δ), et la formule habituelle marche.',
         },
       ],
-      exemple: { enonce: 'Résous z² + 4z + 13 = 0.', etapes: ['Δ = 16 − 52 = −36 ; √36 = 6.', 'z = (−4 ± 6i)/2 = −2 ± 3i.'] },
+      exemple: { enonce: 'Résous z² − 2z + 5 = 0.', etapes: ['Δ = (−2)² − 4 × 1 × 5 = 4 − 20 = −16.', 'Δ < 0 : √(−Δ) = √16 = 4.', 'z = (2 ± 4i)/2 = 1 ± 2i.', 'Vérification : les deux solutions 1 + 2i et 1 − 2i sont bien conjuguées.'] },
     },
     {
       id: 'e-racine',
       titre: 'Racine carrée d’un nombre complexe',
       approches: [
         {
-          titre: 'Identifier',
-          texte: 'On cherche δ = x + iy avec δ² = A + iB : x² − y² = A, 2xy = B, et x² + y² = |A + iB|.\n\nLes deux premières égalités et la troisième donnent x² et y².',
+          titre: 'Identifier, en trois équations',
+          texte: 'On cherche δ = x + iy tel que δ² = A + iB.\n(x + iy)² = x² − y² + 2ixy. On identifie :\n1. x² − y² = A ;\n2. 2xy = B ;\n3. et avec les modules : x² + y² = |A + iB|.\n\nLes égalités 1 et 3 donnent x² et y². Puis le signe de B décide : B > 0, x et y de même signe ; B < 0, de signes contraires.',
         },
         {
-          titre: 'Les signes',
-          texte: 'Le signe de 2xy = B décide : B > 0, x et y de même signe ; B < 0, de signes contraires.\n\nδ² = 3 − 4i : x² = 4, y² = 1 et xy < 0, donc δ = 2 − i ou −2 + i.',
+          titre: 'Plus simplement',
+          texte: 'On cherche un nombre qui, élevé au carré, donne A + iB. On a 3 renseignements (partie réelle, partie imaginaire, module) pour trouver ses deux morceaux x et y.',
         },
       ],
-      exemple: { enonce: 'Racines carrées de −3 + 4i.', etapes: ['|Z| = 5 : x² − y² = −3, x² + y² = 5, donc x² = 1, y² = 4.', '2xy = 4 > 0 : même signe.', 'δ = 1 + 2i ou −1 − 2i.'] },
+      exemple: { enonce: 'Racines carrées de 3 − 4i.', etapes: ['|3 − 4i| = 5 : x² − y² = 3 et x² + y² = 5.', 'En ajoutant : 2x² = 8, x² = 4 ; puis y² = 1.', '2xy = −4 < 0 : x et y de signes contraires.', 'δ = 2 − i ou δ = −2 + i.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +148,11 @@ export const SEANCE_MATHS_CPLX_EQUATIONS: Seance = {
       enonce: 'Pour résoudre dans ℂ l’équation z² + 2z + 5 = 0, on commence par :',
       format: { kind: 'choix', choix: ['calculer le discriminant Δ = b² − 4ac', 'poser z = x + iy et identifier', 'prendre le module des deux membres', 'diviser par z'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'choisir-methode', contexte: 'second-degre' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi de poser z = x + iy : c’est possible, mais long. Pour une équation du second degré à coefficients réels, Δ va beaucoup plus vite.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi le module : le module des deux membres perd de l’information, on ne peut pas résoudre ainsi.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi de diviser par z : ça ne fait pas disparaître le z², et z pourrait être nul.' },
+      ],
       retourJuste: 'Oui : les coefficients sont réels, la formule du discriminant s’applique.',
       retourFaux: 'Coefficients réels, degré 2 : on calcule Δ. Poser z = x + iy est possible, mais bien plus long.',
     },
@@ -153,6 +163,11 @@ export const SEANCE_MATHS_CPLX_EQUATIONS: Seance = {
       format: { kind: 'choix', choix: ['(−b ± i$\\sqrt{−Δ}$) / (2a)', '(−b ± $\\sqrt{−Δ}$) / (2a)', 'il n’y en a pas', '(−b ± i√Δ) / (2a)'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'formule-delta-negatif', contexte: 'general' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['delta'] }, { si: { choix: 2 }, hypotheses: ['delta'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as oublié le i : √(−Δ) est réel, il faut le i pour que le carré donne Δ négatif.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu « pas de solution » : c’était vrai dans ℝ. Dans ℂ, il y en a toujours.' },
+        { si: { choix: 3 }, texte: 'Tu as écrit √Δ : Δ est négatif, sa racine n’existe pas dans ℝ. On utilise √(−Δ), positif.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Si Δ < 0, Δ = (i$\\sqrt{−Δ}$)², donc z = (−b ± i$\\sqrt{−Δ}$)/(2a). Il y a toujours deux solutions dans ℂ.',
     },
@@ -181,6 +196,11 @@ export const SEANCE_MATHS_CPLX_EQUATIONS: Seance = {
       enonce: 'Une équation du second degré à coefficients réels a Δ < 0. Ses deux solutions sont :',
       format: { kind: 'choix', choix: ['conjuguées l’une de l’autre', 'opposées l’une de l’autre', 'toutes deux réelles', 'égales'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'solutions-conjuguees', contexte: 'general' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « opposées » : 1 + 2i et 1 − 2i ne sont pas opposées (l’opposé de 1 + 2i est −1 − 2i). Elles sont conjuguées.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « réelles » : avec Δ < 0, il y a un i dans les solutions.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « égales » : le ± donne deux solutions différentes.' },
+      ],
       retourJuste: 'Oui : (−b + i$\\sqrt{−Δ}$)/(2a) et (−b − i$\\sqrt{−Δ}$)/(2a).',
       retourFaux: 'Elles ne diffèrent que par le signe devant i$\\sqrt{−Δ}$ : elles sont conjuguées.',
     },

@@ -15,6 +15,11 @@ export const SEANCE_MATHS_CPLX_FORMES: Seance = {
   titre: 'Formes trigonométrique et exponentielle',
   subjectId: 'maths',
   objectif: 'Écrire un nombre complexe sous forme exponentielle, revenir à la forme algébrique, et calculer produits et puissances sous cette forme.',
+  objectifs: [
+    'Écrire un nombre complexe sous forme exponentielle r·e^{iθ}.',
+    'Revenir à la forme algébrique.',
+    'Calculer produits, quotients et puissances sous forme exponentielle.',
+  ],
   chapterId: 'complexes',
   notions: ['forme-exponentielle'],
   competencyId: 'maths.complexes.forme',
@@ -58,29 +63,29 @@ export const SEANCE_MATHS_CPLX_FORMES: Seance = {
       approches: [
         {
           titre: 'Les deux formes',
-          texte: 'Si r = |z| et θ = arg z : z = r(cos θ + i sin θ) (forme trigonométrique) = r·$e^{iθ}$ (forme exponentielle), car $e^{iθ}$ = cos θ + i sin θ.\n\nIci r est un réel STRICTEMENT POSITIF.',
+          texte: 'Avec r = |z| et θ = arg z :\nz = r(cos θ + i sin θ) : forme trigonométrique ;\nz = r·$e^{iθ}$ : forme exponentielle, car $e^{iθ}$ = cos θ + i sin θ.\n\nIci r est un réel STRICTEMENT POSITIF : −2·$e^{iπ/3}$ n’est pas une forme exponentielle.\n\nExemples : i = $e^{iπ/2}$ ; −1 = $e^{iπ}$ ; 3i = 3·$e^{iπ/2}$ ; 1 + i = √2·$e^{iπ/4}$.',
         },
         {
-          titre: 'Des exemples',
-          texte: 'i = $e^{iπ/2}$ ; −1 = $e^{iπ}$ ; 3i = $3e^{iπ/2}$ ; 1 + i = √2·$e^{iπ/4}$.',
+          titre: 'Plus simplement',
+          texte: 'r·$e^{iθ}$ se lit : « une flèche de longueur r, dans la direction θ ». C’est le module et l’argument rangés dans une seule écriture.',
         },
       ],
-      exemple: { enonce: 'Forme exponentielle de −5.', etapes: ['|−5| = 5.', 'arg(−5) = π.', '−5 = $5e^{iπ}$.'] },
+      exemple: { enonce: 'Forme exponentielle de −5.', etapes: ['Module : |−5| = 5.', 'Argument : −5 est à gauche de O, donc arg = π.', '−5 = 5·$e^{iπ}$.'] },
     },
     {
       id: 'e-calculer',
       titre: 'Calculer sous forme exponentielle',
       approches: [
         {
-          titre: 'Produit et quotient',
-          texte: 'r·$e^{iθ}$ × r′·$e^{iθ′}$ = rr′·$e^{i(θ + θ′)}$ : modules multipliés, arguments ajoutés.\n\nPour un quotient : modules divisés, arguments soustraits.',
+          titre: 'Produit, quotient, puissance',
+          texte: 'Produit : r·$e^{iθ}$ × r′·$e^{iθ′}$ = rr′·$e^{i(θ + θ′)}$ : modules multipliés, arguments ajoutés.\nQuotient : modules divisés, arguments soustraits.\nPuissance (Moivre) : (r·$e^{iθ}$)ⁿ = rⁿ·$e^{inθ}$.\nExemple : (2·$e^{iπ/3}$)⁶ = 2⁶·$e^{2iπ}$ = 64.\n\nRetour à la forme algébrique : a = r cos θ, b = r sin θ.',
         },
         {
-          titre: 'Puissance (Moivre)',
-          texte: '(r·$e^{iθ}$)ⁿ = rⁿ·$e^{inθ}$ : le module est élevé à la puissance n, l’angle est multiplié par n.\n\n($2e^{iπ/3}$)⁶ = 2⁶·$e^{2iπ}$ = 64.',
+          titre: 'Plus simplement',
+          texte: 'C’est comme les puissances : $e^{iθ}$ × $e^{iθ′}$ = $e^{i(θ + θ′)}$, on ajoute les exposants. Les longueurs, elles, se multiplient.',
         },
       ],
-      exemple: { enonce: 'Forme algébrique de √2·$e^{−iπ/4}$.', etapes: ['√2(cos(−π/4) + i sin(−π/4)) = √2(√2/2 − i√2/2).', '= 1 − i.'] },
+      exemple: { enonce: 'Forme algébrique de √2·$e^{−iπ/4}$.', etapes: ['a = √2 cos(−π/4) = √2 × √2/2 = 1.', 'b = √2 sin(−π/4) = √2 × (−√2/2) = −1.', 'Donc √2·$e^{−iπ/4}$ = 1 − i.'] },
     },
     {
       id: 'e-synthese',
@@ -142,6 +147,11 @@ export const SEANCE_MATHS_CPLX_FORMES: Seance = {
       enonce: 'Pour tout réel θ, $e^{iθ}$ est égal à :',
       format: { kind: 'choix', choix: ['cos θ + i sin θ', 'sin θ + i cos θ', 'cos θ − i sin θ', '$e^{θ}$ · i'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-exp', contexte: 'formule' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as inversé : cos θ est la partie réelle (horizontale), sin θ va avec i.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi cos θ − i sin θ : c’est $e^{−iθ}$, le conjugué.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi $e^{θ}$·i : le i est dans l’exposant, ça change tout. $e^{iθ}$ a toujours un module égal à 1.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Par définition, $e^{iθ}$ = cos θ + i sin θ : le point de coordonnées (cos θ ; sin θ) sur le cercle unité.',
     },
@@ -152,6 +162,11 @@ export const SEANCE_MATHS_CPLX_FORMES: Seance = {
       format: { kind: 'choix', choix: ['$3e^{iπ/2}$', '$3e^{iπ}$', '$e^{3iπ/2}$', '−$3e^{−iπ/2}$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'reconnaitre-forme', contexte: '3i' } },
       diagnostics: [{ si: { choix: 3 }, hypotheses: ['negatif'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi l’angle π : c’est la direction de −3, à gauche. 3i est en haut, angle π/2.' },
+        { si: { choix: 2 }, texte: 'Tu as mis le 3 dans l’exposant : le module 3 se met devant, pas dans l’angle.' },
+        { si: { choix: 3 }, texte: 'Tu as mis un signe moins devant : en forme exponentielle, r doit être positif.' },
+      ],
       retourJuste: 'Oui : |3i| = 3 et arg(3i) = π/2.',
       retourFaux: '|3i| = 3 et arg(3i) = π/2 : 3i = $3e^{iπ/2}$. −$3e^{−iπ/2}$ vaut aussi 3i, mais −3 n’est pas un module.',
     },
@@ -162,6 +177,11 @@ export const SEANCE_MATHS_CPLX_FORMES: Seance = {
       format: { kind: 'choix', choix: ['Non : il faut r > 0 ; ce nombre vaut $2e^{−2iπ/3}$', 'Oui : r = −2 et θ = π/3', 'Oui : r = 2 et θ = π/3', 'Non : il faudrait θ > 0'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'juger-forme', contexte: '-2e^(ipi/3)' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['negatif'] }, { si: { choix: 2 }, hypotheses: ['negatif'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu oui avec r = −2 : le module est une longueur, toujours positive.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu oui avec r = 2 : on ne peut pas oublier le signe moins. −2·$e^{iπ/3}$ et 2·$e^{iπ/3}$ sont opposés.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu qu’il faudrait θ > 0 : l’angle peut être négatif. C’est r qui doit être positif.' },
+      ],
       retourJuste: 'Oui : −1 = $e^{iπ}$, donc −$2e^{iπ/3}$ = $2e^{4iπ/3}$ = $2e^{−2iπ/3}$.',
       retourFaux: 'Le module doit être positif. −$2e^{iπ/3}$ = $2e^{iπ}$·$e^{iπ/3}$ = $2e^{4iπ/3}$ = $2e^{−2iπ/3}$.',
     },
@@ -180,6 +200,11 @@ export const SEANCE_MATHS_CPLX_FORMES: Seance = {
       enonce: 'Calcule $3e^{iπ/4}$ × $2e^{iπ/12}$.',
       format: { kind: 'choix', choix: ['$6e^{iπ/3}$', '$5e^{iπ/3}$', '$6e^{iπ/48}$', '$6e^{iπ/6}$'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'produit-exp', contexte: '3,2' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as additionné les modules : 3 + 2 = 5. Pour un produit, les modules se MULTIPLIENT : 3 × 2 = 6.' },
+        { si: { choix: 2 }, texte: 'Tu as multiplié les angles : pour un produit, les angles s’AJOUTENT : π/4 + π/12 = π/3.' },
+        { si: { choix: 3 }, texte: 'Vérifie l’addition des angles : π/4 + π/12 = 3π/12 + π/12 = 4π/12 = π/3.' },
+      ],
       retourJuste: 'Oui : 3 × 2 = 6 et π/4 + π/12 = π/3.',
       retourFaux: 'Modules multipliés : 6. Arguments ajoutés : 3π/12 + π/12 = 4π/12 = π/3. Résultat : $6e^{iπ/3}$.',
     },

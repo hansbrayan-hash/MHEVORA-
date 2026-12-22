@@ -58,6 +58,11 @@ export const SEANCE_MATHS_CPLX_TRANSFORMATIONS: Seance = {
   titre: 'Écriture complexe des transformations',
   subjectId: 'maths',
   objectif: 'Reconnaître une translation, une homothétie ou une rotation à partir de son écriture complexe, trouver son centre et calculer des images.',
+  objectifs: [
+    'Connaître l’écriture complexe d’une translation, d’une homothétie, d’une rotation.',
+    'Reconnaître la transformation z′ = az + b.',
+    'Trouver son centre et calculer des images.',
+  ],
   chapterId: 'complexes',
   notions: ['forme-exponentielle'],
   competencyId: 'maths.complexes.forme',
@@ -78,9 +83,10 @@ export const SEANCE_MATHS_CPLX_TRANSFORMATIONS: Seance = {
     { kind: 'explication', id: 'e-trois' },
     { kind: 'question', id: 'q-translation' },
     { kind: 'question', id: 'q-rotation' },
+    { kind: 'explication', id: 'e-nature' },
     { kind: 'question', id: 'q-reconnaitre' },
-    { kind: 'explication', id: 'e-centre' },
     { kind: 'question', id: 'q-image' },
+    { kind: 'explication', id: 'e-centre' },
     { kind: 'question', id: 'q-point-fixe' },
     { kind: 'question', id: 'q-pb-nature' },
     { kind: 'question', id: 'q-pb-image' },
@@ -99,7 +105,7 @@ export const SEANCE_MATHS_CPLX_TRANSFORMATIONS: Seance = {
       approches: [
         {
           titre: 'Les écritures',
-          texte: 'Translation de vecteur d’affixe b : z′ = z + b.\n\nHomothétie de centre Ω(ω), de rapport k réel : z′ − ω = k(z − ω).\n\nRotation de centre Ω(ω), d’angle θ : z′ − ω = $e^{iθ}$(z − ω).',
+          texte: 'Translation de vecteur d’affixe b : z′ = z + b (on ajoute b).\n\nHomothétie de centre Ω(ω), de rapport k réel : z′ − ω = k(z − ω) (on agrandit depuis Ω).\n\nRotation de centre Ω(ω), d’angle θ : z′ − ω = $e^{iθ}$(z − ω) (on tourne autour de Ω).\n\nPourquoi « z − ω » : c’est la flèche qui va du centre au point. On la transforme, puis on repart du centre.',
         },
         {
           titre: 'Ce que l’on voit',
@@ -110,19 +116,34 @@ export const SEANCE_MATHS_CPLX_TRANSFORMATIONS: Seance = {
       exemple: { enonce: 'Écriture de la rotation de centre O, d’angle π/2.', etapes: ['ω = 0 et $e^{iπ/2}$ = i.', 'z′ = iz.'] },
     },
     {
-      id: 'e-centre',
-      titre: 'Lire z′ = az + b',
+      id: 'e-nature',
+      titre: 'Reconnaître z′ = az + b',
       approches: [
         {
-          titre: 'La nature',
-          texte: 'a = 1 : translation. a réel, a ≠ 1 : homothétie de rapport a. |a| = 1, a ≠ 1 : rotation d’angle arg a.\n\nLe rapport d’une homothétie est un RÉEL ; une rotation a un angle, pas un rapport.',
+          titre: 'Lire le nombre a',
+          texte: 'Pour une écriture z′ = az + b, tout se lit sur a :\n• a = 1 : translation de vecteur d’affixe b ;\n• a réel, a ≠ 1 : homothétie de rapport a ;\n• |a| = 1, a ≠ 1 : rotation d’angle arg a.\n\nExemples : z′ = 3z − 2 est une homothétie de rapport 3 ; z′ = iz est la rotation de centre O d’angle π/2 (multiplier par i, c’est un quart de tour : 2 + i devient −1 + 2i).',
         },
         {
-          titre: 'Le centre',
-          texte: 'Si a ≠ 1, le centre est le point fixe : ω = aω + b, donc ω = b / (1 − a).\n\nz′ = iz + 1 + i : ω = (1 + i)/(1 − i) = i. C’est la rotation de centre Ω(i), d’angle π/2.',
+          titre: 'Plus simplement',
+          texte: 'Le nombre devant z dit ce qu’on fait : 1, on ne fait que glisser ; un réel, on agrandit ou on rétrécit ; un nombre de module 1, on tourne.',
         },
       ],
-      exemple: { enonce: 'Nature de z′ = 2z − 3 + i.', etapes: ['a = 2, réel : homothétie de rapport 2.', 'ω = (−3 + i)/(1 − 2) = 3 − i.'] },
+      exemple: { enonce: 'Nature de z′ = −z + 4.', etapes: ['a = −1 : réel et différent de 1.', 'C’est une homothétie de rapport −1, c’est-à-dire une symétrie centrale.', 'C’est aussi une rotation d’angle π, puisque |−1| = 1 et arg(−1) = π.'] },
+    },
+    {
+      id: 'e-centre',
+      titre: 'Trouver le centre',
+      approches: [
+        {
+          titre: 'Le point qui ne bouge pas',
+          texte: 'Si a ≠ 1, le centre Ω est le seul point qui ne bouge pas : son affixe ω vérifie ω = aω + b.\nDonc ω − aω = b, et ω = b / (1 − a).\n\nExemple : z′ = iz + 1 + i. ω = (1 + i)/(1 − i) = i.\nC’est la rotation de centre Ω(i), d’angle arg(i) = π/2.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Le centre d’une rotation ou d’une homothétie est le point fixe. On résout donc « z′ = z » : le point qui est sa propre image.',
+        },
+      ],
+      exemple: { enonce: 'Nature et centre de z′ = 2z − 3 + i.', etapes: ['a = 2, réel différent de 1 : homothétie de rapport 2.', 'Centre : ω = 2ω − 3 + i, donc ω = 3 − i.', 'C’est l’homothétie de centre Ω(3 − i) et de rapport 2.'] },
     },
     {
       id: 'e-synthese',
@@ -185,6 +206,11 @@ export const SEANCE_MATHS_CPLX_TRANSFORMATIONS: Seance = {
       format: { kind: 'choix', choix: ['z′ = z + 2 − i', 'z′ = (2 − i)z', 'z′ = z − 2 + i', 'z′ = 2 − i'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'ecriture-transformation', contexte: 'translation' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['nature'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as multiplié : multiplier tourne ou agrandit. Une translation AJOUTE le vecteur.' },
+        { si: { choix: 2 }, texte: 'Tu as soustrait : z − 2 + i déplace dans l’autre sens. On ajoute 2 − i.' },
+        { si: { choix: 3 }, texte: 'Tu as écrit z′ = 2 − i : tous les points iraient au même endroit. Il faut z + (2 − i).' },
+      ],
       retourJuste: 'Oui : on ajoute l’affixe du vecteur.',
       retourFaux: 'Une translation ajoute le même vecteur à tous les points : z′ = z + (2 − i). Multiplier par 2 − i ferait tourner et agrandir.',
     },
@@ -195,6 +221,11 @@ export const SEANCE_MATHS_CPLX_TRANSFORMATIONS: Seance = {
       format: { kind: 'choix', choix: ['z′ − ω = $e^{iθ}$(z − ω)', 'z′ = $e^{iθ}$z + ω', 'z′ − ω = θ(z − ω)', 'z′ = $e^{iθ}$(z − ω)'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'ecriture-transformation', contexte: 'rotation' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['centre'] }, { si: { choix: 3 }, hypotheses: ['centre'] }, { si: { choix: 2 }, hypotheses: ['nature'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as écrit z′ = $e^{iθ}$z + ω : ça ne garde pas Ω fixe. Il faut faire tourner la flèche z − ω.' },
+        { si: { choix: 2 }, texte: 'Tu as multiplié par θ : un angle ne se multiplie pas directement. On multiplie par $e^{iθ}$.' },
+        { si: { choix: 3 }, texte: 'Tu as oublié de repartir du centre : à gauche, il faut z′ − ω.' },
+      ],
       retourJuste: 'Oui : on tourne le vecteur →ΩM d’un angle θ.',
       retourFaux: 'L’affixe de →ΩM′ est $e^{iθ}$ fois celle de →ΩM : z′ − ω = $e^{iθ}$(z − ω).',
     },
@@ -205,6 +236,11 @@ export const SEANCE_MATHS_CPLX_TRANSFORMATIONS: Seance = {
       format: { kind: 'choix', choix: ['une homothétie de rapport 3', 'une rotation d’angle 3', 'une translation', 'une rotation d’angle π/2'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'reconnaitre-transformation', contexte: '3z-2' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['nature'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi une rotation d’angle 3 : 3 est un réel, il agrandit sans tourner. C’est une homothétie de rapport 3.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi une translation : il faudrait a = 1. Ici a = 3.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi un quart de tour : il faudrait a = i.' },
+      ],
       retourJuste: 'Oui : a = 3 est réel, différent de 1.',
       retourFaux: 'a = 3 est un réel différent de 1 : homothétie de rapport 3 (de centre ω = −2/(1 − 3) = 1).',
     },

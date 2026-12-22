@@ -342,6 +342,11 @@ On n’a rien enlevé en passant aux complexes : on a seulement ajouté des nomb
       format: { kind: 'choix', choix: ['Parce que le carré d’un réel est toujours positif ou nul', 'Parce que −1 est un nombre trop petit', r`Parce que $(-1)^2 = -1$`, r`Elle a une solution réelle : $x = -1$`], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'justifier', contexte: 'equation-sans-solution-reelle' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['carre-negatif'] }, { si: { choix: 3 }, hypotheses: ['carre-negatif'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu que −1 est trop petit : la taille ne compte pas. Le problème, c’est le signe : un carré n’est jamais négatif.' },
+        { si: { choix: 2 }, texte: 'Tu as écrit (−1)² = −1 : en fait (−1)² = (−1) × (−1) = 1. Moins par moins donne plus.' },
+        { si: { choix: 3 }, texte: 'Tu as proposé x = −1 : (−1)² = 1, pas −1.' },
+      ],
       retourJuste: 'Oui : un carré de réel n’est jamais négatif. C’est pour cela qu’on a besoin d’un nouveau nombre.',
       retourFaux: r`La bonne réponse : le carré d’un réel est toujours positif ou nul. Par exemple $(-1)^2 = (-1) \times (-1) = 1$.`,
     },
@@ -414,6 +419,11 @@ On n’a rien enlevé en passant aux complexes : on a seulement ajouté des nomb
       format: { kind: 'choix', choix: [r`$0$`, r`$5$`, r`Elle n’existe pas : $5$ n’est pas un nombre complexe`, r`$i$`], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'identifier-re-im', contexte: 'nombre-reel' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['re-im-ordre'] }, { si: { choix: 2 }, hypotheses: ['reel-pas-complexe'] }, { si: { choix: 3 }, hypotheses: ['im-avec-i'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu 5 : 5 est la partie RÉELLE. 5 = 5 + 0i, donc la partie imaginaire est 0.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu que 5 n’est pas complexe : tout réel est un complexe, avec une partie imaginaire nulle.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu i : la partie imaginaire est le réel devant i, sans le i. Ici c’est 0.' },
+      ],
       retourJuste: r`Oui : $5 = 5 + 0i$, donc $\operatorname{Im}(5) = 0$.`,
       retourFaux: r`$5 = 5 + 0i$ : c’est un nombre complexe, de partie imaginaire $0$.`,
     },

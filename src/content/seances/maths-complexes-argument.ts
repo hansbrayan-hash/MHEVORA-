@@ -15,6 +15,11 @@ export const SEANCE_MATHS_CPLX_ARGUMENT: Seance = {
   titre: 'L’argument d’un nombre complexe',
   subjectId: 'maths',
   objectif: 'Trouver un argument d’un nombre complexe non nul en tenant compte du quadrant, et calculer l’argument d’un produit.',
+  objectifs: [
+    'Savoir ce qu’est un argument (un angle).',
+    'Le trouver avec cos θ et sin θ, en regardant le quadrant.',
+    'Calculer l’argument d’un produit, d’un quotient, d’une puissance.',
+  ],
   chapterId: 'complexes',
   notions: ['forme-exponentielle'],
   competencyId: 'maths.complexes.forme',
@@ -38,6 +43,7 @@ export const SEANCE_MATHS_CPLX_ARGUMENT: Seance = {
     { kind: 'question', id: 'q-lecture' },
     { kind: 'explication', id: 'e-calculer' },
     { kind: 'question', id: 'q-calcul' },
+    { kind: 'explication', id: 'e-produit' },
     { kind: 'question', id: 'q-produit' },
     { kind: 'question', id: 'q-pb-quadrant' },
     { kind: 'question', id: 'q-pb-argument' },
@@ -55,15 +61,15 @@ export const SEANCE_MATHS_CPLX_ARGUMENT: Seance = {
       titre: 'L’argument est un angle',
       approches: [
         {
-          titre: 'La définition',
-          texte: 'Si M a pour affixe z ≠ 0, un argument de z est une mesure de l’angle orienté ($\\vec{u}$, $\\vec{OM}$). Il est défini à 2π près.\n\narg(i) = π/2 ; arg(−3) = π ; arg(2) = 0.',
+          titre: 'La définition, et comment le trouver',
+          texte: 'Si M a pour affixe z ≠ 0, un argument de z est une mesure de l’angle orienté ($\\vec{u}$, $\\vec{OM}$). Il est défini à 2π près.\nExemples : arg(i) = π/2 ; arg(−3) = π ; arg(2) = 0.\n\nPour le trouver, avec z = a + ib et θ = arg z :\ncos θ = a / |z| et sin θ = b / |z|.\nIl faut les DEUX : le cosinus seul laisse deux angles possibles (θ et −θ).',
         },
         {
-          titre: 'Le lien avec a et b',
-          texte: 'Si θ = arg z : cos θ = a / |z| et sin θ = b / |z|. Il faut les DEUX : le cosinus seul laisse deux angles possibles.',
+          titre: 'Plus simplement',
+          texte: 'Le module dit à quelle distance est le point ; l’argument dit dans quelle direction, en tournant depuis l’axe des réels.\n\nUn point sur l’axe réel à droite : angle 0. En haut sur l’axe vertical : π/2. À gauche : π.',
         },
       ],
-      exemple: { enonce: 'Argument de 1 + i.', etapes: ['|1 + i| = √2.', 'cos θ = 1/√2 = √2/2 et sin θ = √2/2.', 'θ = π/4 (2π).'] },
+      exemple: { enonce: 'Argument de 1 + i.', etapes: ['|1 + i| = √2.', 'cos θ = 1/√2 = √2/2 et sin θ = √2/2.', 'L’angle dont le cosinus et le sinus valent √2/2 est π/4.', 'arg(1 + i) = π/4 (2π).'] },
     },
     {
       id: 'e-calculer',
@@ -71,14 +77,29 @@ export const SEANCE_MATHS_CPLX_ARGUMENT: Seance = {
       approches: [
         {
           titre: 'Regarder le quadrant',
-          texte: 'Pour −1 + i : |z| = √2, cos θ = −√2/2, sin θ = √2/2. Le point est en haut à gauche : θ = 3π/4.\n\nLa calculatrice donne arctan(b/a) = arctan(−1) = −π/4 : c’est l’angle du point opposé.',
+          texte: 'Pour −1 + i : |z| = √2, cos θ = −√2/2 et sin θ = √2/2.\nLe point est en haut à gauche (a < 0, b > 0) : θ est entre π/2 et π. C’est θ = 3π/4.\n\nPiège : la calculatrice donne arctan(b/a) = arctan(−1) = −π/4, qui est en bas à droite. C’est l’angle du point opposé. Toujours vérifier le quadrant avec les signes de a et b.',
         },
         {
-          titre: 'Produit et quotient',
-          texte: 'arg(z·z′) = arg z + arg z′ ; arg(z / z′) = arg z − arg z′ ; arg(zⁿ) = n·arg z (à 2π près).\n\nLes arguments s’AJOUTENT quand les nombres se multiplient.',
+          titre: 'Plus simplement',
+          texte: 'Place d’abord le point : quel quart du plan ? Ça te dit entre quelles valeurs est l’angle. Puis cherche l’angle connu (π/6, π/4, π/3…) qui va dans ce quart.',
         },
       ],
-      exemple: { enonce: 'arg z = π/3 et arg z′ = π/4 : arg(z·z′) ?', etapes: ['π/3 + π/4 = 4π/12 + 3π/12.', 'arg(z·z′) = 7π/12 (2π).'] },
+      exemple: { enonce: 'Argument de −√3 − i.', etapes: ['|z| = $\\sqrt{3 + 1}$ = 2.', 'cos θ = −√3/2 et sin θ = −1/2 : le point est en bas à gauche.', 'L’angle de ce quart avec ces valeurs est −5π/6.'] },
+    },
+    {
+      id: 'e-produit',
+      titre: 'Argument d’un produit',
+      approches: [
+        {
+          titre: 'Les arguments s’ajoutent',
+          texte: 'arg(z·z′) = arg z + arg z′ ;\narg(z/z′) = arg z − arg z′ ;\narg(zⁿ) = n·arg z ;\narg(z̄) = −arg z.\nTout cela à 2π près.\n\nPourquoi : multiplier deux complexes, c’est enchaîner deux rotations, et les angles s’ajoutent.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Multiplier par z, c’est tourner de l’angle de z. Tourner de π/3 puis de π/4, c’est tourner de π/3 + π/4.',
+        },
+      ],
+      exemple: { enonce: 'arg z = π/3 et arg z′ = π/4 : arg(z·z′) ?', etapes: ['Les arguments s’ajoutent : π/3 + π/4.', 'Même dénominateur : 4π/12 + 3π/12 = 7π/12.', 'arg(z·z′) = 7π/12 (2π).'] },
     },
     {
       id: 'e-synthese',
@@ -140,6 +161,11 @@ export const SEANCE_MATHS_CPLX_ARGUMENT: Seance = {
       enonce: 'M a pour affixe z ≠ 0. Un argument de z est une mesure de :',
       format: { kind: 'choix', choix: ['l’angle orienté ($\\vec{u}$, $\\vec{OM}$)', 'la longueur OM', 'l’angle orienté ($\\vec{OM}$, $\\vec{v}$)', 'la pente de la droite (OM)'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-argument', contexte: 'angle' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi la longueur OM : c’est le module. L’argument est un angle.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi l’angle avec $\\vec{v}$ : on part de l’axe des réels, $\\vec{u}$, et on va vers $\\vec{OM}$.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi la pente : la pente ne distingue pas un point de son opposé. L’argument, si.' },
+      ],
       retourJuste: 'Oui : l’angle depuis l’axe des réels jusqu’à $\\vec{OM}$.',
       retourFaux: 'arg z mesure l’angle orienté ($\\vec{u}$, $\\vec{OM}$), à 2π près. La longueur OM est le module.',
     },
@@ -150,6 +176,11 @@ export const SEANCE_MATHS_CPLX_ARGUMENT: Seance = {
       format: { kind: 'choix', choix: ['cos θ = a/|z| et sin θ = b/|z|', 'θ = arctan(b/a), toujours', 'cos θ = b/|z| et sin θ = a/|z|', 'θ = a/b'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'formules-argument', contexte: 'cos-sin' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['quadrant'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi arctan(b/a), toujours : ça se trompe de quadrant quand a < 0. Pour −1 + i, ça donne −π/4 au lieu de 3π/4.' },
+        { si: { choix: 2 }, texte: 'Tu as inversé : le cosinus va avec la partie réelle a (horizontale), le sinus avec b (verticale).' },
+        { si: { choix: 3 }, texte: 'Tu as choisi a/b : ce n’est pas un angle. On passe par cos θ et sin θ.' },
+      ],
       retourJuste: 'Oui : les deux ensemble fixent l’angle.',
       retourFaux: 'cos θ = a/|z| et sin θ = b/|z|. arctan(b/a) ne donne le bon angle que si a > 0.',
     },
@@ -160,6 +191,11 @@ export const SEANCE_MATHS_CPLX_ARGUMENT: Seance = {
       format: { kind: 'choix', choix: ['π', '0', '−3', 'π/2'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'lire-argument', contexte: '-3' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['quadrant'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi 0 : c’est l’angle des réels POSITIFS. −3 est à gauche de O, angle π.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi −3 : c’est le nombre lui-même, pas un angle. Son module est 3, son argument π.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi π/2 : c’est la direction du haut (axe imaginaire). −3 est à gauche.' },
+      ],
       retourJuste: 'Oui : le point est sur l’axe réel, à gauche de O.',
       retourFaux: 'Le point (−3 ; 0) est à gauche de O : l’angle depuis $\\vec{u}$ est un demi-tour, π. L’argument n’est pas un nombre de l’axe.',
     },
