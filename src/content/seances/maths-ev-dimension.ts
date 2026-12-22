@@ -17,6 +17,11 @@ export const SEANCE_MATHS_EV_DIMENSION: Seance = {
   titre: 'La dimension d’un espace vectoriel',
   subjectId: 'maths',
   objectif: 'Déterminer la dimension d’un espace ou d’un sous-espace en trouvant une base, et utiliser la dimension pour conclure sur une famille.',
+  objectifs: [
+    'Savoir ce qu’est la dimension.',
+    'Trouver la dimension d’un sous-espace en trouvant une base.',
+    'Utiliser la dimension pour conclure sur une famille.',
+  ],
   chapterId: 'espaces-vectoriels',
   notions: ['espace-vectoriel'],
   competencyId: 'maths.ev.base',
@@ -38,6 +43,7 @@ export const SEANCE_MATHS_EV_DIMENSION: Seance = {
     { kind: 'explication', id: 'e-sens' },
     { kind: 'question', id: 'q-definition' },
     { kind: 'question', id: 'q-trop' },
+    { kind: 'explication', id: 'e-sous-espace' },
     { kind: 'question', id: 'q-plan' },
     { kind: 'question', id: 'q-polynomes' },
     { kind: 'explication', id: 'e-calculer' },
@@ -59,30 +65,45 @@ export const SEANCE_MATHS_EV_DIMENSION: Seance = {
       titre: 'Le nombre de vecteurs d’une base',
       approches: [
         {
-          titre: 'La définition',
-          texte: 'Toutes les bases d’un espace E ont le même nombre de vecteurs : c’est la dimension de E, notée dim E.\n\ndim ℝ² = 2, dim ℝ³ = 3, et plus généralement dim ℝⁿ = n.',
+          titre: 'La définition, et ce qu’elle mesure',
+          texte: 'Toutes les bases d’un espace E ont le même nombre de vecteurs : c’est la dimension de E, notée dim E.\ndim ℝ² = 2, dim ℝ³ = 3, dim ℝⁿ = n. Les polynômes de degré au plus 2 ont pour base (1, X, X²) : dimension 3.\n\nElle compte les « directions indépendantes », pas les coordonnées : une droite de ℝ³ est de dimension 1, un plan de dimension 2.\n\nConséquences si dim E = n : plus de n vecteurs sont toujours liés ; n vecteurs libres forment une base.',
         },
         {
-          titre: 'Ce qu’elle mesure',
-          texte: 'La dimension compte les « directions indépendantes », pas les coordonnées : une droite de ℝ³ est de dimension 1, un plan de ℝ³ de dimension 2.\n\nLes polynômes de degré au plus 2 ont pour base (1, X, X²) : dimension 3.',
+          titre: 'Plus simplement',
+          texte: 'La dimension, c’est le nombre de « réglages » indépendants pour se déplacer : 1 sur une droite (avancer), 2 sur un plan (avancer, aller de côté), 3 dans l’espace.',
         },
       ],
-      exemple: { enonce: 'dim de F = {(x ; y ; z) : x + y − z = 0} ?', etapes: ['z = x + y, donc (x ; y ; z) = x(1 ; 0 ; 1) + y(0 ; 1 ; 1).', 'Ces deux vecteurs sont libres : c’est une base de F.', 'dim F = 2 (un plan), même si ses vecteurs ont 3 coordonnées.'] },
+      exemple: { enonce: 'Dans ℝ³, 4 vecteurs peuvent-ils être libres ?', etapes: ['dim ℝ³ = 3 : une base a 3 vecteurs.', 'Avec 4 vecteurs, il y en a forcément un « en trop ».', 'Non : 4 vecteurs de ℝ³ sont toujours liés.'] },
     },
     {
-      id: 'e-calculer',
-      titre: 'Trouver une dimension',
+      id: 'e-sous-espace',
+      titre: 'Dimension d’un sous-espace',
       approches: [
         {
           titre: 'Compter les paramètres libres',
-          texte: 'On résout les équations, on écrit le vecteur général avec les inconnues restées libres, et on lit une famille génératrice. Si elle est libre, son nombre de vecteurs est la dimension.\n\nDans ℝⁿ, chaque équation indépendante fait perdre 1 à la dimension.',
+          texte: 'Pour F = {(x ; y ; z) : x + y − z = 0} :\n1. On résout : z = x + y.\n2. On écrit le vecteur général : (x ; y ; x + y) = x(1 ; 0 ; 1) + y(0 ; 1 ; 1).\n3. Ces deux vecteurs sont libres : c’est une base de F.\n4. On compte : dim F = 2 (un plan), même si ses vecteurs ont 3 coordonnées.\n\nRepère : dans ℝⁿ, chaque équation indépendante fait perdre 1 à la dimension.',
         },
         {
-          titre: 'Utiliser la dimension',
-          texte: 'Si dim E = n : plus de n vecteurs sont toujours liés ; moins de n vecteurs n’engendrent jamais E ; n vecteurs libres forment une base.',
+          titre: 'Plus simplement',
+          texte: 'On compte combien d’inconnues restent libres une fois les équations résolues : c’est la dimension.',
         },
       ],
-      exemple: { enonce: 'dim de {(x ; y ; z) : x + 2y − z = 0 et x − y = 0} ?', etapes: ['x = y, puis z = x + 2y = 3y.', '(x ; y ; z) = y(1 ; 1 ; 3).', 'Une seule direction : dimension 1 (une droite).'] },
+      exemple: { enonce: 'dim de {(x ; y ; z) : x + 2y − z = 0 et x − y = 0} ?', etapes: ['Deuxième équation : x = y.', 'Première : z = x + 2y = 3y.', '(x ; y ; z) = y(1 ; 1 ; 3) : une seule inconnue libre.', 'Dimension 1 : c’est une droite.'] },
+    },
+    {
+      id: 'e-calculer',
+      titre: 'Avec des paramètres donnés',
+      approches: [
+        {
+          titre: 'Lire une famille génératrice',
+          texte: 'Quand le sous-espace est donné avec des paramètres, on sépare les paramètres :\n(a + b ; a ; b ; a − b) = a(1 ; 1 ; 0 ; 1) + b(1 ; 0 ; 1 ; −1).\n\nOn vérifie que ces vecteurs sont libres (ici, non colinéaires), puis on compte : dimension 2.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Chaque paramètre indépendant donne une direction. Deux paramètres, deux directions, dimension 2, à condition qu’aucune direction ne soit « en trop ».',
+        },
+      ],
+      exemple: { enonce: 'dim de H = {x + y + z + t = 0} dans ℝ⁴ ?', etapes: ['t = −x − y − z : trois inconnues restent libres.', 'Base : (1 ; 0 ; 0 ; −1), (0 ; 1 ; 0 ; −1), (0 ; 0 ; 1 ; −1).', 'dim H = 3 (une équation dans ℝ⁴ : 4 − 1).'] },
     },
     {
       id: 'e-synthese',
@@ -145,6 +166,11 @@ export const SEANCE_MATHS_EV_DIMENSION: Seance = {
       format: { kind: 'choix', choix: ['le nombre de vecteurs d’une base de E', 'le nombre de coordonnées des vecteurs de E', 'le nombre de vecteurs de E', 'le nombre d’équations qui définissent E'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-dimension', contexte: 'definition' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['ambiant'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi le nombre de coordonnées : un plan de ℝ³ a des vecteurs à 3 coordonnées, mais il est de dimension 2.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi le nombre de vecteurs de E : il y en a une infinité. On compte les vecteurs d’une BASE.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi le nombre d’équations : c’est l’inverse, chaque équation fait PERDRE une dimension.' },
+      ],
       retourJuste: 'Oui : et toutes les bases en ont le même nombre.',
       retourFaux: 'La dimension est le nombre de vecteurs d’une base (toutes les bases en ont le même). Un plan de ℝ³ a des vecteurs à 3 coordonnées mais il est de dimension 2.',
     },
@@ -154,6 +180,11 @@ export const SEANCE_MATHS_EV_DIMENSION: Seance = {
       enonce: 'Dans un espace de dimension 3, une famille de 4 vecteurs est :',
       format: { kind: 'choix', choix: ['toujours liée', 'toujours une base', 'toujours libre', 'libre ou liée selon les vecteurs'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'consequences-dimension', contexte: 'trop' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « une base » : une base de ℝ³ a exactement 3 vecteurs.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « libre » : 4 directions indépendantes ne tiennent pas dans un espace de dimension 3.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « selon les vecteurs » : ici, c’est toujours lié, quels que soient les 4 vecteurs.' },
+      ],
       retourJuste: 'Oui : plus de n vecteurs en dimension n sont liés.',
       retourFaux: 'En dimension 3, une famille libre a au plus 3 vecteurs : 4 vecteurs sont toujours liés.',
     },

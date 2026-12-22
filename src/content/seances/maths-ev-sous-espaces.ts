@@ -16,6 +16,11 @@ export const SEANCE_MATHS_EV_SOUS_ESPACES: Seance = {
   titre: 'Les sous-espaces vectoriels',
   subjectId: 'maths',
   objectif: 'Reconnaître et démontrer qu’un ensemble est un sous-espace vectoriel, et le décrire par des vecteurs qui l’engendrent.',
+  objectifs: [
+    'Savoir ce qu’est un sous-espace vectoriel.',
+    'Démontrer qu’un ensemble en est un, ou le refuser.',
+    'Décrire un sous-espace par des vecteurs qui l’engendrent.',
+  ],
   chapterId: 'espaces-vectoriels',
   notions: ['espace-vectoriel'],
   competencyId: 'maths.ev.base',
@@ -37,6 +42,7 @@ export const SEANCE_MATHS_EV_SOUS_ESPACES: Seance = {
     { kind: 'explication', id: 'e-sens' },
     { kind: 'question', id: 'q-definition' },
     { kind: 'question', id: 'q-reconnaitre' },
+    { kind: 'explication', id: 'e-refuser' },
     { kind: 'question', id: 'q-preuve' },
     { kind: 'question', id: 'q-reunion' },
     { kind: 'explication', id: 'e-calculer' },
@@ -58,30 +64,45 @@ export const SEANCE_MATHS_EV_SOUS_ESPACES: Seance = {
       titre: 'Un espace vectoriel dans un autre',
       approches: [
         {
-          titre: 'La définition',
-          texte: 'F ⊂ E est un sous-espace vectoriel de E si F contient le vecteur nul et si, pour TOUS u, v de F et TOUS réels α, β, le vecteur $αu + βv$ est encore dans F.\n\nF est alors lui-même un espace vectoriel.',
+          titre: 'La définition, et les cas à connaître',
+          texte: 'F ⊂ E est un sous-espace vectoriel de E si :\n1. F contient le vecteur nul ;\n2. pour TOUS u, v de F et TOUS réels α, β, le vecteur αu + βv est encore dans F.\n\nDans ℝ² et ℝ³, ce sont {0}, les droites et les plans PASSANT PAR L’ORIGINE, et l’espace entier.\n\nUne équation sans constante, comme x + y − z = 0, définit un sous-espace. Avec une constante (= 1), non : (0 ; 0 ; 0) n’y est pas.',
         },
         {
-          titre: 'Dans ℝ² et ℝ³',
-          texte: 'Les sous-espaces sont {0}, les droites et les plans PASSANT PAR L’ORIGINE, et l’espace entier.\n\nUne équation homogène (sans constante) comme x + y − z = 0 définit un sous-espace.',
+          titre: 'Plus simplement',
+          texte: 'Un sous-espace, c’est un « morceau » de E qui forme lui-même un espace vectoriel : il passe par 0, et on ne peut pas en sortir en ajoutant ou en multipliant.',
         },
       ],
-      exemple: { enonce: 'F = {(x ; y ; z) : x + y − z = 0} est-il un sous-espace de ℝ³ ?', etapes: ['(0 ; 0 ; 0) vérifie l’équation.', 'Si u et v la vérifient, $αu + βv$ donne α·0 + β·0 = 0.', 'Oui.'] },
+      exemple: { enonce: 'F = {(x ; y ; z) : x + y − z = 0} est-il un sous-espace de ℝ³ ?', etapes: ['(0 ; 0 ; 0) vérifie 0 + 0 − 0 = 0 : 0 est dans F.', 'Si u et v vérifient l’équation, αu + βv donne α × 0 + β × 0 = 0 : il la vérifie aussi.', 'Donc F est un sous-espace de ℝ³ (un plan qui passe par l’origine).'] },
+    },
+    {
+      id: 'e-refuser',
+      titre: 'Démontrer ou refuser',
+      approches: [
+        {
+          titre: 'Quelconques, ou un contre-exemple',
+          texte: 'Pour DÉMONTRER : il faut vérifier les deux conditions pour des u, v QUELCONQUES de F et des réels QUELCONQUES. Deux exemples ne suffisent pas.\n\nPour REFUSER : un seul contre-exemple suffit.\n\nPiège classique : la réunion de deux sous-espaces n’en est pas un en général. Les deux axes de ℝ² : (1 ; 0) + (0 ; 1) = (1 ; 1) n’est sur aucun des deux. (L’intersection, elle, est toujours un sous-espace.)',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Pour dire « toujours », il faut une preuve générale. Pour dire « pas toujours », un seul cas qui ne marche pas suffit.',
+        },
+      ],
+      exemple: { enonce: 'D₁ ∪ D₂ avec D₁ : y = 0 et D₂ : x = 0.', etapes: ['On prend (1 ; 0) dans D₁ et (0 ; 1) dans D₂.', 'Leur somme (1 ; 1) n’est ni sur D₁ (y ≠ 0) ni sur D₂ (x ≠ 0).', 'Un contre-exemple suffit : D₁ ∪ D₂ n’est pas un sous-espace.'] },
     },
     {
       id: 'e-calculer',
       titre: 'Calculer dans un sous-espace',
       approches: [
         {
-          titre: 'Appartenir',
-          texte: 'Un vecteur est dans F s’il vérifie l’équation de F. (2 ; a ; 1) est dans F = {x + y − z = 0} si 2 + a − 1 = 0, c’est-à-dire a = −1.',
+          titre: 'Appartenir, puis engendrer',
+          texte: 'Appartenir : un vecteur est dans F s’il vérifie l’équation de F.\n(2 ; a ; 1) est dans F = {x + y − z = 0} si 2 + a − 1 = 0, donc a = −1.\n\nEngendrer : on exprime une coordonnée avec les autres, puis on « sépare ».\nDans F, z = x + y, donc (x ; y ; z) = (x ; y ; x + y) = x(1 ; 0 ; 1) + y(0 ; 1 ; 1).\nF est engendré par (1 ; 0 ; 1) et (0 ; 1 ; 1).',
         },
         {
-          titre: 'Engendrer',
-          texte: 'Dans F : z = x + y, donc (x ; y ; z) = x(1 ; 0 ; 1) + y(0 ; 1 ; 1). F est le plan engendré par (1 ; 0 ; 1) et (0 ; 1 ; 1).',
+          titre: 'Plus simplement',
+          texte: 'Pour engendrer, on écrit un vecteur général de F avec ses inconnues libres, puis on met chaque inconnue en facteur : les vecteurs qui apparaissent engendrent F.',
         },
       ],
-      exemple: { enonce: 'Pour quelle valeur de k {(x ; y) : x + 3y = k} est-il un sous-espace ?', etapes: ['Il doit contenir (0 ; 0) : 0 = k.', 'k = 0 (c’est alors une droite passant par l’origine).'] },
+      exemple: { enonce: 'G = {(x ; y ; z) : x = 2y} : vecteurs qui l’engendrent.', etapes: ['Dans G, x = 2y : un vecteur s’écrit (2y ; y ; z).', 'On sépare y et z : (2y ; y ; z) = y(2 ; 1 ; 0) + z(0 ; 0 ; 1).', 'G est engendré par (2 ; 1 ; 0) et (0 ; 0 ; 1).'] },
     },
     {
       id: 'e-synthese',
@@ -144,6 +165,11 @@ export const SEANCE_MATHS_EV_SOUS_ESPACES: Seance = {
       format: { kind: 'choix', choix: ['F contient 0 et $αu + βv ∈ F$ pour tous u, v de F et tous réels α, β', 'F contient 0', 'deux vecteurs particuliers de F ont leur somme dans F', 'F contient une base de E'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-sev', contexte: 'definition' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['exemple'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « contient 0 » seulement : c’est nécessaire, pas suffisant. {x ≥ 0} contient 0 et n’est pas un sous-espace.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi deux vecteurs particuliers : il faut TOUS les vecteurs de F, pas deux exemples.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « contient une base de E » : alors F serait E tout entier.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Il faut 0 ∈ F ET la stabilité par combinaisons linéaires, pour tous vecteurs de F et tous réels.',
     },
@@ -154,6 +180,11 @@ export const SEANCE_MATHS_EV_SOUS_ESPACES: Seance = {
       format: { kind: 'choix', choix: ['{(x ; y ; z) : x + y − z = 0}', '{(x ; y ; z) : x + y − z = 1}', '{(x ; y ; z) : x = 0} ∪ {(x ; y ; z) : y = 0}', '{(x ; y ; z) : z ≥ 0}'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'reconnaitre-sev', contexte: 'R3' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['reunion'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « = 1 » : (0 ; 0 ; 0) donne 0, pas 1. Le vecteur nul n’y est pas.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi une réunion de deux plans : la somme d’un vecteur de chaque plan peut en sortir, par exemple (0 ; 1 ; 0) + (1 ; 0 ; 0).' },
+        { si: { choix: 3 }, texte: 'Tu as choisi z ≥ 0 : (−1)·(0 ; 0 ; 1) = (0 ; 0 ; −1) en sort.' },
+      ],
       retourJuste: 'Oui : équation homogène, plan passant par l’origine.',
       retourFaux: '= 1 : pas de vecteur nul. La réunion de deux plans n’est pas stable par addition. z ≥ 0 : pas stable par −1. Seul x + y − z = 0 convient.',
     },
@@ -164,6 +195,11 @@ export const SEANCE_MATHS_EV_SOUS_ESPACES: Seance = {
       format: { kind: 'choix', choix: ['0 ∈ F, et $αu + βv ∈ F$ pour des u, v QUELCONQUES de F et des réels QUELCONQUES', 'Que (2 ; −1) et (4 ; −2) sont dans F, ainsi que leur somme', 'Que F contient une infinité de vecteurs', 'Que F n’est pas vide'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'demarche-preuve', contexte: 'x+2y' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['exemple'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi de vérifier deux vecteurs : deux exemples ne prouvent rien pour tous les vecteurs.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « une infinité de vecteurs » : une droite qui ne passe pas par l’origine en a une infinité, et n’est pas un sous-espace.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « non vide » : c’est loin de suffire.' },
+      ],
       retourJuste: 'Oui : une preuve porte sur tous les vecteurs.',
       retourFaux: 'Des vecteurs particuliers ne prouvent rien pour les autres : on prend u, v quelconques dans F et α, β quelconques.',
     },
@@ -174,6 +210,11 @@ export const SEANCE_MATHS_EV_SOUS_ESPACES: Seance = {
       format: { kind: 'choix', choix: ['Non : (1 ; 0) + (0 ; 1) = (1 ; 1) n’est ni sur D₁ ni sur D₂', 'Oui : c’est la réunion de deux sous-espaces', 'Oui : il contient (0 ; 0)', 'Non : il ne contient pas (0 ; 0)'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'operations-sev', contexte: 'axes' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['reunion'] }, { si: { choix: 2 }, hypotheses: ['reunion'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu oui car ce sont deux sous-espaces : la réunion n’hérite pas de cette propriété. (1 ; 0) + (0 ; 1) = (1 ; 1) en sort.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu oui car il contient 0 : il faut aussi la stabilité, qui échoue ici.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu qu’il ne contient pas (0 ; 0) : il le contient (c’est l’intersection des deux axes). Le problème est ailleurs.' },
+      ],
       retourJuste: 'Oui : la réunion n’est pas stable par addition.',
       retourFaux: 'Contenir 0 ne suffit pas : (1 ; 0) + (0 ; 1) = (1 ; 1) sort de la réunion. Ce n’est pas un sous-espace.',
     },

@@ -18,6 +18,12 @@ export const SEANCE_MATHS_EV_MATRICES: Seance = {
   titre: 'Matrice d’une application linéaire',
   subjectId: 'maths',
   objectif: 'Écrire la matrice d’une application linéaire, calculer une image et un produit de matrices dans le bon ordre, et utiliser le déterminant.',
+  objectifs: [
+    'Écrire la matrice d’une application linéaire.',
+    'Calculer une image avec la matrice.',
+    'Composer : produit de matrices dans le bon ordre.',
+    'Utiliser le déterminant.',
+  ],
   chapterId: 'espaces-vectoriels',
   notions: ['application-lineaire'],
   competencyId: 'maths.ev.lineaire',
@@ -39,9 +45,11 @@ export const SEANCE_MATHS_EV_MATRICES: Seance = {
     { kind: 'explication', id: 'e-sens' },
     { kind: 'question', id: 'q-colonnes' },
     { kind: 'question', id: 'q-matrice' },
+    { kind: 'explication', id: 'e-image' },
     { kind: 'question', id: 'q-image' },
     { kind: 'explication', id: 'e-produit' },
     { kind: 'question', id: 'q-ordre' },
+    { kind: 'explication', id: 'e-det' },
     { kind: 'question', id: 'q-inversible' },
     { kind: 'question', id: 'q-det' },
     { kind: 'question', id: 'q-pb-produit' },
@@ -61,29 +69,59 @@ export const SEANCE_MATHS_EV_MATRICES: Seance = {
       approches: [
         {
           titre: 'La règle',
-          texte: 'Dans des bases fixées, la j-ième COLONNE de la matrice de f contient les coordonnées de f(eⱼ), image du j-ième vecteur de la base de départ.\n\nf : ℝ³ → ℝ² a donc une matrice à 3 colonnes (départ) et 2 lignes (arrivée).',
+          texte: 'Dans des bases fixées, la j-ième COLONNE de la matrice de f contient les coordonnées de f(eⱼ), l’image du j-ième vecteur de base.\n\nExemple : f(x ; y) = (x + 2y ; 3x − y).\nf(1 ; 0) = (1 ; 3) : première colonne. f(0 ; 1) = (2 ; −1) : deuxième colonne.\nM = (1 2 / 3 −1).\n\nf : ℝ³ → ℝ² a une matrice à 3 colonnes (départ) et 2 lignes (arrivée).',
         },
         {
-          titre: 'Calculer une image',
-          texte: 'Si X est la colonne des coordonnées de u, la colonne des coordonnées de f(u) est M × X : chaque coefficient est « ligne de M fois colonne X ».',
+          titre: 'Plus simplement',
+          texte: 'Pour écrire la matrice, on calcule l’image de chaque vecteur de base, et on la range en colonne, l’une à côté de l’autre.',
         },
       ],
-      exemple: { enonce: 'Matrice de f(x ; y) = (x + 2y ; 3x − y) ?', etapes: ['f(1 ; 0) = (1 ; 3) : première colonne.', 'f(0 ; 1) = (2 ; −1) : deuxième colonne.', 'M = (1 2 / 3 −1).'] },
+      exemple: { enonce: 'Matrice de f(x ; y) = (2x ; x + y).', etapes: ['f(1 ; 0) = (2 ; 1) : première colonne.', 'f(0 ; 1) = (0 ; 1) : deuxième colonne.', 'M = (2 0 / 1 1).'] },
+    },
+    {
+      id: 'e-image',
+      titre: 'Calculer une image',
+      approches: [
+        {
+          titre: 'Ligne fois colonne',
+          texte: 'Si X est la colonne des coordonnées de u, celle de f(u) est M × X.\nChaque coefficient du résultat est « ligne de M fois colonne X » : on multiplie terme à terme et on additionne.\n\nM = (2 1 / −1 3) et X = (1 / 2) :\npremière ligne : 2 × 1 + 1 × 2 = 4 ; deuxième ligne : −1 × 1 + 3 × 2 = 5.\nf(1 ; 2) = (4 ; 5).',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'On « couche » chaque ligne de M sur la colonne X, on multiplie case par case, et on additionne.',
+        },
+      ],
+      exemple: { enonce: 'M = (1 2 / 3 −1), image de (2 ; 1).', etapes: ['Ligne 1 : 1 × 2 + 2 × 1 = 4.', 'Ligne 2 : 3 × 2 + (−1) × 1 = 5.', 'f(2 ; 1) = (4 ; 5).'] },
     },
     {
       id: 'e-produit',
-      titre: 'Produit, composition et déterminant',
+      titre: 'Produit et composition',
       approches: [
         {
-          titre: 'Le produit compose',
-          texte: 'La matrice de g ∘ f est $M_g × M_f$ : on applique f d’abord, mais sa matrice est écrite à droite.\n\nEn général, M × N ≠ N × M : l’ordre des facteurs compte.',
+          titre: 'Le produit compose, dans l’ordre',
+          texte: 'La matrice de g ∘ f est $M_g × M_f$ : on applique f d’abord, mais sa matrice est écrite à DROITE (comme dans g(f(u))).\n\nEn général, M × N ≠ N × M : l’ordre compte.\nM = (1 1 / 0 1), N = (1 0 / 1 1) : M × N = (2 1 / 1 1), mais N × M = (1 1 / 1 2).',
         },
         {
-          titre: 'Le déterminant',
-          texte: 'Pour M = (a b / c d) : det M = ad − bc.\n\nM est inversible ⇔ det M ≠ 0 ⇔ f est bijective.',
+          titre: 'Plus simplement',
+          texte: 'On lit de droite à gauche, comme g(f(u)) : d’abord f, puis g. Mettre ses chaussettes puis ses chaussures n’est pas pareil que l’inverse.',
         },
       ],
-      exemple: { enonce: 'M = (1 1 / 0 1), N = (1 0 / 1 1).', etapes: ['M × N = (1·1 + 1·1  1·0 + 1·1 / 0·1 + 1·1  0·0 + 1·1) = (2 1 / 1 1).', 'N × M = (1 1 / 1 2).', 'M × N ≠ N × M.'] },
+      exemple: { enonce: 'M = (1 1 / 0 1), N = (1 0 / 1 1) : M × N.', etapes: ['Case en haut à gauche : ligne 1 de M (1 1) fois colonne 1 de N (1 / 1) : 1 + 1 = 2.', 'En haut à droite : (1 1) fois (0 / 1) = 1. En bas : (0 1) fois les colonnes : 1 et 1.', 'M × N = (2 1 / 1 1).'] },
+    },
+    {
+      id: 'e-det',
+      titre: 'Le déterminant',
+      approches: [
+        {
+          titre: 'Inversible ou non',
+          texte: 'Pour M = (a b / c d) : det M = ad − bc.\n\nM est inversible ⇔ det M ≠ 0 ⇔ f est bijective.\n\nPourquoi : si det M = 0, les deux colonnes sont colinéaires, f écrase le plan sur une droite (ou un point), et on ne peut pas revenir en arrière.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'On fait « diagonale moins anti-diagonale ». Si ça fait 0, la matrice écrase quelque chose : pas d’inverse.',
+        },
+      ],
+      exemple: { enonce: 'det (3 2 / 4 1) ?', etapes: ['Diagonale : 3 × 1 = 3. Anti-diagonale : 2 × 4 = 8.', 'det = 3 − 8 = −5.', 'Non nul : la matrice est inversible.'] },
     },
     {
       id: 'e-synthese',
@@ -146,6 +184,11 @@ export const SEANCE_MATHS_EV_MATRICES: Seance = {
       format: { kind: 'choix', choix: ['les coordonnées de f(eⱼ)', 'les coordonnées de eⱼ', 'la j-ième coordonnée de toutes les images', 'les coefficients de la j-ième coordonnée de f(x ; y)'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'regle-colonnes', contexte: 'definition' } },
       diagnostics: [{ si: { choix: 3 }, hypotheses: ['lignes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi les coordonnées de eⱼ : ce serait la matrice de l’identité. On range les IMAGES.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi une ligne : la j-ième coordonnée de toutes les images forme une LIGNE, pas une colonne.' },
+        { si: { choix: 3 }, texte: 'Tu as lu les coefficients de la formule en colonnes : ils se lisent en LIGNES. Les colonnes sont les images.' },
+      ],
       retourJuste: 'Oui : colonne j = image du j-ième vecteur de base.',
       retourFaux: 'Les colonnes sont les images des vecteurs de base : colonne j = coordonnées de f(eⱼ). Les coefficients d’une coordonnée de f(x ; y) forment une LIGNE.',
     },
@@ -156,6 +199,11 @@ export const SEANCE_MATHS_EV_MATRICES: Seance = {
       format: { kind: 'choix', choix: ['(1 2 / 3 −1)', '(1 3 / 2 −1)', '(1 2 / −1 3)', '(3 −1 / 1 2)'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'ecrire-matrice', contexte: 'R2' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['lignes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as rangé les images en lignes : f(1 ; 0) = (1 ; 3) va en COLONNE.' },
+        { si: { choix: 2 }, texte: 'Vérifie la deuxième ligne : 3x − y donne (3 −1), dans cet ordre.' },
+        { si: { choix: 3 }, texte: 'Tu as échangé les lignes : la première ligne correspond à la première coordonnée, x + 2y.' },
+      ],
       retourJuste: 'Oui : colonnes (1 ; 3) et (2 ; −1).',
       retourFaux: 'f(1 ; 0) = (1 ; 3) et f(0 ; 1) = (2 ; −1) sont les COLONNES : M = (1 2 / 3 −1).',
     },
@@ -176,6 +224,11 @@ export const SEANCE_MATHS_EV_MATRICES: Seance = {
       format: { kind: 'choix', choix: ['$M_g × M_f$', '$M_f × M_g$', '$M_f + M_g$', 'indifféremment $M_g × M_f$ ou $M_f × M_g$'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'produit-composition', contexte: 'g-rond-f' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['commutatif'] }, { si: { choix: 3 }, hypotheses: ['commutatif'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as écrit $M_f × M_g$ : ce serait f ∘ g. Pour g ∘ f, la matrice de f est à droite.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi la somme : composer, c’est enchaîner, donc multiplier.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « indifféremment » : le produit de matrices ne commute pas en général.' },
+      ],
       retourJuste: 'Oui : f agit en premier, sa matrice est à droite.',
       retourFaux: '(g ∘ f)(u) = g(f(u)) ↔ $M_g × (M_f × X)$ : la matrice est $M_g × M_f$, et l’ordre ne peut pas être échangé.',
     },
@@ -185,6 +238,11 @@ export const SEANCE_MATHS_EV_MATRICES: Seance = {
       enonce: 'La matrice M = (a b / c d) est inversible si et seulement si :',
       format: { kind: 'choix', choix: ['ad − bc ≠ 0', 'ad − bc = 0', 'a, b, c, d sont tous non nuls', 'ad + bc ≠ 0'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'critere-inversible', contexte: 'definition' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi ad − bc = 0 : c’est le cas NON inversible.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « tous non nuls » : (1 1 / 1 1) a tous ses coefficients non nuls, et det = 0.' },
+        { si: { choix: 3 }, texte: 'Tu as mis un + : le déterminant est ad MOINS bc.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'M est inversible ⇔ det M = ad − bc ≠ 0.',
     },

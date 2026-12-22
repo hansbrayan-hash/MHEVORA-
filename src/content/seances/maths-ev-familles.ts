@@ -63,7 +63,7 @@ export const SEANCE_MATHS_EV_FAMILLES: Seance = {
       approches: [
         {
           titre: 'La définition',
-          texte: 'La famille $(u_1, …, u_p)$ est LIBRE si la seule façon d’obtenir le vecteur nul est de prendre tous les coefficients nuls :\nsi $λ_1u_1 + … + λ_pu_p = 0$, alors $λ_1 = … = λ_p = 0$.\n\nSinon, elle est LIÉE : l’un des vecteurs s’écrit avec les autres.\n\nLibre veut dire : « pas de vecteur en trop ».',
+          texte: 'La famille $(u_1, …, u_p)$ est LIBRE si la seule façon d’obtenir le vecteur nul est de prendre tous les coefficients nuls :\nsi $λ_1u_1 + … + λ_pu_p = 0$, alors $λ_1 = … = λ_p = 0$.\n\nSinon, elle est LIÉE : l’un des vecteurs s’écrit avec les autres. Libre veut dire : « pas de vecteur en trop ».\n\nDans ℝ², un calcul rapide : (a ; b) et (c ; d) sont liés si et seulement si ad − bc = 0 (ils sont colinéaires). Et trois vecteurs de ℝ² sont toujours liés.',
         },
         {
           titre: 'L’idée, simplement',
@@ -96,15 +96,15 @@ export const SEANCE_MATHS_EV_FAMILLES: Seance = {
       titre: '3. Base et coordonnées',
       approches: [
         {
-          titre: 'La définition',
-          texte: 'Une BASE est une famille libre ET génératrice. Tout vecteur s’y écrit alors de façon UNIQUE : ce sont ses coordonnées.\n\nEn dimension n, une famille libre de n vecteurs est une base.',
+          titre: 'La définition, et comment calculer',
+          texte: 'Une BASE est une famille libre ET génératrice. Tout vecteur s’y écrit alors de façon UNIQUE : ses coefficients sont ses coordonnées.\n\nEn dimension n, une famille libre de n vecteurs est automatiquement une base.\n\nCalculer des coordonnées : dans la base ((1 ; 1), (1 ; −1)), on cherche (α ; β) tels que α(1 ; 1) + β(1 ; −1) = (3 ; 5). On résout α + β = 3 et α − β = 5 : α = 4, β = −1.',
         },
         {
-          titre: 'Calculer des coordonnées',
-          texte: 'Dans la base ((1 ; 1), (1 ; −1)), les coordonnées (α ; β) de (3 ; 5) vérifient α + β = 3 et α − β = 5 : α = 4 et β = −1.',
+          titre: 'Plus simplement',
+          texte: 'Une base, c’est un jeu de « briques » : assez pour tout construire (génératrice), et pas une de trop (libre). Les coordonnées disent combien de chaque brique il faut.',
         },
       ],
-      exemple: { enonce: '(1 ; 2 ; 0), (2 ; 4 ; 0), (0 ; 0 ; 1) : base de ℝ³ ?', etapes: ['Trois vecteurs, mais (2 ; 4 ; 0) = 2·(1 ; 2 ; 0).', 'La famille est liée.', 'Ce n’est pas une base.'] },
+      exemple: { enonce: '(1 ; 2 ; 0), (2 ; 4 ; 0), (0 ; 0 ; 1) : base de ℝ³ ?', etapes: ['Il y a 3 vecteurs, comme la dimension de ℝ³ : c’est bien le bon nombre.', 'Mais (2 ; 4 ; 0) = 2·(1 ; 2 ; 0) : la famille est liée.', 'Ce n’est donc pas une base.'] },
     },
     {
       id: 'e-synthese',
