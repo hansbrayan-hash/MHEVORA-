@@ -34,6 +34,11 @@ export const SEANCE_MATHS_ESPACE_AIRES_VOLUMES: Seance = {
   titre: 'Aires et volumes avec les produits vectoriel et mixte',
   subjectId: 'maths',
   objectif: 'Calculer l’aire d’un triangle, le volume d’un tétraèdre et une hauteur.',
+  objectifs: [
+    'Calculer l’aire d’un triangle ou d’un parallélogramme avec le produit vectoriel.',
+    'Calculer le volume d’un tétraèdre avec le produit mixte.',
+    'En déduire une hauteur.',
+  ],
   chapterId: 'geometrie-espace',
   notions: ['produit-vectoriel'],
   competencyId: 'maths.espace.plan',
@@ -76,31 +81,31 @@ export const SEANCE_MATHS_ESPACE_AIRES_VOLUMES: Seance = {
       titre: 'Les quatre formules',
       approches: [
         {
-          titre: 'Aires',
-          texte: 'Parallélogramme construit sur $\\vec{AB}$ et $\\vec{AC}$ : ‖$\\vec{AB}$ ∧ $\\vec{AC}$‖.\nTriangle ABC : la moitié, ½‖$\\vec{AB}$ ∧ $\\vec{AC}$‖.',
-        },
-        {
-          titre: 'Volumes',
-          texte: 'Parallélépipède construit sur $\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$ : |[$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$]|.\nTétraèdre ABCD : (1/6)|[$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$]|.\n\nLe 1/6 vient de V = (1/3) × aire de la base × hauteur, avec une base triangulaire, moitié du parallélogramme : 1/3 × 1/2 = 1/6.',
+          titre: 'Aires et volumes',
+          texte: 'Parallélogramme construit sur $\\vec{AB}$ et $\\vec{AC}$ : ‖$\\vec{AB}$ ∧ $\\vec{AC}$‖.\nTriangle ABC : il est la moitié du parallélogramme, donc ½‖$\\vec{AB}$ ∧ $\\vec{AC}$‖.\n\nParallélépipède construit sur $\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$ : |[$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$]|.\nTétraèdre ABCD : (1/6)|[$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$]|.\n\nLe 1/6 vient de V = (1/3) × aire de la base × hauteur (pyramide), avec une base triangulaire, moitié du parallélogramme : 1/3 × 1/2 = 1/6.',
           figure: FT,
         },
+        {
+          titre: 'Plus simplement',
+          texte: 'Le produit vectoriel donne l’aire du parallélogramme, le produit mixte le volume du pavé. Le triangle en est la moitié ; le tétraèdre, une pyramide à base triangulaire, en est le sixième.',
+        },
       ],
-      exemple: { enonce: '‖$\\vec{AB}$ ∧ $\\vec{AC}$‖ = 3, [$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$] = 6.', etapes: ['Aire de ABC = 3/2.', 'Volume de ABCD = 6/6 = 1.'] },
+      exemple: { enonce: '‖$\\vec{AB}$ ∧ $\\vec{AC}$‖ = 3, [$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$] = 6.', etapes: ['Le triangle est la moitié du parallélogramme : aire de ABC = 3/2.', 'Le tétraèdre est le sixième du pavé : volume = 6/6 = 1.', 'On garde la valeur absolue : un volume est positif.'] },
     },
     {
       id: 'e-hauteur',
       titre: 'Retrouver une hauteur',
       approches: [
         {
-          titre: 'La relation',
-          texte: 'V = (1/3) × aire(ABC) × h, où h est la distance de D au plan (ABC).\nDonc h = 3V / aire(ABC).',
+          titre: 'La relation, et un contrôle',
+          texte: 'V = (1/3) × aire(ABC) × h, où h est la distance de D au plan (ABC).\nDonc h = 3V / aire(ABC).\n\nContrôle : on peut aussi calculer h comme la distance de D au plan (ABC), dont un vecteur normal est $\\vec{AB}$ ∧ $\\vec{AC}$. Les deux résultats doivent coïncider.',
         },
         {
-          titre: 'Un contrôle',
-          texte: 'On peut aussi calculer h comme la distance de D au plan (ABC), dont un vecteur normal est $\\vec{AB}$ ∧ $\\vec{AC}$ : les deux résultats doivent coïncider.',
+          titre: 'Plus simplement',
+          texte: 'On connaît le volume et l’aire de la base : la hauteur est ce qui manque dans « volume = un tiers de base fois hauteur ».',
         },
       ],
-      exemple: { enonce: 'V = 1, aire(ABC) = 3/2.', etapes: ['h = 3 × 1 / (3/2) = 2.'] },
+      exemple: { enonce: 'V = 1, aire(ABC) = 3/2.', etapes: ['On part de V = (1/3) × aire × h.', 'On isole h : h = 3V / aire.', 'h = 3 × 1 / (3/2) = 2.'] },
     },
     {
       id: 'e-synthese',
@@ -163,6 +168,11 @@ export const SEANCE_MATHS_ESPACE_AIRES_VOLUMES: Seance = {
       format: { kind: 'choix', choix: ['½‖$\\vec{AB}$ ∧ $\\vec{AC}$‖', '‖$\\vec{AB}$ ∧ $\\vec{AC}$‖', '½|$\\vec{AB}$·$\\vec{AC}$|', '½‖$\\vec{AB}$‖ + ½‖$\\vec{AC}$‖'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'formule-aire', contexte: 'triangle' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['demi'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'C’est l’aire du parallélogramme : le triangle en est la moitié.' },
+        { si: { choix: 2 }, texte: 'L’aire vient du produit VECTORIEL, pas du produit scalaire.' },
+        { si: { choix: 3 }, texte: 'On ne fait pas une somme de longueurs : l’aire vient de ‖AB ∧ AC‖.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Aire(ABC) = ½‖$\\vec{AB}$ ∧ $\\vec{AC}$‖.',
     },
@@ -173,6 +183,11 @@ export const SEANCE_MATHS_ESPACE_AIRES_VOLUMES: Seance = {
       format: { kind: 'choix', choix: ['(1/6)|[$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$]|', '(1/3)|[$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$]|', '|[$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$]|', '(1/2)|[$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$]|'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'formule-volume', contexte: 'tetraedre' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['sixieme'] }, { si: { choix: 2 }, hypotheses: ['sixieme'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: '1/3 oublie que la base est un triangle, moitié du parallélogramme.' },
+        { si: { choix: 2 }, texte: 'C’est le volume du parallélépipède entier.' },
+        { si: { choix: 3 }, texte: '1/2, ce serait un prisme, pas une pyramide.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'V = (1/6)|[$\\vec{AB}$, $\\vec{AC}$, $\\vec{AD}$]|.',
     },
@@ -182,6 +197,11 @@ export const SEANCE_MATHS_ESPACE_AIRES_VOLUMES: Seance = {
       enonce: 'Pourquoi l’aire du triangle ABC vaut-elle ½‖$\\vec{AB}$ ∧ $\\vec{AC}$‖ ?',
       format: { kind: 'choix', choix: ['Le triangle est la moitié du parallélogramme construit sur $\\vec{AB}$ et $\\vec{AC}$', 'Parce que sin θ ≤ 1', 'Parce que $\\vec{AB}$ et $\\vec{AC}$ sont orthogonaux', 'Parce que le triangle a trois côtés'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'moitie', contexte: 'justification' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'sin θ ≤ 1 est vrai mais n’explique pas le ½.' },
+        { si: { choix: 2 }, texte: 'AB et AC ne sont pas forcément orthogonaux.' },
+        { si: { choix: 3 }, texte: 'Le nombre de côtés n’explique rien : le triangle est la moitié du parallélogramme.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: '‖$\\vec{AB}$ ∧ $\\vec{AC}$‖ est l’aire du parallélogramme ; la diagonale le coupe en deux triangles égaux.',
     },
@@ -192,6 +212,11 @@ export const SEANCE_MATHS_ESPACE_AIRES_VOLUMES: Seance = {
       format: { kind: 'choix', choix: ['1/3 (pyramide) × 1/2 (base triangulaire)', '1/3 seulement : c’est une pyramide', 'Le tétraèdre a six arêtes', '1/2 × 1/3 × 1/2'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'sixieme', contexte: 'justification' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['sixieme'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Il manque le ½ de la base triangulaire.' },
+        { si: { choix: 2 }, texte: 'Le nombre d’arêtes n’a rien à voir : c’est 1/3 × 1/2.' },
+        { si: { choix: 3 }, texte: '1/2 × 1/3 × 1/2 = 1/12 : un ½ de trop.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'V = (1/3) × aire(ABC) × h, et aire(ABC) = ½‖$\\vec{AB}$ ∧ $\\vec{AC}$‖ : 1/3 × 1/2 = 1/6.',
     },
