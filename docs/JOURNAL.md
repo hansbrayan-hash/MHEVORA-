@@ -1921,6 +1921,24 @@ OK ; serveur 98 tests, 0 échec, typecheck OK ; lint : aucune nouvelle erreur (2
 AskPanel). Écrans : 24 écrans à 320 et 360 px sans débordement ni erreur JavaScript, plus les écrans de la phase I.
 Captures : `docs/apercus/maths-i-*.png`.
 
+## Étape 72 — Sauvegarde sur GitHub et version de test Android des mathématiques (22 décembre 2026)
+
+Avec l'autorisation explicite du propriétaire (commit, push et version de prévisualisation ; pas de production) :
+- branche `maths-terminale-c` créée à partir de `main` (inchangée) et poussée sur GitHub. Elle contient tout le travail
+  des étapes 24 à 71, qui n'existait jusque-là que dans l'espace de travail ;
+- construction automatique d'une **APK de test** (`.github/workflows/apk-test-maths.yml`), seulement pour cette
+  branche : types et tests, puis APK en **mode démonstration** (aucune requête vers un serveur, données enregistrées à
+  part sous « mhevora-demo.* », profil fictif), signée avec la clé de test d'Expo, déposée dans une **pré-version de
+  test** qui donne le commit exact (`test-maths-822252f`) ;
+- vérifié avant l'envoi : 539 tests, typecheck, serveur (98 tests, typecheck) ; version web en mode démonstration
+  sur 29 écrans à 320 et 360 px (mathématiques et autres matières : physique, chimie, informatique, philosophie,
+  anglais, SVTEEHB, LAB) sans erreur JavaScript, sans débordement, sans aucune requête réseau extérieure ; parcours
+  réel au toucher (séance jouée, journal de démonstration, recommandation mise à jour) ;
+- vérifié après la construction : l'APK téléchargée contient les changements de la phase I et aucune adresse de serveur.
+
+Non vérifié : installation sur un vrai téléphone (pas d'émulateur Android ici). Le dépôt GitHub est public : la branche
+et la pré-version sont visibles par tous.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
