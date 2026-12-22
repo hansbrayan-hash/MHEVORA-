@@ -16,6 +16,11 @@ export const SEANCE_MATHS_LOGEXP_LN: Seance = {
   titre: 'Le logarithme népérien',
   subjectId: 'maths',
   objectif: 'Utiliser les propriétés de ln et résoudre équations et inéquations en tenant compte de l’ensemble de validité.',
+  objectifs: [
+    'Connaître la fonction ln : où elle existe, son signe.',
+    'Utiliser ses propriétés (produit, quotient, puissance) et sa dérivée.',
+    'Résoudre une équation ou une inéquation avec ln, sans oublier l’ensemble de validité.',
+  ],
   chapterId: 'log-exp',
   notions: ['ln'],
   competencyId: 'maths.logexp.equations',
@@ -37,6 +42,7 @@ export const SEANCE_MATHS_LOGEXP_LN: Seance = {
     { kind: 'explication', id: 'e-ln' },
     { kind: 'question', id: 'q-def' },
     { kind: 'question', id: 'q-signe' },
+    { kind: 'explication', id: 'e-proprietes' },
     { kind: 'question', id: 'q-prop' },
     { kind: 'question', id: 'q-simplifier' },
     { kind: 'question', id: 'q-derivee' },
@@ -58,30 +64,45 @@ export const SEANCE_MATHS_LOGEXP_LN: Seance = {
       titre: 'La fonction ln',
       approches: [
         {
-          titre: 'Définition et valeurs',
-          texte: 'ln est définie, continue et strictement croissante sur ]0 ; +∞[, avec ln 1 = 0 et ln e = 1. Ainsi ln x < 0 sur ]0 ; 1[ et ln x > 0 sur ]1 ; +∞[.\n\nln de 0 ou d’un nombre négatif n’existe pas.',
+          titre: 'Où elle existe, et son signe',
+          texte: 'ln est définie, continue et strictement croissante sur ]0 ; +∞[ : ln de 0 ou d’un nombre négatif n’existe pas.\n\nDeux valeurs à connaître : ln 1 = 0 et ln e = 1 (e ≈ 2,718).\n\nComme ln est croissante et vaut 0 en 1 :\nln x < 0 sur ]0 ; 1[ et ln x > 0 sur ]1 ; +∞[.',
         },
         {
-          titre: 'Propriétés',
-          texte: 'Pour a > 0 et b > 0 : ln(ab) = ln a + ln b ; ln(a/b) = ln a − ln b ; ln($a^{n}$) = n ln a.\n\nln transforme un PRODUIT en somme. Il n’y a aucune formule pour ln(a + b).\n\nDérivée : (ln u)′ = $\\frac{u′}{u}$ si u > 0.',
+          titre: 'Plus simplement',
+          texte: 'ln ne prend que des nombres strictement positifs. Il répond à la question « à quelle puissance faut-il élever e pour obtenir x ? ». Pour x = 1, c’est 0 ; pour x entre 0 et 1, c’est une puissance négative.',
         },
       ],
-      exemple: { enonce: 'Écrire ln 18 − ln 2 sous la forme ln k.', etapes: ['ln 18 − ln 2 = ln(18/2).', '= ln 9 = 2 ln 3.'] },
+      exemple: { enonce: 'Signe de ln 0,5 et de ln 3.', etapes: ['0,5 est entre 0 et 1 : ln 0,5 < 0.', '3 est plus grand que 1 : ln 3 > 0.', 'On n’a pas besoin de calculatrice : seule la position par rapport à 1 compte.'] },
+    },
+    {
+      id: 'e-proprietes',
+      titre: 'Les propriétés de ln',
+      approches: [
+        {
+          titre: 'Produit, quotient, puissance, dérivée',
+          texte: 'Pour a > 0 et b > 0 :\nln(ab) = ln a + ln b ;\nln(a/b) = ln a − ln b ;\nln($a^{n}$) = n ln a.\n\nln transforme un PRODUIT en somme. Il n’y a AUCUNE formule pour ln(a + b).\n\nDérivée : (ln x)′ = 1/x, et (ln u)′ = $\\frac{u′}{u}$ si u > 0.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'ln « descend d’un étage » les opérations : un produit devient une somme, une puissance devient une multiplication.',
+        },
+      ],
+      exemple: { enonce: 'Écris ln 12 − ln 3 + ln 2 sous la forme ln k.', etapes: ['ln 12 − ln 3 = ln(12/3) = ln 4 : le quotient devient une différence.', 'ln 4 + ln 2 = ln(4 × 2) = ln 8 : la somme redevient un produit.', 'Donc ln 12 − ln 3 + ln 2 = ln 8.'] },
     },
     {
       id: 'e-equations',
       titre: 'Équations et inéquations',
       approches: [
         {
-          titre: 'La méthode',
-          texte: '1. Ensemble de validité : chaque argument de ln doit être strictement positif.\n2. Transformer avec les propriétés, puis utiliser ln a = ln b ⇔ a = b (ou ln a < ln b ⇔ a < b, car ln est croissante).\n3. Ne garder que les solutions de l’ensemble de validité.',
+          titre: 'La méthode en 3 étapes',
+          texte: '1. Ensemble de validité : chaque argument de ln doit être strictement positif.\n2. Transformer avec les propriétés, puis utiliser ln a = ln b ⇔ a = b (ou ln a < ln b ⇔ a < b, car ln est croissante).\n3. Ne garder que les solutions qui sont dans l’ensemble de validité.\n\nPourquoi l’étape 1 : ln(x − 1) + ln(x + 1) = ln 3 donne x² − 1 = 3, donc x = 2 ou x = −2. Mais ln(−2 − 1) n’existe pas : −2 est rejeté.',
         },
         {
-          titre: 'Pourquoi l’étape 1',
-          texte: 'ln(x − 1) + ln(x + 1) = ln 3 donne $x^{2}$ − 1 = 3, donc x = 2 ou x = −2. Mais ln(−2 − 1) n’existe pas : −2 n’est pas solution.',
+          titre: 'Plus simplement',
+          texte: 'On vérifie d’abord où l’équation a un sens. On calcule. Puis on jette les solutions qui tombent là où ln n’existe pas.',
         },
       ],
-      exemple: { enonce: 'Résoudre ln(2x − 1) < 0.', etapes: ['Validité : x > 1/2.', 'ln(2x − 1) < ln 1 ⇔ 2x − 1 < 1 ⇔ x < 1.', 'S = ]1/2 ; 1[.'] },
+      exemple: { enonce: 'Résous ln(2x − 1) < 0.', etapes: ['Validité : 2x − 1 > 0, donc x > 1/2.', '0 = ln 1, donc ln(2x − 1) < ln 1. ln est croissante : 2x − 1 < 1, soit x < 1.', 'On croise avec la validité : S = ]1/2 ; 1[.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +164,11 @@ export const SEANCE_MATHS_LOGEXP_LN: Seance = {
       enonce: 'Sur quel ensemble la fonction ln est-elle définie ?',
       format: { kind: 'choix', choix: [']0 ; +∞[', '[0 ; +∞[', 'ℝ', ']1 ; +∞['], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-ln', contexte: 'ensemble' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as inclus 0 : ln 0 n’existe pas (ln tend vers −∞ quand x tend vers 0).' },
+        { si: { choix: 2 }, texte: 'Tu as choisi ℝ : ln d’un nombre négatif n’existe pas.' },
+        { si: { choix: 3 }, texte: 'Tu as commencé à 1 : ln existe aussi entre 0 et 1, il y est négatif.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'ln est définie sur ]0 ; +∞[ : ln 0 et ln d’un négatif n’existent pas.',
     },
@@ -153,6 +179,11 @@ export const SEANCE_MATHS_LOGEXP_LN: Seance = {
       format: { kind: 'choix', choix: ['x ∈ ]0 ; 1[', 'x < 0', 'x ∈ ]0 ; e[', 'x < 1'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'signe-ln', contexte: 'negatif' } },
       diagnostics: [{ si: { choix: 3 }, hypotheses: ['validite'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi x < 0 : ln n’existe pas pour x négatif.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi ]0 ; e[ : ln e = 1, mais ln change de signe en 1, où il vaut 0. Par exemple ln 2 > 0.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi x < 1 : il faut aussi x > 0, sinon ln n’existe pas.' },
+      ],
       retourJuste: 'Oui : ln est croissante et ln 1 = 0.',
       retourFaux: 'ln est croissante et ln 1 = 0 : ln x < 0 pour 0 < x < 1. Pour x ≤ 0, ln x n’existe pas.',
     },
@@ -163,6 +194,11 @@ export const SEANCE_MATHS_LOGEXP_LN: Seance = {
       format: { kind: 'choix', choix: ['ln(ab) = ln a + ln b', 'ln(a + b) = ln a + ln b', 'ln(ab) = ln a × ln b', 'ln(a/b) = ln a / ln b'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'proprietes-ln', contexte: 'produit' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['somme'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi ln(a + b) : il n’y a aucune règle pour une somme. ln(1 + 1) = ln 2, alors que ln 1 + ln 1 = 0.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi ln a × ln b : un produit devient une SOMME, pas un produit de ln.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi ln a / ln b : un quotient devient une DIFFÉRENCE, ln a − ln b.' },
+      ],
       retourJuste: 'Oui : ln transforme un produit en somme.',
       retourFaux: 'ln(ab) = ln a + ln b. Il n’existe aucune formule pour ln(a + b).',
     },
@@ -193,6 +229,11 @@ export const SEANCE_MATHS_LOGEXP_LN: Seance = {
       format: { kind: 'choix', choix: [']1/2 ; 1[', ']−∞ ; 1[', ']1 ; +∞[', ']0 ; 1['], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'inequation-ln', contexte: '2x-1' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['validite'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as oublié la validité : il faut 2x − 1 > 0, donc x > 1/2.' },
+        { si: { choix: 2 }, texte: 'Tu as renversé le sens : ln est croissante, ln(2x − 1) < ln 1 donne 2x − 1 < 1.' },
+        { si: { choix: 3 }, texte: 'Tu as pris x > 0 comme validité : c’est 2x − 1 qui doit être positif, donc x > 1/2.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Validité : x > 1/2. Puis 2x − 1 < 1 ⇔ x < 1. S = ]1/2 ; 1[.',
     },

@@ -15,6 +15,11 @@ export const SEANCE_MATHS_LOGEXP_EXP: Seance = {
   titre: 'La fonction exponentielle',
   subjectId: 'maths',
   objectif: 'Utiliser les propriétés de l’exponentielle, sa positivité et sa dérivée pour résoudre équations et inéquations.',
+  objectifs: [
+    'Connaître l’exponentielle : toujours positive, réciproque de ln.',
+    'Utiliser ses propriétés et sa dérivée.',
+    'Résoudre équations et inéquations, y compris avec un changement de variable.',
+  ],
   chapterId: 'log-exp',
   notions: ['exp'],
   competencyId: 'maths.logexp.equations',
@@ -35,6 +40,7 @@ export const SEANCE_MATHS_LOGEXP_EXP: Seance = {
   deroule: [
     { kind: 'explication', id: 'e-exp' },
     { kind: 'question', id: 'q-def' },
+    { kind: 'explication', id: 'e-proprietes' },
     { kind: 'question', id: 'q-prop' },
     { kind: 'question', id: 'q-simplifier' },
     { kind: 'question', id: 'q-derivee' },
@@ -57,30 +63,45 @@ export const SEANCE_MATHS_LOGEXP_EXP: Seance = {
       titre: 'La fonction exponentielle',
       approches: [
         {
-          titre: 'Définition',
-          texte: 'exp est la réciproque de ln : elle va de ℝ dans ]0 ; +∞[. On note exp(x) = $e^{x}$.\n\nPour tout réel x, $e^{x}$ > 0. Pour y > 0 : y = $e^{x}$ ⇔ x = ln y.\n\nLimites : 0 en −∞, +∞ en +∞.',
+          titre: 'Définition et positivité',
+          texte: 'exp est la réciproque de ln : elle va de ℝ dans ]0 ; +∞[. On note exp(x) = $e^{x}$.\nPour y > 0 : y = $e^{x}$ ⇔ x = ln y.\n\nPour TOUT réel x, $e^{x}$ > 0 : l’exponentielle ne vaut jamais 0 et n’est jamais négative.\n\nLimites : 0 en −∞, +∞ en +∞. Et $e^{0}$ = 1.',
         },
         {
-          titre: 'Propriétés',
-          texte: '$e^{a+b}$ = $e^{a}e^{b}$ ; $e^{−a}$ = $\\frac{1}{e^{a}}$ ; $e^{a−b}$ = $\\frac{e^{a}}{e^{b}}$ ; $(e^{a})^{n}$ = $e^{na}$.\n\nL’exponentielle transforme une SOMME en produit : $e^{a+b}$ n’est pas $e^{a} + e^{b}$.\n\nDérivée : ($e^{u}$)′ = u′$e^{u}$.',
+          titre: 'Plus simplement',
+          texte: 'ln et exp se défont l’une l’autre, comme « carré » et « racine ». Et $e^{x}$ est toujours positif : même $e^{−100}$ est un tout petit nombre positif.',
         },
       ],
-      exemple: { enonce: 'Simplifier $\\frac{e^{3x} × e^{x}}{e^{2x}}$.', etapes: ['Numérateur : $e^{3x+x}$ = $e^{4x}$.', 'Quotient : $e^{4x−2x}$ = $e^{2x}$.'] },
+      exemple: { enonce: 'Que vaut $e^{\\ln 5}$ ? et ln($e^{3}$) ?', etapes: ['exp et ln se défont : $e^{\\ln 5}$ = 5.', 'Dans l’autre sens : ln($e^{3}$) = 3.', 'C’est ainsi qu’on résout $e^{x}$ = 5 : x = ln 5.'] },
+    },
+    {
+      id: 'e-proprietes',
+      titre: 'Les propriétés de l’exponentielle',
+      approches: [
+        {
+          titre: 'Somme, opposé, quotient, dérivée',
+          texte: '$e^{a+b}$ = $e^{a}e^{b}$ ; $e^{−a}$ = $\\frac{1}{e^{a}}$ ; $e^{a−b}$ = $\\frac{e^{a}}{e^{b}}$ ; $(e^{a})^{n}$ = $e^{na}$.\n\nL’exponentielle transforme une SOMME en produit : $e^{a+b}$ n’est pas $e^{a} + e^{b}$.\n\nDérivée : ($e^{x}$)′ = $e^{x}$, et ($e^{u}$)′ = u′$e^{u}$.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Ce sont les règles des puissances que tu connais : $2^{3}$ × $2^{4}$ = $2^{7}$. Avec e, c’est pareil : on ajoute les exposants.',
+        },
+      ],
+      exemple: { enonce: 'Simplifie $\\frac{e^{3x} × e^{x}}{e^{2x}}$.', etapes: ['Au numérateur, on ajoute les exposants : $e^{3x+x}$ = $e^{4x}$.', 'Pour le quotient, on soustrait : $e^{4x−2x}$.', 'Résultat : $e^{2x}$.'] },
     },
     {
       id: 'e-equations',
       titre: 'Équations et inéquations',
       approches: [
         {
-          titre: 'Les règles',
-          texte: '$e^{a}$ = $e^{b}$ ⇔ a = b ; $e^{a}$ < $e^{b}$ ⇔ a < b (exp est croissante).\n\n$e^{x}$ = k a une solution, x = ln k, seulement si k > 0. Si k ≤ 0, aucune solution.',
+          titre: 'Les règles, et le changement de variable',
+          texte: '$e^{a}$ = $e^{b}$ ⇔ a = b ; $e^{a}$ < $e^{b}$ ⇔ a < b (exp est croissante). Astuce : 1 = $e^{0}$.\n\n$e^{x}$ = k a une solution, x = ln k, seulement si k > 0. Si k ≤ 0 : aucune solution.\n\nChangement de variable : dans $e^{2x}$ − $e^{x}$ − 6 = 0, on pose X = $e^{x}$. Comme $e^{2x}$ = ($e^{x}$)², on obtient X² − X − 6 = 0. On le résout, puis on revient à x en ne gardant que les X > 0.',
         },
         {
-          titre: 'Changement de variable',
-          texte: 'Dans $e^{2x}$ − $e^{x}$ − 6 = 0, on pose X = $e^{x}$ : $e^{2x}$ = $X^{2}$. On résout $X^{2}$ − X − 6 = 0, puis on revient à x en ne gardant que les X > 0.',
+          titre: 'Plus simplement',
+          texte: 'On compare les exposants, et on se souvient qu’une exponentielle ne peut pas valoir 0 ou un nombre négatif. Pour un « $e^{2x}$ », on le voit comme un carré.',
         },
       ],
-      exemple: { enonce: 'Résoudre $e^{2x}$ − $e^{x}$ − 6 = 0.', etapes: ['X = $e^{x}$ > 0 : $X^{2}$ − X − 6 = 0.', 'X = 3 ou X = −2.', '$e^{x}$ = −2 est impossible ; $e^{x}$ = 3 donne x = ln 3.'] },
+      exemple: { enonce: 'Résous $e^{2x}$ − $e^{x}$ − 6 = 0.', etapes: ['On pose X = $e^{x}$ > 0 : X² − X − 6 = 0.', 'Δ = 1 + 24 = 25 : X = 3 ou X = −2.', '$e^{x}$ = −2 est impossible (une exponentielle est positive).', '$e^{x}$ = 3 donne x = ln 3 : une seule solution.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +164,11 @@ export const SEANCE_MATHS_LOGEXP_EXP: Seance = {
       format: { kind: 'choix', choix: ['strictement positif', 'positif ou nul', 'de signe variable selon x', 'supérieur ou égal à 1'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-exp', contexte: 'signe' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['positive'] }, { si: { choix: 2 }, hypotheses: ['positive'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « positif ou nul » : $e^{x}$ ne vaut jamais 0, il s’en approche seulement en −∞.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi « de signe variable » : $e^{x}$ est toujours positif, même pour x négatif.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « ≥ 1 » : c’est vrai seulement pour x ≥ 0. Par exemple $e^{−1}$ ≈ 0,37.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'exp va de ℝ dans ]0 ; +∞[ : $e^{x}$ > 0 pour tout x.',
     },
@@ -153,6 +179,11 @@ export const SEANCE_MATHS_LOGEXP_EXP: Seance = {
       format: { kind: 'choix', choix: ['$e^{a+b} = e^{a}e^{b}$', '$e^{a+b} = e^{a} + e^{b}$', '$e^{ab} = e^{a}e^{b}$', '$(e^{a})^{b} = e^{a+b}$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'proprietes-exp', contexte: 'somme' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['somme'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi $e^{a} + e^{b}$ : une somme dans l’exposant donne un PRODUIT. $e^{1+1}$ = $e^{2}$ ≈ 7,4, alors que e + e ≈ 5,4.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi $e^{ab}$ : c’est la SOMME des exposants qui donne $e^{a}e^{b}$, pas leur produit.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi $(e^{a})^{b} = e^{a+b}$ : une puissance de puissance multiplie les exposants : $e^{ab}$.' },
+      ],
       retourJuste: 'Oui : une somme devient un produit.',
       retourFaux: '$e^{a+b}$ = $e^{a}$ × $e^{b}$.',
     },
@@ -183,6 +214,11 @@ export const SEANCE_MATHS_LOGEXP_EXP: Seance = {
       format: { kind: 'choix', choix: ['Aucune solution', 'x = ln(−2)', 'x = −ln 2', 'x = −$e^{2}$'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'equation-exp', contexte: 'negatif' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['positive'] }, { si: { choix: 2 }, hypotheses: ['positive'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as écrit ln(−2) : ln d’un nombre négatif n’existe pas. C’est le signe que l’équation n’a pas de solution.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu −ln 2 : $e^{−\\ln 2}$ = 1/2, pas −2. Une exponentielle est toujours positive.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu −$e^{2}$ : $e^{x}$ est positif pour tout x, il ne peut pas valoir −2.' },
+      ],
       retourJuste: 'Oui : $e^{x}$ > 0.',
       retourFaux: '$e^{x}$ est toujours strictement positif : il ne vaut jamais −2. ln(−2) n’existe pas.',
     },
@@ -192,6 +228,11 @@ export const SEANCE_MATHS_LOGEXP_EXP: Seance = {
       enonce: 'Résous $e^{2x − 1}$ > 1.',
       format: { kind: 'choix', choix: ['x > 1/2', 'x > 1', 'x > 0', 'x < 1/2'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'inequation-exp', contexte: '2x-1' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu x > 1 : 1 = $e^{0}$, donc on veut 2x − 1 > 0, soit x > 1/2.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu x > 0 : n’oublie pas le −1. 2x − 1 > 0 donne x > 1/2.' },
+        { si: { choix: 3 }, texte: 'Tu as renversé le sens : exp est croissante, le sens reste le même.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: '1 = $e^{0}$ et exp est croissante : 2x − 1 > 0 ⇔ x > 1/2.',
     },
@@ -202,6 +243,11 @@ export const SEANCE_MATHS_LOGEXP_EXP: Seance = {
       enonce: 'On pose X = $e^{x}$. Quelle équation obtient-on ?',
       format: { kind: 'choix', choix: ['$X^{2} − X − 6 = 0$', '2X − X − 6 = 0', '$X^{2} − 2X − 6 = 0$', 'X − 6 = 0'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'changement-variable', contexte: 'eq' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as remplacé $e^{2x}$ par 2X : $e^{2x}$ = ($e^{x}$)² = X², pas 2X.' },
+        { si: { choix: 2 }, texte: 'Vérifie le terme du milieu : −$e^{x}$ devient −X, pas −2X.' },
+        { si: { choix: 3 }, texte: 'Tu as perdu le terme $e^{2x}$ : il devient X².' },
+      ],
       retourJuste: 'Oui : $e^{2x}$ = $(e^{x})^{2}$ = $X^{2}$.',
       retourFaux: '$e^{2x}$ = $(e^{x})^{2}$ = $X^{2}$ (et non 2X) : $X^{2}$ − X − 6 = 0.',
     },

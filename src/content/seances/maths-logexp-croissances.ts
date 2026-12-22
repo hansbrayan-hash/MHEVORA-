@@ -15,6 +15,11 @@ export const SEANCE_MATHS_LOGEXP_CROISSANCES: Seance = {
   titre: 'Les croissances comparées',
   subjectId: 'maths',
   objectif: 'Utiliser les croissances comparées de ln, des puissances et de l’exponentielle pour lever des indéterminations.',
+  objectifs: [
+    'Connaître la hiérarchie en +∞ : ln x, puis les puissances, puis eˣ.',
+    'Connaître les limites de croissances comparées.',
+    'Lever une indétermination en factorisant par le terme dominant.',
+  ],
   chapterId: 'log-exp',
   notions: ['exp', 'ln'],
   competencyId: 'maths.logexp.equations',
@@ -57,15 +62,15 @@ export const SEANCE_MATHS_LOGEXP_CROISSANCES: Seance = {
       titre: 'Qui l’emporte ?',
       approches: [
         {
-          titre: 'Les résultats',
-          texte: 'Pour tout entier n ≥ 1, en +∞ :\n$\\frac{e^{x}}{x^{n}}$ → +∞ ; $x^{n}e^{−x}$ → 0 ; $\\frac{\\ln x}{x}$ → 0.\nEn 0⁺ : x ln x → 0.\n\nEn +∞ : ln x ≪ $x^{n}$ ≪ $e^{x}$. L’exponentielle l’emporte sur toute puissance, toute puissance l’emporte sur ln.',
+          titre: 'La hiérarchie, et les limites à connaître',
+          texte: 'En +∞, les trois fonctions tendent vers +∞, mais pas à la même vitesse :\nln x ≪ $x^{n}$ ≪ $e^{x}$.\nL’exponentielle l’emporte sur toute puissance ; toute puissance l’emporte sur ln.\n\nCela donne, pour n ≥ 1, en +∞ :\n$\\frac{e^{x}}{x^{n}}$ → +∞ ; $x^{n}e^{−x}$ → 0 ; $\\frac{\\ln x}{x}$ → 0.\nEt en 0⁺ : x ln x → 0.\n\nDans un quotient, c’est le plus fort qui décide : s’il est en haut, +∞ ; s’il est en bas, 0.',
         },
         {
-          titre: 'Ordres de grandeur',
-          texte: 'Pour x = 30 : ln 30 ≈ 3,4 ; $30^{5}$ ≈ 2,4 × $10^{7}$ ; $e^{30}$ ≈ 1,1 × $10^{13}$.\n\nPour de petites valeurs de x, une puissance peut dépasser $e^{x}$ : la hiérarchie ne vaut qu’à l’infini.',
+          titre: 'Plus simplement',
+          texte: 'Imagine une course : ln x marche, x court, $e^{x}$ est en fusée. Pour x = 30 : ln 30 ≈ 3,4 ; 30⁵ ≈ 24 millions ; $e^{30}$ ≈ 10 000 milliards.\n\nDans une fraction, on regarde qui est le plus rapide : en haut, la fraction explose ; en bas, elle s’écrase vers 0.',
         },
       ],
-      exemple: { enonce: 'Limite de $\\frac{e^{x}}{x^{3}}$ en +∞.', etapes: ['Forme ∞/∞.', 'Croissances comparées : l’exponentielle l’emporte.', 'La limite est +∞.'] },
+      exemple: { enonce: 'Limite de $\\frac{\\ln x}{x}$ en +∞.', etapes: ['Les deux tendent vers +∞ : forme ∞/∞, indéterminée.', 'Le plus rapide est x, et il est au DÉNOMINATEUR.', 'Le dénominateur écrase le numérateur : la limite est 0.'] },
     },
     {
       id: 'e-lever',
@@ -73,14 +78,14 @@ export const SEANCE_MATHS_LOGEXP_CROISSANCES: Seance = {
       approches: [
         {
           titre: 'Factoriser par le terme dominant',
-          texte: '$e^{x}$ − $x^{2}$ : forme ∞ − ∞. On factorise par $e^{x}$ : $e^{x}(1 − \\frac{x^{2}}{e^{x}})$.\n\n$\\frac{x^{2}}{e^{x}}$ → 0, donc la parenthèse tend vers 1 et la limite est +∞.',
+          texte: 'Pour une forme ∞ − ∞ comme $e^{x}$ − $x^{2}$ :\n1. On repère le terme dominant : $e^{x}$.\n2. On le met en facteur : $e^{x}(1 − \\frac{x^{2}}{e^{x}})$.\n3. Croissances comparées : $\\frac{x^{2}}{e^{x}}$ → 0, donc la parenthèse tend vers 1.\n4. Conclusion : +∞ × 1 = +∞.\n\nSi f(x) → 0 en +∞, la droite y = 0 est asymptote à la courbe. C’est le cas de $xe^{−x}$ = $\\frac{x}{e^{x}}$.',
         },
         {
-          titre: 'Asymptote',
-          texte: 'Si f(x) → 0 en +∞, la droite y = 0 est asymptote à la courbe en +∞. C’est le cas de $xe^{−x}$ = $\\frac{x}{e^{x}}$.',
+          titre: 'Plus simplement',
+          texte: 'Le plus fort impose son comportement. On le sort en facteur pour le montrer : ce qui reste dans la parenthèse tend vers un nombre simple.',
         },
       ],
-      exemple: { enonce: 'Limite de x − ln x en +∞.', etapes: ['x − ln x = x(1 − $\\frac{\\ln x}{x}$).', '$\\frac{\\ln x}{x}$ → 0.', 'La limite est +∞.'] },
+      exemple: { enonce: 'Limite de x − ln x en +∞.', etapes: ['Forme ∞ − ∞ : le terme dominant est x.', 'On factorise : x(1 − $\\frac{\\ln x}{x}$).', '$\\frac{\\ln x}{x}$ → 0 : la parenthèse tend vers 1.', 'La limite est +∞ × 1 = +∞.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +148,11 @@ export const SEANCE_MATHS_LOGEXP_CROISSANCES: Seance = {
       format: { kind: 'choix', choix: ['+∞', '0', '1', 'n'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'limite-reference', contexte: 'exp-sur-puissance' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['hierarchie'] }, { si: { choix: 2 }, hypotheses: ['quotient'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu 0 : c’est l’inverse. $e^{x}$ est en haut et c’est le plus fort, la fraction explose.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu 1 : les deux ne vont pas à la même vitesse. $e^{x}$ gagne largement.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu n : l’exposant n ne change rien, $e^{x}$ l’emporte sur toute puissance.' },
+      ],
       retourJuste: 'Oui : l’exponentielle l’emporte.',
       retourFaux: 'L’exponentielle l’emporte sur toute puissance : la limite est +∞.',
     },
@@ -177,6 +187,11 @@ export const SEANCE_MATHS_LOGEXP_CROISSANCES: Seance = {
       format: { kind: 'choix', choix: ['0', '−∞', '1', '+∞'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'limite-en-zero', contexte: 'x-ln-x' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['hierarchie'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu −∞ en pensant à ln x seul. Mais x → 0 l’emporte sur ln x → −∞ : le produit tend vers 0.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu 1 : x → 0 « écrase » ln x, le produit tend vers 0.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu +∞ : x ln x est négatif près de 0 (ln x < 0), et il tend vers 0.' },
+      ],
       retourJuste: 'Oui : x l’emporte.',
       retourFaux: 'C’est une limite de référence : x ln x → 0 en 0⁺. Le facteur x l’emporte sur ln x.',
     },
@@ -187,6 +202,11 @@ export const SEANCE_MATHS_LOGEXP_CROISSANCES: Seance = {
       format: { kind: 'choix', choix: ['+∞', '−∞', '0', 'On ne peut pas conclure'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'lever-fi', contexte: 'exp-moins-cube' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['hierarchie'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu −∞ : $x^{3}$ est moins fort que $e^{x}$. En factorisant par $e^{x}$, on obtient +∞.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu 0 : les deux termes ne se compensent pas, $e^{x}$ est bien plus grand.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu qu’on ne peut pas conclure : la factorisation par $e^{x}$ lève l’indétermination.' },
+      ],
       retourJuste: 'Oui : $e^{x}(1 − \\frac{x^{3}}{e^{x}})$.',
       retourFaux: '$e^{x}$ − $x^{3}$ = $e^{x}(1 − \\frac{x^{3}}{e^{x}})$ et $\\frac{x^{3}}{e^{x}}$ → 0 : la limite est +∞.',
     },
@@ -197,6 +217,11 @@ export const SEANCE_MATHS_LOGEXP_CROISSANCES: Seance = {
       format: { kind: 'choix', choix: ['0', '+∞', '1', '−∞'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'lever-fi', contexte: 'x2-exp-moins-x' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['hierarchie'] }, { si: { choix: 2 }, hypotheses: ['quotient'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu +∞ : $x^{2}e^{−x}$ = $\\frac{x^{2}}{e^{x}}$, et $e^{x}$ est au dénominateur. Il l’écrase : 0.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu 1 : $e^{x}$ va beaucoup plus vite que x², le quotient tend vers 0.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu −∞ : la fonction est positive, elle ne peut pas tendre vers −∞.' },
+      ],
       retourJuste: 'Oui : $\\frac{x^{2}}{e^{x}}$ → 0.',
       retourFaux: '$x^{2}e^{−x}$ = $\\frac{x^{2}}{e^{x}}$ : l’exponentielle l’emporte, la limite est 0.',
     },
