@@ -16,6 +16,11 @@ export const SEANCE_MATHS_INTEGRALES_AIRES_VOLUMES: Seance = {
   titre: 'Calculer des aires et des volumes',
   subjectId: 'maths',
   objectif: 'Calculer une aire en tenant compte du signe et de l’unité, et le volume d’un solide de révolution.',
+  objectifs: [
+    'Calculer une aire en tenant compte du signe de f.',
+    'Calculer l’aire entre deux courbes, et convertir les unités.',
+    'Calculer le volume d’un solide de révolution.',
+  ],
   chapterId: 'integrales',
   notions: ['integrale'],
   competencyId: 'maths.integrales.calcul',
@@ -35,8 +40,9 @@ export const SEANCE_MATHS_INTEGRALES_AIRES_VOLUMES: Seance = {
 
   deroule: [
     { kind: 'explication', id: 'e-aire' },
-    { kind: 'question', id: 'q-aire-formule' },
     { kind: 'question', id: 'q-negative' },
+    { kind: 'explication', id: 'e-entre' },
+    { kind: 'question', id: 'q-aire-formule' },
     { kind: 'question', id: 'q-entre-courbes' },
     { kind: 'question', id: 'q-unite' },
     { kind: 'question', id: 'q-pb-morceau' },
@@ -55,33 +61,48 @@ export const SEANCE_MATHS_INTEGRALES_AIRES_VOLUMES: Seance = {
   explications: [
     {
       id: 'e-aire',
-      titre: 'Aire et intégrale',
+      titre: 'Aire sous une courbe',
       approches: [
         {
-          titre: 'Le signe',
-          texte: 'Si f ≥ 0 sur [a ; b], l’aire sous la courbe est $\\int_{a}^{b} f$. Si f ≤ 0, c’est $−\\int_{a}^{b} f$. Si f change de signe, on découpe et on additionne des aires POSITIVES.\n\nUne intégrale peut être négative, une aire jamais.',
+          titre: 'Le signe compte',
+          texte: 'Si f ≥ 0 sur [a ; b], l’aire sous la courbe est $\\int_{a}^{b} f$.\nSi f ≤ 0, c’est $−\\int_{a}^{b} f$.\nSi f change de signe, on découpe aux points où f s’annule, et on additionne des aires POSITIVES.\n\nUne intégrale peut être négative, une aire jamais.',
         },
         {
-          titre: 'Entre deux courbes, et unités',
-          texte: 'Si f ≥ g sur [a ; b], l’aire entre les courbes est $\\int_{a}^{b} (f − g)$ : « haut moins bas ».\n\nL’unité d’aire (u.a.) est l’aire du rectangle unité. Si l’unité vaut 2 cm sur chaque axe, 1 u.a. = 4 cm².',
+          titre: 'Plus simplement',
+          texte: 'Sous l’axe, l’intégrale « compte en négatif ». Pour une aire, on remet ces morceaux en positif avant d’additionner.',
         },
       ],
-      exemple: { enonce: 'Aire entre y = x et y = $x^{2}$ sur [0 ; 1].', etapes: ['Sur [0 ; 1], x ≥ $x^{2}$.', 'A = $\\int_{0}^{1} (x − x^{2})\\,dx$ = $\\frac{1}{2} − \\frac{1}{3}$ = $\\frac{1}{6}$ u.a.'] },
+      exemple: { enonce: 'Aire entre la courbe de f(x) = x² − 1 et l’axe, sur [0 ; 2].', etapes: ['f s’annule en 1 : négative sur [0 ; 1], positive sur [1 ; 2].', 'Sur [0 ; 1] : $−\\int_{0}^{1} (x^{2} − 1)\\,dx$ = −(1/3 − 1) = 2/3.', 'Sur [1 ; 2] : $\\int_{1}^{2} (x^{2} − 1)\\,dx$ = (8/3 − 2) − (1/3 − 1) = 4/3.', 'Aire : 2/3 + 4/3 = 2 u.a.'] },
+    },
+    {
+      id: 'e-entre',
+      titre: 'Entre deux courbes, et unités',
+      approches: [
+        {
+          titre: 'Haut moins bas',
+          texte: 'Si f ≥ g sur [a ; b], l’aire entre les deux courbes est $\\int_{a}^{b} (f − g)$ : « haut moins bas ».\n\nL’unité d’aire (u.a.) est l’aire du rectangle unité du repère. Si l’unité vaut 2 cm sur chaque axe, 1 u.a. = 2 × 2 = 4 cm².',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'On prend l’aire sous la courbe du haut, on retire l’aire sous la courbe du bas : il reste la bande entre les deux.',
+        },
+      ],
+      exemple: { enonce: 'Aire entre y = x et y = x² sur [0 ; 1].', etapes: ['Qui est en haut ? Sur [0 ; 1], x ≥ x² (par exemple 0,5 > 0,25).', 'A = $\\int_{0}^{1} (x − x^{2})\\,dx$ = [x²/2 − x³/3] de 0 à 1.', 'A = 1/2 − 1/3 = 1/6 u.a.'] },
     },
     {
       id: 'e-volume',
       titre: 'Volume d’un solide de révolution',
       approches: [
         {
-          titre: 'La formule',
-          texte: 'En tournant autour de l’axe des abscisses, la courbe de f sur [a ; b] engendre un solide de volume :\nV = $\\pi\\int_{a}^{b} f(x)^{2}\\,dx$.',
+          titre: 'La formule, et d’où vient le carré',
+          texte: 'En tournant autour de l’axe des abscisses, la courbe de f sur [a ; b] engendre un solide de volume :\nV = $\\pi\\int_{a}^{b} f(x)^{2}\\,dx$.\n\nD’où vient le carré : à l’abscisse x, la section du solide est un disque de rayon |f(x)|, d’aire π f(x)². Le volume additionne ces aires de disques.',
         },
         {
-          titre: 'D’où vient le carré',
-          texte: 'La section du solide à l’abscisse x est un disque de rayon |f(x)|, d’aire $\\pi f(x)^{2}$. Le volume additionne ces aires de disques.',
+          titre: 'Plus simplement',
+          texte: 'On découpe le solide en fines rondelles. Chaque rondelle est un disque d’aire π × rayon². On additionne toutes ces rondelles : c’est l’intégrale.',
         },
       ],
-      exemple: { enonce: 'y = $\\sqrt{x}$ sur [0 ; 4].', etapes: ['V = $\\pi\\int_{0}^{4} x\\,dx$.', '= π × 8 = 8π.'] },
+      exemple: { enonce: 'y = $\\sqrt{x}$ sur [0 ; 4], autour de l’axe des abscisses.', etapes: ['f(x)² = ($\\sqrt{x}$)² = x.', 'V = π$\\int_{0}^{4} x\\,dx$ = π × [x²/2] de 0 à 4.', 'V = π × 8 = 8π unités de volume.'] },
     },
     {
       id: 'e-synthese',
@@ -144,6 +165,11 @@ export const SEANCE_MATHS_INTEGRALES_AIRES_VOLUMES: Seance = {
       format: { kind: 'choix', choix: ['$\\int_{a}^{b} (f − g)$', '$\\int_{a}^{b} (g − f)$', '$\\int_{a}^{b} f × \\int_{a}^{b} g$', '$(\\int_{a}^{b} f)^{2}$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'aire-formule', contexte: 'f-au-dessus' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['aire'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as fait bas moins haut : comme f ≥ g, ça donne un nombre négatif.' },
+        { si: { choix: 2 }, texte: 'Tu as multiplié les intégrales : l’aire entre les courbes est une DIFFÉRENCE.' },
+        { si: { choix: 3 }, texte: 'Le carré n’a rien à faire ici : c’est ∫(f − g).' },
+      ],
       retourJuste: 'Oui : haut moins bas.',
       retourFaux: '« Haut moins bas » : $\\int_{a}^{b} (f − g)$, positive puisque f ≥ g.',
     },
@@ -154,6 +180,11 @@ export const SEANCE_MATHS_INTEGRALES_AIRES_VOLUMES: Seance = {
       format: { kind: 'choix', choix: ['$−\\int_{a}^{b} f$', '$\\int_{a}^{b} f$', '0', 'On ne peut pas la calculer'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'signe', contexte: 'negative' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['aire'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Pour f négative, l’intégrale est négative : une aire ne l’est jamais. Il faut le signe moins.' },
+        { si: { choix: 2 }, texte: 'L’aire n’est pas nulle : la courbe est sous l’axe, il y a bien une surface.' },
+        { si: { choix: 3 }, texte: 'On peut : c’est −∫f, l’opposé de l’intégrale.' },
+      ],
       retourJuste: 'Oui : l’intégrale est négative, l’aire est son opposé.',
       retourFaux: '$\\int_{a}^{b} f$ ≤ 0 ; l’aire est positive : $−\\int_{a}^{b} f$.',
     },
@@ -206,6 +237,11 @@ export const SEANCE_MATHS_INTEGRALES_AIRES_VOLUMES: Seance = {
       format: { kind: 'choix', choix: ['$\\pi\\int_{a}^{b} f(x)^{2}\\,dx$', '$\\pi\\int_{a}^{b} f(x)\\,dx$', '$\\int_{a}^{b} f(x)^{2}\\,dx$', '$2\\pi\\int_{a}^{b} f(x)\\,dx$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'volume-formule', contexte: 'revolution' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['volume'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as oublié le carré : chaque rondelle a pour aire π × rayon².' },
+        { si: { choix: 2 }, texte: 'Tu as oublié π : l’aire d’un disque est π r².' },
+        { si: { choix: 3 }, texte: '2π f est le périmètre du cercle, pas l’aire du disque π f².' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Chaque tranche est un disque d’aire $\\pi f(x)^{2}$ : V = $\\pi\\int_{a}^{b} f^{2}$.',
     },

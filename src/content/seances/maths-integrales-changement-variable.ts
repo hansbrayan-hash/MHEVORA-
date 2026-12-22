@@ -16,6 +16,10 @@ export const SEANCE_MATHS_INTEGRALES_CHANGEMENT_VARIABLE: Seance = {
   titre: 'Changement de variable affine',
   subjectId: 'maths',
   objectif: 'Intégrer une fonction de la forme f(αx + β) en posant u = αx + β, sans oublier le facteur ni les bornes.',
+  objectifs: [
+    'Trouver une primitive de f(αx + β), sans oublier le facteur 1/α.',
+    'Changer de variable dans une intégrale : dx et les bornes.',
+  ],
   chapterId: 'integrales',
   notions: ['integrale'],
   competencyId: 'maths.integrales.calcul',
@@ -58,15 +62,15 @@ export const SEANCE_MATHS_INTEGRALES_CHANGEMENT_VARIABLE: Seance = {
       titre: 'Primitive de f(αx + β)',
       approches: [
         {
-          titre: 'La règle',
-          texte: 'Si F est une primitive de f et α ≠ 0, une primitive de f(αx + β) est $\\frac{1}{α}F(αx + β)$.\n\nContrôle : $(\\frac{1}{α}F(αx + β))′$ = $\\frac{1}{α}$ × α × f(αx + β) = f(αx + β).',
+          titre: 'La règle, et pourquoi le 1/α',
+          texte: 'Si F est une primitive de f et α ≠ 0, une primitive de f(αx + β) est $\\frac{1}{α}F(αx + β)$.\n\nPourquoi : en dérivant F(αx + β), la composée fait apparaître le facteur α. Le $\\frac{1}{α}$ est là pour l’annuler :\n$(\\frac{1}{α}F(αx + β))′$ = $\\frac{1}{α}$ × α × f(αx + β) = f(αx + β).\n\nExemples : cos(2x) → $\\frac{1}{2}$sin(2x) ; $e^{3x − 3}$ → $\\frac{1}{3}e^{3x − 3}$.',
         },
         {
-          titre: 'Exemples',
-          texte: 'cos(2x) → $\\frac{1}{2}$sin(2x).\n$e^{3x − 3}$ → $\\frac{1}{3}e^{3x − 3}$.\n$(3x − 1)^{4}$ → $\\frac{1}{3}$ × $\\frac{(3x − 1)^{5}}{5}$.',
+          titre: 'Plus simplement',
+          texte: 'On intègre comme si c’était x, puis on divise par le nombre devant x, pour compenser le facteur qui apparaîtrait en dérivant.',
         },
       ],
-      exemple: { enonce: 'Une primitive de $(2x + 1)^{3}$.', etapes: ['F(u) = $\\frac{u^{4}}{4}$, α = 2.', '$\\frac{1}{2}$ × $\\frac{(2x + 1)^{4}}{4}$ = $\\frac{(2x + 1)^{4}}{8}$.'] },
+      exemple: { enonce: 'Une primitive de $(2x + 1)^{3}$.', etapes: ['On intègre la puissance : u³ → $\\frac{u^{4}}{4}$, avec u = 2x + 1.', 'On divise par α = 2 : $\\frac{1}{2}$ × $\\frac{(2x + 1)^{4}}{4}$.', 'F(x) = $\\frac{(2x + 1)^{4}}{8}$. Contrôle : F′(x) = 4 × 2 × (2x + 1)³ / 8 = (2x + 1)³.'] },
     },
     {
       id: 'e-bornes',
@@ -74,14 +78,14 @@ export const SEANCE_MATHS_INTEGRALES_CHANGEMENT_VARIABLE: Seance = {
       approches: [
         {
           titre: 'Les trois changements',
-          texte: 'On pose u = αx + β.\n1. du = α dx, donc dx = $\\frac{du}{α}$.\n2. Les bornes deviennent αa + β et αb + β.\n3. On intègre en u.',
+          texte: 'On pose u = αx + β.\n1. du = α dx, donc dx = $\\frac{du}{α}$ (le facteur 1/α).\n2. Les bornes changent aussi : x = a donne u = αa + β, x = b donne u = αb + β.\n3. On intègre en u, avec les nouvelles bornes.\n\nPourquoi changer les bornes : la nouvelle intégrale « parle » de u, pas de x. Garder les anciennes bornes mélange les deux.',
         },
         {
-          titre: 'Sur l’exemple',
-          texte: 'I = $\\int_{0}^{1} (2x + 1)^{3}\\,dx$, u = 2x + 1 : x = 0 donne u = 1, x = 1 donne u = 3.\nI = $\\frac{1}{2}\\int_{1}^{3} u^{3}\\,du$ = $\\frac{1}{2}$ × $\\frac{81 − 1}{4}$ = 10.',
+          titre: 'Plus simplement',
+          texte: 'Tout ce qui parlait de x doit parler de u : la fonction, le dx et les bornes. On n’en oublie aucun.',
         },
       ],
-      exemple: { enonce: '$\\int_{0}^{\\pi/4} \\cos(2x)\\,dx$, u = 2x.', etapes: ['dx = $\\frac{du}{2}$ ; bornes 0 et $\\frac{\\pi}{2}$.', '$\\frac{1}{2}\\int_{0}^{\\pi/2} \\cos u\\,du$ = $\\frac{1}{2}$.'] },
+      exemple: { enonce: 'I = $\\int_{0}^{1} (2x + 1)^{3}\\,dx$, avec u = 2x + 1.', etapes: ['dx = $\\frac{du}{2}$.', 'Bornes : x = 0 donne u = 1 ; x = 1 donne u = 3.', 'I = $\\frac{1}{2}\\int_{1}^{3} u^{3}\\,du$ = $\\frac{1}{2}$ × $\\frac{3^{4} − 1^{4}}{4}$ = $\\frac{1}{2}$ × 20 = 10.'] },
     },
     {
       id: 'e-synthese',
@@ -144,6 +148,11 @@ export const SEANCE_MATHS_INTEGRALES_CHANGEMENT_VARIABLE: Seance = {
       format: { kind: 'choix', choix: ['$\\frac{1}{α}F(αx + β)$', 'F(αx + β)', 'αF(αx + β)', '$\\frac{1}{α}F(x)$ + β'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'formule', contexte: 'general' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['facteur'] }, { si: { choix: 2 }, hypotheses: ['facteur'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as oublié le 1/α : en dérivant F(αx + β), un facteur α apparaît.' },
+        { si: { choix: 2 }, texte: 'Tu as multiplié par α : il faut DIVISER, pour compenser le α qui apparaît en dérivant.' },
+        { si: { choix: 3 }, texte: 'Tu as sorti αx + β de F : la primitive garde F(αx + β).' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'La dérivée de F(αx + β) est αf(αx + β) : on divise par α.',
     },
@@ -154,6 +163,11 @@ export const SEANCE_MATHS_INTEGRALES_CHANGEMENT_VARIABLE: Seance = {
       format: { kind: 'choix', choix: ['Sa dérivée vaut $\\frac{1}{2}$ × 2cos(2x) = cos(2x)', 'Parce que sin est une primitive de cos', 'Parce que $\\frac{1}{2}$ est la moitié de 2', 'Ce n’est pas une primitive'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'justifier', contexte: 'cos2x' } },
       diagnostics: [{ si: { choix: 3 }, hypotheses: ['facteur'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'sin est une primitive de cos, mais (sin 2x)′ = 2 cos 2x : il faut le ½ pour compenser.' },
+        { si: { choix: 2 }, texte: 'Ce n’est pas un jeu de nombres : c’est la dérivée qui le prouve, ½ × 2 cos(2x).' },
+        { si: { choix: 3 }, texte: 'C’en est une : sa dérivée vaut bien cos(2x).' },
+      ],
       retourJuste: 'Oui : on contrôle en dérivant.',
       retourFaux: '$(\\frac{1}{2}\\sin(2x))′$ = $\\frac{1}{2}$ × 2cos(2x) = cos(2x).',
     },
@@ -175,6 +189,11 @@ export const SEANCE_MATHS_INTEGRALES_CHANGEMENT_VARIABLE: Seance = {
       format: { kind: 'choix', choix: ['$\\frac{du}{2}$', '2 du', 'du', 'du − 1'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'dx', contexte: 'deux' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['facteur'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as inversé : du = 2 dx, donc dx = du/2.' },
+        { si: { choix: 2 }, texte: 'Tu as oublié le facteur : du = 2 dx, pas dx.' },
+        { si: { choix: 3 }, texte: 'Le +1 disparaît en dérivant : du = 2 dx, donc dx = du/2.' },
+      ],
       retourJuste: 'Oui : du = 2 dx.',
       retourFaux: 'du = 2 dx, donc dx = $\\frac{du}{2}$.',
     },
@@ -185,6 +204,11 @@ export const SEANCE_MATHS_INTEGRALES_CHANGEMENT_VARIABLE: Seance = {
       format: { kind: 'choix', choix: ['αa + β et αb + β', 'a et b', '$\\frac{a − β}{α}$ et $\\frac{b − β}{α}$', 'αa et αb'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'bornes', contexte: 'general' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['bornes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as gardé les bornes en x : la nouvelle intégrale est en u, il faut transformer les bornes.' },
+        { si: { choix: 2 }, texte: 'Tu as fait l’opération inverse : on remplace x par a dans u = αx + β.' },
+        { si: { choix: 3 }, texte: 'Tu as oublié β : u = αa + β.' },
+      ],
       retourJuste: 'Oui : on remplace x par a et b dans u.',
       retourFaux: 'u = αx + β : pour x = a, u = αa + β ; pour x = b, u = αb + β.',
     },
@@ -207,6 +231,11 @@ export const SEANCE_MATHS_INTEGRALES_CHANGEMENT_VARIABLE: Seance = {
       format: { kind: 'choix', choix: ['De 1 à 3', 'De 0 à 1', 'De 0 à 3', 'De 1 à 2'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'nouvelles-bornes', contexte: 'a' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['bornes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as gardé les bornes en x : avec u = 2x + 1, x = 0 donne u = 1 et x = 1 donne u = 3.' },
+        { si: { choix: 2 }, texte: 'Pour x = 0, u = 2 × 0 + 1 = 1, pas 0.' },
+        { si: { choix: 3 }, texte: 'Pour x = 1, u = 2 × 1 + 1 = 3, pas 2.' },
+      ],
       retourJuste: 'Oui : 2 × 0 + 1 et 2 × 1 + 1.',
       retourFaux: 'x = 0 donne u = 1 ; x = 1 donne u = 3.',
     },
