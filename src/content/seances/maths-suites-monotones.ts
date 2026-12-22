@@ -16,6 +16,11 @@ export const SEANCE_MATHS_SUITES_MONOTONES: Seance = {
   titre: 'Suites monotones et bornées',
   subjectId: 'maths',
   objectif: 'Étudier le sens de variation d’une suite et reconnaître un majorant ou un minorant.',
+  objectifs: [
+    'Étudier le sens de variation d’une suite.',
+    'Savoir pourquoi quelques termes ne suffisent pas.',
+    'Reconnaître un majorant ou un minorant.',
+  ],
   chapterId: 'suites',
   notions: ['suites-arith-geo'],
   competencyId: 'maths.suites.limite',
@@ -38,6 +43,7 @@ export const SEANCE_MATHS_SUITES_MONOTONES: Seance = {
     { kind: 'question', id: 'q-def' },
     { kind: 'question', id: 'q-verif' },
     { kind: 'question', id: 'q-signe' },
+    { kind: 'explication', id: 'e-geo-sens' },
     { kind: 'question', id: 'q-quotient' },
     { kind: 'question', id: 'q-geo-sens' },
     { kind: 'explication', id: 'e-bornes' },
@@ -59,29 +65,44 @@ export const SEANCE_MATHS_SUITES_MONOTONES: Seance = {
       approches: [
         {
           titre: 'Définitions et méthode',
-          texte: '(uₙ) est croissante si $u_{n+1} ≥ u_{n}$ pour TOUT n, décroissante si $u_{n+1} ≤ u_{n}$ pour tout n.\n\nMéthode : étudier le signe de $u_{n+1} − u_{n}$. Si tous les termes sont strictement positifs, on peut aussi comparer $\\frac{u_{n+1}}{u_{n}}$ à 1.',
+          texte: '(uₙ) est croissante si $u_{n+1} ≥ u_{n}$ pour TOUT n, décroissante si $u_{n+1} ≤ u_{n}$ pour tout n.\n\nMéthode 1 : étudier le signe de $u_{n+1} − u_{n}$.\nMéthode 2 (termes tous strictement positifs) : comparer $\\frac{u_{n+1}}{u_{n}}$ à 1.\n\nQuelques termes calculés permettent de CONJECTURER, pas de conclure : $u_{n} = n(10 − n)$ croît jusqu’à u₅, puis décroît.\nEt le signe de uₙ ne dit rien du sens : $−\\frac{1}{n + 1}$ est négative, mais croissante (−1, −1/2, −1/3…).',
         },
         {
-          titre: 'Ce qui ne suffit pas',
-          texte: 'Calculer quelques termes permet de CONJECTURER, pas de conclure : $u_{n} = n(10 − n)$ croît de u₀ à u₅, puis décroît.\n\nLe signe de uₙ ne dit rien du sens : $−\\frac{1}{n + 1}$ est négative et croissante.',
+          titre: 'Plus simplement',
+          texte: 'Une suite croît si chaque terme est au-dessus du précédent, à chaque fois, sans exception. On regarde donc la différence « suivant moins actuel » : positive partout, ça monte.',
         },
       ],
-      exemple: { enonce: '$u_{n} = \\frac{n}{n + 1}$.', etapes: ['$u_{n+1} − u_{n}$ = $\\frac{n + 1}{n + 2} − \\frac{n}{n + 1}$.', '= $\\frac{1}{(n + 1)(n + 2)}$ > 0.', '(uₙ) est croissante.'] },
+      exemple: { enonce: '$u_{n} = \\frac{n}{n + 1}$ : sens de variation.', etapes: ['On calcule $u_{n+1} − u_{n}$ = $\\frac{n + 1}{n + 2} − \\frac{n}{n + 1}$.', 'Même dénominateur : $\\frac{(n + 1)^{2} − n(n + 2)}{(n + 1)(n + 2)}$ = $\\frac{1}{(n + 1)(n + 2)}$.', 'C’est positif pour tout n : (uₙ) est croissante.'] },
+    },
+    {
+      id: 'e-geo-sens',
+      titre: 'Le cas des suites géométriques',
+      approches: [
+        {
+          titre: 'Le quotient vaut q',
+          texte: '$u_{n} = u_{0}q^{n}$ avec q > 0 : $\\frac{u_{n+1}}{u_{n}}$ = q.\n\nSi u₀ > 0 : croissante pour q > 1, décroissante pour 0 < q < 1.\nSi u₀ < 0 : c’est l’INVERSE, car multiplier un nombre négatif par q > 1 le rend « plus négatif ».\n\nExemple : $u_{n} = −3 × 2^{n}$ donne −3, −6, −12… : décroissante.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'q > 1 agrandit la taille des termes. Si les termes sont positifs, ça monte ; s’ils sont négatifs, ils s’enfoncent : ça descend.',
+        },
+      ],
+      exemple: { enonce: '$u_{n} = 5 × 0,8^{n}$ : sens de variation.', etapes: ['Le quotient vaut q = 0,8.', 'u₀ = 5 > 0 et 0 < q < 1 : chaque terme est 80 % du précédent.', 'La suite est décroissante : 5 ; 4 ; 3,2…'] },
     },
     {
       id: 'e-bornes',
       titre: 'Suites bornées',
       approches: [
         {
-          titre: 'Définitions',
-          texte: '(uₙ) est majorée s’il existe M tel que $u_{n} ≤ M$ pour TOUT n ; minorée s’il existe m tel que $u_{n} ≥ m$ pour tout n ; bornée si elle est les deux.\n\nUn majorant n’a pas besoin d’être atteint : 1 majore $\\frac{n}{n + 1}$ sans jamais être égal à un terme.',
+          titre: 'Majorant, minorant',
+          texte: '(uₙ) est majorée s’il existe UN réel M tel que $u_{n} ≤ M$ pour TOUT n ; minorée s’il existe m tel que $u_{n} ≥ m$ pour tout n ; bornée si elle est les deux.\n\nUn majorant n’a pas besoin d’être atteint : 1 majore $\\frac{n}{n + 1}$ sans jamais être égal à un terme.\n\nAttention à l’ordre des mots : c’est le MÊME M pour tous les termes.',
         },
         {
-          titre: 'Suites géométriques',
-          texte: '$u_{n} = u_{0}q^{n}$ avec q > 0 : le quotient vaut q. Si $u_{0}$ > 0, elle croît pour q > 1 et décroît pour 0 < q < 1. Si $u_{0}$ < 0, c’est l’inverse.',
+          titre: 'Plus simplement',
+          texte: 'Un majorant, c’est un plafond que la suite ne traverse jamais. Un seul terme qui dépasse, et ce n’est plus un plafond.',
         },
       ],
-      exemple: { enonce: 'Est-ce que 0,9 majore $\\frac{n}{n + 1}$ ?', etapes: ['u₉ = 0,9.', 'u₁₀ = 10/11 ≈ 0,909 > 0,9.', 'Non : 0,9 n’est pas un majorant.'] },
+      exemple: { enonce: 'Est-ce que 0,9 majore $\\frac{n}{n + 1}$ ?', etapes: ['u₉ = 9/10 = 0,9 : pour l’instant, ça tient.', 'u₁₀ = 10/11 ≈ 0,909 > 0,9.', 'Un terme dépasse : 0,9 n’est pas un majorant. En revanche 1 en est un, car n < n + 1.'] },
     },
     {
       id: 'e-synthese',
@@ -144,6 +165,11 @@ export const SEANCE_MATHS_SUITES_MONOTONES: Seance = {
       format: { kind: 'choix', choix: ['$u_{n+1} ≥ u_{n}$ pour tout entier n', '$u_{n} ≥ 0$ pour tout entier n', '$u_{1} ≥ u_{0}$', '$u_{n+1} ≥ 0$ pour tout entier n'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-monotonie', contexte: 'croissante' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['signe'] }, { si: { choix: 2 }, hypotheses: ['verif'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi « uₙ ≥ 0 » : c’est le signe, pas le sens. −1/(n + 1) est négative et croissante.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi u₁ ≥ u₀ : il faut que ça monte à CHAQUE pas, pas seulement au premier.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi « uₙ₊₁ ≥ 0 » : c’est encore un signe. On compare uₙ₊₁ à uₙ.' },
+      ],
       retourJuste: 'Oui.',
       retourFaux: 'Croissante : chaque terme est supérieur ou égal au précédent, pour TOUT n.',
     },
@@ -154,6 +180,9 @@ export const SEANCE_MATHS_SUITES_MONOTONES: Seance = {
       format: { kind: 'choix', choix: ['Non : quelques termes ne prouvent rien', 'Oui : les termes augmentent'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'conjecture-preuve', contexte: 'parabole' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['verif'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu oui : quatre termes ne prouvent rien. Ici u₆ = 24 < u₅ = 25, la suite redescend.' },
+      ],
       retourJuste: 'Oui : u₆ = 24 < u₅ = 25.',
       retourFaux: 'u₅ = 25 et u₆ = 24 : la suite n’est pas croissante. Les premiers termes suggèrent, ils ne prouvent pas.',
     },
@@ -164,6 +193,10 @@ export const SEANCE_MATHS_SUITES_MONOTONES: Seance = {
       format: { kind: 'choix', choix: ['croissante', 'décroissante', 'ni l’un ni l’autre'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'sens-variation', contexte: 'negative' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['signe'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu décroissante parce que les termes sont négatifs : −1, −1/2, −1/3… se rapprochent de 0, ils augmentent.' },
+        { si: { choix: 2 }, texte: 'Calcule la différence : uₙ₊₁ − uₙ = 1/(n + 1) − 1/(n + 2) > 0. Elle est croissante.' },
+      ],
       retourJuste: 'Oui : −1, −1/2, −1/3… se rapprochent de 0.',
       retourFaux: '$u_{n+1} − u_{n}$ = $\\frac{1}{n + 1} − \\frac{1}{n + 2}$ > 0 : croissante, bien que négative.',
     },
@@ -183,6 +216,10 @@ export const SEANCE_MATHS_SUITES_MONOTONES: Seance = {
       format: { kind: 'choix', choix: ['décroissante', 'croissante', 'constante'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'sens-geometrique', contexte: 'premier-negatif' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['signe'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu croissante car q = 2 > 1 : u₀ est négatif. −3, −6, −12… descendent.' },
+        { si: { choix: 2 }, texte: 'Les termes −3, −6, −12 changent : la suite n’est pas constante.' },
+      ],
       retourJuste: 'Oui : −3, −6, −12…',
       retourFaux: '$u_{n+1} − u_{n}$ = $−3 × 2^{n}$ < 0 : décroissante. q > 1 ne suffit pas, il faut tenir compte du signe de $u_{0}$.',
     },
@@ -193,6 +230,11 @@ export const SEANCE_MATHS_SUITES_MONOTONES: Seance = {
       format: { kind: 'choix', choix: ['il existe un réel M tel que $u_{n} ≤ M$ pour tout n', '$u_{n} ≤ u_{n+1}$ pour tout n', '$u_{0}$ est le plus grand terme calculé', 'pour tout n, il existe M tel que $u_{n} ≤ M$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'definition-bornes', contexte: 'majoree' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['verif'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi uₙ ≤ uₙ₊₁ : c’est la définition de « croissante », pas de « majorée ».' },
+        { si: { choix: 2 }, texte: 'Tu as choisi le plus grand terme CALCULÉ : un terme non calculé pourrait être plus grand.' },
+        { si: { choix: 3 }, texte: 'Ordre des mots : « pour tout n, il existe M » permet un M différent pour chaque n, c’est toujours vrai. Il faut UN M pour tous.' },
+      ],
       retourJuste: 'Oui : un même M pour tous les termes.',
       retourFaux: 'Un MÊME réel M doit dépasser tous les termes. (« pour tout n, il existe M » est toujours vrai : il suffit de prendre M = uₙ.)',
     },
@@ -215,6 +257,11 @@ export const SEANCE_MATHS_SUITES_MONOTONES: Seance = {
       format: { kind: 'choix', choix: ['1', '0,9', '1/2', '0'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'majorant', contexte: 'u' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['verif'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as choisi 0,9 : u₁₀ = 10/11 ≈ 0,909 dépasse 0,9.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi 1/2 : u₂ = 2/3 dépasse déjà 1/2.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi 0 : u₁ = 1/2 dépasse 0. 0 est plutôt un minorant.' },
+      ],
       retourJuste: 'Oui : n < n + 1, donc uₙ < 1.',
       retourFaux: 'n < n + 1 donne $u_{n}$ < 1 pour tout n. 0,9 ne convient pas : u₁₀ = 10/11 ≈ 0,909.',
     },

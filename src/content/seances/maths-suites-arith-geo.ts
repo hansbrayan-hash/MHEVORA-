@@ -17,6 +17,11 @@ export const SEANCE_MATHS_SUITES_ARITH_GEO: Seance = {
   titre: 'Suites arithmétiques, géométriques et arithmético-géométriques',
   subjectId: 'maths',
   objectif: 'Calculer termes et sommes des suites arithmétiques et géométriques, et ramener une suite arithmético-géométrique à une suite géométrique.',
+  objectifs: [
+    'Connaître le terme général d’une suite arithmétique ou géométrique.',
+    'Compter les termes et calculer une somme.',
+    'Ramener une suite arithmético-géométrique à une suite géométrique.',
+  ],
   chapterId: 'suites',
   notions: ['suites-arith-geo'],
   competencyId: 'maths.suites.limite',
@@ -39,6 +44,7 @@ export const SEANCE_MATHS_SUITES_ARITH_GEO: Seance = {
     { kind: 'explication', id: 'e-ag' },
     { kind: 'question', id: 'q-def' },
     { kind: 'question', id: 'q-indice' },
+    { kind: 'explication', id: 'e-sommes' },
     { kind: 'question', id: 'q-termes' },
     { kind: 'question', id: 'q-geo' },
     { kind: 'question', id: 'q-somme' },
@@ -61,30 +67,45 @@ export const SEANCE_MATHS_SUITES_ARITH_GEO: Seance = {
       titre: 'Suites arithmétiques et géométriques',
       approches: [
         {
-          titre: 'Termes généraux',
-          texte: 'Arithmétique de raison r : $u_{n+1} = u_{n} + r$, et $u_{n} = u_{0} + nr$.\nGéométrique de raison q : $u_{n+1} = qu_{n}$, et $u_{n} = u_{0}q^{n}$.\n\n$u_{n+1}$ est le terme de RANG n + 1 : on remplace n par n + 1. Ce n’est pas $u_{n} + 1$.',
+          titre: 'Les deux termes généraux',
+          texte: 'Arithmétique de raison r : on AJOUTE r à chaque pas.\n$u_{n+1} = u_{n} + r$, et $u_{n} = u_{0} + nr$ (n pas de r depuis u₀).\n\nGéométrique de raison q : on MULTIPLIE par q à chaque pas.\n$u_{n+1} = qu_{n}$, et $u_{n} = u_{0}q^{n}$.\n\nNotation : $u_{n+1}$ est le terme de RANG n + 1. On remplace n par n + 1 dans la formule : ce n’est pas $u_{n} + 1$.\nPour $u_{n} = 2n^{2} + 1$ : $u_{n+1} = 2(n + 1)^{2} + 1$.',
         },
         {
-          titre: 'Sommes',
-          texte: 'Arithmétique : S = (nombre de termes) × $\\frac{\\text{premier} + \\text{dernier}}{2}$.\nGéométrique (q ≠ 1) : S = premier × $\\frac{1 − q^{N}}{1 − q}$, avec N le nombre de termes.\n\nDe $u_{p}$ à $u_{n}$, il y a n − p + 1 termes. De $u_{0}$ à $u_{n}$ : n + 1 termes.',
+          titre: 'Plus simplement',
+          texte: 'Arithmétique : un escalier, on monte de r à chaque marche. Géométrique : on multiplie, comme un capital qui gagne un pourcentage chaque année.',
         },
       ],
-      exemple: { enonce: 'uₙ = 2n + 5. Calculer u₀ + u₁ + … + u₃₀.', etapes: ['31 termes (de 0 à 30).', 'Premier : 5 ; dernier : 65.', 'S = 31 × 70 / 2 = 1085.'] },
+      exemple: { enonce: 'u₀ = 3 et raison 2 : calcule u₁₀ dans les deux cas.', etapes: ['Arithmétique : u₁₀ = 3 + 10 × 2 = 23.', 'Géométrique : u₁₀ = 3 × $2^{10}$ = 3 × 1024 = 3072.', 'Même départ, même raison, mais multiplier fait grandir bien plus vite.'] },
+    },
+    {
+      id: 'e-sommes',
+      titre: 'Compter les termes, puis sommer',
+      approches: [
+        {
+          titre: 'Les deux formules de somme',
+          texte: 'D’abord compter : de $u_{p}$ à $u_{n}$, il y a n − p + 1 termes. De u₀ à u₃₀ : 31 termes (on compte le 0).\n\nArithmétique : S = (nombre de termes) × $\\frac{\\text{premier} + \\text{dernier}}{2}$.\n\nGéométrique (q ≠ 1) : S = premier × $\\frac{1 − q^{N}}{1 − q}$, avec N le nombre de termes.\nPar exemple 1 + q + … + $q^{n}$ a n + 1 termes : $\\frac{1 − q^{n+1}}{1 − q}$.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Pour une somme arithmétique : on fait la moyenne du premier et du dernier, et on multiplie par le nombre de termes. Le piège commun aux deux : bien compter les termes.',
+        },
+      ],
+      exemple: { enonce: 'uₙ = 2n + 5. Calcule u₀ + u₁ + … + u₃₀.', etapes: ['Nombre de termes : 30 − 0 + 1 = 31.', 'Premier : u₀ = 5 ; dernier : u₃₀ = 65.', 'S = 31 × (5 + 65)/2 = 31 × 35 = 1085.'] },
     },
     {
       id: 'e-arith-geo',
       titre: 'Suites arithmético-géométriques',
       approches: [
         {
-          titre: 'La méthode',
-          texte: 'Pour $u_{n+1} = au_{n} + b$ avec a ≠ 1 :\n1. Chercher ℓ tel que ℓ = aℓ + b.\n2. Poser $v_{n} = u_{n} − ℓ$ : alors $v_{n+1} = av_{n}$, (vₙ) est géométrique de raison a.\n3. $v_{n} = v_{0}a^{n}$, puis $u_{n} = ℓ + v_{0}a^{n}$.',
+          titre: 'La méthode, et pourquoi',
+          texte: 'Pour $u_{n+1} = au_{n} + b$ avec a ≠ 1 :\n1. Chercher ℓ tel que ℓ = aℓ + b (le « point fixe »).\n2. Poser $v_{n} = u_{n} − ℓ$. Alors (vₙ) est géométrique de raison a.\n3. $v_{n} = v_{0}a^{n}$, puis $u_{n} = ℓ + v_{0}a^{n}$.\n\nPourquoi : $u_{n+1} − ℓ$ = $au_{n} + b − (aℓ + b)$ = $a(u_{n} − ℓ)$. La constante b disparaît, il ne reste qu’une multiplication par a.',
         },
         {
-          titre: 'Pourquoi ça marche',
-          texte: '$u_{n+1} − ℓ$ = $au_{n} + b − (aℓ + b)$ = $a(u_{n} − ℓ)$. La constante b disparaît : il ne reste qu’une multiplication par a.',
+          titre: 'Plus simplement',
+          texte: 'La suite n’est ni arithmétique ni géométrique. On la « décale » de ℓ, et le décalage la rend géométrique, qu’on sait traiter.',
         },
       ],
-      exemple: { enonce: '$u_{0} = 5$, $u_{n+1} = 0,5u_{n} + 2$.', etapes: ['ℓ = 0,5ℓ + 2 donne ℓ = 4.', '$v_{n} = u_{n} − 4$, raison 0,5, $v_{0}$ = 1.', '$u_{n} = 4 + 0,5^{n}$.'] },
+      exemple: { enonce: '$u_{0} = 5$, $u_{n+1} = 0,5u_{n} + 2$ : exprime uₙ.', etapes: ['Point fixe : ℓ = 0,5ℓ + 2, donc 0,5ℓ = 2, ℓ = 4.', 'vₙ = uₙ − 4 est géométrique de raison 0,5, et v₀ = 5 − 4 = 1.', 'vₙ = $0,5^{n}$, donc $u_{n} = 4 + 0,5^{n}$.'] },
     },
     {
       id: 'e-synthese',
@@ -147,6 +168,11 @@ export const SEANCE_MATHS_SUITES_ARITH_GEO: Seance = {
       format: { kind: 'choix', choix: ['$u_{0} + nr$', '$u_{0} + (n + 1)r$', '$u_{0}r^{n}$', '$nu_{0} + r$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'terme-general', contexte: 'arithmetique' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['termes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as compté n + 1 pas : de u₀ à uₙ il y a n pas de r. Exemple : u₁ = u₀ + r.' },
+        { si: { choix: 2 }, texte: 'Tu as choisi u₀rⁿ : c’est la formule d’une suite GÉOMÉTRIQUE.' },
+        { si: { choix: 3 }, texte: 'Tu as multiplié u₀ par n : c’est r qu’on ajoute n fois, pas u₀.' },
+      ],
       retourJuste: 'Oui : on ajoute r, n fois.',
       retourFaux: 'De $u_{0}$ à $u_{n}$, on ajoute n fois la raison : $u_{n} = u_{0} + nr$.',
     },
@@ -170,6 +196,10 @@ export const SEANCE_MATHS_SUITES_ARITH_GEO: Seance = {
       format: { kind: 'choix', choix: ['31', '30', '29'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'compter-termes', contexte: '0-a-30' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['termes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu 30 : tu as oublié u₀. De 0 à 30, il y a 30 − 0 + 1 = 31 termes.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu 29 : de 0 à 30, il y a 31 termes (on compte le premier et le dernier).' },
+      ],
       retourJuste: 'Oui : de 0 à 30, il y a 30 − 0 + 1 = 31 termes.',
       retourFaux: 'De u₀ à u₃₀ : 30 − 0 + 1 = 31 termes (on compte u₀).',
     },
@@ -180,6 +210,11 @@ export const SEANCE_MATHS_SUITES_ARITH_GEO: Seance = {
       format: { kind: 'choix', choix: ['$\\frac{1 − q^{n+1}}{1 − q}$', '$\\frac{1 − q^{n}}{1 − q}$', '$\\frac{q^{n}}{1 − q}$', '$(n + 1)q^{n}$'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'somme-geometrique', contexte: 'formule' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['termes'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as mis $q^{n}$ : de q⁰ à qⁿ il y a n + 1 termes, donc $q^{n+1}$.' },
+        { si: { choix: 2 }, texte: 'Tu as oublié le « 1 − » au numérateur : la formule est $\\frac{1 − q^{n+1}}{1 − q}$.' },
+        { si: { choix: 3 }, texte: 'Tu as multiplié le dernier terme par le nombre de termes : les termes ne sont pas égaux.' },
+      ],
       retourJuste: 'Oui : n + 1 termes.',
       retourFaux: 'La somme contient n + 1 termes (exposants 0 à n) : $\\frac{1 − q^{n+1}}{1 − q}$.',
     },
@@ -220,6 +255,11 @@ export const SEANCE_MATHS_SUITES_ARITH_GEO: Seance = {
       enonce: 'On pose $v_{n} = u_{n} − 4$. La suite (vₙ) est géométrique de raison :',
       format: { kind: 'choix', choix: ['0,5', '2', '4', '−4'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'suite-auxiliaire', contexte: 'ag' } },
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as pris b = 2 : la constante disparaît. La raison de (vₙ) est le coefficient a = 0,5.' },
+        { si: { choix: 2 }, texte: 'Tu as pris ℓ = 4 : ℓ sert au décalage. La raison est a = 0,5.' },
+        { si: { choix: 3 }, texte: 'Tu as pris −4 : c’est le décalage. La raison est le coefficient devant uₙ, 0,5.' },
+      ],
       retourJuste: 'Oui : $v_{n+1}$ = 0,5$v_{n}$.',
       retourFaux: '$v_{n+1}$ = $0,5u_{n} + 2 − 4$ = $0,5(u_{n} − 4)$ = 0,5$v_{n}$ : raison 0,5.',
     },

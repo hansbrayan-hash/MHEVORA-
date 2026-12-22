@@ -455,6 +455,11 @@ Donc $4 \times 4^n$ n’est pas $16^n$. La règle est $a \times a^n = a^{n+1}$ :
       },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'juger-une-preuve', contexte: 'cas-verifies' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['verif-numerique'] }, { si: { choix: 2 }, hypotheses: ['verif-numerique'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu « 41 cas, c’est beaucoup » : il reste une infinité de cas. Et justement, pour n = 41, on obtient 41², qui n’est pas premier.' },
+        { si: { choix: 2 }, texte: 'Tu as proposé de vérifier n = 41 et 42 : on ajoute deux cas, il en reste toujours une infinité. (Et n = 41 échoue.)' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « fausse car pas démontrée » : non démontrée ne veut pas dire fausse. On ne peut simplement rien conclure.' },
+      ],
       retourJuste: r`Oui. Et c’est même plus net : pour $n = 41$, on obtient $41^2 - 41 + 41 = 41^2$, qui n’est pas premier. Des cas vérifiés ne prouvent rien pour les autres.`,
       retourFaux: r`Des cas vérifiés ne disent rien des autres entiers : pour $n = 41$, on obtient $41^2$, qui n’est pas premier. Une propriété non démontrée n’est pas fausse pour autant : on ne sait pas, tant qu’on n’a ni preuve ni contre-exemple.`,
     },
@@ -469,6 +474,11 @@ Donc $4 \times 4^n$ n’est pas $16^n$. La règle est $a \times a^n = a^{n+1}$ :
       },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'identifier-role-etape', contexte: 'heredite' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['hypothese-pour-tout'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as supposé P(n) pour TOUT n : c’est supposer ce qu’on veut démontrer. On prend UN entier n fixé.' },
+        { si: { choix: 2 }, texte: 'Tu as supposé P(n + 1) : c’est ce qu’on doit DÉMONTRER dans l’hérédité.' },
+        { si: { choix: 3 }, texte: 'Tu as choisi P(n₀) : c’est l’initialisation, qu’on vérifie par un calcul. L’hérédité suppose P(n).' },
+      ],
       retourJuste: r`Exact : on fixe un entier $n$ quelconque, on suppose $P(n)$, et on démontre $P(n+1)$.`,
       retourFaux: r`On suppose $P(n)$ pour un entier $n \geq n_0$ fixé, puis on démontre $P(n+1)$. Supposer $P(n)$ pour tout $n$ reviendrait à supposer le résultat ; $P(n+1)$ est ce qu’on démontre ; $P(n_0)$ se vérifie à l’initialisation.`,
     },

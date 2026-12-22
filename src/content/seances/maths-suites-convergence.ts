@@ -15,6 +15,11 @@ export const SEANCE_MATHS_SUITES_CONVERGENCE: Seance = {
   titre: 'Convergence d’une suite',
   subjectId: 'maths',
   objectif: 'Déterminer la limite d’une suite avec qⁿ, les gendarmes et le théorème de la limite monotone.',
+  objectifs: [
+    'Connaître la limite de qⁿ selon q.',
+    'Utiliser le théorème des gendarmes.',
+    'Utiliser le théorème de la limite monotone, puis trouver la valeur de la limite.',
+  ],
   chapterId: 'suites',
   notions: ['limite-suite'],
   competencyId: 'maths.suites.limite',
@@ -37,6 +42,7 @@ export const SEANCE_MATHS_SUITES_CONVERGENCE: Seance = {
     { kind: 'question', id: 'q-qn' },
     { kind: 'question', id: 'q-qn-neg' },
     { kind: 'question', id: 'q-limite-calc' },
+    { kind: 'explication', id: 'e-gendarmes' },
     { kind: 'question', id: 'q-gendarmes' },
     { kind: 'explication', id: 'e-monotone' },
     { kind: 'question', id: 'q-thm' },
@@ -54,33 +60,48 @@ export const SEANCE_MATHS_SUITES_CONVERGENCE: Seance = {
   explications: [
     {
       id: 'e-qn',
-      titre: 'Limites de référence',
+      titre: 'La limite de qⁿ',
       approches: [
         {
-          titre: 'La suite qⁿ',
-          texte: 'Si q > 1 : $q^{n}$ → +∞. Si −1 < q < 1 : $q^{n}$ → 0. Si q = 1 : $q^{n}$ = 1. Si q ≤ −1 : pas de limite (les termes changent de signe sans se rapprocher de rien).\n\nAttention : 0,99ⁿ → 0 et 1,01ⁿ → +∞, même si q est proche de 1.',
+          titre: 'Selon la valeur de q',
+          texte: 'Si q > 1 : $q^{n}$ → +∞.\nSi −1 < q < 1 : $q^{n}$ → 0.\nSi q = 1 : $q^{n}$ = 1.\nSi q ≤ −1 : pas de limite (les termes changent de signe sans se rapprocher de rien : (−2)ⁿ donne 1, −2, 4, −8…).\n\nAttention : 0,99ⁿ → 0 et 1,01ⁿ → +∞, même si q est très proche de 1.\n\nOn combine avec les opérations : 4 − 3 × $0,2^{n}$ → 4 − 3 × 0 = 4.',
         },
         {
-          titre: 'Gendarmes',
-          texte: 'Si $v_{n} ≤ u_{n} ≤ w_{n}$ et si (vₙ) et (wₙ) tendent vers la même limite ℓ, alors (uₙ) tend vers ℓ.',
+          titre: 'Plus simplement',
+          texte: 'Multiplier sans cesse par un nombre plus petit que 1 (en taille) écrase vers 0 : 0,5 ; 0,25 ; 0,125… Par un nombre plus grand que 1, ça explose.',
         },
       ],
-      exemple: { enonce: 'lim (4 − 3 × $0,2^{n}$).', etapes: ['$0,2^{n}$ → 0 (−1 < 0,2 < 1).', 'La limite est 4.'] },
+      exemple: { enonce: 'lim (4 − 3 × $0,2^{n}$).', etapes: ['q = 0,2 est entre −1 et 1 : $0,2^{n}$ → 0.', 'Donc 3 × $0,2^{n}$ → 0.', 'La limite est 4 − 0 = 4.'] },
+    },
+    {
+      id: 'e-gendarmes',
+      titre: 'Le théorème des gendarmes',
+      approches: [
+        {
+          titre: 'Coincer la suite',
+          texte: 'Si, pour tout n (à partir d’un certain rang), $v_{n} ≤ u_{n} ≤ w_{n}$, et si (vₙ) et (wₙ) tendent vers la MÊME limite ℓ, alors (uₙ) tend vers ℓ.\n\nOn s’en sert quand uₙ est compliquée (avec un sinus, un (−1)ⁿ…) mais facile à encadrer.',
+        },
+        {
+          titre: 'Plus simplement',
+          texte: 'Deux gendarmes marchent vers le même poste de police, et le suspect est coincé entre eux : il arrive au même endroit.',
+        },
+      ],
+      exemple: { enonce: 'uₙ = 1 + $\\frac{(−1)^{n}}{n}$ : limite.', etapes: ['(−1)ⁿ vaut 1 ou −1 : $1 − \\frac{1}{n} ≤ u_{n} ≤ 1 + \\frac{1}{n}$.', '1/n → 0 : les deux gendarmes tendent vers 1.', 'Donc (uₙ) tend vers 1.'] },
     },
     {
       id: 'e-monotone',
       titre: 'Le théorème de la limite monotone',
       approches: [
         {
-          titre: 'L’énoncé',
-          texte: 'Toute suite croissante et majorée converge. Toute suite décroissante et minorée converge.\n\nLe théorème dit que la limite EXISTE. Il ne dit pas qu’elle vaut le majorant : on sait seulement qu’elle lui est inférieure ou égale.',
+          titre: 'L’existence, puis la valeur',
+          texte: 'Toute suite croissante et majorée converge. Toute suite décroissante et minorée converge.\n\nLe théorème dit que la limite EXISTE. Il ne dit pas qu’elle vaut le majorant : on sait seulement qu’elle lui est inférieure ou égale. (1 − 1/(n + 1) est majorée par 5, mais tend vers 1.)\n\nPour trouver la valeur, si $u_{n+1}$ = f($u_{n}$) avec f continue, la limite ℓ vérifie ℓ = f(ℓ).\nPour $u_{n+1} = 0,5u_{n} + 1$ : ℓ = 0,5ℓ + 1, donc ℓ = 2.',
         },
         {
-          titre: 'Trouver la valeur',
-          texte: 'Pour $u_{n+1}$ = f($u_{n}$) avec f continue, la limite ℓ vérifie ℓ = f(ℓ). Pour $u_{n+1} = 0,5u_{n} + 1$ : ℓ = 0,5ℓ + 1, donc ℓ = 2, et non 3.',
+          titre: 'Plus simplement',
+          texte: 'Une suite qui monte sans jamais dépasser un plafond finit par se stabiliser quelque part, sous le plafond. Mais pas forcément contre le plafond lui-même.',
         },
       ],
-      exemple: { enonce: '$1 − \\frac{1}{n + 1}$, majorée par 5.', etapes: ['Croissante, majorée : elle converge.', 'Sa limite est 1, pas 5.'] },
+      exemple: { enonce: '$v_{0}$ = 10, $v_{n+1} = 0,2v_{n} + 4$, décroissante et minorée par 0.', etapes: ['Décroissante et minorée : elle converge (existence).', 'Valeur : ℓ = 0,2ℓ + 4, donc 0,8ℓ = 4.', 'ℓ = 5, et non 0 : le minorant n’est pas la limite.'] },
     },
     {
       id: 'e-synthese',
@@ -143,6 +164,11 @@ export const SEANCE_MATHS_SUITES_CONVERGENCE: Seance = {
       format: { kind: 'choix', choix: ['0', '0,7', '+∞', '1'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'limite-qn', contexte: '0,7' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['qn'] }, { si: { choix: 3 }, hypotheses: ['qn'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu 0,7 : c’est q lui-même. On multiplie 0,7 par lui-même sans cesse : 0,49 ; 0,343… ça tend vers 0.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu +∞ : il faudrait q > 1. Ici 0,7 < 1, les termes diminuent.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu 1 : c’est le cas q = 1 seulement.' },
+      ],
       retourJuste: 'Oui : −1 < 0,7 < 1.',
       retourFaux: '−1 < 0,7 < 1 : $0,7^{n}$ → 0.',
     },
@@ -153,6 +179,11 @@ export const SEANCE_MATHS_SUITES_CONVERGENCE: Seance = {
       format: { kind: 'choix', choix: ['Elle n’a pas de limite', '+∞', '−∞', '0'], bonne: 0 },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'limite-qn-negatif', contexte: 'moins-2' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['qn'] }, { si: { choix: 3 }, hypotheses: ['qn'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu +∞ : les termes 1, −2, 4, −8… changent de signe, ils ne vont pas tous vers +∞.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu −∞ : un terme sur deux est positif et très grand.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu 0 : il faudrait |q| < 1. Ici |−2| = 2 > 1, les termes grandissent en taille.' },
+      ],
       retourJuste: 'Oui : 1, −2, 4, −8…',
       retourFaux: 'q = −2 ≤ −1 : les termes alternent de signe en grandissant (1, −2, 4, −8…). Pas de limite.',
     },
@@ -182,6 +213,11 @@ export const SEANCE_MATHS_SUITES_CONVERGENCE: Seance = {
       format: { kind: 'choix', choix: ['converge', 'tend vers son majorant', 'tend vers +∞', 'est constante'], bonne: 0 },
       evaluation: { niveau: 'connaissance', situation: { capacite: 'limite-monotone', contexte: 'croissante' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['majorant'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu « vers son majorant » : 1 − 1/(n + 1) est majorée par 5 mais tend vers 1.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu +∞ : elle est majorée, elle ne peut pas dépasser le majorant.' },
+        { si: { choix: 3 }, texte: 'Tu as répondu « constante » : elle peut monter tout en restant sous le plafond.' },
+      ],
       retourJuste: 'Oui : vers une limite ℓ ≤ majorant.',
       retourFaux: 'Elle converge, vers une limite inférieure ou égale au majorant, pas forcément égale.',
     },
@@ -203,6 +239,11 @@ export const SEANCE_MATHS_SUITES_CONVERGENCE: Seance = {
       format: { kind: 'choix', choix: ['Elle converge', 'Elle tend vers +∞', 'Elle converge vers 3', 'On ne peut rien dire'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'appliquer-thm', contexte: 'u' } },
       diagnostics: [{ si: { choix: 2 }, hypotheses: ['majorant'] }],
+      pourquoiFaux: [
+        { si: { choix: 1 }, texte: 'Tu as répondu +∞ : elle est majorée, donc elle ne peut pas tendre vers +∞.' },
+        { si: { choix: 2 }, texte: 'Tu as répondu « vers 3 » : 3 est le majorant. Le théorème donne l’existence, pas la valeur.' },
+        { si: { choix: 3 }, texte: 'On peut conclure : croissante et majorée, elle converge.' },
+      ],
       retourJuste: 'Oui : croissante et majorée.',
       retourFaux: 'Croissante et majorée : elle converge. Rien ne dit que la limite soit 3.',
     },
