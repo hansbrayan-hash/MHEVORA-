@@ -2028,8 +2028,8 @@ inclut. Le périmètre est inchangé : 43 sous-chapitres. Tout le contenu reste 
 enseignant » (`review: 'pending'`).
 
 Test modifié : le test d'orientation « prérequis non vérifiable » utilisait le noyau et la radioprotection. Ces
-sous-chapitres ont maintenant une séance, donc ils deviennent vérifiables. Le test utilise désormais la stéréochimie
-(chimie), qui n'a encore que son cours. Il faudra le déplacer de nouveau quand la chimie aura ses séances.
+sous-chapitres ont maintenant une séance, donc ils deviennent vérifiables. Le test utilise désormais Merise
+(informatique : système d'information, MCD, MLD), qui n'a encore que son cours.
 
 Vérifications : typecheck, 543 tests, lint, tests serveur.
 

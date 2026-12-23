@@ -8,6 +8,7 @@ import { SEANCE_MATHS_INTEGRALES_PARTIES } from './maths-integrales-parties';
 import { SEANCE_MATHS_STATISTIQUES_AJUSTEMENT } from './maths-statistiques-ajustement';
 import { SEANCE_MATHS_SUITES_RECURRENCE } from './maths-suites-recurrence';
 import { SEANCES_E } from './phaseE';
+import { SEANCES_CHIMIE } from './chimie';
 import { SEANCES_PHYSIQUE } from './physique';
 
 /**
@@ -19,9 +20,9 @@ import { SEANCES_PHYSIQUE } from './physique';
  * d'une conique (chapitre Coniques) ; pilote 5, l'algorithme de Dijkstra (chapitre Théorie des graphes) ;
  * pilote 6, nuage de points et ajustement affine (chapitre Statistique à deux variables).
  * Phase E : séances des autres sous-chapitres (./phaseE.ts).
- * Physique (23 décembre 2026) : séances de physique (./physique.ts), même moteur.
+ * Physique (23 décembre 2026) : séances de physique (./physique.ts), même moteur. Chimie : ./chimie.ts.
  */
-export const SEANCES: Seance[] = [SEANCE_MATHS_COMPLEXES_I, SEANCE_MATHS_SUITES_RECURRENCE, SEANCE_MATHS_DERIVATION_NOMBRE_DERIVE, SEANCE_MATHS_INTEGRALES_PARTIES, SEANCE_MATHS_CONIQUES_ELEMENTS, SEANCE_MATHS_GRAPHES_DIJKSTRA, SEANCE_MATHS_STATISTIQUES_AJUSTEMENT, ...SEANCES_E, ...SEANCES_PHYSIQUE];
+export const SEANCES: Seance[] = [SEANCE_MATHS_COMPLEXES_I, SEANCE_MATHS_SUITES_RECURRENCE, SEANCE_MATHS_DERIVATION_NOMBRE_DERIVE, SEANCE_MATHS_INTEGRALES_PARTIES, SEANCE_MATHS_CONIQUES_ELEMENTS, SEANCE_MATHS_GRAPHES_DIJKSTRA, SEANCE_MATHS_STATISTIQUES_AJUSTEMENT, ...SEANCES_E, ...SEANCES_PHYSIQUE, ...SEANCES_CHIMIE];
 
 export const getSeance = (id: string): Seance | undefined => SEANCES.find((s) => s.id === id);
 

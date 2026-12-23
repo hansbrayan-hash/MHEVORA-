@@ -174,18 +174,18 @@ test('orientation : lire un cours (même dix fois) ne débloque jamais un prére
 });
 
 test('orientation : prérequis travaillé mais impossible à vérifier dans MHÉVORA → accès signalé, jamais compté comme maîtrisé', () => {
-  // Représentations et chiralité (chimie), prérequis indispensables (direct et transitif) du carbone asymétrique :
+  // Système d'information et MCD (informatique, Merise), prérequis indispensables (direct et transitif) du MLD :
   // seul un cours les enseigne, aucun exercice ne les évalue.
   // (Ce test a d'abord utilisé la divisibilité (maths), puis le noyau et la radioprotection (physique) : ces
   // sous-chapitres ont maintenant une séance, donc ils sont vérifiables.)
-  const DIV = 'chimie/stereochimie/representations-cram-newman-fischer';
-  const EUC = 'chimie/stereochimie/chiralite';
-  const CONG = 'chimie/stereochimie/carbone-asymetrique';
+  const DIV = 'informatique/merise/systeme-information';
+  const EUC = 'informatique/merise/modele-conceptuel-donnees';
+  const CONG = 'informatique/merise/modele-logique-donnees';
   assert.ok([DIV, EUC, CONG].every((k) => ressourcesDe(k).length > 0 && ressourcesDe(k).every((r) => r.kind === 'lesson')));
-  const avant = orienter([], 'chimie');
+  const avant = orienter([], 'informatique');
   assert.equal(sc(avant, CONG).situation, 'bloque');
 
-  const o = orienter([lecture('chimie-stereochimie')], 'chimie');
+  const o = orienter([lecture('info-merise')], 'informatique');
   const c = sc(o, CONG);
   assert.equal(c.acces, 'prerequis-non-verifiables');
   assert.equal(c.situation, 'peut-commencer');
@@ -194,7 +194,7 @@ test('orientation : prérequis travaillé mais impossible à vérifier dans MHÉ
   assert.ok(prerequisNonVerifies(o).includes(CONG));
   assert.ok(!prerequisMaitrises(o).includes(CONG));
   for (const k of [DIV, EUC]) assert.notEqual(sc(o, k).situation, 'maitrise');
-  // Le carbone asymétrique, lu lui aussi, n'a aucun exercice : rien n'est proposé, le manque est dit.
+  // Le MLD, lu lui aussi, n'a aucun exercice : rien n'est proposé, le manque est dit.
   assert.ok(!o.propositions.some((x) => x.key === CONG));
   assert.ok(o.enAttenteDeContenu.some((x) => x.key === CONG && x.raison.includes('Aucun contenu MHÉVORA')));
   // Le module des complexes : son prérequis (forme algébrique) est vérifiable depuis la séance pilote ; non attesté,
@@ -203,7 +203,7 @@ test('orientation : prérequis travaillé mais impossible à vérifier dans MHÉ
   assert.equal(sc(om, 'maths/complexes/module').acces, 'prerequis-manquants');
   assert.ok(!sc(om, 'maths/complexes/module').prerequisNonVerifiables.includes('maths/complexes/forme-algebrique'));
   // Rien n'a été lu : le même sous-chapitre reste bloqué (un prérequis jamais travaillé n'est pas « non vérifiable »).
-  assert.equal(sc(orienter([lecture('maths-complexes')], 'chimie'), CONG).situation, 'bloque');
+  assert.equal(sc(orienter([lecture('maths-complexes')], 'informatique'), CONG).situation, 'bloque');
 });
 
 test('orientation : les quatre situations d’un prérequis (maîtrisé, non vérifiable, à consolider, à découvrir)', () => {

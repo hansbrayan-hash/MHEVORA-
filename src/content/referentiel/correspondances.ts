@@ -28,6 +28,7 @@
  *   (aucun) directe   ~ partielle   < prerequis   > approfondissement   . evocation   ? devant : incertaine
  * La justification est obligatoire pour toute nature autre que « directe » ; un lien incertain doit dire « Manque : … ».
  */
+import { SEANCES_CHIMIE } from '@/content/seances/chimie';
 import { SEANCES_PHYSIQUE } from '@/content/seances/physique';
 import type { Seance } from '@/tutor/types';
 import type { SubjectId } from '@/types/education';
@@ -2171,6 +2172,8 @@ const BRUT: Record<MatiereCartographiee, Record<string, string[]>> = {
     'section:chimie-cinetique#2': ['cinetique/vitesse-volumique-formation-disparition'],
     'section:chimie-cinetique#3': ['cinetique/temps-demi-reaction'],
     'section:chimie-cinetique#4': ['cinetique/facteurs-cinetiques'],
+    // Séances de chimie : chaque question évaluée enseigne et évalue le sous-chapitre de sa séance (lien direct).
+    ...tachesDesSeances(SEANCES_CHIMIE),
   },
   // ─────────────────────────────── INFORMATIQUE ───────────────────────────────
   informatique: {

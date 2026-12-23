@@ -3,6 +3,7 @@ import { SEANCE_PHYSIQUE_MESURES_ERREURS } from '@/content/seances/physique-mesu
 import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_AB } from '@/content/seances/physique-mesures-incertitudes-ab';
 import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_ELARGIES } from '@/content/seances/physique-mesures-incertitudes-elargies';
 import { SEANCE_PHYSIQUE_MESURES_UNITES_SI } from '@/content/seances/physique-mesures-unites-si';
+import { SEANCES_CHIMIE } from '@/content/seances/chimie';
 import { SEANCES_PHYSIQUE } from '@/content/seances/physique';
 import type { Seance } from '@/tutor/types';
 import type { SubjectId } from '@/types/education';
@@ -461,8 +462,16 @@ const DESCRIPTIONS_SEANCES: Record<string, string> = {
   'physique/ondes': 'Décrire la propagation, la diffraction, les interférences, les ondes stationnaires et l’effet Doppler.',
   'physique/lumiere': 'Interpréter les interférences lumineuses, l’effet photoélectrique et les niveaux d’énergie de l’atome.',
   'physique/nucleaire': 'Étudier la stabilité des noyaux, la radioactivité, la décroissance et l’énergie nucléaire.',
+  'chimie/stereochimie': 'Représenter les molécules dans l’espace et reconnaître chiralité, énantiomères et diastéréoisomères.',
+  'chimie/alcools': 'Nommer les alcools, connaître leur classe et leurs réactions, dont l’oxydation ménagée.',
+  'chimie/acides-carboxyliques': 'Connaître les acides carboxyliques et leurs dérivés, l’estérification, l’hydrolyse et la saponification.',
+  'chimie/amines': 'Reconnaître une amine, sa classe, et expliquer ses caractères basique et nucléophile.',
+  'chimie/acides-amines': 'Étudier les acides α-aminés : formule, chiralité, zwitterion et liaison peptidique.',
+  'chimie/ph-eau': 'Utiliser le produit ionique de l’eau et calculer le pH des solutions d’acides et de bases forts.',
+  'chimie/couples-acide-base': 'Exploiter Kₐ et pKₐ : acides faibles, domaines de prédominance et solutions tampons.',
+  'chimie/cinetique': 'Déterminer une vitesse de réaction, un temps de demi-réaction et l’effet des facteurs cinétiques.',
 };
-for (const S of SEANCES_PHYSIQUE) {
+for (const S of [...SEANCES_PHYSIQUE, ...SEANCES_CHIMIE]) {
   const key = `${S.subjectId}/${S.chapterId}`;
   const items = evalueesDe(S);
   const g = (CHAPTER_GUIDES[key] ??= { description: DESCRIPTIONS_SEANCES[key] ?? S.objectif, source: FROM_SEANCES, review: 'pending', objectives: [] });
