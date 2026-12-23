@@ -2007,6 +2007,32 @@ $z + \bar z$ détaillé). Vérifications : typecheck, 543 tests, lint, tests ser
 
 Le propriétaire autorise maintenant les autres matières, en priorité la physique et la chimie.
 
+## Étape 76 — Physique : séances des 43 sous-chapitres (23 décembre 2026)
+
+Mandat : « je t'autorise à aller faire physique. Chimie et toutes les autres matières. Mais tes priorités vont rester
+physique, chimie », puis « continue sans moi ».
+
+Fait : une séance guidée par sous-chapitre de physique, soit 43 séances (mesures 5, champs 3, Newton 5,
+applications 3, oscillateurs 4, RC/RL 2, oscillations électriques 3, électronique 4, ondes 5, lumière 3,
+nucléaire 6). Elles utilisent le moteur unique de séance et les principes pédagogiques
+(`docs/PRINCIPES-PEDAGOGIQUES.md`) :
+- l'ancien concept est rappelé, puis une transition mène à la notion nouvelle ;
+- les exemples sont simples ;
+- chaque réponse fausse a son « pourquoi » ;
+- après une erreur, un rappel, puis des étapes guidées, puis une reprise ;
+- les questions de transition ont un indice ;
+- des classements à étiquettes sont utilisés quand c'est adapté.
+
+Chaque séance déclare deux erreurs fréquentes. Leurs textes sont dans `erreursTextesPhysique.ts` et le catalogue les
+inclut. Le périmètre est inchangé : 43 sous-chapitres. Tout le contenu reste « rédigé par MHÉVORA, à relire par un
+enseignant » (`review: 'pending'`).
+
+Test modifié : le test d'orientation « prérequis non vérifiable » utilisait le noyau et la radioprotection. Ces
+sous-chapitres ont maintenant une séance, donc ils deviennent vérifiables. Le test utilise désormais la stéréochimie
+(chimie), qui n'a encore que son cours. Il faudra le déplacer de nouveau quand la chimie aura ses séances.
+
+Vérifications : typecheck, 543 tests, lint, tests serveur.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
