@@ -28,6 +28,8 @@
  *   (aucun) directe   ~ partielle   < prerequis   > approfondissement   . evocation   ? devant : incertaine
  * La justification est obligatoire pour toute nature autre que « directe » ; un lien incertain doit dire « Manque : … ».
  */
+import { SEANCES_PHYSIQUE } from '@/content/seances/physique';
+import type { Seance } from '@/tutor/types';
 import type { SubjectId } from '@/types/education';
 
 export type NatureLien = 'directe' | 'partielle' | 'prerequis' | 'approfondissement' | 'evocation';
@@ -62,6 +64,14 @@ function lireLien(prefixeCle: string, brut: string): Lien {
     certitude: m[1] ? 'incertaine' : 'certaine',
     ...(justification ? { justification } : {}),
   };
+}
+
+/**
+ * Liens des questions évaluées d'une séance vers son sous-chapitre (séances écrites après la cartographie initiale :
+ * une séance porte son sous-chapitre, le lien est donc direct et certain, sans analyse à refaire question par question).
+ */
+function tachesDesSeances(seances: Seance[]): Record<string, string[]> {
+  return Object.fromEntries(seances.flatMap((se) => se.questions.filter((q) => q.evaluation).map((q) => [`tache:${se.id}.${q.id}`, [se.sousChapitre.slice(se.sousChapitre.indexOf('/') + 1)]])));
 }
 
 const BRUT: Record<MatiereCartographiee, Record<string, string[]>> = {
@@ -2089,6 +2099,8 @@ const BRUT: Record<MatiereCartographiee, Record<string, string[]>> = {
     'section:physique-nucleaire#2': ['nucleaire/loi-decroissance-radioactive'],
     'section:physique-nucleaire#3': ['nucleaire/defaut-masse-energie-liaison', '~nucleaire/stabilite-noyau | stabilité jugée seulement par l\'énergie de liaison par nucléon (courbe d\'Aston) ; la stabilité selon N et Z n\'est pas traitée'],
     'section:physique-nucleaire#4': ['nucleaire/fission-fusion', 'nucleaire/radioprotection'],
+    // Séances de physique : chaque question évaluée enseigne et évalue le sous-chapitre de sa séance (lien direct).
+    ...tachesDesSeances(SEANCES_PHYSIQUE),
   },
   // ─────────────────────────────── CHIMIE ───────────────────────────────
   chimie: {

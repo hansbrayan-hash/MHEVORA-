@@ -149,10 +149,12 @@ test('sous-chapitres : anciennes données (sans élément précis, sans niveau, 
 
 test('sous-chapitres : contenus absents ou non évaluables signalés, jamais présumés acquis', () => {
   const tous = evaluerSousChapitres([]).etats;
-  // Sans aucun exercice : chaque niveau est signalé non évaluable (physique, hors mission mathématiques).
-  const unites = tous.find((e) => e.key === 'physique/mesures/unites-si')!;
-  assert.deepEqual(unites.niveauxSansEvaluation, ['connaissance', 'comprehension', 'application']);
-  assert.ok(unites.manque.every((m) => m.includes('aucun exercice MHÉVORA')));
+  // Sans aucun exercice : chaque niveau est signalé non évaluable (informatique, sans séance).
+  const securite = tous.find((e) => e.key === 'informatique/architecture/securite-informatique')!;
+  assert.deepEqual(securite.niveauxSansEvaluation, ['connaissance', 'comprehension', 'application']);
+  assert.ok(securite.manque.every((m) => m.includes('aucun exercice MHÉVORA')));
+  // Physique : la séance « Unités SI » rend ses trois niveaux évaluables.
+  assert.deepEqual(tous.find((e) => e.key === 'physique/mesures/unites-si')!.niveauxSansEvaluation, []);
   // Phase I : plus aucun sous-chapitre de mathématiques n'est « sans cours » ; la tangente aux coniques est couverte par
   // son complément de cours et reste évaluable par sa séance.
   const tangente = tous.find((e) => e.key === 'maths/coniques/tangente')!;

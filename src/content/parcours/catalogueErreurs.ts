@@ -1,4 +1,5 @@
 import { ERREURS_SEANCES_E } from './erreursSeancesE';
+import { ERREURS_SEANCES_PHYSIQUE } from './erreursSeancesPhysique';
 import type { Erreur } from './erreurs';
 
 /**
@@ -1436,6 +1437,8 @@ export const CATALOGUE_ERREURS: Erreur[] = [
   },
   // Phase E de la mission mathématiques : erreurs déclarées par les séances (erreursSeancesE.ts).
   ...ERREURS_SEANCES_E,
+  // Séances de physique (autorisation du 23 décembre 2026) : erreurs déclarées par les séances (erreursSeancesPhysique.ts).
+  ...ERREURS_SEANCES_PHYSIQUE,
 ];
 
 /**

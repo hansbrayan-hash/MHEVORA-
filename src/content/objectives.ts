@@ -1,3 +1,5 @@
+import { SEANCE_PHYSIQUE_MESURES_UNITES_SI } from '@/content/seances/physique-mesures-unites-si';
+import type { Seance } from '@/tutor/types';
 import type { SubjectId } from '@/types/education';
 
 /**
@@ -114,6 +116,9 @@ const SCI: Dimension[] = ['connaissance', 'comprehension', 'application'];
 const q = (quiz: string, ...ids: string[]) => ids.map((i) => `${quiz}.${i}`);
 /** Éléments d'une séance du professeur adaptatif (même écriture : « séance.question »). */
 const seance = q;
+/** Toutes les questions évaluées d'une séance (parcours, variantes, nouveaux cas, transferts). */
+const evalueesDe = (S: Seance) => S.questions.filter((x) => x.evaluation && !x.retiree).map((x) => `${S.id}.${x.id}`);
+const FROM_SEANCES = 'Objectifs des séances MHÉVORA de ce chapitre — contenu provisoire, en attente de relecture par un enseignant.';
 const SUITES = 'quiz-maths-suites-1';
 const DOSAGE = 'quiz-chimie-acide-base-1';
 const MRUV = 'quiz-physique-cinematique-1';
@@ -150,6 +155,14 @@ export const CHAPTER_GUIDES: Record<string, ChapterGuide> = {
       { id: 'physique.cinematique.o2', label: 'Reconnaître un mouvement rectiligne uniformément varié', notions: ['mruv'], dimensions: ['connaissance', 'comprehension'], lesson: { id: 'physique-mruv', section: 1 } },
       { id: 'physique.cinematique.o3', label: 'Écrire et exploiter les équations horaires', notions: ['mruv'], dimensions: SCI, items: q(MRUV, 'q1', 'q2', 'q3'), competencies: ['physique.cinematique.equations'], lesson: { id: 'physique-mruv', section: 2 } },
       { id: 'physique.cinematique.o4', label: 'Utiliser la relation indépendante du temps', notions: ['mruv'], dimensions: SCI, items: q(MRUV, 'q4'), lesson: { id: 'physique-mruv', section: 2 } },
+    ],
+  },
+  'physique/mesures': {
+    description: 'Exprimer une mesure dans les unités du Système international, repérer les erreurs de mesure et écrire un résultat avec son incertitude.',
+    source: FROM_SEANCES,
+    review: 'pending',
+    objectives: [
+      { id: 'physique.mesures.o1', label: 'Utiliser les unités SI : unités de base, conversions, homogénéité', notions: ['incertitudes'], dimensions: SCI, items: evalueesDe(SEANCE_PHYSIQUE_MESURES_UNITES_SI), competencies: ['physique.mesures.resultat'], lesson: { id: 'physique-mesures', section: 0 } },
     ],
   },
   'chimie/acide-base': {
