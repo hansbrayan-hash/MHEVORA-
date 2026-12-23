@@ -3,7 +3,9 @@ import { SEANCE_PHYSIQUE_MESURES_ERREURS } from '@/content/seances/physique-mesu
 import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_AB } from '@/content/seances/physique-mesures-incertitudes-ab';
 import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_ELARGIES } from '@/content/seances/physique-mesures-incertitudes-elargies';
 import { SEANCE_PHYSIQUE_MESURES_UNITES_SI } from '@/content/seances/physique-mesures-unites-si';
+import { SEANCES_PHYSIQUE } from '@/content/seances/physique';
 import { erreurDeSeance } from './erreurDeSeance';
+import { TEXTES_ERREURS_PHYSIQUE } from './erreursTextesPhysique';
 import type { Erreur } from './erreurs';
 
 /**
@@ -157,4 +159,11 @@ const MESURES_CS: Erreur[] = [
   }),
 ];
 
-export const ERREURS_SEANCES_PHYSIQUE: Erreur[] = [...MESURES_UNITES, ...MESURES_ERREURS, ...MESURES_AB, ...MESURES_ELARGIES, ...MESURES_CS];
+// ─── Autres chapitres : textes rangés par séance (erreursTextesPhysique.ts) ───
+const DEPUIS_TEXTES: Erreur[] = Object.entries(TEXTES_ERREURS_PHYSIQUE).flatMap(([seanceId, parHypothese]) => {
+  const S = SEANCES_PHYSIQUE.find((x) => x.id === seanceId);
+  if (!S) throw new Error(`erreurs de physique : séance ${seanceId} introuvable`);
+  return Object.entries(parHypothese).map(([h, t]) => erreurDeSeance(S, h, t));
+});
+
+export const ERREURS_SEANCES_PHYSIQUE: Erreur[] = [...MESURES_UNITES, ...MESURES_ERREURS, ...MESURES_AB, ...MESURES_ELARGIES, ...MESURES_CS, ...DEPUIS_TEXTES];

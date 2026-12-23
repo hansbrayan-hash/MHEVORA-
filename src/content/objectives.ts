@@ -3,6 +3,7 @@ import { SEANCE_PHYSIQUE_MESURES_ERREURS } from '@/content/seances/physique-mesu
 import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_AB } from '@/content/seances/physique-mesures-incertitudes-ab';
 import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_ELARGIES } from '@/content/seances/physique-mesures-incertitudes-elargies';
 import { SEANCE_PHYSIQUE_MESURES_UNITES_SI } from '@/content/seances/physique-mesures-unites-si';
+import { SEANCES_PHYSIQUE } from '@/content/seances/physique';
 import type { Seance } from '@/tutor/types';
 import type { SubjectId } from '@/types/education';
 
@@ -443,6 +444,31 @@ export const CHAPTER_GUIDES: Record<string, ChapterGuide> = {
     ],
   },
 };
+
+/**
+ * Séances de physique et de chimie : chaque séance qui n'est pas déjà rattachée à un objectif écrit à la main devient
+ * un objectif de son chapitre (libellé : le titre de la séance ; éléments : ses questions évaluées). Le chapitre reçoit
+ * un guide s'il n'en avait pas (description ci-dessous). Contenu provisoire, à relire par un enseignant.
+ */
+const DESCRIPTIONS_SEANCES: Record<string, string> = {
+  'physique/champs': 'Caractériser les champs de gravitation, électrostatique et magnétique, et les forces qu’ils exercent.',
+  'physique/newton': 'Choisir un référentiel et un repère, puis appliquer les lois de Newton et le théorème de l’énergie cinétique.',
+  'physique/cinematique': 'Appliquer les lois de Newton à la chute libre, aux particules chargées et aux satellites.',
+  'physique/oscillateurs': 'Étudier les pendules élastique, simple et pesant : période, énergie, amortissement et résonance.',
+  'physique/rc-rl': 'Étudier la charge d’un condensateur et l’établissement du courant dans une bobine.',
+  'physique/oscillations-electriques': 'Étudier les oscillations libres et forcées des circuits LC et RLC.',
+  'physique/electronique': 'Comprendre les capteurs, le transistor en commutation et l’amplificateur opérationnel.',
+  'physique/ondes': 'Décrire la propagation, la diffraction, les interférences, les ondes stationnaires et l’effet Doppler.',
+  'physique/lumiere': 'Interpréter les interférences lumineuses, l’effet photoélectrique et les niveaux d’énergie de l’atome.',
+  'physique/nucleaire': 'Étudier la stabilité des noyaux, la radioactivité, la décroissance et l’énergie nucléaire.',
+};
+for (const S of SEANCES_PHYSIQUE) {
+  const key = `${S.subjectId}/${S.chapterId}`;
+  const items = evalueesDe(S);
+  const g = (CHAPTER_GUIDES[key] ??= { description: DESCRIPTIONS_SEANCES[key] ?? S.objectif, source: FROM_SEANCES, review: 'pending', objectives: [] });
+  if (g.objectives.some((o) => o.items?.some((i) => items.includes(i)))) continue;
+  g.objectives.push({ id: `${S.subjectId}.${S.chapterId}.${S.sousChapitre.split('/').pop()}`, label: S.titre, notions: S.notions, dimensions: SCI, items, competencies: [S.competencyId] });
+}
 
 export const chapterGuide = (subjectId: SubjectId, chapterId: string): ChapterGuide | undefined => CHAPTER_GUIDES[`${subjectId}/${chapterId}`];
 
