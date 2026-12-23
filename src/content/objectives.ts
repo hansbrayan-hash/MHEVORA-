@@ -1,3 +1,7 @@
+import { SEANCE_PHYSIQUE_MESURES_CHIFFRES_SIGNIFICATIFS } from '@/content/seances/physique-mesures-chiffres-significatifs';
+import { SEANCE_PHYSIQUE_MESURES_ERREURS } from '@/content/seances/physique-mesures-erreurs';
+import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_AB } from '@/content/seances/physique-mesures-incertitudes-ab';
+import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_ELARGIES } from '@/content/seances/physique-mesures-incertitudes-elargies';
 import { SEANCE_PHYSIQUE_MESURES_UNITES_SI } from '@/content/seances/physique-mesures-unites-si';
 import type { Seance } from '@/tutor/types';
 import type { SubjectId } from '@/types/education';
@@ -163,6 +167,10 @@ export const CHAPTER_GUIDES: Record<string, ChapterGuide> = {
     review: 'pending',
     objectives: [
       { id: 'physique.mesures.o1', label: 'Utiliser les unités SI : unités de base, conversions, homogénéité', notions: ['incertitudes'], dimensions: SCI, items: evalueesDe(SEANCE_PHYSIQUE_MESURES_UNITES_SI), competencies: ['physique.mesures.resultat'], lesson: { id: 'physique-mesures', section: 0 } },
+      { id: 'physique.mesures.o2', label: 'Distinguer erreur aléatoire et erreur systématique, et corriger un décalage', notions: ['incertitudes'], dimensions: SCI, items: evalueesDe(SEANCE_PHYSIQUE_MESURES_ERREURS), competencies: ['physique.mesures.resultat'], lesson: { id: 'physique-mesures', section: 1 } },
+      { id: 'physique.mesures.o3', label: 'Évaluer une incertitude de type A ou de type B', notions: ['incertitudes'], dimensions: SCI, items: evalueesDe(SEANCE_PHYSIQUE_MESURES_INCERTITUDES_AB), competencies: ['physique.mesures.resultat'], lesson: { id: 'physique-mesures', section: 2 } },
+      { id: 'physique.mesures.o4', label: 'Écrire un résultat avec son incertitude élargie et le comparer à une référence', notions: ['incertitudes'], dimensions: SCI, items: evalueesDe(SEANCE_PHYSIQUE_MESURES_INCERTITUDES_ELARGIES), competencies: ['physique.mesures.resultat'], lesson: { id: 'physique-mesures', section: 2 } },
+      { id: 'physique.mesures.o5', label: 'Utiliser les chiffres significatifs', notions: ['incertitudes'], dimensions: SCI, items: evalueesDe(SEANCE_PHYSIQUE_MESURES_CHIFFRES_SIGNIFICATIFS), competencies: ['physique.mesures.resultat'], lesson: { id: 'physique-mesures', section: 3 } },
     ],
   },
   'chimie/acide-base': {
