@@ -63,7 +63,7 @@ export function phraseStatut(h: Hypothese, s: StatutHypothese, verifiee = true):
  * - indeterminee : les vérifications ont eu lieu sans permettre de conclure.
  */
 export const PHRASES_CONCLUSION = {
-  'non-reconnue': 'Je ne reconnais pas cette erreur parmi celles que je connais : je ne peux pas en dire la cause, et je n’en invente pas.',
+  'non-reconnue': 'Ce n’est pas encore ça. Voici la correction complète, étape par étape, puis un autre cas pour t’entraîner.',
   'non-verifiee': 'Je n’ai pas pu vérifier cette piste : elle reste une simple possibilité, à revoir plus tard.',
   ecartee: 'Tes réponses de vérification écartent la piste envisagée : la cause de l’erreur reste inconnue.',
   indeterminee: 'Tes réponses de vérification ne permettent pas de conclure : la cause de l’erreur reste inconnue pour l’instant.',
@@ -72,11 +72,6 @@ export const PHRASES_CONCLUSION = {
 /** Compatibilité : phrase de la conclusion « vérifications faites, cause inconnue ». */
 export const PHRASE_CAUSE_INCONNUE = PHRASES_CONCLUSION.indeterminee;
 
-/**
- * Après une question de raisonnement RÉUSSIE (l'élève a bien commencé, mais l'erreur reste inexpliquée) : phrase neutre,
- * valable pour un calcul comme pour une démonstration. Une séance peut la préciser (`Seance.messageDepartJuste`).
- */
-export const PHRASE_DEPART_JUSTE = 'Ton point de départ est le bon : l’erreur vient sans doute d’une étape suivante du raisonnement, mais je ne peux pas dire laquelle.';
 
 export const PHRASE_SONDAGE = 'Je vérifie avec une question courte, pour ne pas supposer à ta place.';
 
@@ -89,6 +84,10 @@ export const PHRASE_CORRECTION_APRES = 'Je te montre la correction juste après 
 export const PHRASE_REPONSE_NOTEE = 'Réponse notée.';
 
 export const PHRASE_RAISONNEMENT = 'Une question courte pour comprendre comment tu as commencé : ce n’est pas une note.';
+/** Erreur non reconnue : on reprend la méthode du cours avec l'élève, étape par étape (question de raisonnement, puis guidage). */
+export const PHRASE_REPRENDRE = 'Reprenons d’abord le point du cours d’où l’on part. Ensuite, on avance ensemble, étape par étape.';
+/** Après les étapes guidées : l'élève reprend lui-même la question du départ. */
+export const PHRASE_A_TOI = 'Tu as maintenant toutes les étapes. À toi : reprends la question du départ.';
 
 // ─── Vérification d'une réponse ────────────────────────────────────────────────
 

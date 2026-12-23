@@ -9,7 +9,7 @@ import { observer } from '@/tracking/observations';
 import { orienter } from '@/tracking/orientation';
 import type { Activity } from '@/tracking/types';
 import { diagnostiquerErreurs } from '@/tracking/difficultes';
-import { PHRASE_CAUSE_INCONNUE, PHRASE_PAS_ATTENDUE, PHRASE_REPONSE_NOTEE, PHRASES_CONCLUSION, statut, verifier } from './diagnostic';
+import { PHRASE_A_TOI, PHRASE_CAUSE_INCONNUE, PHRASE_PAS_ATTENDUE, PHRASE_REPONSE_NOTEE, PHRASE_REPRENDRE, PHRASES_CONCLUSION, statut, verifier } from './diagnostic';
 import { bilanDeLaSeance, dejaPoseesDuJournal, erreursDeLaSeance, preuvesDeLaSeance, PREFIXE_CODE_CATALOGUE, PREFIXE_CODE_HYPOTHESE, refDeSeance, resultatDeLaSeance, resumeDe, actionsDuResume } from './journal';
 import { ActionRefusee, actionsPossibles, appliquer, demarrer, rejouer } from './moteur';
 import { egaux, lire, valeurDe } from './reponses/complexe';
@@ -132,7 +132,7 @@ test('séance : contenu cohérent, provisoire, réponses attendues vérifiées p
   const referencees = new Set([
     ...S.deroule.map((d) => d.id),
     ...S.hypotheses.flatMap((h) => [...h.sondes, ...h.transferts]),
-    ...S.questions.flatMap((q) => (q.accompagnement ? [q.accompagnement.raisonnement, q.accompagnement.prerequis?.question, ...q.accompagnement.nouveauxCas] : [])),
+    ...S.questions.flatMap((q) => (q.accompagnement ? [q.accompagnement.raisonnement, ...(q.accompagnement.guidage ?? []), q.accompagnement.prerequis?.question, ...q.accompagnement.nouveauxCas] : [])),
   ]);
   for (const id of retirees) assert.ok(!referencees.has(id), `${id} : question retirée encore utilisée`);
   // Point 5 : plus aucune question vrai/faux en usage.
@@ -202,7 +202,6 @@ test('une seule indication ne confirme jamais une cause ; deux indices la renfor
   assert.equal(statut(renf.indices['puissance-produit']), 'renforcee');
   assert.deepEqual(poseesEn(renf, 'transfert'), ['t-puissance-4']);
   assert.deepEqual(erreursDeLaSeance(S, renf).map((x) => x.code), [`${HYPOTHESE}maths.complexes.puissance-produit`]);
-  assert.ok(textes(renf).some((t) => t.includes('probable, pas certain')));
   for (const t of [...textes(neutre), ...textes(renf)]) assert.ok(!/\bc'est sûr\b|\bcertainement\b|\bforcément\b/i.test(t), t);
 });
 
@@ -220,8 +219,7 @@ test('i⁴ = −1 : deux pistes vérifiées séparément ; (−1) × (−1) = �
 
 test('vérifications toutes réussies : la cause est dite inconnue, la réponse fausse reste notée sans cause attribuée', () => {
   const { e } = parcourir(S, { 'q-i4': ['-1'], 's-signe-1': ['1'], 's-cycle-3': ['0'] });
-  assert.ok(textes(e).includes(PHRASES_CONCLUSION.ecartee), 'les pistes ont été vérifiées et écartées : il le dit');
-  assert.ok(!textes(e).includes(PHRASE_CAUSE_INCONNUE), 'pas « ne permettent pas de conclure » : elles ont conclu (pistes écartées)');
+  assert.ok(!textes(e).includes(PHRASE_CAUSE_INCONNUE), 'aucun commentaire inutile sur le diagnostic');
   assert.equal(e.diagnostics[0].conclusion, 'ecartee');
   // M1 : la cause reste inconnue, mais l'élève est accompagné (démarche guidée puis nouveau cas).
   assert.ok(e.fil.some((x) => x.kind === 'explication' && x.guidee === 'q-i4'));
@@ -390,7 +388,7 @@ test('réponses équivalentes acceptées dans la séance ; écriture non termin�
 
 // ─── Phase corrective : D1, D2, D3, M1, M2, M3 ─────────────────────────────────
 
-test('D1 : les messages disent exactement ce qui s’est passé (non reconnue, non vérifiée, écartée, sans conclusion)', () => {
+test('D1 : la conclusion dit ce qui s’est passé (non reconnue, non vérifiée, écartée, sans conclusion), sans commentaires inutiles', () => {
   const p = PHRASES_CONCLUSION;
   assert.equal(new Set(Object.values(p)).size, 4, 'quatre situations, quatre messages distincts');
   assert.ok(!/vérif/i.test(p['non-reconnue']), 'erreur inconnue : aucune vérification annoncée');
@@ -400,48 +398,55 @@ test('D1 : les messages disent exactement ce qui s’est passé (non reconnue, n
   const inconnue = parcourir(S, { 'q-i4': ['7'], 'r-i4': ['0'] }).e;
   assert.deepEqual(poseesEn(inconnue, 'sonde'), []);
   assert.ok(textes(inconnue).every((t) => !/vérifications|vérifié/.test(t)), 'rien ne parle de vérifications qui n’ont pas eu lieu');
-  assert.ok(textes(inconnue).some((t) => t.startsWith(p['non-reconnue'])));
+  assert.ok(textes(inconnue).includes(PHRASE_REPRENDRE), 'erreur inconnue : on reprend la méthode, étape par étape');
   assert.equal(inconnue.diagnostics[0].conclusion, 'non-reconnue');
   // Piste proposée mais jamais vérifiée (« Je ne sais pas » aux deux vérifications) : dite « pas encore vérifiée ».
   const nonVerifiee = parcourir(S, { 'q-i4': ['4i'] }, { extra: (e) => (e.courant.kind === 'question' && e.courant.role === 'sonde' && !e.courant.repondu ? { t: 'ne-sait-pas' } : null) }).e;
   assert.equal(nonVerifiee.diagnostics[0].conclusion, 'non-verifiee');
-  assert.ok(textes(nonVerifiee).includes(p['non-verifiee']));
-  assert.ok(textes(nonVerifiee).some((t) => t.startsWith('Piste possible, pas encore vérifiée')));
-  assert.ok(!textes(nonVerifiee).includes(p.indeterminee) && !textes(nonVerifiee).some((t) => t.includes('Les vérifications ne permettent pas')));
+  // Retour du propriétaire (23 décembre 2026) : aucun commentaire sur le diagnostic à l'écran, seulement « Ce n'est pas
+  // la réponse attendue », le pourquoi, puis la correction.
+  for (const t of Object.values(p)) assert.ok(!textes(nonVerifiee).includes(t));
+  assert.ok(!textes(nonVerifiee).some((t) => t.startsWith('Piste possible')));
   assert.deepEqual(erreursDeLaSeance(S, nonVerifiee).map((x) => x.code), [`${HYPOTHESE}maths.complexes.puissance-produit`], 'notée comme simple hypothèse');
   assert.equal(bilanDeLaSeance(S, nonVerifiee).difficultes[0].verifiee, false);
   // Vérifiée sans conclusion vs écartée : deux messages différents.
   const sansConclusion = parcourir(S, { 'q-i4': ['4i'], 's-puissance-1': ['2'], 's-puissance-2': ['3'] }).e;
-  assert.ok(textes(sansConclusion).includes(p.indeterminee) && !textes(sansConclusion).includes(p.ecartee));
+  assert.equal(sansConclusion.diagnostics[0].conclusion, 'indeterminee');
   const ecartee = parcourir(S, { 'q-i4': ['4i'], 's-puissance-1': ['1'], 's-puissance-2': ['0'] }).e;
   assert.equal(ecartee.diagnostics[0].conclusion, 'ecartee');
-  assert.ok(textes(ecartee).includes(p.ecartee) && !textes(ecartee).includes(p.indeterminee));
 });
 
-test('M1 : erreur inconnue → question de raisonnement → démarche guidée → nouveau cas ; aucune cause inventée', () => {
-  // Point de départ juste : la cause reste inconnue, l'élève est accompagné quand même.
+test('M1 : erreur inconnue → on reprend la méthode pas à pas (raisonnement, guidage) → l’élève refait la question ; aucune cause inventée', () => {
+  // Retour du propriétaire (23 décembre 2026) : quand l'élève bloque, on reprend avec lui la méthode du cours, une étape
+  // à la fois, chaque étape expliquée (avec son pourquoi), puis il refait lui-même la question.
   const { e } = parcourir(S, { 'q-i4': ['7'], 'r-i4': ['0'] });
   const i = posees(e).indexOf('q-i4');
-  assert.deepEqual(posees(e).slice(i, i + 3), ['q-i4', 'r-i4', 't-puissance-4']);
-  const k = e.fil.findIndex((x) => x.kind === 'question' && x.id === 'r-i4');
-  const guide = e.fil.findIndex((x, j) => j > k && x.kind === 'explication' && x.guidee === 'q-i4');
-  assert.ok(guide > k && e.fil[guide + 1].kind === 'exemple', 'démarche pas à pas, avec l’exemple résolu');
+  assert.deepEqual(posees(e).slice(i, i + 4), ['q-i4', 'r-i4', 'g-i4-produit', 'q-i4']);
+  assert.ok(e.fil.some((x) => x.kind === 'question' && x.id === 'q-i4' && x.reprise), 'la question du départ est reposée');
+  assert.ok(e.fil.some((x) => x.kind === 'retour' && x.id === 'r-i4' && x.texte === question('r-i4').retourJuste), 'étape expliquée aussitôt');
+  assert.match(question('r-i4').retourJuste, /Pourquoi/);
+  assert.ok(e.fil.some((x) => x.kind === 'retour' && x.id === 'g-i4-produit' && x.texte === question('g-i4-produit').retourJuste));
+  assert.ok(textes(e).includes(PHRASE_REPRENDRE) && textes(e).includes(PHRASE_A_TOI));
   assert.equal(e.diagnostics[0].hypotheses.length, 0, 'aucune cause attribuée');
   assert.deepEqual(Object.keys(e.indices), [], 'aucun indice inventé');
-  assert.equal(e.diagnostics[0].accompagnement, 'reussi');
   assert.deepEqual(erreursDeLaSeance(S, e).map((x) => x.code), ['seance-maths-complexes-i.q-i4'], 'erreur notée sans cause');
-  assert.ok(!preuvesDeLaSeance(S, e).some((x) => x.itemId?.includes('.r-')), 'la question de raisonnement n’est pas une preuve');
+  assert.ok(!preuvesDeLaSeance(S, e).some((x) => x.itemId?.includes('.r-') || x.itemId?.includes('.g-')), 'les étapes guidées ne sont pas des preuves');
+  // Étape ratée : le pourquoi de la réponse choisie, puis l'étape expliquée.
+  const rate = parcourir(S, { 'q-i4': ['7'], 'r-i4': ['1'], 's-puissance-1': ['1'], 's-puissance-2': ['0'] }).e;
+  const retourR = rate.fil.find((x) => x.kind === 'retour' && x.id === 'r-i4') as { texte: string };
+  assert.ok(retourR.texte.startsWith('Une puissance n’est pas une multiplication'), retourR.texte);
   // Le raisonnement désigne une piste connue : elle est VÉRIFIÉE avant d'être retenue.
   const piste = parcourir(S, { 'q-i4': ['7'], 'r-i4': ['1'], 's-puissance-1': ['0'], 's-puissance-2': ['1'] }).e;
   assert.deepEqual(piste.diagnostics[0].hypotheses, ['puissance-produit']);
   assert.deepEqual(poseesEn(piste, 'sonde'), ['s-puissance-1', 's-puissance-2']);
   assert.equal(statut(piste.indices['puissance-produit']), 'confirmee');
   assert.deepEqual(poseesEn(piste, 'transfert'), ['t-puissance-4']);
-  // Raisonnement faux mais sans piste connue : toujours aucune cause, toujours un accompagnement.
-  const autre = parcourir(S, { 'q-i4': ['7'], 'r-i4': ['2'], 't-puissance-4': ['3'] }).e;
+  // Raisonnement faux sans piste connue, puis question du départ encore ratée : correction complète, puis un autre cas.
+  const autre = parcourir(S, { 'q-i4': ['7', '7'], 'r-i4': ['2'], 'g-i4-produit': ['1'], 't-puissance-4': ['3'] }).e;
   assert.equal(autre.diagnostics[0].conclusion, 'non-reconnue');
-  assert.equal(autre.diagnostics[0].accompagnement, 'echoue');
-  assert.deepEqual(bilanDeLaSeance(S, autre).causesInconnues, [{ questionId: 'q-i4', conclusion: 'non-reconnue', accompagnement: 'echoue' }]);
+  const dernier = autre.diagnostics[autre.diagnostics.length - 1];
+  assert.equal(dernier.accompagnement, 'echoue');
+  assert.ok(autre.fil.some((x) => x.kind === 'retour' && x.id === 'q-i4' && x.correction), 'correction complète après le second essai');
 });
 
 test('M2 : « Je ne sais pas » n’est ni une réussite ni une erreur ; prérequis, démarche, question reposée (avec aide)', () => {
@@ -585,12 +590,20 @@ function verifierOrdre(e: EtatSeance) {
   for (const d of e.diagnostics) {
     const debut = e.fil.findIndex((x) => x.kind === 'reponse' && x.id === d.questionId && x.verdict === 'faux');
     const corr = e.fil.findIndex((x, j) => j > debut && x.kind === 'retour' && x.id === d.questionId && x.correction);
+    // Erreur inconnue reprise pas à pas : l'élève refait la question ; la correction ne vient que s'il se trompe encore.
+    if (d.raisonnement && corr < 0) {
+      assert.ok(e.fil.some((x, j) => j > debut && x.kind === 'question' && x.id === d.questionId && x.reprise), `${d.questionId} : question reposée après les étapes`);
+      continue;
+    }
     assert.ok(debut >= 0 && corr > debut, `${d.questionId} : correction montrée après la réponse`);
     const entre = e.fil.slice(debut + 1, corr);
     for (const x of entre) {
-      if (x.kind === 'question') assert.ok(['sonde', 'raisonnement'].includes(x.role), `${d.questionId} : seules des questions de diagnostic avant la correction (${x.id})`);
-      assert.notEqual(x.kind, 'explication', `${d.questionId} : pas d'explication avant la correction`);
-      if (x.kind === 'retour') assert.ok([PHRASE_PAS_ATTENDUE, PHRASE_REPONSE_NOTEE].includes(x.texte), `${d.questionId} : aucune solution avant la correction (« ${x.texte} »)`);
+      if (x.kind === 'question') assert.ok(['sonde', 'raisonnement'].includes(x.role) || (x.id === d.questionId && x.reprise), `${d.questionId} : seules des questions de diagnostic avant la correction (${x.id})`);
+      // Seule explication permise avant la correction : le rappel du cours (« on clarifie d'abord, puis on questionne »).
+      if (x.kind === 'explication') assert.ok(x.rappel && x.approche === 0, `${d.questionId} : pas d'explication avant la correction, sauf le rappel du cours`);
+      // Les étapes guidées (raisonnement, guidage) sont expliquées aussitôt : elles montrent la méthode, pas le résultat.
+      const etape = ['raisonnement', 'guidage'].includes(question(x.kind === 'retour' ? x.id : '')?.appui ?? '');
+      if (x.kind === 'retour' && !etape) assert.ok([PHRASE_PAS_ATTENDUE, PHRASE_REPONSE_NOTEE].includes(x.texte) || (x.id === d.questionId && x.texte.startsWith(PHRASE_PAS_ATTENDUE)), `${d.questionId} : aucune solution avant la correction (« ${x.texte} »)`);
     }
     // Pas de retard inutile : juste après la dernière question de diagnostic, rien d'autre ne s'intercale qu'une réponse et du texte.
     const derniere = Math.max(debut, ...entre.map((x, j) => (x.kind === 'question' ? debut + 1 + j : -1)));
@@ -603,7 +616,7 @@ test('ordre : la réponse fausse est signalée sans solution ; la correction vie
   const inconnue = parcourir(S, { 'q-i4': ['7'], 'r-i4': ['1'], 's-puissance-1': ['0'], 's-puissance-2': ['1'] }).e;
   const k = inconnue.fil.findIndex((x) => x.kind === 'reponse' && x.id === 'q-i4');
   assert.deepEqual(inconnue.fil[k + 1], { kind: 'retour', id: 'q-i4', texte: PHRASE_PAS_ATTENDUE, ton: 'faux' });
-  assert.ok(!inconnue.fil.some((x) => x.kind === 'retour' && x.texte === question('q-i4').retourFaux && !x.correction), 'la solution n’est jamais montrée d’office');
+  assert.ok(!inconnue.fil.some((x) => x.kind === 'retour' && x.id === 'q-i4' && x.texte === question('q-i4').retourFaux && !x.correction), 'la solution n’est jamais montrée d’office');
   verifierOrdre(inconnue);
   // Le diagnostic utilise la réponse initiale ET l'explication de l'élève (puis les vérifications).
   assert.deepEqual(inconnue.indices['puissance-produit'].historique!.map((o) => `${o.questionId}:${o.role}:${o.sens}`), [
@@ -632,7 +645,8 @@ test('ordre : « Je ne sais pas » à la question de raisonnement n’est pas un
   assert.deepEqual(erreursDeLaSeance(S, e).map((x) => x.code), ['seance-maths-complexes-i.q-i4'], 'une seule erreur : la réponse initiale');
   assert.deepEqual(Object.keys(e.indices), []);
   assert.equal(e.diagnostics[0].conclusion, 'non-reconnue');
-  assert.deepEqual(poseesEn(e, 'nouveau-cas'), ['t-puissance-4'], 'accompagnement maintenu');
+  assert.ok(e.fil.some((x) => x.kind === 'retour' && x.id === 'r-i4' && x.texte === question('r-i4').retourFaux), 'l’étape est montrée, expliquée');
+  assert.ok(e.fil.some((x) => x.kind === 'question' && x.id === 'q-i4' && x.reprise), 'on continue ensemble, puis la question est reposée');
   // « Je ne sais pas » à une vérification : la correction attend la fin des vérifications.
   const sonde = parcourir(S, { 'q-i4': ['4i'], 's-puissance-2': ['1'] }, { extra: sur('s-puissance-1', { t: 'ne-sait-pas' }) }).e;
   verifierOrdre(sonde);

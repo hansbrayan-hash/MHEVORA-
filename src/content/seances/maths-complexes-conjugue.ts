@@ -79,7 +79,7 @@ export const SEANCE_MATHS_CPLX_CONJUGUE: Seance = {
       approches: [
         {
           titre: 'Ce qui se conserve, et deux résultats utiles',
-          texte: 'Le conjugué « passe » à travers les opérations :\nconj(z + z′) = z̄ + z̄′ ; conj(z·z′) = z̄·z̄′ ; conj(z/z′) = z̄/z̄′.\n\nDeux résultats à connaître, avec z = a + ib :\n• z + z̄ = 2a = 2 Re(z) (les i s’annulent) ;\n• z·z̄ = a² + b², un réel positif.\nExemple : (3 + 4i)(3 − 4i) = 9 − 16i² = 9 + 16 = 25.',
+          texte: 'Soit z et z′ deux nombres complexes quelconques (z′ est simplement un deuxième nombre) ; z̄ est le conjugué de z, et z̄′ celui de z′.\n\nLe conjugué « passe » à travers les opérations :\nconj(z + z′) = z̄ + z̄′ ; conj(z·z′) = z̄·z̄′ ; conj(z/z′) = z̄/z̄′.\n\nDeux résultats à connaître, avec z = a + ib :\n• z + z̄ = (a + ib) + (a − ib) = 2a = 2 Re(z) : les a s’ajoutent, les ib s’annulent ;\n• z·z̄ = a² + b², un réel positif.\nExemple : (3 + 4i)(3 − 4i) = 9 − 16i² = 9 + 16 = 25.',
         },
         {
           titre: 'Plus simplement',

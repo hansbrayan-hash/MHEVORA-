@@ -11,7 +11,7 @@ import { evaluateCompetencies } from '@/tracking/competencies';
 import { evaluateNotions } from '@/tracking/notions';
 import { evaluerSousChapitres } from '@/tracking/sousChapitres';
 import type { Activity, Evidence } from '@/tracking/types';
-import { PHRASE_DEPART_JUSTE, verifier } from './diagnostic';
+import { PHRASE_A_TOI, PHRASE_REPRENDRE, verifier } from './diagnostic';
 import { dejaPoseesDuJournal, dejaPoseesDuResume, erreursDeLaSeance, preuvesDeLaSeance, refDeSeance, resultatDeLaSeance, resumeDe } from './journal';
 import { appliquer, demarrer, etapeDe, rejouer } from './moteur';
 import { problemesDeSeance } from './validation';
@@ -148,8 +148,7 @@ test('récurrence : chaque hypothèse est déclenchée par une réponse typique 
   // Une réponse qui n'oriente vers aucune erreur connue : question de raisonnement, démarche guidée, nouveau cas.
   const inconnue = parcourir({ 'q-decouverte': ['3'] });
   assert.deepEqual(poseesEn(inconnue, 'raisonnement'), ['r-decouverte']);
-  assert.ok(inconnue.fil.some((f) => f.kind === 'explication' && f.guidee === 'q-decouverte'));
-  assert.deepEqual(poseesEn(inconnue, 'nouveau-cas'), ['t-verif-2']);
+  assert.ok(inconnue.fil.some((f) => f.kind === 'question' && f.id === 'q-decouverte' && f.reprise), 'méthode reprise, puis question reposée');
 });
 
 test('récurrence : réussite aidée ≠ maîtrise — indice, puis nouveau cas sans indice dans une autre situation', () => {
@@ -182,29 +181,11 @@ test('récurrence : calcul d’hérédité — écritures équivalentes accepté
 
 // ─── Vérifications demandées après le rapport du pilote 1 ─────────────────────────────────────────────────────────
 
-test('point 1 : après une question de raisonnement réussie, phrase neutre ; la séance des complexes garde la sienne', () => {
-  // Récurrence : erreur non reconnue, puis question de raisonnement réussie.
+test('point 1 : après la question de raisonnement, plus de phrase de commentaire ; l’élève reprend la question du départ', () => {
   const e = parcourir({ 'q-decouverte': ['3'], 'r-decouverte': ['0'] });
-  assert.ok(textes(e).includes(PHRASE_DEPART_JUSTE));
-  assert.ok(!textes(e).some((t) => /étape du calcul/.test(t)), 'plus de référence au calcul dans une séance de raisonnement');
-  assert.doesNotMatch(PHRASE_DEPART_JUSTE, /calcul/);
-  assert.equal(S.messageDepartJuste, undefined, 'la séance de récurrence utilise la phrase neutre commune');
-  // Complexes : même situation, phrase inchangée (comportement identique à avant).
-  const C = SEANCE_MATHS_COMPLEXES_I;
-  let c = demarrer(C);
-  let t = T0;
-  const reponses: Record<string, string> = { 'q-pourquoi': '1', 'r-pourquoi': '0' };
-  for (let g = 0; c.courant.kind !== 'fin' && g < 60; g++) {
-    const m = c.courant;
-    t += 1000;
-    const action: Action =
-      m.kind === 'question' && !m.repondu
-        ? { t: 'repondre', valeur: reponses[m.id] ?? bonne(C.questions.find((q) => q.id === m.id)!), at: t }
-        : { t: 'continuer', at: t };
-    c = appliquer(C, c, action);
-  }
-  assert.ok(textes(c).includes('Ton point de départ est le bon : l’erreur vient sans doute d’une étape du calcul, mais je ne peux pas dire laquelle.'));
-  assert.ok(!textes(c).includes(PHRASE_DEPART_JUSTE));
+  assert.ok(textes(e).includes(PHRASE_REPRENDRE));
+  assert.ok(textes(e).includes(PHRASE_A_TOI));
+  assert.ok(!textes(e).some((t) => /point de départ est le bon|je ne peux pas dire laquelle/.test(t)), 'aucun commentaire inutile');
 });
 
 /** Preuve d'une question de la séance, telle que le journal l'enregistre. */

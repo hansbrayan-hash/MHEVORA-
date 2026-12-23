@@ -38,7 +38,6 @@ export const SEANCE_MATHS_COMPLEXES_I: Seance = {
     'q-equation': ['v-equation'],
   },
   // Phrase propre à cette séance de calcul (conservée telle quelle depuis la phase corrective, étape 42).
-  messageDepartJuste: 'Ton point de départ est le bon : l’erreur vient sans doute d’une étape du calcul, mais je ne peux pas dire laquelle.',
 
   deroule: [
     { kind: 'explication', id: 'e-pourquoi' },
@@ -155,7 +154,7 @@ Tu verras dans la suite du chapitre que cette image est exacte.`,
           titre: 'La définition',
           texte: r`Un nombre complexe s’écrit $z = a + bi$, où $a$ et $b$ sont des réels. C’est sa forme algébrique.
 
-$a$ est la partie réelle : $\operatorname{Re}(z) = a$. $b$ est la partie imaginaire : $\operatorname{Im}(z) = b$. Attention : la partie imaginaire est le réel $b$, sans le $i$.`,
+$a$ est la partie réelle : $\operatorname{Re}(z) = a$. $b$ est la partie imaginaire : $\operatorname{Im}(z) = b$. Attention : la partie imaginaire est le réel $b$, sans le $i$. Le repère, c’est le $i$ : le nombre collé à $i$ est la partie imaginaire, le nombre seul est la partie réelle, quel que soit l’ordre d’écriture.`,
         },
         {
           titre: 'Deux informations',
@@ -373,7 +372,7 @@ On n’a rien enlevé en passant aux complexes : on a seulement ajouté des nomb
     },
     {
       id: 'q-i4',
-      accompagnement: { raisonnement: 'r-i4', prerequis: { question: 'p-i2', explication: 'e-i' }, nouveauxCas: ['t-puissance-4', 't-puissance-3'] },
+      accompagnement: { raisonnement: 'r-i4', guidage: ['g-i4-produit'], prerequis: { question: 'p-i2', explication: 'e-i' }, nouveauxCas: ['t-puissance-4', 't-puissance-3'] },
       enonce: r`Calcule $i^4$.`,
       format: { kind: 'complexe', attendu: '1', forme: true },
       evaluation: { niveau: 'application', situation: { capacite: 'calculer-puissance', contexte: 'puissance-de-i' } },
@@ -384,7 +383,7 @@ On n’a rien enlevé en passant aux complexes : on a seulement ajouté des nomb
     },
     {
       id: 'q-i5',
-      accompagnement: { raisonnement: 'r-i5', prerequis: { question: 'p-i4', explication: 'e-puissances' }, nouveauxCas: ['t-puissance-3', 't-puissance-4'] },
+      accompagnement: { raisonnement: 'r-i5', guidage: ['g-i5-i4'], prerequis: { question: 'p-i4', explication: 'e-puissances' }, nouveauxCas: ['t-puissance-3', 't-puissance-4'] },
       enonce: r`Calcule $i^5$.`,
       format: { kind: 'complexe', attendu: 'i', forme: true },
       evaluation: { niveau: 'application', situation: { capacite: 'calculer-puissance', contexte: 'puissance-de-i' } },
@@ -409,6 +408,10 @@ On n’a rien enlevé en passant aux complexes : on a seulement ajouté des nomb
       format: { kind: 'complexe', attendu: '-7', forme: true },
       evaluation: { niveau: 'comprehension', situation: { capacite: 'identifier-re-im', contexte: 'ecriture-non-ordonnee' } },
       diagnostics: [{ si: { valeur: '2' }, hypotheses: ['re-im-ordre'] }, { si: { valeur: '2i' }, hypotheses: ['re-im-ordre'] }],
+      pourquoiFaux: [
+        { si: { valeur: '2' }, texte: 'Tu as répondu 2 parce qu’il est écrit en premier. Mais 2 est collé au i : c’est la partie imaginaire. Le repère, c’est le i, pas la place dans l’écriture.' },
+        { si: { valeur: '2i' }, texte: 'Tu as répondu 2i : le terme avec i est la partie imaginaire. La partie réelle est le nombre SANS i.' },
+      ],
       retourJuste: r`Bien vu : $z = -7 + 2i$, donc $\operatorname{Re}(z) = -7$. L’ordre d’écriture ne compte pas.`,
       retourFaux: r`Le terme sans $i$ est $-7$ : $z = -7 + 2i$, donc $\operatorname{Re}(z) = -7$.`,
     },
@@ -443,9 +446,10 @@ On n’a rien enlevé en passant aux complexes : on a seulement ajouté des nomb
     },
     {
       id: 'q-equation',
-      accompagnement: { raisonnement: 'r-equation', prerequis: { question: 'p-i2', explication: 'e-i' }, nouveauxCas: ['t-equation-2', 't-carre-negatif'] },
+      accompagnement: { raisonnement: 'r-equation', guidage: ['g-eq-forme'], prerequis: { question: 'p-i2', explication: 'e-i' }, nouveauxCas: ['t-equation-2', 't-carre-negatif'] },
       enonce: r`L’équation $x^2 = -4$ a deux solutions complexes. Donne celle dont la partie imaginaire est positive.`,
       format: { kind: 'complexe', attendu: '2i', forme: true },
+      indice: r`$-4 = 4 \times (-1)$. Et $-1$, c’est quel nombre au carré ? Écris $-4$ comme un carré, puis lis la solution.`,
       evaluation: { niveau: 'application', situation: { capacite: 'resoudre', contexte: 'equation-x2-negatif' } },
       aide: r`Cherche un nombre de la forme $bi$ : $(bi)^2 = b^2 \times i^2 = -b^2$.`,
       diagnostics: [{ si: { valeur: '2' }, hypotheses: ['carre-negatif'] }, { si: { valeur: '-2' }, hypotheses: ['carre-negatif'] }],
@@ -838,13 +842,18 @@ On n’a rien enlevé en passant aux complexes : on a seulement ajouté des nomb
     { id: 'r-pourquoi', appui: 'raisonnement', enonce: r`Pour qu’un réel $x$ vérifie $x^2 = -1$, que faudrait-il ?`, format: { kind: 'choix', choix: ['Un réel dont le carré est négatif : il n’en existe pas', r`Prendre $x = -1$`, 'Prendre un réel très proche de 0'], bonne: 0 }, diagnostics: [{ si: { choix: 1 }, hypotheses: ['carre-negatif'] }], retourJuste: 'Exact : c’est précisément ce qui est impossible.', retourFaux: r`$(-1)^2 = 1$, et un réel proche de 0 a un carré proche de 0 mais positif : il faudrait un carré négatif, impossible pour un réel.` },
     { id: 'r-i2', appui: 'raisonnement', enonce: r`Que signifie $i^2$ ?`, format: { kind: 'choix', choix: [r`$i \times i$`, r`$2 \times i$`, r`$i + i$`, r`$i \div 2$`], bonne: 0 }, diagnostics: [{ si: { choix: 1 }, hypotheses: ['puissance-produit'] }, { si: { choix: 2 }, hypotheses: ['puissance-produit'] }], retourJuste: r`Exact : $i^2 = i \times i$, et par définition $i^2 = -1$.`, retourFaux: r`$i^2 = i \times i$ : c’est un produit, qui vaut $-1$ par définition.` },
     { id: 'r-3i-carre', appui: 'raisonnement', enonce: r`Comment commencer le calcul de $(3i)^2$ ?`, format: { kind: 'choix', choix: [r`$(3i)^2 = 3^2 \times i^2$`, r`$(3i)^2 = 3i \times 2$`, r`$(3i)^2 = 3^2 \times i$`, r`$(3i)^2 = 3 + i^2$`], bonne: 0 }, diagnostics: [{ si: { choix: 1 }, hypotheses: ['puissance-produit'] }], retourJuste: 'Exact : on élève chaque facteur au carré.', retourFaux: r`$(3i)^2 = 3i \times 3i = 3^2 \times i^2$ : chaque facteur est élevé au carré.` },
-    { id: 'r-i4', appui: 'raisonnement', enonce: r`Comment commencer le calcul de $i^4$ ?`, format: { kind: 'choix', choix: [r`$i^4 = i^2 \times i^2$`, r`$i^4 = 4 \times i$`, r`$i^4 = i^2 + i^2$`, r`$i^4 = 4 \times i^2$`], bonne: 0 }, diagnostics: [{ si: { choix: 1 }, hypotheses: ['puissance-produit'] }, { si: { choix: 3 }, hypotheses: ['puissance-produit'] }], retourJuste: r`Exact : ensuite $i^2 \times i^2 = (-1) \times (-1)$.`, retourFaux: r`$i^4 = i \times i \times i \times i = i^2 \times i^2$ : on regroupe les facteurs par deux.` },
-    { id: 'r-i5', appui: 'raisonnement', enonce: r`Comment commencer le calcul de $i^5$ ?`, format: { kind: 'choix', choix: [r`$i^5 = i^4 \times i$`, r`$i^5 = 5 \times i$`, r`$i^5 = i^4 + i$`, r`$i^5 = i^2 \times i^2 \times i^2$`], bonne: 0 }, diagnostics: [{ si: { choix: 1 }, hypotheses: ['puissance-produit'] }], retourJuste: r`Exact : $i^4 = 1$, donc $i^5 = i$.`, retourFaux: r`$i^5$ a cinq facteurs $i$ : $i^5 = i^4 \times i$. ($i^2 \times i^2 \times i^2$ en a six.)` },
+    { id: 'r-i4', appui: 'raisonnement', enonce: r`Comment commencer le calcul de $i^4$ ?`, format: { kind: 'choix', choix: [r`$i^4 = i^2 \times i^2$`, r`$i^4 = 4 \times i$`, r`$i^4 = i^2 + i^2$`, r`$i^4 = 4 \times i^2$`], bonne: 0 }, diagnostics: [{ si: { choix: 1 }, hypotheses: ['puissance-produit'] }, { si: { choix: 3 }, hypotheses: ['puissance-produit'] }], pourquoiFaux: [{ si: { choix: 1 }, texte: 'Une puissance n’est pas une multiplication par l’exposant : $i^4$ veut dire $i \times i \times i \times i$.' }, { si: { choix: 2 }, texte: 'On ne fait pas une somme : $i^2 + i^2 = 2i^2$, pas $i^4$.' }, { si: { choix: 3 }, texte: '$4 \times i^2$, c’est quatre fois $i^2$, pas $i$ multiplié quatre fois par lui-même.' }], retourJuste: r`Exact. Pourquoi : $a^n \times a^m = a^{n+m}$, donc $i^2 \times i^2 = i^{2+2} = i^4$. Et $i^2$, on le connaît déjà : c’est $-1$.`, retourFaux: r`On part de ce qu’on connaît, $i^2 = -1$. Comme $a^n \times a^m = a^{n+m}$, on écrit $i^4 = i^{2+2} = i^2 \times i^2$.` },
+    { id: 'r-i5', appui: 'raisonnement', enonce: r`Comment commencer le calcul de $i^5$ ?`, format: { kind: 'choix', choix: [r`$i^5 = i^4 \times i$`, r`$i^5 = 5 \times i$`, r`$i^5 = i^4 + i$`, r`$i^5 = i^2 \times i^2 \times i^2$`], bonne: 0 }, diagnostics: [{ si: { choix: 1 }, hypotheses: ['puissance-produit'] }], pourquoiFaux: [{ si: { choix: 1 }, texte: 'Une puissance n’est pas une multiplication par l’exposant : $i^5$ veut dire $i$ multiplié cinq fois par lui-même.' }, { si: { choix: 2 }, texte: 'On ne fait pas une somme : il faut un produit, $a^n \times a^m = a^{n+m}$.' }, { si: { choix: 3 }, texte: 'Compte les exposants : $2 + 2 + 2 = 6$, cela donne $i^6$, pas $i^5$.' }], retourJuste: r`Exact. Pourquoi : $a^n \times a^m = a^{n+m}$, donc $i^4 \times i = i^{4+1} = i^5$. On réutilise $i^4$, qu’on vient de calculer.`, retourFaux: r`On réutilise le résultat précédent : $i^4$ est connu. Comme $a^n \times a^m = a^{n+m}$, $i^5 = i^{4+1} = i^4 \times i$.` },
     { id: 'r-im-3-4i', appui: 'raisonnement', enonce: r`Dans $z = 3 - 4i$, quel nombre multiplie $i$ ?`, format: { kind: 'choix', choix: [r`$-4$`, r`$4$`, r`$3$`, r`$-4i$`], bonne: 0 }, diagnostics: [{ si: { choix: 2 }, hypotheses: ['re-im-ordre'] }, { si: { choix: 3 }, hypotheses: ['im-avec-i'] }], retourJuste: r`Exact : $3 - 4i = 3 + (-4)i$.`, retourFaux: r`$3 - 4i = 3 + (-4)i$ : c’est $-4$, signe compris, qui multiplie $i$.` },
     { id: 'r-re-2i-7', appui: 'raisonnement', enonce: r`Dans $z = 2i - 7$, quel est le terme sans $i$ ?`, format: { kind: 'choix', choix: [r`$-7$`, r`$7$`, r`$2$`, r`$2i$`], bonne: 0 }, diagnostics: [{ si: { choix: 2 }, hypotheses: ['re-im-ordre'] }, { si: { choix: 3 }, hypotheses: ['re-im-ordre'] }], retourJuste: 'Exact : c’est la partie réelle, même écrite en second.', retourFaux: r`Le terme sans $i$ est $-7$, signe compris.` },
     { id: 'r-im-5', appui: 'raisonnement', enonce: r`Comment écrire $5$ sous la forme $a + bi$ ?`, format: { kind: 'choix', choix: [r`$5 + 0i$`, r`Impossible : $5$ n’a pas de $i$`, r`$0 + 5i$`, r`$5i$`], bonne: 0 }, diagnostics: [{ si: { choix: 1 }, hypotheses: ['reel-pas-complexe'] }, { si: { choix: 2 }, hypotheses: ['re-im-ordre'] }], retourJuste: 'Exact : partie réelle 5, partie imaginaire 0.', retourFaux: r`$5 = 5 + 0i$ : partie réelle $5$, partie imaginaire $0$.` },
     { id: 'r-classer', appui: 'raisonnement', enonce: 'Un nombre complexe est imaginaire pur quand…', format: { kind: 'choix', choix: ['sa partie réelle est nulle', 'sa partie imaginaire est nulle', r`il contient la lettre $i$`, 'il est négatif'], bonne: 0 }, diagnostics: [{ si: { choix: 1 }, hypotheses: ['re-im-ordre'] }], retourJuste: r`Exact : par exemple $2i = 0 + 2i$.`, retourFaux: r`Imaginaire pur : partie réelle nulle, comme $2i = 0 + 2i$. Réel : partie imaginaire nulle.` },
     { id: 'r-equation', appui: 'raisonnement', enonce: r`Si $x = bi$ avec $b$ réel, que vaut $x^2$ ?`, format: { kind: 'choix', choix: [r`$-b^2$`, r`$b^2$`, r`$2bi$`, r`$b^2 i$`], bonne: 0 }, diagnostics: [{ si: { choix: 1 }, hypotheses: ['i-carre'] }, { si: { choix: 2 }, hypotheses: ['puissance-produit'] }], retourJuste: r`Exact : $(bi)^2 = b^2 i^2 = -b^2$. Avec $x^2 = -4$, il faut $b^2 = 4$.`, retourFaux: r`$(bi)^2 = b^2 \times i^2 = -b^2$.` },
+
+    // Questions d'appui : guidage (étapes de la méthode, après la question de raisonnement d'une erreur non reconnue).
+    { id: 'g-i4-produit', appui: 'guidage', enonce: r`On a $i^4 = i^2 \times i^2$, et $i^2 = -1$. Combien vaut $(-1) \times (-1)$ ?`, format: { kind: 'choix', choix: [r`$1$`, r`$-1$`, r`$-2$`, r`$2$`], bonne: 0 }, pourquoiFaux: [{ si: { choix: 1 }, texte: 'Règle des signes : moins par moins donne plus.' }, { si: { choix: 2 }, texte: 'C’est une multiplication, pas une addition : $(-1) + (-1) = -2$, mais $(-1) \times (-1) = 1$.' }, { si: { choix: 3 }, texte: 'Le produit de deux nombres de valeur 1 vaut 1, pas 2 ; et moins par moins donne plus.' }], retourJuste: r`Exact : moins par moins donne plus. Donc $i^4 = (-1) \times (-1) = 1$.`, retourFaux: r`Moins par moins donne plus : $(-1) \times (-1) = 1$. Donc $i^4 = 1$.` },
+    { id: 'g-i5-i4', appui: 'guidage', enonce: r`On a $i^5 = i^4 \times i$. Juste avant, tu as calculé $i^4$. Combien vaut-il ?`, format: { kind: 'choix', choix: [r`$1$`, r`$-1$`, r`$4i$`, r`$i$`], bonne: 0 }, pourquoiFaux: [{ si: { choix: 1 }, texte: 'C’est $i^2$ qui vaut $-1$. $i^4 = i^2 \times i^2 = (-1) \times (-1)$.' }, { si: { choix: 2 }, texte: 'Une puissance n’est pas une multiplication par l’exposant.' }, { si: { choix: 3 }, texte: '$i$, c’est $i^1$ (ou $i^5$). $i^4 = (-1) \times (-1)$.' }], retourJuste: r`Exact : $i^4 = 1$. Donc $i^5 = 1 \times i = i$ : le cycle recommence.`, retourFaux: r`$i^4 = i^2 \times i^2 = (-1) \times (-1) = 1$. Donc $i^5 = 1 \times i$.` },
+    { id: 'g-eq-forme', appui: 'guidage', enonce: r`$-4 = 4 \times (-1)$, et $-1 = i^2$. Comment écrire $-4$ comme un carré ?`, format: { kind: 'choix', choix: [r`$-4 = (2i)^2$`, r`$-4 = (4i)^2$`, r`$-4 = 2^2$`, r`$-4 = (-2)^2$`], bonne: 0 }, pourquoiFaux: [{ si: { choix: 1 }, texte: '$(4i)^2 = 16i^2 = -16$ : trop grand. Il faut un nombre dont le carré vaut 4.' }, { si: { choix: 2 }, texte: '$2^2 = 4$, positif : un carré de réel n’est jamais négatif.' }, { si: { choix: 3 }, texte: '$(-2)^2 = 4$, positif : il faut faire apparaître $i^2$.' }], retourJuste: r`Exact : $-4 = 4 \times i^2 = 2^2 \times i^2 = (2i)^2$. Donc $2i$ est une solution, et $-2i$ aussi.`, retourFaux: r`$-4 = 4 \times i^2 = 2^2 \times i^2 = (2i)^2$. Les solutions sont $2i$ et $-2i$.` },
 
     // Questions d'appui : prérequis (après « Je ne sais pas »).
     { id: 'p-carre-reel', appui: 'prerequis', enonce: 'Le carré d’un nombre réel peut-il être négatif ?', format: { kind: 'choix', choix: ['Non, jamais', 'Oui, si le nombre est négatif', 'Oui, parfois'], bonne: 0 }, retourJuste: 'Exact : un carré de réel est toujours positif ou nul.', retourFaux: r`Non : par exemple $(-3)^2 = 9$. Un carré de réel est toujours positif ou nul.` },

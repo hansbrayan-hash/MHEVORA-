@@ -247,7 +247,7 @@ const ROLE_LABEL: Record<Role, string> = {
   principale: 'Question',
   sonde: 'Vérification',
   transfert: 'Nouveau cas',
-  raisonnement: 'Ton raisonnement',
+  raisonnement: 'Pas à pas',
   prerequis: 'Rappel',
   'nouveau-cas': 'Nouveau cas',
   autonomie: 'Seul, sans indice',
@@ -300,10 +300,10 @@ function Entree({ seance, entree: e, contexte }: { seance: Seance; entree: Entre
       const etape = k >= 0 && notions.length > 1 ? { k: k + 1, n: notions.length } : null;
       return (
         <View style={styles.prof}>
-          {etape && !e.guidee && !e.ciblee && e.approche === 0 ? (
+          {etape && !e.guidee && !e.ciblee && !e.rappel && e.approche === 0 ? (
             <Text style={[editorial.small, { color: palette.sky800, fontWeight: '700', marginBottom: 6 }]}>{etape.k === 1 ? `Notion 1 sur ${etape.n}` : `Notion suivante · ${etape.k} sur ${etape.n}`}</Text>
           ) : null}
-          <Text style={[editorial.overline, styles.majuscules]}>{e.guidee ? `Pas à pas · ${ap.titre}` : e.approche > 0 ? `Autrement · ${ap.titre}` : e.ciblee ? `Pour t’aider · ${ap.titre}` : ap.titre}</Text>
+          <Text style={[editorial.overline, styles.majuscules]}>{e.rappel ? `Rappel du cours · ${ap.titre}` : e.guidee ? `Pas à pas · ${ap.titre}` : e.approche > 0 ? `Autrement · ${ap.titre}` : e.ciblee ? `Pour t’aider · ${ap.titre}` : ap.titre}</Text>
           <MathTexteCourt t={ex.titre} style={[styles.titreCarte, { marginBottom: 8 }]} />
           <Texte t={ap.texte} />
           {ap.figure ? (
@@ -346,6 +346,15 @@ function Entree({ seance, entree: e, contexte }: { seance: Seance; entree: Entre
           {q.figure ? (
             <View style={{ marginTop: 10 }}>
               <FigureView figure={q.figure} />
+            </View>
+          ) : null}
+          {q.indice ? (
+            <View style={[styles.aide, { marginTop: 12 }]} accessibilityLabel="Indice">
+              <Ionicons name="bulb-outline" size={16} color={palette.orange600} style={{ marginTop: 3 }} />
+              <View style={{ flex: 1 }}>
+                <Text style={[editorial.small, { color: palette.orange600 }]}>Indice</Text>
+                <MathParagraphe texte={q.indice} taille={14.5} interligne={23} couleur={ink.body} />
+              </View>
             </View>
           ) : null}
         </View>

@@ -100,6 +100,11 @@ export interface Question {
   evaluation?: { niveau: Dimension; situation: Situation };
   /** Indice montré seulement si l'élève le demande ; la réponse ne compte alors plus « sans aide ». */
   aide?: string;
+  /**
+   * Indice affiché d'office sous l'énoncé, pour une question de TRANSITION (qui combine des notions qu'on vient de
+   * découvrir) : il montre par où commencer, sans donner le résultat. Ne compte pas comme une aide demandée.
+   */
+  indice?: string;
   /** Réponses fausses qui suggèrent une ou plusieurs hypothèses (identifiants d'hypothèses de la séance). */
   diagnostics?: { si: Motif; hypotheses: string[] }[];
   /**
@@ -121,17 +126,22 @@ export interface Question {
    * Question d'APPUI, ni évaluée ni sonde (phase corrective) :
    * - « raisonnement » : posée après une erreur non reconnue, pour comprendre comment l'élève a commencé ; ses réponses
    *   fausses peuvent suggérer une hypothèse (`diagnostics`), qui est alors vérifiée normalement ;
-   * - « prerequis » : posée après « Je ne sais pas », pour vérifier la base dont la question a besoin.
+   * - « prerequis » : posée après « Je ne sais pas », pour vérifier la base dont la question a besoin ;
+   * - « guidage » : petite étape de la méthode du cours, posée après la question de raisonnement, pour reconstruire
+   *   la démarche avec l'élève (chaque réponse reçoit tout de suite son explication, puis on passe à l'étape suivante).
    */
-  appui?: 'raisonnement' | 'prerequis';
+  appui?: 'raisonnement' | 'prerequis' | 'guidage';
   /**
    * Accompagnement d'une question du parcours (phase corrective) :
    * - `raisonnement` : question d'appui posée quand une réponse fausse ne correspond à aucune erreur connue ;
    * - `prerequis` : question d'appui et explication de la base, après « Je ne sais pas » ;
    * - `nouveauxCas` : questions évaluées, dans une AUTRE situation, posées sans indice après une démarche guidée
-   *   (cause inconnue) ou après une réussite obtenue avec aide (vérification de l'autonomie).
+   *   (cause inconnue) ou après une réussite obtenue avec aide (vérification de l'autonomie) ;
+   * - `guidage` : étapes de la méthode (questions d'appui « guidage »), posées dans l'ordre après la question de
+   *   raisonnement d'une erreur non reconnue ; la question du parcours est ensuite reposée, pour que l'élève
+   *   arrive lui-même au résultat.
    */
-  accompagnement?: { raisonnement?: string; prerequis?: { question: string; explication: string }; nouveauxCas: string[] };
+  accompagnement?: { raisonnement?: string; guidage?: string[]; prerequis?: { question: string; explication: string }; nouveauxCas: string[] };
   /** Question retirée de la séance (phase corrective) : gardée pour relire les réponses déjà enregistrées, jamais posée. */
   retiree?: true;
 }
@@ -178,11 +188,6 @@ export interface Seance {
   /** Contenu rédigé par MHÉVORA, à relire par un enseignant. */
   review: 'pending' | 'approved';
   /**
-   * Phrase dite quand la question de raisonnement est réussie mais que l'erreur reste inexpliquée. Absente : phrase
-   * neutre commune (PHRASE_DEPART_JUSTE, diagnostic.ts).
-   */
-  messageDepartJuste?: string;
-  /**
    * Ce que la séance ne permet PAS d'évaluer (par exemple une rédaction complète), dit à l'élève au début et dans le
    * bilan : une réussite dans la séance ne doit jamais être présentée comme la maîtrise de ce point.
    */
@@ -225,7 +230,7 @@ export type Role = 'principale' | 'sonde' | 'transfert' | 'raisonnement' | 'prer
 
 export type Moment =
   /** `ciblee` : explication d'une hypothèse ; `guidee` : démarche guidée pour la question indiquée (exemple montré d'office). */
-  | { kind: 'explication'; id: string; approche: number; exemple: boolean; ciblee?: string; guidee?: string }
+  | { kind: 'explication'; id: string; approche: number; exemple: boolean; ciblee?: string; guidee?: string; rappel?: boolean }
   /** `origine` : question du parcours que ce moment accompagne ; `reprise` : question reposée après « Je ne sais pas ». */
   | { kind: 'question'; id: string; role: Role; aide: boolean; repondu: boolean; hypothese?: string; origine?: string; reprise?: boolean }
   | { kind: 'fin' };
@@ -296,7 +301,7 @@ export interface Diagnostic {
 
 /** Entrée du fil de la séance (ce que l'écran affiche, dans l'ordre). */
 export type EntreeFil =
-  | { kind: 'explication'; id: string; approche: number; ciblee?: string; guidee?: string }
+  | { kind: 'explication'; id: string; approche: number; ciblee?: string; guidee?: string; rappel?: boolean }
   | { kind: 'exemple'; id: string }
   | { kind: 'question'; id: string; role: Role; reprise?: boolean }
   | { kind: 'ne-sait-pas'; id: string }

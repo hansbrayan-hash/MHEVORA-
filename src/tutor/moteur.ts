@@ -1,4 +1,4 @@
-import { correspond, lireClassement, phraseStatut, PHRASE_CORRECTION_APRES, PHRASE_DEPART_JUSTE, PHRASE_PAS_ATTENDUE, PHRASE_RAISONNEMENT, PHRASE_REPONSE_NOTEE, PHRASE_SONDAGE, PHRASES_CONCLUSION, statut, verifier } from './diagnostic';
+import { correspond, lireClassement, PHRASE_PAS_ATTENDUE, PHRASE_A_TOI, PHRASE_REPONSE_NOTEE, PHRASE_REPRENDRE, statut, verifier } from './diagnostic';
 import type { Action, Diagnostic, EtatSeance, Hypothese, Moment, ObservationHypothese, Question, Role, Seance } from './types';
 
 /**
@@ -52,7 +52,7 @@ const dire = (e: EtatSeance, texte: string) => {
 function lancer(e: EtatSeance, m: Moment) {
   e.courant = m;
   if (m.kind === 'explication') {
-    e.fil.push({ kind: 'explication', id: m.id, approche: m.approche, ...(m.ciblee ? { ciblee: m.ciblee } : {}), ...(m.guidee ? { guidee: m.guidee } : {}) });
+    e.fil.push({ kind: 'explication', id: m.id, approche: m.approche, ...(m.ciblee ? { ciblee: m.ciblee } : {}), ...(m.guidee ? { guidee: m.guidee } : {}), ...(m.rappel ? { rappel: true } : {}) });
     e.approches[m.id] = Math.max(e.approches[m.id] ?? 0, m.approche);
     // Démarche guidée : l'exemple résolu est montré d'office.
     if (m.guidee && m.exemple) e.fil.push({ kind: 'exemple', id: m.id });
@@ -128,6 +128,16 @@ export function section(s: Seance, questionId: string): string | null {
   return null;
 }
 
+/**
+ * Retour du propriétaire (23 décembre 2026) : « quand tu rates, on clarifie d'abord le point d'où l'on part, et
+ * seulement ensuite on te pose une question ». Avant la première question qui suit une erreur, l'explication
+ * principale de la notion est remontrée (rappel du cours, approche 0).
+ */
+function rappelerAvant(s: Seance, e: EtatSeance, questionId: string) {
+  const id = section(s, questionId);
+  if (id) e.file.unshift({ kind: 'explication', id, approche: 0, exemple: false, rappel: true });
+}
+
 /** Démarche guidée pour une question du parcours : une autre approche de sa notion, avec l'exemple résolu. */
 function demarche(s: Seance, e: EtatSeance, questionId: string): Moment | null {
   const id = section(s, questionId);
@@ -159,15 +169,35 @@ function accompagner(s: Seance, e: EtatSeance, d: Diagnostic) {
   if (!cas) return dire(e, 'Je note ce point dans ton suivi : on le reverra lors d’une prochaine séance.');
   const guide = demarche(s, e, d.questionId);
   d.accompagnement = 'propose';
-  dire(e, 'Même sans connaître la cause, je peux t’aider : je te montre la démarche pas à pas, puis tu essaies seul sur un autre cas.');
+  dire(e, 'Voici la démarche pas à pas. Ensuite, essaie seul sur un autre cas.');
   e.file.unshift(...(guide ? [guide] : []), cas);
+}
+
+/**
+ * Erreur non reconnue, après la question de raisonnement : on continue la méthode du cours avec l'élève, une étape à la
+ * fois (questions de guidage, chacune expliquée aussitôt), puis on lui repose la question du départ pour qu'il arrive
+ * lui-même au résultat. La correction complète ne vient que s'il se trompe encore.
+ */
+/** Dernière étape guidée faite : on annonce que l'élève reprend lui-même la question du départ. */
+function annoncerReprise(e: EtatSeance, m: MomentQuestion) {
+  const suivant = e.file[0];
+  if (m.origine && suivant?.kind === 'question' && suivant.id === m.origine && suivant.reprise) dire(e, PHRASE_A_TOI);
+}
+
+function guider(s: Seance, e: EtatSeance, d: Diagnostic) {
+  const etapes = (question(s, d.questionId).accompagnement?.guidage ?? []).filter((id) => !posee(e, id));
+  d.corrige = true;
+  if (!etapes.length) dire(e, PHRASE_A_TOI);
+  e.file.unshift(
+    ...etapes.map((id): MomentQuestion => ({ kind: 'question', id, role: 'raisonnement', aide: false, repondu: false, origine: d.questionId })),
+    reprise(d.questionId),
+  );
 }
 
 /** Fin d'un diagnostic sans hypothèse retenue : la conclusion dit exactement ce qui s'est passé (D1), puis on accompagne. */
 function conclureSansCause(s: Seance, e: EtatSeance, d: Diagnostic) {
   const actives = d.hypotheses.filter((id) => statut(e.indices[id]) !== 'peu-probable');
   d.conclusion = !d.hypotheses.length ? 'non-reconnue' : !actives.length ? 'ecartee' : actives.some((id) => !verifiee(e, id)) ? 'non-verifiee' : 'indeterminee';
-  dire(e, PHRASES_CONCLUSION[d.conclusion]);
   accompagner(s, e, d);
 }
 
@@ -181,12 +211,10 @@ function avancerDiagnostic(s: Seance, e: EtatSeance, d: Diagnostic) {
       d.aSonder.shift();
       continue;
     }
-    dire(e, PHRASE_SONDAGE);
     e.file.unshift({ kind: 'question', id: prochaine, role: 'sonde', aide: false, repondu: false, hypothese: h.id });
     return;
   }
   // Vérifications terminées : bilan prudent de chaque piste, sans annoncer une vérification qui n'a pas eu lieu.
-  for (const id of d.hypotheses) dire(e, phraseStatut(hypothese(s, id), statut(e.indices[id]), verifiee(e, id)));
   corriger(s, e, d);
   const retenues = d.hypotheses.filter((id) => ['renforcee', 'confirmee'].includes(statut(e.indices[id])));
   if (!retenues.length) return conclureSansCause(s, e, d);
@@ -215,17 +243,17 @@ function diagnostiquer(s: Seance, e: EtatSeance, q: Question, valeur: string, at
     const r = q.accompagnement?.raisonnement;
     if (r && !posee(e, r)) {
       d.raisonnement = r;
-      dire(e, `${PHRASES_CONCLUSION['non-reconnue']} ${PHRASE_RAISONNEMENT}`);
-      dire(e, PHRASE_CORRECTION_APRES);
+      dire(e, PHRASE_REPRENDRE);
       e.file.unshift({ kind: 'question', id: r, role: 'raisonnement', aide: false, repondu: false, origine: q.id });
+      rappelerAvant(s, e, q.id);
       return;
     }
     return conclureSansCause(s, e, d);
   }
   for (const h of hyps) observer(e, h, 'pour', q.id, 'principale', at);
-  dire(e, hyps.length > 1 ? 'Cette réponse peut venir de plusieurs choses. Je ne suppose rien : je vérifie chaque piste.' : 'Cette réponse peut avoir une cause précise, mais une seule réponse ne suffit pas pour le dire.');
-  if (!d.corrige && hyps.some((h) => hypothese(s, h).sondes.some((id) => !posee(e, id)) && !['peu-probable', 'confirmee'].includes(statut(e.indices[h])))) dire(e, PHRASE_CORRECTION_APRES);
   avancerDiagnostic(s, e, d);
+  const prochain = e.file[0];
+  if (prochain?.kind === 'question' && prochain.role === 'sonde') rappelerAvant(s, e, q.id);
 }
 
 const diagnosticEnCours = (e: EtatSeance, h: string) => [...e.diagnostics].reverse().find((x) => x.hypotheses.includes(h) && !x.conclusion);
@@ -304,8 +332,13 @@ function repondre(s: Seance, e: EtatSeance, m: MomentQuestion, valeur: string, a
   if (q.evaluation && !e.reponses[q.id]) e.reponses[q.id] = { premier: v.verdict, affichage: v.affichage, aide: m.aide, at, role: m.role, ...(m.origine ? { origine: m.origine } : {}) };
   // Ordre correction / diagnostic : une réponse fausse du parcours est signalée sans la solution ; une question de
   // diagnostic (vérification, raisonnement) est seulement notée. Les corrections viennent après l'analyse (corriger).
-  const enDiagnostic = m.role === 'sonde' ? diagnosticEnCours(e, m.hypothese!) : m.role === 'raisonnement' ? diagnosticDuRaisonnement(e, q.id) : undefined;
-  if (enDiagnostic) {
+  const enDiagnostic = m.role === 'sonde' ? diagnosticEnCours(e, m.hypothese!) : undefined;
+  if (m.role === 'raisonnement') {
+    // Étape de la méthode (raisonnement, puis guidage) : l'élève reçoit tout de suite l'explication de l'étape, avec le
+    // pourquoi de sa réponse si elle est fausse ; c'est la transition vers l'étape suivante.
+    const pourquoi = juste ? '' : ((q.pourquoiFaux ?? []).find((p) => correspond(q, valeur, p.si))?.texte ?? '');
+    e.fil.push({ kind: 'retour', id: q.id, texte: juste ? q.retourJuste : [pourquoi, q.retourFaux].filter(Boolean).join(' '), ton: juste ? 'juste' : 'faux' });
+  } else if (enDiagnostic) {
     e.fil.push({ kind: 'retour', id: q.id, texte: PHRASE_REPONSE_NOTEE, ton: 'neutre' });
     if (!juste) enDiagnostic.aMontrer = [...(enDiagnostic.aMontrer ?? []), q.id];
   } else if (m.role === 'principale' && !juste) {
@@ -328,22 +361,15 @@ function repondre(s: Seance, e: EtatSeance, m: MomentQuestion, valeur: string, a
     }
     case 'raisonnement': {
       const d = diagnosticDuRaisonnement(e, q.id);
-      if (!d) return;
-      if (juste) {
-        d.conclusion = 'non-reconnue';
-        dire(e, s.messageDepartJuste ?? PHRASE_DEPART_JUSTE);
-        return accompagner(s, e, d);
-      }
-      const hyps = hypothesesDe(q, valeur);
+      if (!d) return annoncerReprise(e, m);
+      const hyps = juste ? [] : hypothesesDe(q, valeur);
       if (!hyps.length) {
         d.conclusion = 'non-reconnue';
-        dire(e, 'Cette réponse ne désigne pas non plus une cause que je connais : la cause reste inconnue.');
-        return accompagner(s, e, d);
+        return guider(s, e, d);
       }
       d.hypotheses = hyps;
       d.aSonder = [...hyps];
       for (const h of hyps) observer(e, h, 'pour', q.id, 'raisonnement', at);
-      dire(e, 'Ta réponse donne une piste possible. Je la vérifie avant de conclure quoi que ce soit.');
       return avancerDiagnostic(s, e, d);
     }
     case 'prerequis':
@@ -413,11 +439,12 @@ function neSaitPas(s: Seance, e: EtatSeance, m: MomentQuestion, at: number) {
       return;
     }
     case 'raisonnement': {
+      // Étape de la méthode : on montre l'étape expliquée, et on continue ensemble.
+      montrer();
       const d = diagnosticDuRaisonnement(e, q.id);
-      if (!d) return;
+      if (!d) return annoncerReprise(e, m);
       d.conclusion = 'non-reconnue';
-      dire(e, 'D’accord : la cause de l’erreur reste inconnue, et ce n’est pas grave.');
-      return accompagner(s, e, d);
+      return guider(s, e, d);
     }
     case 'prerequis':
       return apresPrerequis(s, e, m, false);

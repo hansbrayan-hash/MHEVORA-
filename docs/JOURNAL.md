@@ -1983,6 +1983,30 @@ Fait, sur les 17 chapitres (94 séances), en gardant le contenu (rien n'a été 
 Statut : rédigé par MHÉVORA, à relire par un enseignant. Vérifications : typecheck, 543 tests (0 échec), lint des
 94 fichiers, tests serveur (98) et typecheck serveur. Le pilote « nombre dérivé » est resté tel quel.
 
+## Étape 75 — Retours du deuxième test sur téléphone : guider pas à pas après une erreur (23 décembre 2026)
+
+Retours du propriétaire, sur la séance « Le nombre i » puis « Conjugué » : les phrases de diagnostic ne servaient à
+rien ; après une erreur, on doit d'abord clarifier le point du cours, puis reprendre la méthode avec l'élève, une étape
+à la fois, chaque étape avec son pourquoi, et le laisser arriver lui-même au résultat. Ces règles valent pour toutes
+les matières : elles sont écrites dans `docs/PRINCIPES-PEDAGOGIQUES.md`.
+
+Moteur (toutes les séances) :
+- après une réponse fausse, l'écran ne montre plus que « Ce n'est pas la réponse attendue » et le pourquoi ; les
+  commentaires de diagnostic (« cette réponse peut avoir une cause précise… », « piste possible… », « je ne reconnais
+  pas cette erreur… », « je vérifie avec une question courte… ») ne sont plus affichés (le suivi interne est gardé) ;
+- avant la première question qui suit une erreur, l'explication principale de la notion est remontrée (« Rappel du
+  cours ») ;
+- erreur non reconnue : question de raisonnement, puis étapes de guidage (`accompagnement.guidage`), chacune expliquée
+  tout de suite (avec le pourquoi de la réponse choisie si elle est fausse), puis la question du départ est reposée ;
+  la correction complète ne vient que si l'élève se trompe encore ;
+- nouveau champ `indice` : indice affiché d'office sous une question de transition.
+
+Contenu : séance « Le nombre i » (étapes guidées pour $i^4$, $i^5$ et $x^2 = -4$, pourquoi des étapes, indice pour
+$x^2 = -4$, « le repère, c'est le $i$ ») ; séance « Conjugué » ($z$ et $z'$ définis avant les règles, calcul de
+$z + \bar z$ détaillé). Vérifications : typecheck, 543 tests, lint, tests serveur (98).
+
+Le propriétaire autorise maintenant les autres matières, en priorité la physique et la chimie.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.

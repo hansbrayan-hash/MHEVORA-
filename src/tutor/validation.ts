@@ -254,7 +254,7 @@ export function problemesDeSeance(S: Seance, opts: OptionsValidation = {}): stri
     ...S.deroule.map((d) => d.id),
     ...variantes.flatMap(([, vs]) => vs),
     ...S.hypotheses.flatMap((h) => [...h.sondes, ...h.transferts]),
-    ...S.questions.flatMap((q) => (q.accompagnement ? [q.accompagnement.raisonnement, q.accompagnement.prerequis?.question, ...q.accompagnement.nouveauxCas] : [])),
+    ...S.questions.flatMap((q) => (q.accompagnement ? [q.accompagnement.raisonnement, ...(q.accompagnement.guidage ?? []), q.accompagnement.prerequis?.question, ...q.accompagnement.nouveauxCas] : [])),
   ]);
   for (const q of S.questions) {
     if (q.retiree && referencees.has(q.id)) p.push(`${q.id} : question retirée encore utilisée`);
@@ -270,6 +270,8 @@ export function problemesDeSeance(S: Seance, opts: OptionsValidation = {}): stri
       continue;
     }
     if (acc.raisonnement && question(acc.raisonnement)?.appui !== 'raisonnement') p.push(`${q.id} : question de raisonnement incohérente`);
+    for (const g of acc.guidage ?? []) if (question(g)?.appui !== 'guidage') p.push(`${q.id} : étape de guidage incohérente (${g})`);
+    if (acc.guidage?.length && !acc.raisonnement) p.push(`${q.id} : un guidage suit une question de raisonnement`);
     if (acc.prerequis) {
       if (question(acc.prerequis.question)?.appui !== 'prerequis') p.push(`${q.id} : question de prérequis incohérente`);
       if (!S.explications.some((x) => x.id === acc.prerequis!.explication)) p.push(`${q.id} : explication du prérequis introuvable`);
