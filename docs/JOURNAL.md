@@ -2073,6 +2073,17 @@ Mandat : « continue sans moi » (après physique et chimie, les autres matière
 - Tests déplacés, sans affaiblir ce qu'ils vérifient : les exemples « sans aucun contenu » utilisent l'osmose (SVTEEHB) ; le test « prérequis non vérifiable » et la quatrième situation utilisent la conscience (philosophie), Merise ayant maintenant ses séances.
 - Vérifications : typecheck, 544 tests, lint des fichiers touchés, serveur 98 tests + typecheck, parcours automatique de chaque séance (réponses justes et fausses) sans blocage.
 
+## Étape 79 — SVTEEHB : séances des 26 sous-chapitres (24 décembre 2026)
+
+Mandat : « continue sans moi » (autres matières). Périmètre validé inchangé : 26 sous-chapitres.
+
+- Infrastructure : `seances/svt.ts`, `erreursTextesSvt.ts`, `erreursSeancesSvt.ts`, branchés dans `seances/index.ts`, le catalogue d'erreurs, les correspondances du référentiel (`tachesDesSeances(SEANCES_SVT)`) et les objectifs (descriptions des 7 chapitres). Même moteur, même modèle de compétences.
+- 26 séances, une par sous-chapitre : Échanges cellulaires (5), Génétique (4), Neurophysiologie (4), Immunologie (6), Glycémie et reproduction (2), Géologie et risques (3), Biotechnologies (2). Chacune suit les principes pédagogiques (rappel de l'ancien concept, exemple très simple et souvent camerounais, explication avant question, chaque retour dit pourquoi), avec 2 hypothèses d'erreur documentées, sondes, transferts, raisonnement et guidage. Toutes `review: 'pending'` (« Rédigé par MHÉVORA, à relire par un enseignant »).
+- Le contenu reste celui des cours existants ; la séance « allergies » décrit la sensibilisation sans nommer de molécules absentes du cours (limite indiquée dans la séance).
+- Tests déplacés, sans affaiblir ce qu'ils vérifient : les exemples « sans aucun contenu » (aucune erreur documentée, aucun exercice) utilisent désormais `philosophie/politique/justice`, la SVTEEHB ayant ses séances.
+- Outillage : le script de vérification local s'arrête désormais en cas d'échec d'un test (un commit intermédiaire avait été fait avec un paragraphe trop long, corrigé au commit suivant).
+- Vérifications : typecheck, 544 tests, lint des fichiers touchés, serveur 98 tests + typecheck, parcours automatique de chaque séance (réponses justes et fausses) sans blocage.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
