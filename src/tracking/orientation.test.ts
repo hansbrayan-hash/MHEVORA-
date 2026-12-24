@@ -208,28 +208,34 @@ test('orientation : prérequis travaillé mais impossible à vérifier dans MHÉ
 
 test('orientation : les quatre situations d’un prérequis (maîtrisé, non vérifiable, à consolider, à découvrir)', () => {
   // Cas réel : la demi-équivalence et ses prérequis indispensables (directs et transitifs).
-  // Journal : équivalence réellement maîtrisée ; cours de dosage lu (titrage vérifiable, non maîtrisé) ;
-  // cours sur le pH lu (aucun exercice ne l'évalue) ; mathématiques et couples acide-base jamais travaillés.
+  // Journal : équivalence réellement maîtrisée ; cours de dosage et cours sur le pH lus (vérifiables, non maîtrisés) ;
+  // mathématiques et couples acide-base jamais travaillés.
   const o = orienter([...MAITRISE_EQ(), lecture('pct-dosage-acide-base'), lecture('chimie-ph-eau')], 'chimie');
   const d = sc(o, DEMI);
   const situation = (k: string) => d.prerequis.find((p) => p.key === k)?.situation;
   assert.equal(situation(EQ), 'maitrise');
-  assert.equal(situation('chimie/ph-eau/definition-ph'), 'non-verifiable');
+  assert.equal(situation('chimie/ph-eau/definition-ph'), 'a-consolider');
   assert.equal(situation(TITRAGE), 'a-consolider');
   assert.equal(situation('maths/log-exp/logarithme-decimal'), 'a-decouvrir');
-  assert.deepEqual(new Set(d.prerequis.map((p) => p.situation)), new Set<SituationPrerequis>(['maitrise', 'non-verifiable', 'a-consolider', 'a-decouvrir']));
+  assert.deepEqual(new Set(d.prerequis.map((p) => p.situation)), new Set<SituationPrerequis>(['maitrise', 'a-consolider', 'a-decouvrir']));
   // Un prérequis à consolider ou à découvrir bloque ; l'accès existant reste « prérequis manquants ».
   assert.equal(d.acces, 'prerequis-manquants');
   assert.equal(d.situation, 'bloque');
-  // Les quatre listes partagent exactement les prérequis indispensables, sans recouvrement, dans le même ordre.
+  // Les listes partagent exactement les prérequis indispensables, sans recouvrement, dans le même ordre.
   assert.deepEqual(d.prerequis.map((p) => p.key), manquants(DEMI, new Set()));
   assert.deepEqual(d.prerequis.filter((p) => p.situation !== 'maitrise').map((p) => p.key), d.prerequisManquants);
-  assert.deepEqual(d.prerequisAConsolider, [TITRAGE]);
+  assert.ok(d.prerequisAConsolider.includes(TITRAGE) && d.prerequisAConsolider.includes('chimie/ph-eau/definition-ph'));
   assert.ok(d.prerequisADecouvrir.includes('maths/log-exp/logarithme-decimal') && !d.prerequisADecouvrir.includes(TITRAGE));
   assert.deepEqual(
     [...d.prerequisNonVerifiables, ...d.prerequisAConsolider, ...d.prerequisADecouvrir].sort(),
     [...d.prerequisManquants].sort(),
   );
+  // Quatrième situation, sur une matière dont aucun exercice ne vérifie encore la maîtrise (informatique, Merise) :
+  // le système d'information, cours lu, est « non vérifiable » pour le MLD ; le MCD, jamais travaillé, reste « à découvrir ».
+  const mer = sc(orienter([lecture('info-merise')], 'informatique'), 'informatique/merise/modele-logique-donnees');
+  const sitMer = (k: string) => mer.prerequis.find((p) => p.key === k)?.situation;
+  assert.equal(sitMer('informatique/merise/systeme-information'), 'non-verifiable');
+  assert.deepEqual(mer.prerequisNonVerifiables.includes('informatique/merise/systeme-information'), true);
 
   // Une notion seulement découverte n'est jamais « maîtrisée » : lue dix fois, l'équivalence reste à consolider.
   const lu = orienter(Array.from({ length: 10 }, (_, i) => lecture('pct-dosage-acide-base', T0 + i * DAY)), 'chimie');
