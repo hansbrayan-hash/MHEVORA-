@@ -2033,6 +2033,36 @@ sous-chapitres ont maintenant une séance, donc ils deviennent vérifiables. Le 
 
 Vérifications : typecheck, 543 tests, lint, tests serveur.
 
+## Étape 77 — Chimie : séances des 40 sous-chapitres (24 décembre 2026)
+
+Mandat : « On fait les vidéos demain pour les autres matière continue sans moi. »
+
+Les 40 sous-chapitres validés de chimie ont maintenant chacun une séance du professeur adaptatif (`src/content/seances/chimie-*.ts`,
+liste `SEANCES_CHIMIE`). Le périmètre n'a pas changé. Les séances suivent les principes pédagogiques : rappel de l'ancienne
+notion, exemple très simple, explication avant toute question, raison de chaque réponse fausse, et deux erreurs
+fréquentes par séance avec leur fiche (`erreursTextesChimie.ts`).
+
+Les chapitres couverts sont la stéréochimie (7), les alcools (5), les acides carboxyliques et dérivés (6), les amines (3), les acides
+α-aminés (4), le pH et l'eau (3), les couples acide-base (5), les dosages acido-basiques (4) et la cinétique (3).
+
+Tout le contenu reste provisoire : « Rédigé par MHÉVORA, à relire par un enseignant » (`review: 'pending'`).
+
+Changement du moteur (une ligne) : l'étape « Vérifier sa compréhension » accepte maintenant une séance, en plus des
+questionnaires et des cartes (`src/content/parcours/etapes.ts`). Sans cela, dans les sous-chapitres expérimentaux
+(titrage, unités…), une séance capable d'évaluer la compréhension n'était jamais proposée. L'orientation renvoyait
+alors une étape vide.
+
+Tests adaptés, sans affaiblir ce qu'ils vérifient :
+- l'orientation (« quatre situations » et titrage), la révision (activités qui prouvent, transfert), les
+  sous-chapitres (indicateurs colorés) et les difficultés (complexes). Ces tests supposaient que la chimie n'avait
+  aucune séance, ou qu'une séance ne servait pas à vérifier ;
+- une séance évaluée compte désormais comme une activité qui prouve ;
+- le transfert de l'équivalence devient vérifiable, puisque la séance est une situation nouvelle ;
+- les tests de prérequis non vérifiables utilisent Merise (informatique). Ils devront encore changer quand
+  l'informatique aura ses séances.
+
+Vérifications : typecheck, 543 tests, lint, tests serveur (98), crash de toutes les séances de chimie.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
