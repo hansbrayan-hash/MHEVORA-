@@ -248,7 +248,7 @@ test('erreurs : identification par une règle du LAB (la plus précise) et par u
   assert.deepEqual(erreursParChoix('quiz-maths-complexes-1.q1', 2), [], '25 : oubli de la racine, aucune erreur documentée');
   assert.deepEqual(erreursDuSousChapitre('chimie/acide-base/equivalence').length > 3, true);
   // Depuis l'étape 78, l'informatique a ses séances (et leurs erreurs) : le cas « aucune erreur » se lit en SVTEEHB.
-  assert.deepEqual(erreursDuSousChapitre('svt/echanges-cellulaires/osmose'), [], 'aucune erreur documentée pour ce sous-chapitre');
+  assert.deepEqual(erreursDuSousChapitre('philosophie/politique/justice'), [], 'aucune erreur documentée pour ce sous-chapitre');
   // Matières couvertes : pas seulement les mathématiques et la physique.
   const matieres = new Set(CATALOGUE_ERREURS.map((e) => e.matiere));
   for (const m of ['maths', 'physique', 'chimie', 'informatique', 'philosophie', 'anglais'] as const) assert.ok(matieres.has(m), m);

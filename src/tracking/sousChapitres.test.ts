@@ -149,9 +149,10 @@ test('sous-chapitres : anciennes données (sans élément précis, sans niveau, 
 
 test('sous-chapitres : contenus absents ou non évaluables signalés, jamais présumés acquis', () => {
   const tous = evaluerSousChapitres([]).etats;
-  // Sans aucun exercice : chaque niveau est signalé non évaluable (SVTEEHB, sans séance ; l'informatique en a depuis l'étape 78).
-  const securite = tous.find((e) => e.key === 'svt/echanges-cellulaires/osmose')!;
-  assert.deepEqual(securite.niveauxSansEvaluation, ['connaissance', 'comprehension', 'application']);
+  // Sans aucun exercice : chaque niveau est signalé non évaluable (philosophie, sans séance ; l'informatique en a depuis
+  // l'étape 78 et la SVTEEHB depuis l'étape 79). Niveaux de la famille « lettres ».
+  const securite = tous.find((e) => e.key === 'philosophie/politique/justice')!;
+  assert.ok(securite.niveauxSansEvaluation.length > 0 && securite.niveauxSansEvaluation.length === securite.niveaux.length, JSON.stringify(securite.niveauxSansEvaluation));
   assert.ok(securite.manque.every((m) => m.includes('aucun exercice MHÉVORA')));
   // Physique : la séance « Unités SI » rend ses trois niveaux évaluables.
   assert.deepEqual(tous.find((e) => e.key === 'physique/mesures/unites-si')!.niveauxSansEvaluation, []);

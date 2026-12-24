@@ -1,6 +1,7 @@
 import { ERREURS_SEANCES_E } from './erreursSeancesE';
 import { ERREURS_SEANCES_CHIMIE } from './erreursSeancesChimie';
 import { ERREURS_SEANCES_INFORMATIQUE } from './erreursSeancesInformatique';
+import { ERREURS_SEANCES_SVT } from './erreursSeancesSvt';
 import { ERREURS_SEANCES_PHYSIQUE } from './erreursSeancesPhysique';
 import type { Erreur } from './erreurs';
 
@@ -1443,6 +1444,7 @@ export const CATALOGUE_ERREURS: Erreur[] = [
   ...ERREURS_SEANCES_PHYSIQUE,
   ...ERREURS_SEANCES_CHIMIE,
   ...ERREURS_SEANCES_INFORMATIQUE,
+  ...ERREURS_SEANCES_SVT,
 ];
 
 /**

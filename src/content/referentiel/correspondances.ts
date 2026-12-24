@@ -30,6 +30,7 @@
  */
 import { SEANCES_CHIMIE } from '@/content/seances/chimie';
 import { SEANCES_INFORMATIQUE } from '@/content/seances/informatique';
+import { SEANCES_SVT } from '@/content/seances/svt';
 import { SEANCES_PHYSIQUE } from '@/content/seances/physique';
 import type { Seance } from '@/tutor/types';
 import type { SubjectId } from '@/types/education';
@@ -2274,6 +2275,9 @@ const BRUT: Record<MatiereCartographiee, Record<string, string[]>> = {
     'section:svt-biotechnologies#2': ['biotechnologies/recyclage-dechets'],
     'section:svt-biotechnologies#3': ['~biotechnologies/fermentation-conservation-aliments-saison | fermentations alimentaires seulement'],
     'section:svt-biotechnologies#4': ['~biotechnologies/fermentation-conservation-aliments-saison | conservation des aliments seulement'],
+
+    // Séances de SVTEEHB : chaque question évaluée enseigne et évalue le sous-chapitre de sa séance (lien direct).
+    ...tachesDesSeances(SEANCES_SVT),
   },
   // ─────────────────────────────── PHILOSOPHIE ───────────────────────────────
   philosophie: {

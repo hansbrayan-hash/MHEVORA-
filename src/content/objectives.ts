@@ -5,6 +5,7 @@ import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_ELARGIES } from '@/content/seances
 import { SEANCE_PHYSIQUE_MESURES_UNITES_SI } from '@/content/seances/physique-mesures-unites-si';
 import { SEANCES_CHIMIE } from '@/content/seances/chimie';
 import { SEANCES_INFORMATIQUE } from '@/content/seances/informatique';
+import { SEANCES_SVT } from '@/content/seances/svt';
 import { SEANCES_PHYSIQUE } from '@/content/seances/physique';
 import type { Seance } from '@/tutor/types';
 import type { SubjectId } from '@/types/education';
@@ -476,9 +477,16 @@ const DESCRIPTIONS_SEANCES: Record<string, string> = {
   'informatique/reseaux': 'Reconnaître topologies et équipements, adresser en IPv4 et configurer un petit réseau local.',
   'informatique/merise': 'Analyser un système d’information, construire un MCD et le traduire en MLD.',
   'informatique/bases-de-donnees': 'Utiliser un SGBD : créer les tables, les mettre à jour et les interroger en SQL.',
+  'svt/echanges-cellulaires': 'Expliquer l’osmose et les échanges de solutés, et comparer respiration et fermentation.',
+  'svt/genetique': 'Expliquer les brassages génétiques, interpréter des croisements et des arbres généalogiques.',
+  'svt/neurophysiologie': 'Expliquer la naissance, la propagation et la transmission du message nerveux.',
+  'svt/immunologie': 'Décrire les réponses immunitaires et leurs dysfonctionnements, et comprendre vaccination et sérothérapie.',
+  'svt/glycemie-reproduction': 'Expliquer la régulation hormonale de la glycémie et des fonctions sexuelles.',
+  'svt/geologie': 'Identifier les risques naturels au Cameroun, leur prévention et la couverture des besoins alimentaires.',
+  'svt/biotechnologies': 'Décrire la valorisation des déchets et la conservation des aliments par les micro-organismes.',
   'informatique/programmation-c': 'Écrire, compiler et faire fonctionner un programme C : types, entrées-sorties, boucles et tableaux.',
 };
-for (const S of [...SEANCES_PHYSIQUE, ...SEANCES_CHIMIE, ...SEANCES_INFORMATIQUE]) {
+for (const S of [...SEANCES_PHYSIQUE, ...SEANCES_CHIMIE, ...SEANCES_INFORMATIQUE, ...SEANCES_SVT]) {
   const key = `${S.subjectId}/${S.chapterId}`;
   const items = evalueesDe(S);
   const g = (CHAPTER_GUIDES[key] ??= { description: DESCRIPTIONS_SEANCES[key] ?? S.objectif, source: FROM_SEANCES, review: 'pending', objectives: [] });
