@@ -1,5 +1,6 @@
 import { comparer, lireExpression } from '@/math/expression';
 import { problemesDeFigure, type Figure } from '@/math/figure';
+import { problemesTableau } from '@/math/tableau';
 import { analyser } from '@/math/parse';
 import { protegerDollars } from '@/math/dollar';
 import { optionsExpression } from './diagnostic';
@@ -186,11 +187,13 @@ export function problemesDeSeance(S: Seance, opts: OptionsValidation = {}): stri
     }
     for (const t of [q.retourJuste, q.retourFaux]) if (t.length > A.retour) p.push(`${q.id} : retour trop long (${t.length} > ${A.retour})`);
     if (q.figure) for (const e of problemesDeFigure(q.figure)) p.push(`${q.id} figure : ${e}`);
+    if (q.tableau) for (const e of problemesTableau(q.tableau)) p.push(`${q.id} tableau : ${e}`);
   }
   for (const c of S.contextes ?? []) {
     p.push(...problemesDeFormules(c.texte, `contexte ${c.id}`));
     if (c.texte.length > A.contexte) p.push(`contexte ${c.id} : trop long (${c.texte.length} > ${A.contexte})`);
     if (c.figure) for (const e of problemesDeFigure(c.figure)) p.push(`contexte ${c.id} figure : ${e}`);
+    if (c.tableau) for (const e of problemesTableau(c.tableau)) p.push(`contexte ${c.id} tableau : ${e}`);
     if (!S.questions.some((q) => q.contexte === c.id)) p.push(`contexte ${c.id} : aucune question ne l'utilise`);
   }
 
@@ -207,6 +210,7 @@ export function problemesDeSeance(S: Seance, opts: OptionsValidation = {}): stri
       if (ps.length > A.paragraphesParApproche) p.push(`${ex.id} « ${a.titre} » : ${ps.length} paragraphes (> ${A.paragraphesParApproche})`);
       for (const x of ps) if (x.length > A.paragraphe) p.push(`${ex.id} « ${a.titre} » : paragraphe trop long (${x.length} > ${A.paragraphe})`);
       if (a.figure) for (const e of problemesDeFigure(a.figure)) p.push(`${ex.id} figure : ${e}`);
+      if (a.tableau) for (const e of problemesTableau(a.tableau)) p.push(`${ex.id} tableau : ${e}`);
     }
   }
   let suite = 0;

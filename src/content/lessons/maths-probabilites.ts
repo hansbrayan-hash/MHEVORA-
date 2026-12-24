@@ -36,7 +36,8 @@ export const lessonMathsProbabilites: Lesson = {
     },
 
     { type: 'section', title: 'Probabilités' },
-    { type: 'definition', term: 'Équiprobabilité', text: 'Quand toutes les issues d’une expérience ont la même probabilité, la probabilité d’un événement A est le nombre d’issues favorables divisé par le nombre d’issues possibles.' },
+    { type: 'text', text: 'Une probabilité dit « combien de fois sur combien » une chose se produit. Par exemple, dans une classe de 40 élèves dont 10 portent des lunettes, si on choisit un élève au hasard, la probabilité qu’il porte des lunettes est 10/40 = 1/4 : 1 élève sur 4. Une probabilité est toujours entre 0 (impossible) et 1 (certain).' },
+    { type: 'definition', term: 'Équiprobabilité', text: 'Quand toutes les issues d’une expérience ont la même chance de se produire, la probabilité d’un événement A est le nombre d’issues favorables (celles où A se produit) divisé par le nombre d’issues possibles.' },
     { type: 'formula', formula: 'P(Ā) = 1 − P(A)      P(A ∪ B) = P(A) + P(B) − P(A ∩ B)' },
     {
       type: 'example', title: 'Tirage simultané', statement: 'Dans l’urne précédente, on tire 3 boules simultanément. Quelle est la probabilité d’obtenir exactement 2 boules rouges ?',
@@ -45,8 +46,22 @@ export const lessonMathsProbabilites: Lesson = {
     },
 
     { type: 'section', title: 'Probabilités conditionnelles' },
-    { type: 'definition', term: 'Probabilité de A sachant B', text: 'Si P(B) ≠ 0 :' },
-    { type: 'formula', formula: 'P_B(A) = P(A ∩ B) / P(B)      donc P(A ∩ B) = P(B) × P_B(A)' },
+    { type: 'text', text: 'Un lycée compte 200 élèves : 120 filles et 80 garçons. 90 filles et 40 garçons font du sport. On range ces nombres dans un tableau à double entrée.' },
+    {
+      type: 'table', table: {
+        entetes: ['', 'Sport', 'Pas de sport', 'Total'],
+        lignes: [
+          ['Filles', '**90**', '30', '**120**'],
+          ['Garçons', '40', '40', '80'],
+          ['Total', '130', '70', '200'],
+        ],
+        legende: 'Pour « parmi les filles », on ne lit que la ligne Filles : 90 sur 120.',
+      },
+    },
+    { type: 'text', text: 'On choisit un élève au hasard et on APPREND que c’est une fille. On ne regarde donc plus les 200 élèves, seulement les 120 filles. Parmi elles, 90 font du sport : 90/120 = 3/4. Cela veut dire : sur 4 filles, 3 font du sport. C’est une probabilité « sachant que l’élève est une fille ».' },
+    { type: 'definition', term: 'Probabilité de A sachant B', text: 'On sait déjà que B est réalisé. On ne regarde plus tout l’univers, seulement les cas où B se produit : B devient le nouvel univers. La part des cas où A se produit, parmi eux, est la probabilité de A sachant B. On la note P_B(A) et on lit « P de A sachant B ». Dans l’exemple : P_F(S) = 90/120 = 3/4.' },
+    { type: 'note', kind: 'attention', text: 'Ne pas confondre avec P(F ∩ S), la probabilité que l’élève soit une fille ET fasse du sport : là on compte parmi TOUS les élèves, 90/200. « Sachant » change le groupe dans lequel on compte, donc le nombre sous la barre de fraction.' },
+    { type: 'formula', formula: 'P_B(A) = P(A ∩ B) / P(B)      donc P(A ∩ B) = P(B) × P_B(A)', caption: 'Formule (si P(B) ≠ 0) : c’est le même calcul écrit avec des probabilités. Exemple : (90/200) / (120/200) = 90/120.' },
     { type: 'property', kind: 'theoreme', title: 'Formule des probabilités totales', text: 'Si B₁, …, Bₙ forment une partition de l’univers (événements deux à deux incompatibles dont la réunion est l’univers) :', formula: 'P(A) = P(B₁)P_B₁(A) + … + P(Bₙ)P_Bₙ(A)' },
     { type: 'definition', term: 'Événements indépendants', text: 'A et B sont indépendants si P(A ∩ B) = P(A) × P(B).' },
     {

@@ -18,6 +18,7 @@ import { useTrackedActivity } from '@/tracking/useTrackedActivity';
 import type { SubjectId } from '@/types/education';
 import { LabBlockCard } from './components/LabBlockCard';
 import { LessonFigure } from './figures';
+import { TableauView } from '@/math/TableauView';
 import { frenchTypo as fr, lessonContents, lessonOutline, lessonStatus, readingTime } from './lessonModel';
 
 const SUCCESS_FG = '#2C7A52';
@@ -251,6 +252,12 @@ function Block({ block, number, tint }: { block: LessonBlock; number?: number; t
       return (
         <View style={{ marginTop: 14, gap: 8 }}>
           {block.items.map((it) => <Bullet key={it} color={tint}>{fr(it)}</Bullet>)}
+        </View>
+      );
+    case 'table':
+      return (
+        <View style={{ marginTop: 18 }}>
+          <TableauView tableau={block.table} teinte={dark} />
         </View>
       );
     case 'definition':

@@ -2084,6 +2084,16 @@ Mandat : « continue sans moi » (autres matières). Périmètre validé inchang
 - Outillage : le script de vérification local s'arrête désormais en cas d'échec d'un test (un commit intermédiaire avait été fait avec un paragraphe trop long, corrigé au commit suivant).
 - Vérifications : typecheck, 544 tests, lint des fichiers touchés, serveur 98 tests + typecheck, parcours automatique de chaque séance (réponses justes et fausses) sans blocage.
 
+## Étape 80 — Méthodes en tableau et sens avant la formule (24 décembre 2026)
+
+Demande : « bien détailler les méthodes dans le cours, étape par étape, de manière explicite, avec un mot simple, et rajouter le tableau comme exemple ; à chaque fois qu'on travaille, on manipule le tableau… partout où une manipulation, une règle ou une loi peut se voir en tableau, privilégier cette manière ». Et pour les probabilités : définir d'abord ce que la notion veut dire (« sur 4 filles, 3 font du sport »), la compréhension est prioritaire.
+
+- Moteur : type `Tableau` (`src/math/tableau.ts` ; cellule « **x** » mise en valeur, « ? » à trouver), composant `TableauView` (défilement horizontal à 360 px, description lue par les lecteurs d'écran). Nouveau bloc de cours `table` ; champ `tableau` dans les approches, exemples, énoncés partagés et questions des séances ; contrôlé par la validation.
+- Dijkstra : `src/math/dijkstraTableau.ts` CALCULE le tableau à partir des arêtes de la figure (aucune case recopiée à la main). Cours : problème, définition de « distance provisoire / sommet fixé », méthode en 7 étapes en mots simples, avertissement, exemple pas à pas et le tableau rempli (testé contre le calcul). Séance : la méthode est expliquée en tableau, l'exécution complète est montrée en tableau, et les questions donnent le tableau avec la case « ? » à calculer.
+- Probabilités : le cours dit d'abord ce qu'est une probabilité (« combien de fois sur combien »), puis construit la probabilité conditionnelle sur le tableau à double entrée du lycée (3 filles sur 4) avant le nom, le symbole et la formule. La séance commence par le même rappel et le même tableau ; ses énoncés partagés ont leur tableau ; la question « formule » vient après les questions de sens.
+- Les deux nouvelles notes « attention » sont examinées (erreurs déjà au catalogue, pas de doublon).
+- Vérifications : typecheck, 547 tests, lint des fichiers touchés, parcours automatique des deux séances.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.

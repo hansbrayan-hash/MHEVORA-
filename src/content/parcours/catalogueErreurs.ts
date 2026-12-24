@@ -1452,6 +1452,10 @@ export const CATALOGUE_ERREURS: Erreur[] = [
  * Clé : « coursId#partie#rang » (rang de la note « attention » dans la partie, à partir de 1).
  */
 export const NOTES_NON_RETENUES: Record<string, string> = {
+  // Méthodes détaillées en tableau (étape 80) : les erreurs décrites par ces notes sont déjà au catalogue, issues des
+  // séances guidées correspondantes (pas de doublon).
+  'maths-graphes#4#1': 'Méthode de Dijkstra détaillée : fixer le voisin le plus proche ou écrire le poids seul sont déjà deux erreurs du catalogue, issues de la séance « algorithme de Dijkstra » (pas de doublon).',
+  'maths-probabilites#3#1': 'Définition de la probabilité conditionnelle : confondre P_B(A) et P(A ∩ B) est déjà une erreur du catalogue, issue de la séance « probabilité conditionnelle » (pas de doublon).',
   // Phase I : notes des compléments de cours. Les erreurs qu'elles décrivent sont déjà au catalogue, avec la séance
   // guidée pour source (explication ciblée et vérification) : les reprendre ici ferait un doublon.
   'maths-integrales#2#1': 'Complément de cours (phase I) : oublier le facteur 1/α ou ne pas changer les bornes est déjà une erreur du catalogue, issue de la séance « changement de variable affine » (pas de doublon).',

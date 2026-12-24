@@ -9,6 +9,7 @@ import { DIMENSION_LABEL } from '@/content/objectives';
 import { chapterLabel } from '@/content/programme';
 import { getSeance, objectifDeLaSeance } from '@/content/seances';
 import { FigureView } from '@/math/FigureView';
+import { TableauView } from '@/math/TableauView';
 import { MathParagraphe, MathTexteCourt, POLICES_MATH } from '@/math/MathView';
 import { enParole } from '@/math/parole';
 import { analyser } from '@/math/parse';
@@ -284,6 +285,11 @@ function CarteContexte({ c }: { c: Contexte }) {
           <FigureView figure={c.figure} />
         </View>
       ) : null}
+          {c.tableau ? (
+            <View style={{ marginTop: 10 }}>
+              <TableauView tableau={c.tableau} />
+            </View>
+          ) : null}
     </View>
   );
 }
@@ -312,6 +318,11 @@ function Entree({ seance, entree: e, contexte }: { seance: Seance; entree: Entre
               <FigureView figure={ap.figure} />
             </View>
           ) : null}
+          {ap.tableau ? (
+            <View style={{ marginTop: 10 }}>
+              <TableauView tableau={ap.tableau} />
+            </View>
+          ) : null}
         </View>
       );
     }
@@ -333,6 +344,11 @@ function Entree({ seance, entree: e, contexte }: { seance: Seance; entree: Entre
               </View>
             ))}
           </View>
+          {ex.tableau ? (
+            <View style={{ marginTop: 10 }}>
+              <TableauView tableau={ex.tableau} />
+            </View>
+          ) : null}
         </View>
       );
     }
@@ -347,6 +363,11 @@ function Entree({ seance, entree: e, contexte }: { seance: Seance; entree: Entre
           {q.figure ? (
             <View style={{ marginTop: 10 }}>
               <FigureView figure={q.figure} />
+            </View>
+          ) : null}
+          {q.tableau ? (
+            <View style={{ marginTop: 10 }}>
+              <TableauView tableau={q.tableau} />
             </View>
           ) : null}
           {q.indice ? (

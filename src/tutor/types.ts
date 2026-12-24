@@ -1,5 +1,6 @@
 import type { Dimension } from '@/content/objectives';
 import type { Figure } from '@/math/figure';
+import type { Tableau } from '@/math/tableau';
 import type { SubjectId } from '@/types/education';
 
 /**
@@ -24,6 +25,8 @@ export interface Approche {
   texte: string;
   /** Figure déclarative montrée sous le texte (phase M0). */
   figure?: Figure;
+  /** Tableau montré sous le texte : méthode, règle ou loi qu'on voit mieux en lignes et colonnes. */
+  tableau?: Tableau;
 }
 
 export interface Explication {
@@ -31,7 +34,7 @@ export interface Explication {
   titre: string;
   approches: Approche[];
   /** Exemple résolu, montré sur demande (« Montre-moi un exemple »). */
-  exemple: { enonce: string; etapes: string[] };
+  exemple: { enonce: string; etapes: string[]; tableau?: Tableau };
 }
 
 /** Situation d'évaluation : ce que la question fait faire (capacité) et dans quel cadre (contexte). */
@@ -83,6 +86,7 @@ export interface Contexte {
   titre: string;
   texte: string;
   figure?: Figure;
+  tableau?: Tableau;
 }
 
 export interface Question {
@@ -93,6 +97,8 @@ export interface Question {
   contexte?: string;
   /** Figure propre à la question. */
   figure?: Figure;
+  /** Tableau propre à la question : l'élève le lit ou en calcule une case « ? ». */
+  tableau?: Tableau;
   /**
    * Question évaluée : sa première réponse devient une preuve (compétence de la séance, niveau, situation).
    * Absent pour une sonde : une sonde vérifie un prérequis ou une idée, elle ne prouve rien sur la notion.

@@ -159,7 +159,7 @@ test('erreurs : chaque entrée cite une source MHÉVORA qui existe vraiment (auc
 
 test('erreurs : toutes les notes « attention » des cours sont examinées (retenues ou écartées avec une raison)', () => {
   const notes = notesAttention();
-  assert.equal(notes.size, 39, '36 notes + 3 notes des compléments de cours de la phase I');
+  assert.equal(notes.size, 41, '36 notes + 3 notes des compléments de cours de la phase I + 2 notes des méthodes détaillées (étape 80)');
   const retenues = new Set(CATALOGUE_ERREURS.flatMap((e) => e.sources.flatMap((s) => (s.kind === 'note-cours' ? [`${s.lessonId}#${s.section}`] : []))));
   for (const k of notes.keys()) {
     const partie = k.split('#').slice(0, 2).join('#');

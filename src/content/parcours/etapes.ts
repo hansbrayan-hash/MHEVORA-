@@ -108,6 +108,7 @@ export const BLOCS_PAR_ETAPE: BlocsParType = {
   method: ['exemple-resolu', 'expliquer'],
   figure: ['decouvrir', 'expliquer'],
   list: ['expliquer'],
+  table: ['expliquer', 'exemple-resolu'],
   code: ['expliquer', 'exemple-resolu'],
   summary: ['synthese'],
   lab: ['experimenter'],

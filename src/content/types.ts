@@ -1,3 +1,4 @@
+import type { Tableau } from '@/math/tableau';
 import type { LabMode } from '@/lab/core/types';
 import type { SubjectId } from '@/types/education';
 
@@ -21,6 +22,8 @@ export type LessonBlock =
   /** Illustration calculée à partir de données (src/features/learn/figures). */
   | { type: 'figure'; figure: FigureId; caption: string }
   | { type: 'list'; items: string[] }
+  /** Tableau (méthode vue en lignes et colonnes : Dijkstra, signes, croisements, avancement…). */
+  | { type: 'table'; table: Tableau }
   /** Code informatique (C, SQL, pseudo-code, formule de tableur) : affiché tel quel, en police à chasse fixe. */
   | { type: 'code'; code: string; language?: string; caption?: string }
   /** « À retenir » : fin de cours. */

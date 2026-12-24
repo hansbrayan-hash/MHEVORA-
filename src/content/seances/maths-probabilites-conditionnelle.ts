@@ -36,14 +36,14 @@ export const SEANCE_MATHS_PROBABILITES_CONDITIONNELLE: Seance = {
     'q-pb-inter': ['v-pb-inter'],
     'q-pb-cond': ['v-pb-cond'],
   },
-  limite: 'L’arbre ou le tableau se construit sur papier : ici on vérifie les probabilités qu’on en tire.',
+  limite: 'L’arbre se construit sur papier ; ici on lit les tableaux et on vérifie les probabilités qu’on en tire.',
 
   deroule: [
     { kind: 'explication', id: 'e-definition' },
-    { kind: 'question', id: 'q-definition' },
     { kind: 'question', id: 'q-univers' },
-    { kind: 'question', id: 'q-pb-inter' },
     { kind: 'question', id: 'q-pb-cond' },
+    { kind: 'question', id: 'q-pb-inter' },
+    { kind: 'question', id: 'q-definition' },
     { kind: 'explication', id: 'e-arbre' },
     { kind: 'question', id: 'q-produit' },
     { kind: 'question', id: 'q-arbre' },
@@ -53,8 +53,8 @@ export const SEANCE_MATHS_PROBABILITES_CONDITIONNELLE: Seance = {
   ],
 
   contextes: [
-    { id: 'c-t', titre: 'Sport au lycée (données fictives)', texte: 'Un lycée compte 200 élèves : 120 filles et 80 garçons. 90 filles et 40 garçons pratiquent un sport. On choisit un élève au hasard.\n\nF : « l’élève est une fille » ; S : « l’élève pratique un sport ».' },
-    { id: 'c-u', titre: 'Un test de dépistage (données fictives)', texte: 'Sur 500 personnes, 100 sont malades. Le test est positif pour 80 malades et pour 40 personnes non malades. On choisit une personne au hasard.\n\nM : « la personne est malade » ; T : « le test est positif ».' },
+    { id: 'c-t', titre: 'Sport au lycée (données fictives)', texte: 'Un lycée compte 200 élèves : 120 filles et 80 garçons. 90 filles et 40 garçons pratiquent un sport. On choisit un élève au hasard.\n\nF : « l’élève est une fille » ; S : « l’élève pratique un sport ».', tableau: { entetes: ['', 'Sport (S)', 'Pas de sport', 'Total'], lignes: [['Filles (F)', '90', '30', '120'], ['Garçons', '40', '40', '80'], ['Total', '130', '70', '200']] } },
+    { id: 'c-u', titre: 'Un test de dépistage (données fictives)', texte: 'Sur 500 personnes, 100 sont malades. Le test est positif pour 80 malades et pour 40 personnes non malades. On choisit une personne au hasard.\n\nM : « la personne est malade » ; T : « le test est positif ».', tableau: { entetes: ['', 'Test positif (T)', 'Test négatif', 'Total'], lignes: [['Malades (M)', '80', '20', '100'], ['Non malades', '40', '360', '400'], ['Total', '120', '380', '500']] } },
   ],
 
   explications: [
@@ -63,8 +63,9 @@ export const SEANCE_MATHS_PROBABILITES_CONDITIONNELLE: Seance = {
       titre: 'Sachant que B est réalisé',
       approches: [
         {
-          titre: 'La définition, avec un exemple',
-          texte: 'Si P(B) ≠ 0, la probabilité de A sachant B est $P_{B}(A) = \\frac{P(A ∩ B)}{P(B)}$.\nOn se place DANS B : B devient le nouvel univers, et on regarde la part de A à l’intérieur.\n\nExemple : un lycée de 200 élèves, dont 120 filles ; 90 filles font du sport.\n$P_{F}(S) = \\frac{90}{120} = \\frac{3}{4}$ : parmi les FILLES, 3 sur 4 font du sport.\n$P(F ∩ S) = \\frac{90}{200}$ : parmi TOUS les élèves, la part des filles sportives.',
+          titre: 'Du « combien sur combien » au « sachant que »',
+          texte: 'Tu connais déjà la probabilité : elle dit « combien de fois sur combien ». Dans un lycée de 200 élèves dont 120 filles, la probabilité de choisir une fille au hasard est $\\frac{120}{200}$, soit 3 élèves sur 5.\n\nOn note F : « l’élève est une fille » et S : « l’élève fait du sport ». Maintenant, on APPREND que l’élève choisi est une fille. On ne regarde plus les 200 élèves, seulement les 120 filles. Parmi elles, 90 font du sport : $\\frac{90}{120} = \\frac{3}{4}$, c’est-à-dire 3 filles sur 4.\n\nC’est la probabilité de S SACHANT F, notée $P_{F}(S)$ (on lit « P de S sachant F »). On compte dans le groupe qu’on connaît, pas dans tout le monde : dans le tableau, on lit seulement la ligne Filles.\n\nFormule générale, si P(B) ≠ 0 : $P_{B}(A) = \\frac{P(A ∩ B)}{P(B)}$. C’est le même calcul écrit avec des probabilités : les 200 se simplifient et il reste $\\frac{90}{120}$.\n\nAttention : $P(F ∩ S) = \\frac{90}{200}$ compte les filles sportives parmi TOUS les élèves. Ce n’est pas la même question.',
+          tableau: { entetes: ['', 'Sport (S)', 'Pas de sport', 'Total'], lignes: [['Filles (F)', '90', '30', '120'], ['Garçons', '40', '40', '80'], ['Total', '130', '70', '200']] },
         },
         {
           titre: 'Plus simplement',

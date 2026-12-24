@@ -1,3 +1,4 @@
+import { tableauDijkstra, type AreteP } from '@/math/dijkstraTableau';
 import type { Figure, Point } from '@/math/figure';
 import type { Seance } from '@/tutor/types';
 
@@ -34,7 +35,7 @@ function graphe(description: string, sommets: Record<string, Point>, aretes: Are
 const G: Figure = graphe(
   'Graphe pondéré à six sommets A, B, C, D, E, F. Arêtes et poids : A–B 7, A–C 3, B–C 2, B–D 4, C–D 8, C–E 5, D–E 2, D–F 3, E–F 6.',
   { A: [0, 1], B: [2, 2], C: [2, 0], D: [4, 2], E: [4, 0], F: [6, 1] },
-  [['A', 'B', 7], ['A', 'C', 3], ['B', 'C', 2], ['B', 'D', 4], ['C', 'D', 8], ['C', 'E', 5], ['D', 'E', 2], ['D', 'F', 3], ['E', 'F', 6]],
+  [['A', 'B', 7], ['A', 'C', 3], ['B', 'C', 2], ['B', 'D', 4], ['C', 'D', 8], ['C', 'E', 5], ['D', 'E', 2], ['D', 'F', 3], ['E', 'F', 6]] satisfies AreteP[],
   { x: [-0.5, 6.5], y: [-0.5, 2.5] },
 );
 
@@ -42,7 +43,7 @@ const G: Figure = graphe(
 const ROUTES: Figure = graphe(
   'Réseau de routes entre six localités P, Q, R, S, U, V, longueurs en km : P–Q 2, P–R 6, Q–R 3, Q–S 7, R–S 2, R–U 9, S–U 3, S–V 8, U–V 2.',
   { P: [0, 1], Q: [1.5, 2], R: [1.5, 0], S: [3.5, 1], U: [5, 0], V: [6, 2] },
-  [['P', 'Q', 2], ['P', 'R', 6], ['Q', 'R', 3], ['Q', 'S', 7], ['R', 'S', 2], ['R', 'U', 9], ['S', 'U', 3], ['S', 'V', 8], ['U', 'V', 2]],
+  [['P', 'Q', 2], ['P', 'R', 6], ['Q', 'R', 3], ['Q', 'S', 7], ['R', 'S', 2], ['R', 'U', 9], ['S', 'U', 3], ['S', 'V', 8], ['U', 'V', 2]] satisfies AreteP[],
   { x: [-0.5, 6.5], y: [-0.5, 2.5] },
 );
 
@@ -50,7 +51,7 @@ const ROUTES: Figure = graphe(
 const LIVRAISONS: Figure = graphe(
   'Réseau de livraison entre un entrepôt W et cinq points K, L, M, N, O, durées en minutes : W–K 4, W–L 1, L–K 2, K–M 5, L–M 8, L–N 4, N–M 1, M–O 3, N–O 7.',
   { W: [0, 1], K: [2, 2], L: [2, 0], M: [4, 2], N: [4, 0], O: [6, 1] },
-  [['W', 'K', 4], ['W', 'L', 1], ['L', 'K', 2], ['K', 'M', 5], ['L', 'M', 8], ['L', 'N', 4], ['N', 'M', 1], ['M', 'O', 3], ['N', 'O', 7]],
+  [['W', 'K', 4], ['W', 'L', 1], ['L', 'K', 2], ['K', 'M', 5], ['L', 'M', 8], ['L', 'N', 4], ['N', 'M', 1], ['M', 'O', 3], ['N', 'O', 7]] satisfies AreteP[],
   { x: [-0.5, 6.5], y: [-0.5, 2.5] },
 );
 
@@ -69,6 +70,14 @@ const GLOUTON: Figure = graphe(
   [['S', 'A', 1], ['A', 'T', 10], ['S', 'B', 3], ['B', 'T', 3]],
   { x: [-0.5, 4.5], y: [-0.5, 2.5] },
 );
+
+/** Tableau de Dijkstra CALCULÉ à partir des arêtes affichées sur la figure (aucune case recopiée à la main). */
+function tableau(f: Figure, depart: string, o: Parameters<typeof tableauDijkstra>[3] = {}) {
+  const g = f.elements.find((e) => e.k === 'graphe');
+  if (!g || g.k !== 'graphe') throw new Error('figure sans graphe');
+  return tableauDijkstra(g.sommets.map((x) => x.id), g.aretes.map((a) => [a.de, a.a, Number(a.poids)] as AreteP), depart, o);
+}
+const LIRE = 'Chaque ligne : le sommet qu’on vient de fixer, puis la distance provisoire de chaque sommet ; « 5 (C) » veut dire 5, en venant de C ; ✔ = déjà fixé. En gras : le plus petit, qu’on fixe à la ligne suivante.';
 
 /** Les étapes de l'algorithme, dans l'ordre (la question d'ordre les mélange). */
 const ETAPES = [
@@ -100,7 +109,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     'q-pb-provisoire': ['v-pb-provisoire'],
     'q-pb-distance': ['v-pb-distance'],
   },
-  limite: 'Cette séance fait exécuter l’algorithme question par question. Présenter tout le tableau de Dijkstra, comme à l’examen, se travaille sur papier.',
+  limite: 'On remplit le tableau de Dijkstra case par case, comme à l’examen ; la rédaction complète de la copie se travaille sur papier.',
 
   deroule: [
     { kind: 'explication', id: 'e-decouverte' },
@@ -167,8 +176,9 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
           figure: G,
         },
         {
-          titre: 'La méthode',
-          texte: ETAPES.map((x, k) => `${k + 1}. ${x}`).join('\n\n'),
+          titre: 'La méthode en tableau',
+          texte: 'On travaille dans un TABLEAU : une colonne par sommet, une ligne par étape.\n\n1. Première ligne : 0 sous le départ, ∞ (« pas encore de trajet ») partout ailleurs.\n2. On entoure le plus petit nombre de la ligne : ce sommet est FIXÉ, sa distance ne bougera plus.\n3. Ligne suivante : pour chaque voisin non fixé, on calcule « distance du sommet fixé + poids de la route ». Si c’est plus petit que ce qui est écrit, on remplace et on note d’où l’on vient.\n\n4. On recommence jusqu’à fixer l’arrivée, puis on remonte les « d’où l’on vient » pour lire le chemin.',
+          tableau: tableau(G, 'A', { lignes: 2, legende: LIRE }),
         },
       ],
       exemple: {
@@ -181,7 +191,8 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
       titre: 'L’exécution complète',
       approches: [
         {
-          titre: 'Étape par étape',
+          titre: 'Le tableau complet',
+          tableau: tableau(G, 'A', { legende: LIRE }),
           texte: 'Fixer A (0) : B = 7, C = 3.\n\nFixer C (3) : B = min(7 ; 3 + 2) = 5 depuis C ; D = 3 + 8 = 11 ; E = 3 + 5 = 8.\n\nFixer B (5) : D = min(11 ; 5 + 4) = 9 depuis B.\n\nFixer E (8) : D = min(9 ; 8 + 2) = 9, inchangé ; F = 8 + 6 = 14.\n\nFixer D (9) : F = min(14 ; 9 + 3) = 12 depuis D. Fixer F (12).',
           figure: G,
         },
@@ -334,6 +345,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'q-premier',
       figure: G,
+      tableau: tableau(G, 'A', { lignes: 1, sansMiseEnValeur: true }),
       accompagnement: { nouveauxCas: ['t-maj', 't-glouton'] },
       enonce: 'Depuis A, on a fixé A (0). Distances provisoires : B = 7, C = 3, les autres ∞. Quel sommet fixe-t-on ensuite ?',
       format: { kind: 'choix', choix: ['C', 'B', 'D', 'F'], bonne: 0 },
@@ -350,6 +362,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'q-maj-b',
       figure: G,
+      tableau: tableau(G, 'A', { lignes: 2, aTrouver: 'B' }),
       accompagnement: { nouveauxCas: ['t-glouton', 't-maj'] },
       enonce: 'On vient de fixer C à la distance 3. B avait la distance provisoire 7. Quelle est maintenant la distance provisoire de B ?',
       format: { kind: 'nombre', attendu: '5' },
@@ -362,6 +375,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'q-maj-d',
       figure: G,
+      tableau: tableau(G, 'A', { lignes: 3, aTrouver: 'D' }),
       accompagnement: { nouveauxCas: ['t-raccourci', 't-poids'] },
       enonce: 'Ensuite, on fixe B à la distance 5. D avait la distance provisoire 11 (depuis C). Quelle est maintenant la distance provisoire de D ?',
       format: { kind: 'nombre', attendu: '9' },
@@ -373,6 +387,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'q-distance',
       figure: G,
+      tableau: tableau(G, 'A', { lignes: 5, aTrouver: 'F' }),
       accompagnement: { nouveauxCas: ['t-maj', 't-raccourci'] },
       enonce: 'Termine l’algorithme. Quelle est la longueur du plus court chemin de A à F ?',
       format: { kind: 'nombre', attendu: '12' },
@@ -384,6 +399,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'q-chemin',
       figure: G,
+      tableau: tableau(G, 'A', { legende: LIRE }),
       accompagnement: { nouveauxCas: ['t-raccourci'] },
       enonce: 'Quel est ce plus court chemin de A à F ?',
       format: { kind: 'choix', choix: ['A → C → B → D → F', 'A → C → E → F', 'A → B → D → F', 'A → C → D → F'], bonne: 0 },
@@ -419,6 +435,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'q-pb-provisoire',
       contexte: 'c-routes',
+      tableau: tableau(ROUTES, 'P', { lignes: 3, aTrouver: 'S' }),
       accompagnement: { nouveauxCas: ['t-glouton'] },
       enonce: 'On a fixé P (0), puis Q (2), puis R (5). Quelle est la distance provisoire de S juste après avoir fixé R ?',
       format: { kind: 'nombre', attendu: '7' },
@@ -430,6 +447,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'q-pb-distance',
       contexte: 'c-routes',
+      tableau: tableau(ROUTES, 'P', { lignes: 5, aTrouver: 'V' }),
       accompagnement: { nouveauxCas: ['t-maj'] },
       enonce: 'Quelle est la longueur, en km, du trajet le plus court de P à V ?',
       format: { kind: 'nombre', attendu: '12' },
@@ -460,6 +478,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'v-premier',
       figure: G,
+      tableau: tableau(G, 'A', { lignes: 3, sansMiseEnValeur: true }),
       accompagnement: { nouveauxCas: ['t-maj', 't-glouton'] },
       enonce: 'On a fixé A (0), C (3) et B (5), dans cet ordre. Non fixés : D = 9, E = 8, F = ∞. Quel sommet fixe-t-on ensuite ?',
       format: { kind: 'choix', choix: ['E', 'D', 'F'], bonne: 0 },
@@ -471,6 +490,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'v-maj-b',
       figure: G,
+      tableau: tableau(G, 'A', { lignes: 4, aTrouver: 'F' }),
       accompagnement: { nouveauxCas: ['t-glouton', 't-poids'] },
       enonce: 'On vient de fixer E à la distance 8. F n’avait encore aucune distance (∞). Quelle est maintenant la distance provisoire de F ?',
       format: { kind: 'nombre', attendu: '14' },
@@ -482,6 +502,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'v-maj-d',
       figure: G,
+      tableau: tableau(G, 'A', { lignes: 5, aTrouver: 'F' }),
       accompagnement: { nouveauxCas: ['t-raccourci', 't-maj'] },
       enonce: 'On fixe ensuite D à la distance 9. F avait la distance provisoire 14. Quelle est maintenant la distance provisoire de F ?',
       format: { kind: 'nombre', attendu: '12' },
@@ -504,6 +525,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'v-chemin',
       figure: G,
+      tableau: tableau(G, 'A', { legende: LIRE }),
       accompagnement: { nouveauxCas: ['t-raccourci'] },
       enonce: 'Quel est le plus court chemin de A à D ?',
       format: { kind: 'choix', choix: ['A → C → B → D', 'A → C → D', 'A → B → D', 'A → C → E → D'], bonne: 0 },
@@ -532,6 +554,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'v-pb-provisoire',
       contexte: 'c-livraisons',
+      tableau: tableau(LIVRAISONS, 'W', { lignes: 3, aTrouver: 'M' }),
       accompagnement: { nouveauxCas: ['t-glouton'] },
       enonce: 'On a fixé W (0), puis L (1), puis K (3). Quelle est la distance provisoire de M juste après avoir fixé K ?',
       format: { kind: 'nombre', attendu: '8' },
@@ -543,6 +566,7 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
     {
       id: 'v-pb-distance',
       contexte: 'c-livraisons',
+      tableau: tableau(LIVRAISONS, 'W', { lignes: 4 }),
       accompagnement: { nouveauxCas: ['t-maj'] },
       enonce: 'Quelle est la durée, en minutes, du trajet le plus rapide de W à O ?',
       format: { kind: 'nombre', attendu: '9' },
