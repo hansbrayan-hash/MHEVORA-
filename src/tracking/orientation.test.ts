@@ -174,36 +174,35 @@ test('orientation : lire un cours (même dix fois) ne débloque jamais un prére
 });
 
 test('orientation : prérequis travaillé mais impossible à vérifier dans MHÉVORA → accès signalé, jamais compté comme maîtrisé', () => {
-  // Système d'information et MCD (informatique, Merise), prérequis indispensables (direct et transitif) du MLD :
-  // seul un cours les enseigne, aucun exercice ne les évalue.
-  // (Ce test a d'abord utilisé la divisibilité (maths), puis le noyau et la radioprotection (physique) : ces
-  // sous-chapitres ont maintenant une séance, donc ils sont vérifiables.)
-  const DIV = 'informatique/merise/systeme-information';
-  const EUC = 'informatique/merise/modele-conceptuel-donnees';
-  const CONG = 'informatique/merise/modele-logique-donnees';
-  assert.ok([DIV, EUC, CONG].every((k) => ressourcesDe(k).length > 0 && ressourcesDe(k).every((r) => r.kind === 'lesson')));
-  const avant = orienter([], 'informatique');
-  assert.equal(sc(avant, CONG).situation, 'bloque');
+  // La portée et les limites de la conscience (philosophie), prérequis indispensable des apports critiques de la
+  // psychanalyse : seul un cours l'enseigne, aucun exercice ne l'évalue.
+  // (Ce test a d'abord utilisé la divisibilité (maths), puis le noyau et la radioprotection (physique), puis Merise
+  // (informatique) : ces sous-chapitres ont maintenant une séance, donc ils sont vérifiables.)
+  const PRE = 'philosophie/conscience/portee-limites-conscience';
+  const CIBLE = 'philosophie/conscience/apports-critiques-psychanalyse';
+  assert.ok([PRE, CIBLE].every((k) => ressourcesDe(k).length > 0 && ressourcesDe(k).every((r) => r.kind === 'lesson')));
+  const avant = orienter([], 'philosophie');
+  assert.equal(sc(avant, CIBLE).situation, 'bloque');
 
-  const o = orienter([lecture('info-merise')], 'informatique');
-  const c = sc(o, CONG);
+  const o = orienter([lecture('philo-conscience')], 'philosophie');
+  const c = sc(o, CIBLE);
   assert.equal(c.acces, 'prerequis-non-verifiables');
   assert.equal(c.situation, 'peut-commencer');
-  assert.deepEqual([...c.prerequisNonVerifiables].sort(), [DIV, EUC].sort());
+  assert.deepEqual([...c.prerequisNonVerifiables], [PRE]);
   assert.deepEqual(c.prerequisManquants, c.prerequisNonVerifiables, 'ils restent manquants : ce ne sont pas des acquis');
-  assert.ok(prerequisNonVerifies(o).includes(CONG));
-  assert.ok(!prerequisMaitrises(o).includes(CONG));
-  for (const k of [DIV, EUC]) assert.notEqual(sc(o, k).situation, 'maitrise');
-  // Le MLD, lu lui aussi, n'a aucun exercice : rien n'est proposé, le manque est dit.
-  assert.ok(!o.propositions.some((x) => x.key === CONG));
-  assert.ok(o.enAttenteDeContenu.some((x) => x.key === CONG && x.raison.includes('Aucun contenu MHÉVORA')));
+  assert.ok(prerequisNonVerifies(o).includes(CIBLE));
+  assert.ok(!prerequisMaitrises(o).includes(CIBLE));
+  assert.notEqual(sc(o, PRE).situation, 'maitrise');
+  // Le sous-chapitre visé, lu lui aussi, n'a aucun exercice : rien n'est proposé, le manque est dit.
+  assert.ok(!o.propositions.some((x) => x.key === CIBLE));
+  assert.ok(o.enAttenteDeContenu.some((x) => x.key === CIBLE && x.raison.includes('Aucun contenu MHÉVORA')));
   // Le module des complexes : son prérequis (forme algébrique) est vérifiable depuis la séance pilote ; non attesté,
   // il est manquant, jamais « non vérifiable » (avant la séance, l'accès était signalé comme non vérifiable).
   const om = orienter([lecture('maths-complexes')], 'maths');
   assert.equal(sc(om, 'maths/complexes/module').acces, 'prerequis-manquants');
   assert.ok(!sc(om, 'maths/complexes/module').prerequisNonVerifiables.includes('maths/complexes/forme-algebrique'));
   // Rien n'a été lu : le même sous-chapitre reste bloqué (un prérequis jamais travaillé n'est pas « non vérifiable »).
-  assert.equal(sc(orienter([lecture('maths-complexes')], 'informatique'), CONG).situation, 'bloque');
+  assert.equal(sc(orienter([lecture('maths-complexes')], 'philosophie'), CIBLE).situation, 'bloque');
 });
 
 test('orientation : les quatre situations d’un prérequis (maîtrisé, non vérifiable, à consolider, à découvrir)', () => {
@@ -230,12 +229,13 @@ test('orientation : les quatre situations d’un prérequis (maîtrisé, non vé
     [...d.prerequisNonVerifiables, ...d.prerequisAConsolider, ...d.prerequisADecouvrir].sort(),
     [...d.prerequisManquants].sort(),
   );
-  // Quatrième situation, sur une matière dont aucun exercice ne vérifie encore la maîtrise (informatique, Merise) :
-  // le système d'information, cours lu, est « non vérifiable » pour le MLD ; le MCD, jamais travaillé, reste « à découvrir ».
-  const mer = sc(orienter([lecture('info-merise')], 'informatique'), 'informatique/merise/modele-logique-donnees');
-  const sitMer = (k: string) => mer.prerequis.find((p) => p.key === k)?.situation;
-  assert.equal(sitMer('informatique/merise/systeme-information'), 'non-verifiable');
-  assert.deepEqual(mer.prerequisNonVerifiables.includes('informatique/merise/systeme-information'), true);
+  // Quatrième situation, sur une matière dont aucun exercice ne vérifie encore la maîtrise (philosophie) : la portée
+  // de la conscience, cours lu, est « non vérifiable » pour les apports de la psychanalyse.
+  // (Exemple précédent : Merise, qui a désormais ses séances.)
+  const phi = sc(orienter([lecture('philo-conscience')], 'philosophie'), 'philosophie/conscience/apports-critiques-psychanalyse');
+  const sitPhi = (k: string) => phi.prerequis.find((p) => p.key === k)?.situation;
+  assert.equal(sitPhi('philosophie/conscience/portee-limites-conscience'), 'non-verifiable');
+  assert.deepEqual(phi.prerequisNonVerifiables.includes('philosophie/conscience/portee-limites-conscience'), true);
 
   // Une notion seulement découverte n'est jamais « maîtrisée » : lue dix fois, l'équivalence reste à consolider.
   const lu = orienter(Array.from({ length: 10 }, (_, i) => lecture('pct-dosage-acide-base', T0 + i * DAY)), 'chimie');
