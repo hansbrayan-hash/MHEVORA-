@@ -321,3 +321,9 @@ test('performances : 1 000 mises en page en moins de 2 secondes (téléphone d�
   const duree = performance.now() - debut;
   assert.ok(duree < 2000, `${duree.toFixed(0)} ms`);
 });
+
+test('signe dollar littéral « \\$ » (références de tableur) : jamais pris pour une formule', async () => {
+  const { protegerDollars, sansEchappement } = await import('./dollar');
+  assert.equal(sansEchappement('=B2*(1+\\$E\\$1)'), '=B2*(1+$E$1)');
+  assert.equal((protegerDollars('\\$A\\$1 et $x^2$').match(/\$/g) ?? []).length, 2);
+});

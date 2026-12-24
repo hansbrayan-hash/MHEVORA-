@@ -1,6 +1,7 @@
 import { comparer, lireExpression } from '@/math/expression';
 import { problemesDeFigure, type Figure } from '@/math/figure';
 import { analyser } from '@/math/parse';
+import { protegerDollars } from '@/math/dollar';
 import { optionsExpression } from './diagnostic';
 import { lire, valeurDe, egaux } from './reponses/complexe';
 import type { Motif, Question, Seance } from './types';
@@ -62,7 +63,9 @@ export function largeurFormule(src: string): number {
 const paragraphes = (t: string) => t.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
 /** Formules entre $…$ : nombre pair de $ et chaque formule lue sans erreur par l'analyseur. */
-function problemesDeFormules(texte: string, ou: string): string[] {
+function problemesDeFormules(brut: string, ou: string): string[] {
+  // « \$ » est un signe dollar littéral (références de tableur) : il ne délimite pas de formule.
+  const texte = protegerDollars(brut);
   const n = (texte.match(/\$/g) ?? []).length;
   if (n % 2) return [`${ou} : formule mal fermée (« $ » impair)`];
   const out: string[] = [];

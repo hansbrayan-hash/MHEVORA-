@@ -23,6 +23,7 @@ import { actionsDuResume, bilanDeLaSeance, dejaPoseesDuJournal, dejaPoseesDuResu
 import { actionsPossibles, appliquer, demarrer, rejouer } from '@/tutor/moteur';
 import { objectifsDeLaSeance } from '@/tutor/objectifsSeance';
 import type { Action, Contexte, EntreeFil, EtatDifficulte, EtatSeance, Question, Role, Seance } from '@/tutor/types';
+import { protegerDollars, rendreDollars } from '@/math/dollar';
 
 /**
  * Séance du professeur adaptatif : un fil (explications, questions, réponses, retours) et, en bas, les seules actions
@@ -219,7 +220,7 @@ function Progression({ faites, total }: { faites: number; total: number }) {
 // ─── Fil ───────────────────────────────────────────────────────────────────────
 
 /** Texte à lire à voix haute : les formules $…$ sont dites en mots (« i puissance 4 »). */
-const aDire = (t: string) => t.split(/(\$[^$]+\$)/g).map((m) => (m.startsWith('$') ? enParole(analyser(m.slice(1, -1)).arbre) : m)).join('');
+const aDire = (t: string) => rendreDollars(protegerDollars(t).split(/(\$[^$]+\$)/g).map((m) => (m.startsWith('$') ? enParole(analyser(m.slice(1, -1)).arbre) : m)).join(''));
 
 const paragraphes = (t: string) => t.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 

@@ -4,6 +4,7 @@ import Svg, { G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { mettreEnPage, type Rendu } from './layout';
 import { analyser } from './parse';
 import { enParole } from './parole';
+import { protegerDollars, rendreDollars } from './dollar';
 
 /**
  * Affiche une expression mathématique (notation MHÉVORA, voir parse.ts) en SVG.
@@ -114,7 +115,7 @@ const INTER_DESC = 0.242;
  * Prototype : chaque mot est une boîte, les formules sont alignées sur la ligne de base du texte.
  */
 export function MathParagraphe({ texte, taille = 16, interligne = 26, couleur = '#3A4150', police = 'Inter_400Regular' }: { texte: string; taille?: number; interligne?: number; couleur?: string; police?: string }) {
-  const morceaux = useMemo(() => texte.split(/(\$[^$]+\$)/g).filter(Boolean), [texte]);
+  const morceaux = useMemo(() => protegerDollars(texte).split(/(\$[^$]+\$)/g).filter(Boolean), [texte]);
   // Distance entre le bas d'une ligne de texte et sa ligne de base.
   const baseTexte = (interligne - (INTER_ASC + INTER_DESC) * taille) / 2 + INTER_DESC * taille;
   const espaceMot = taille * 0.28;
@@ -147,7 +148,7 @@ export function MathParagraphe({ texte, taille = 16, interligne = 26, couleur = 
     } else {
       el = (
         <Text key={i} style={{ fontFamily: police, fontSize: taille, lineHeight: interligne, color: couleur, marginRight: espace, marginBottom: profondeur }}>
-          {j}
+          {rendreDollars(j)}
         </Text>
       );
     }
@@ -173,13 +174,14 @@ const styles = StyleSheet.create({
  */
 /** Texte avec formules `$…$` lu en français par un lecteur d'écran (TalkBack, VoiceOver) : formules dites en clair. */
 export function texteEnClair(t: string): string {
-  return t.replace(/\$([^$]+)\$/g, (_, tex: string) => {
+  const clair = protegerDollars(t).replace(/\$([^$]+)\$/g, (_, tex: string) => {
     try {
       return enParole(analyser(tex).arbre);
     } catch {
       return tex;
     }
   });
+  return rendreDollars(clair);
 }
 
 export function MathTexteCourt({ t, style }: { t: string; style: StyleProp<TextStyle> }) {
