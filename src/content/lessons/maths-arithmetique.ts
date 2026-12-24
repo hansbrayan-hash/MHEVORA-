@@ -35,6 +35,7 @@ export const lessonMathsArithmetique: Lesson = {
     },
 
     { type: 'section', title: 'Congruences' },
+    { type: 'text', text: 'Idée : on ne regarde plus un nombre, seulement son reste. Une horloge fait pareil avec 12 : 15 h et 3 h tombent au même endroit du cadran. De même, 17 et 2 ont le même reste dans la division par 5 (17 = 3 × 5 + 2) : on dit qu’ils sont « congrus modulo 5 ».' },
     { type: 'definition', term: 'Congruence modulo n', text: 'Soit n un entier naturel non nul. Deux entiers a et b sont congrus modulo n, et on note a ≡ b [n], si n divise a − b. Cela revient à dire que a et b ont le même reste dans la division par n.' },
     {
       type: 'property', kind: 'propriete', title: 'Compatibilité avec les opérations', text: 'Si a ≡ b [n] et c ≡ d [n], alors pour tout entier naturel p :',
@@ -46,6 +47,28 @@ export const lessonMathsArithmetique: Lesson = {
       result: 'Le reste est 2.',
     },
     { type: 'note', kind: 'astuce', text: 'Pour une grande puissance, cherche d’abord une petite puissance congrue à 1 (ou à −1) modulo n.' },
+    {
+      type: 'table', table: {
+        entetes: ['k', '1', '2', '3', '4', '5', '6'],
+        lignes: [['2ᵏ', '2', '4', '8', '16', '32', '64'], ['reste mod 7', '2', '4', '**1**', '2', '4', '**1**']],
+        legende: 'Cycle des restes de 2ᵏ modulo 7 : 2, 4, 1, puis ça recommence. Le reste 1 revient tous les 3 rangs.',
+      },
+    },
+    {
+      type: 'method', title: 'Prouver « pour tout entier n » avec un tableau de congruences', steps: [
+        'Choisir le modulo de l’énoncé (par exemple 3 pour « divisible par 3 »).',
+        'Faire une colonne par reste possible de n : 0, 1, …, jusqu’au modulo moins 1. Ces colonnes couvrent TOUS les entiers.',
+        'Ligne après ligne, calculer le reste de chaque morceau de l’expression (n², n³…) dans chaque colonne.',
+        'Dernière ligne : le reste de l’expression entière. Si cette ligne ne contient que 0, l’expression est divisible par le modulo pour tout n.',
+      ],
+    },
+    {
+      type: 'table', table: {
+        entetes: ['n ≡ … [3]', '0', '1', '2'],
+        lignes: [['n³ ≡', '0', '1', '8 ≡ 2'], ['n³ − n ≡', '**0**', '**0**', '**0**']],
+        legende: 'n³ − n est divisible par 3 pour tout entier n : la dernière ligne ne contient que des 0.',
+      },
+    },
 
     { type: 'section', title: 'PGCD, PPCM, Bézout et Gauss' },
     { type: 'definition', term: 'PGCD et PPCM', text: 'Le PGCD de deux entiers non nuls a et b est le plus grand diviseur commun à a et b. Le PPCM est le plus petit multiple commun strictement positif. On a PGCD(a ; b) × PPCM(a ; b) = |a·b|.' },

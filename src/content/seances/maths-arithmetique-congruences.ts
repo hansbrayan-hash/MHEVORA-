@@ -36,7 +36,7 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
     'q-pb-cas': ['v-pb-cas'],
     'q-pb-calcul': ['v-pb-calcul'],
   },
-  limite: 'La séance vérifie les étapes clés. La rédaction complète d’une preuve par disjonction des restes (tableau de congruences) se fait sur papier.',
+  limite: 'La séance fait remplir le tableau de congruences case par case ; la rédaction complète de la preuve se fait sur papier.',
 
   deroule: [
     { kind: 'explication', id: 'e-sens' },
@@ -80,11 +80,13 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
       approches: [
         {
           titre: 'Chercher une puissance qui vaut 1',
-          texte: 'Si a ≡ b [n], alors aᵖ ≡ bᵖ [n].\n\nPour 2¹⁰⁰ modulo 7 :\n1. On cherche une puissance de 2 congrue à 1 : 2³ = 8 ≡ 1 [7].\n2. On divise l’exposant par 3 : 100 = 3 × 33 + 1.\n3. 2¹⁰⁰ = (2³)³³ × 2 ≡ 1³³ × 2 = 2 [7].\n\nPourquoi ça marche : 1 à n’importe quelle puissance reste 1.',
+          texte: 'Si a ≡ b [n], alors aᵖ ≡ bᵖ [n].\n\nPour 2¹⁰⁰ modulo 7 :\n1. On cherche une puissance de 2 congrue à 1, en faisant le tableau des restes : 2³ = 8 ≡ 1 [7].\n2. On divise l’exposant par 3 : 100 = 3 × 33 + 1.\n3. 2¹⁰⁰ = (2³)³³ × 2 ≡ 1³³ × 2 = 2 [7].\n\nPourquoi ça marche : 1 à n’importe quelle puissance reste 1.',
+          tableau: { entetes: ['k', '1', '2', '3'], lignes: [['2ᵏ', '2', '4', '8'], ['reste mod 7', '2', '4', '**1**']] },
         },
         {
           titre: 'Plus simplement : le cycle des restes',
           texte: 'Restes de 2, 2², 2³, 2⁴… modulo 7 : 2, 4, 1, 2, 4, 1… Ils reviennent tous les 3.\n\nPour 2¹⁰⁰, on cherche où tombe 100 dans ce cycle de 3 : 100 = 3 × 33 + 1, donc comme 2¹ : reste 2.',
+          tableau: { entetes: ['k', '1', '2', '3', '4', '5', '6'], lignes: [['2ᵏ', '2', '4', '8', '16', '32', '64'], ['reste mod 7', '2', '4', '**1**', '2', '4', '**1**']], legende: 'Les restes reviennent tous les 3 : le cycle est 2, 4, 1.' },
         },
       ],
       exemple: { enonce: 'Reste de 3⁵⁰ modulo 7.', etapes: ['On cherche le cycle : 3, 3² = 9 ≡ 2, puis 6, 4, 5, 1. Donc 3⁶ ≡ 1 [7].', 'On divise l’exposant par 6 : 50 = 6 × 8 + 2.', '3⁵⁰ = (3⁶)⁸ × 3² ≡ 1 × 9 ≡ 2 [7].', 'Le reste est 2.'] },
@@ -110,7 +112,8 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
       approches: [
         {
           titre: 'Un nombre fini de cas',
-          texte: 'Modulo 3, tout entier est congru à 0, 1 ou 2. Pour prouver une propriété pour TOUS les entiers, il suffit de l’étudier dans ces 3 cas.\n\nExemple : n³ − n est-il toujours divisible par 3 ?\n• n ≡ 0 : 0 − 0 = 0 ;\n• n ≡ 1 : 1 − 1 = 0 ;\n• n ≡ 2 : 8 − 2 = 6 ≡ 0.\nDans les 3 cas, le reste est 0 : c’est prouvé pour tout n.',
+          texte: 'Modulo 3, tout entier est congru à 0, 1 ou 2. Pour prouver une propriété pour TOUS les entiers, il suffit de l’étudier dans ces 3 cas.\n\nExemple : n³ − n est-il toujours divisible par 3 ?\n• n ≡ 0 : 0 − 0 = 0 ;\n• n ≡ 1 : 1 − 1 = 0 ;\n• n ≡ 2 : 8 − 2 = 6 ≡ 0.\nDans les 3 cas, le reste est 0 : c’est prouvé pour tout n.\n\nOn présente ce raisonnement dans un TABLEAU DE CONGRUENCES : une colonne par reste possible, une ligne par calcul.',
+          tableau: { entetes: ['n ≡ … [3]', '0', '1', '2'], lignes: [['n³ ≡', '0', '1', '8 ≡ 2'], ['n³ − n ≡', '**0**', '**0**', '**0**']], legende: 'La dernière ligne ne contient que des 0 : n³ − n est divisible par 3 pour tout entier n.' },
         },
         {
           titre: 'Plus simplement',
@@ -249,6 +252,7 @@ export const SEANCE_MATHS_ARITH_CONGRUENCES: Seance = {
       id: 'q-pb-calcul',
       contexte: 'c-n3',
       accompagnement: { nouveauxCas: ['t-division', 'v-pb-calcul'] },
+      tableau: { entetes: ['n ≡ … [3]', '0', '1', '2'], lignes: [['n³ ≡', '0', '1', '8 ≡ 2'], ['n³ − n ≡', '0', '0', '?']] },
       enonce: 'Si n ≡ 2 [3], quel est le reste de n³ − n dans la division par 3 ?',
       format: { kind: 'nombre', attendu: '0' },
       evaluation: { niveau: 'application', situation: { capacite: 'calcul-dans-un-cas', contexte: 'n3-moins-n' } },
