@@ -5,9 +5,12 @@ import { SEANCE_INFO_ARCHI_SECURITE } from './info-archi-securite';
 import { SEANCE_INFO_TABLEUR_REFERENCES } from './info-tableur-references';
 import { SEANCE_INFO_TABLEUR_FONCTIONS } from './info-tableur-fonctions';
 import { SEANCE_INFO_TABLEUR_GRAPHIQUES } from './info-tableur-graphiques';
+import { SEANCE_INFO_RESEAUX_TOPOLOGIES } from './info-reseaux-topologies';
+import { SEANCE_INFO_RESEAUX_IPV4 } from './info-reseaux-ipv4';
+import { SEANCE_INFO_RESEAUX_CONFIGURATION } from './info-reseaux-configuration';
 
 /**
  * Séances d'informatique (Terminale C), même moteur que les mathématiques, la physique et la chimie.
  * Une séance par sous-chapitre validé (25). CONTENU PROVISOIRE rédigé par MHÉVORA, à relire par un enseignant.
  */
-export const SEANCES_INFORMATIQUE: Seance[] = [SEANCE_INFO_ARCHI_COMPOSANTS, SEANCE_INFO_ARCHI_LOGICIELS, SEANCE_INFO_ARCHI_SECURITE, SEANCE_INFO_TABLEUR_REFERENCES, SEANCE_INFO_TABLEUR_FONCTIONS, SEANCE_INFO_TABLEUR_GRAPHIQUES];
+export const SEANCES_INFORMATIQUE: Seance[] = [SEANCE_INFO_ARCHI_COMPOSANTS, SEANCE_INFO_ARCHI_LOGICIELS, SEANCE_INFO_ARCHI_SECURITE, SEANCE_INFO_TABLEUR_REFERENCES, SEANCE_INFO_TABLEUR_FONCTIONS, SEANCE_INFO_TABLEUR_GRAPHIQUES, SEANCE_INFO_RESEAUX_TOPOLOGIES, SEANCE_INFO_RESEAUX_IPV4, SEANCE_INFO_RESEAUX_CONFIGURATION];
