@@ -47,7 +47,8 @@ export const SEANCE_INFO_ALGO_CONTROLE: Seance = {
       approches: [
         {
           titre: 'Si et Pour',
-          texte: 'Tu connais =SI(test; vrai; faux) du tableur. En algorithmique :\nSi condition Alors … Sinon … FinSi\nexécute un bloc ou l’autre selon la condition.\n\nx ← 5 signifie « x reçoit la valeur 5 » (AFFECTATION).\n\nPour i ← 1 à n Faire … FinPour répète le bloc pour i = 1, 2, …, n : exactement n tours. On l’utilise quand le nombre de tours est CONNU à l’avance.',
+          texte: 'Tu connais =SI(test; vrai; faux) du tableur. En algorithmique :\nSi condition Alors … Sinon … FinSi\nexécute un bloc ou l’autre selon la condition.\n\nx ← 5 signifie « x reçoit la valeur 5 » (AFFECTATION).\n\nPour i ← 1 à n Faire … FinPour répète le bloc pour i = 1, 2, …, n : exactement n tours. On l’utilise quand le nombre de tours est CONNU à l’avance.\n\nPour suivre une boucle, on remplit un TABLEAU DE SUIVI : une ligne par tour, une colonne par variable. Exemple : s ← 0 ; Pour i ← 1 à 3 Faire s ← s + i.',
+          tableau: { entetes: ['Tour', 'i', 's'], lignes: [['Avant', '—', '0'], ['1', '1', '1'], ['2', '2', '3'], ['3', '3', '**6**']], legende: 'À chaque tour, on calcule la nouvelle valeur de s avec l’ancienne : 0 + 1, puis 1 + 2, puis 3 + 3.' },
         },
         {
           titre: 'Plus simplement',
@@ -143,6 +144,7 @@ export const SEANCE_INFO_ALGO_CONTROLE: Seance = {
       id: 'q-pour',
       accompagnement: { nouveauxCas: ['v-tantque', 'v-pour'] },
       enonce: 's ← 0\nPour i ← 1 à 4 Faire s ← s + i FinPour\nQue vaut s à la fin ?',
+      tableau: { entetes: ['Tour', 'i', 's'], lignes: [['Avant', '—', '0'], ['1', '1', '1'], ['2', '2', ''], ['3', '3', ''], ['4', '4', '?']] },
       format: { kind: 'nombre', attendu: '10' },
       evaluation: { niveau: 'application', situation: { capacite: 'executer-pour', contexte: 'somme' } },
       pourquoiFaux: [{ si: { valeur: '4' }, texte: 's accumule 1 + 2 + 3 + 4, ce n’est pas la dernière valeur de i.' }, { si: { valeur: '6' }, texte: '1 + 2 + 3 = 6 : il manque le tour i = 4.' }],
@@ -153,6 +155,7 @@ export const SEANCE_INFO_ALGO_CONTROLE: Seance = {
       id: 'q-tantque',
       accompagnement: { raisonnement: 'r-suivi', guidage: ['g-arret'], nouveauxCas: ['v-choisir', 'v-tantque'] },
       enonce: 'x ← 1 ; n ← 0\nTantQue x < 20 Faire x ← x × 3 ; n ← n + 1 FinTantQue\nCombien de tours (valeur finale de n) ?',
+      tableau: { entetes: ['Test x < 20 ?', 'x', 'n'], lignes: [['Avant', '1', '0'], ['1 < 20 : oui', '3', '1'], ['3 < 20 : oui', '', ''], ['…', '', '?']] },
       format: { kind: 'nombre', attendu: '3' },
       evaluation: { niveau: 'application', situation: { capacite: 'executer-tantque', contexte: 'triple' } },
       indice: 'Écris x après chaque tour : 1, 3, … et teste x < 20 avant chaque tour.',

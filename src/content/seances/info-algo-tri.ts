@@ -48,7 +48,8 @@ export const SEANCE_INFO_ALGO_TRI: Seance = {
       approches: [
         {
           titre: 'Recherche du maximum',
-          texte: 'Tu sais parcourir un tableau. Pour le MAXIMUM, on garde la plus grande valeur rencontrée :\nmax ← T[1]\nPour i ← 2 à n Faire Si T[i] > max Alors max ← T[i] FinSi FinPour\n\nOn part de T[1] (une vraie valeur du tableau), puis chaque case plus grande remplace max. Pour le MINIMUM, on remplace > par <.',
+          texte: 'Tu sais parcourir un tableau. Pour le MAXIMUM, on garde la plus grande valeur rencontrée :\nmax ← T[1]\nPour i ← 2 à n Faire Si T[i] > max Alors max ← T[i] FinSi FinPour\n\nOn part de T[1] (une vraie valeur du tableau), puis chaque case plus grande remplace max. Pour le MINIMUM, on remplace > par <.\n\nPour suivre l’algorithme, on remplit un TABLEAU DE SUIVI : une colonne par tour, et la valeur de max après ce tour.',
+          tableau: { entetes: ['i', '—', '2', '3', '4', '5'], lignes: [['T[i]', '7', '12', '5', '15', '9'], ['max', '7', '12', '12', '**15**', '15']], legende: 'Tableau de suivi : une colonne par tour, et la valeur de max après ce tour.' },
         },
         {
           titre: 'Plus simplement',
@@ -64,6 +65,7 @@ export const SEANCE_INFO_ALGO_TRI: Seance = {
         {
           titre: 'Insérer dans la partie triée',
           texte: 'Tu sais comparer des valeurs. Le TRI PAR INSERTION range le tableau dans l’ordre croissant, comme on range des cartes dans sa main. À chaque passage (i de 2 à n), la partie GAUCHE est déjà triée ; on prend T[i] (la « clé ») et on l’INSÈRE à sa place en DÉCALANT d’une case vers la droite les éléments plus grands.\n\n[5 ; 2 ; 4 ; 1 ; 3] :\ni = 2 → [2 ; 5 ; 4 ; 1 ; 3]\ni = 3 → [2 ; 4 ; 5 ; 1 ; 3]\ni = 4 → [1 ; 2 ; 4 ; 5 ; 3]\ni = 5 → [1 ; 2 ; 3 ; 4 ; 5]',
+          tableau: { entetes: ['Passage', 'Clé', 'T[1]', 'T[2]', 'T[3]', 'T[4]', 'T[5]'], lignes: [['Départ', '—', '5', '2', '4', '1', '3'], ['i = 2', '2', '**2**', '**5**', '4', '1', '3'], ['i = 3', '4', '**2**', '**4**', '**5**', '1', '3'], ['i = 4', '1', '**1**', '**2**', '**4**', '**5**', '3'], ['i = 5', '3', '**1**', '**2**', '**3**', '**4**', '**5**']], legende: 'En gras : la partie gauche, déjà triée. Elle grandit d’une case à chaque passage.' },
         },
         {
           titre: 'Plus simplement',
@@ -130,6 +132,7 @@ export const SEANCE_INFO_ALGO_TRI: Seance = {
       id: 'q-max',
       accompagnement: { nouveauxCas: ['v-init', 'v-max'] },
       enonce: 'T = [7 ; 12 ; 5 ; 15 ; 9]. Valeur finale de max avec l’algorithme du maximum ?',
+      tableau: { entetes: ['i', '—', '2', '3', '4', '5'], lignes: [['T[i]', '7', '12', '5', '15', '9'], ['max', '7', '', '', '', '?']] },
       format: { kind: 'nombre', attendu: '15' },
       evaluation: { niveau: 'application', situation: { capacite: 'maximum', contexte: 'cinq' } },
       pourquoiFaux: [{ si: { valeur: '9' }, texte: 'max ne prend pas la dernière valeur, mais la plus grande.' }, { si: { valeur: '12' }, texte: '15 > 12 : max est remplacé au 4ᵉ tour.' }],
@@ -166,6 +169,7 @@ export const SEANCE_INFO_ALGO_TRI: Seance = {
       id: 'q-passage',
       accompagnement: { nouveauxCas: ['v-principe', 'v-passage'] },
       enonce: 'Tableau [2 ; 4 ; 5 ; 1 ; 3]. Quel est le tableau après le passage i = 4 ?',
+      tableau: { entetes: ['Passage', 'Clé', 'T[1]', 'T[2]', 'T[3]', 'T[4]', 'T[5]'], lignes: [['Avant', '—', '2', '4', '5', '1', '3'], ['i = 4', '1', '?', '?', '?', '?', '3']] },
       format: { kind: 'choix', choix: ['[1 ; 2 ; 4 ; 5 ; 3]', '[1 ; 2 ; 3 ; 4 ; 5]', '[2 ; 4 ; 1 ; 5 ; 3]', '[2 ; 1 ; 4 ; 5 ; 3]'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'executer-insertion', contexte: 'passage-4' } },
       diagnostics: [{ si: { choix: 1 }, hypotheses: ['tout-trier'] }, { si: { choix: 2 }, hypotheses: ['tout-trier'] }],
