@@ -47,7 +47,7 @@ export const SEANCE_SVT_MALADIES: Seance = {
       approches: [
         {
           titre: 'Deux familles de maladies',
-          texte: 'Tu sais qu’un gène existe en plusieurs allèles et qu’il est porté par un chromosome. Une maladie héréditaire peut venir :\n• d’un GÈNE : une MUTATION change un allèle, qui ne fonctionne plus normalement. Ce sont les maladies GÉNIQUES : drépanocytose, hémophilie, albinisme ;\n• des CHROMOSOMES : une anomalie de leur NOMBRE ou de leur STRUCTURE. Ce sont les maladies CHROMOSOMIQUES : trisomie 21 (trois chromosomes 21 au lieu de deux).',
+          texte: 'Tu sais qu’un gène existe en plusieurs allèles et qu’il est porté par un chromosome. Une maladie héréditaire peut venir :\n\n• d’un GÈNE : une MUTATION change un allèle, qui ne fonctionne plus normalement. Ce sont les maladies GÉNIQUES : drépanocytose, hémophilie, albinisme ;\n• des CHROMOSOMES : une anomalie de leur NOMBRE ou de leur STRUCTURE. Ce sont les maladies CHROMOSOMIQUES : trisomie 21 (trois chromosomes 21 au lieu de deux).',
         },
         {
           titre: 'Plus simplement',
