@@ -51,7 +51,8 @@ export const SEANCE_SVT_HYBRIDISME: Seance = {
         },
         {
           titre: 'L’échiquier F1 × F1',
-          texte: 'Gamètes L et r de chaque côté : L//L, L//r, r//L, r//r. Trois cases sur quatre contiennent L : F2 = 3/4 lisses et 1/4 ridés.',
+          texte: 'On range les gamètes dans un tableau : ceux d’un parent en haut, ceux de l’autre à gauche. Chaque case réunit le gamète de sa ligne et celui de sa colonne : c’est un descendant possible, et chaque case a la même chance.\n\nTrois cases sur quatre contiennent L, donc sont lisses : F2 = 3/4 lisses et 1/4 ridés.',
+          tableau: { entetes: ['Gamètes', 'L', 'r'], lignes: [['L', '**L//L lisse**', '**L//r lisse**'], ['r', '**r//L lisse**', 'r//r ridé']], legende: 'En gras : au moins un L, donc lisse.' },
         },
       ],
       exemple: { enonce: 'Génotype d’un pois ridé.', etapes: ['Le récessif s’exprime seulement homozygote.', 'r//r.'] },
@@ -84,7 +85,7 @@ export const SEANCE_SVT_HYBRIDISME: Seance = {
           texte: 'Écris toujours les gamètes avant de remplir l’échiquier.',
         },
       ],
-      exemple: { enonce: 'L//r × r//r.', etapes: ['Gamètes L, r et r.', '1/2 L//r (lisses), 1/2 r//r (ridés).'] },
+      exemple: { enonce: 'L//r × r//r.', etapes: ['Gamètes L, r et r.', '1/2 L//r (lisses), 1/2 r//r (ridés).'], tableau: { entetes: ['Gamètes', 'L', 'r'], lignes: [['r', 'L//r lisse', 'r//r ridé']] } },
     },
     {
       id: 'x-f2',
@@ -93,6 +94,7 @@ export const SEANCE_SVT_HYBRIDISME: Seance = {
         {
           titre: 'Le dominant suffit',
           texte: 'Dans l’échiquier L//L, L//r, r//L, r//r, chaque case qui contient au moins un L est LISSE, car L domine. Il y en a trois sur quatre : 3/4. Seule r//r est ridée : 1/4. Répondre 1/2 – 1/2 revient à oublier la dominance ou à oublier une case.',
+          tableau: { entetes: ['Gamètes', 'L', 'r'], lignes: [['L', '**L//L lisse**', '**L//r lisse**'], ['r', '**r//L lisse**', 'r//r ridé']], legende: 'En gras : au moins un L, donc lisse.' },
         },
         {
           titre: 'Repère',
@@ -143,6 +145,7 @@ export const SEANCE_SVT_HYBRIDISME: Seance = {
       id: 'q-f2',
       accompagnement: { raisonnement: 'r-cases', guidage: ['g-dominant'], nouveauxCas: ['v-test', 'v-f2'] },
       enonce: 'On croise entre eux des pois F1 L//r (L dominant, lisse). Quelle proportion de pois lisses attend-on en F2 ?',
+      tableau: { entetes: ['Gamètes', 'L', 'r'], lignes: [['L', '?', '?'], ['r', '?', '?']], legende: 'Remplis l’échiquier dans ta tête : chaque case = gamète de la ligne + gamète de la colonne.' },
       format: { kind: 'choix', choix: ['3/4', '1/2', '1/4', '100 %'], bonne: 0 },
       evaluation: { niveau: 'application', situation: { capacite: 'proportions-f2', contexte: 'pois' } },
       indice: 'Fais l’échiquier : combien de cases contiennent au moins un L ?',
@@ -249,6 +252,7 @@ export const SEANCE_SVT_HYBRIDISME: Seance = {
     {
       id: 's-f2',
       enonce: 'Dans l’échiquier L//r × L//r, combien de cases sur 4 donnent le phénotype dominant ?',
+      tableau: { entetes: ['Gamètes', 'L', 'r'], lignes: [['L', 'L//L', 'L//r'], ['r', 'r//L', 'r//r']] },
       format: { kind: 'choix', choix: ['3', '2'], bonne: 0 },
       sonde: { hypothese: 'f2-moitie', pour: [{ choix: 1 }] },
       retourJuste: 'Oui.',

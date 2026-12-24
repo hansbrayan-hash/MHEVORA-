@@ -27,10 +27,36 @@ export const lessonSvtGenetique: Lesson = {
     { type: 'definition', term: 'Vocabulaire', text: 'Un gène existe sous plusieurs versions, les allèles. Un individu homozygote a deux allèles identiques, un hétérozygote deux allèles différents. L’allèle dominant s’exprime chez l’hétérozygote ; l’allèle récessif ne s’exprime qu’à l’état homozygote.' },
     {
       type: 'example', title: 'Croisement de deux lignées pures', statement: 'On croise des pois à graines lisses (lignée pure) avec des pois à graines ridées (lignée pure). Toute la F1 est lisse. On croise ensuite les F1 entre eux. Quelles proportions attend-on en F2 ?',
-      steps: ['F1 homogène lisse : l’allèle lisse (L) domine l’allèle ridé (r). Les F1 sont hétérozygotes L//r.', 'Chaque F1 produit 50 % de gamètes L et 50 % de gamètes r.', 'Échiquier : L//L, L//r, r//L, r//r.'],
+      steps: ['F1 homogène lisse : l’allèle lisse (L) domine l’allèle ridé (r). Les F1 sont hétérozygotes L//r.', 'Chaque F1 produit 50 % de gamètes L et 50 % de gamètes r.', 'Échiquier : L//L, L//r, r//L, r//r (voir le tableau ci-dessous).'],
       result: 'F2 : 3/4 de graines lisses et 1/4 de graines ridées.',
     },
+    {
+      type: 'method', title: 'Remplir un échiquier de croisement', steps: [
+        'Écrire les gamètes possibles de chaque parent. Un hétérozygote L//r donne deux sortes de gamètes : L et r, à parts égales.',
+        'Dessiner un tableau : les gamètes du premier parent en haut (une colonne chacun), ceux du second à gauche (une ligne chacun).',
+        'Dans chaque case, réunir le gamète de sa ligne et celui de sa colonne : on obtient le génotype d’un descendant.',
+        'Traduire chaque génotype en phénotype : dès qu’il y a un allèle dominant, c’est le caractère dominant qui se voit.',
+        'Compter les cases : chaque case a la même chance. 3 cases « lisse » sur 4, cela veut dire 3/4 de lisses.',
+      ],
+    },
+    {
+      type: 'table', table: {
+        entetes: ['Gamètes', 'L', 'r'],
+        lignes: [
+          ['L', '**L//L lisse**', '**L//r lisse**'],
+          ['r', '**r//L lisse**', 'r//r ridé'],
+        ],
+        legende: 'Échiquier F1 × F1 : en gras, les cases qui contiennent au moins un L (lisses) : 3 sur 4. Une seule case r//r (ridé) : 1 sur 4.',
+      },
+    },
     { type: 'note', kind: 'astuce', text: 'Le croisement-test (avec un homozygote récessif) révèle le génotype : si la descendance est homogène, l’individu testé est homozygote ; si elle est 1/2 – 1/2, il est hétérozygote.' },
+    {
+      type: 'table', table: {
+        entetes: ['Gamètes', 'L', 'r'],
+        lignes: [['r', 'L//r lisse', 'r//r ridé']],
+        legende: 'Croisement-test L//r × r//r : le parent r//r ne donne que des gamètes r, donc une seule ligne. 1 case lisse, 1 case ridée : 1/2 – 1/2, l’individu testé était hétérozygote.',
+      },
+    },
 
     { type: 'section', title: 'Dihybridisme' },
     { type: 'list', items: ['Deux gènes indépendants (sur des chromosomes différents) : la F2 donne 9/16, 3/16, 3/16, 1/16 ; le croisement-test donne quatre phénotypes en proportions égales (1/4 chacun).', 'Deux gènes liés (sur le même chromosome) : le croisement-test donne deux phénotypes parentaux majoritaires et deux phénotypes recombinés minoritaires, issus des crossing-over.'] },
