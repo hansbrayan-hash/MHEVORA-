@@ -35,7 +35,7 @@ export const SEANCE_MATHS_DERIVATION_REPRESENTATION: Seance = {
     'q-pb-inflexion': ['v-pb-inflexion'],
     'q-plat': ['v-plat'],
   },
-  limite: 'Le tableau de variation complet et le tracé de la courbe se font sur papier : ici on vérifie chaque étape de l’étude.',
+  limite: 'Le tracé de la courbe se fait sur papier : ici on construit et on lit le tableau de variation, étape par étape.',
 
   deroule: [
     { kind: 'explication', id: 'e-plan' },
@@ -78,14 +78,15 @@ export const SEANCE_MATHS_DERIVATION_REPRESENTATION: Seance = {
       approches: [
         {
           titre: 'Changement de signe de f′, puis de f″',
-          texte: 'Extremum local : si f′ s’annule en a EN CHANGEANT DE SIGNE.\nf′ passe de + à − : maximum (la courbe monte puis descend).\nf′ passe de − à + : minimum.\nf′(a) = 0 seul ne suffit pas : pour x³, f′(0) = 0 mais f croît avant et après 0.\n\nPoint d’inflexion : si f″ s’annule en a en changeant de signe, la courbe traverse sa tangente au point d’abscisse a.',
+          texte: 'Extremum local : si f′ s’annule en a EN CHANGEANT DE SIGNE.\nf′ passe de + à − : maximum (la courbe monte puis descend).\nf′ passe de − à + : minimum.\nf′(a) = 0 seul ne suffit pas : pour x³, f′(0) = 0 mais f croît avant et après 0.\n\nPoint d’inflexion : si f″ s’annule en a en changeant de signe, la courbe traverse sa tangente au point d’abscisse a.\n\nOn range tout dans un TABLEAU DE VARIATION : ligne x, les valeurs où f′ s’annule ; ligne f′(x), 0 sous ces valeurs et le signe entre elles ; ligne f(x), une flèche qui monte sous +, qui descend sous −. Exemple : f(x) = $x^{3}$ − 3x + 1.',
+          tableau: { entetes: ['x', '−∞', '', '−1', '', '1', '', '+∞'], lignes: [['f′(x)', '', '+', '0', '−', '0', '+', ''], ['f(x)', '−∞', '↗', '**3**', '↘', '**−1**', '↗', '+∞']], legende: 'Sous + la flèche monte, sous − elle descend. ↗ puis ↘ : maximum ; ↘ puis ↗ : minimum.' },
         },
         {
           titre: 'Plus simplement',
           texte: 'Un sommet, c’est là où on arrête de monter pour commencer à descendre. Une pente nulle juste un instant, sans changer de direction, n’est pas un sommet : c’est un replat.',
         },
       ],
-      exemple: { enonce: 'f(x) = $x^{3}$ − 3x + 1 : extremums et inflexion.', etapes: ['f′(x) = 3x² − 3 = 3(x − 1)(x + 1) : + puis − (en −1), puis + (en 1).', 'Maximum local f(−1) = −1 + 3 + 1 = 3 ; minimum local f(1) = 1 − 3 + 1 = −1.', 'f″(x) = 6x change de signe en 0 : inflexion au point (0 ; f(0)) = (0 ; 1).'] },
+      exemple: { tableau: { entetes: ['x', '−∞', '', '−1', '', '1', '', '+∞'], lignes: [['f′(x)', '', '+', '0', '−', '0', '+', ''], ['f(x)', '−∞', '↗', '**3**', '↘', '**−1**', '↗', '+∞']], legende: 'Sous + la flèche monte, sous − elle descend. ↗ puis ↘ : maximum ; ↘ puis ↗ : minimum.' }, enonce: 'f(x) = $x^{3}$ − 3x + 1 : extremums et inflexion.', etapes: ['f′(x) = 3x² − 3 = 3(x − 1)(x + 1) : + puis − (en −1), puis + (en 1).', 'Maximum local f(−1) = −1 + 3 + 1 = 3 ; minimum local f(1) = 1 − 3 + 1 = −1.', 'f″(x) = 6x change de signe en 0 : inflexion au point (0 ; f(0)) = (0 ; 1).'] },
     },
     {
       id: 'e-synthese',
@@ -100,7 +101,7 @@ export const SEANCE_MATHS_DERIVATION_REPRESENTATION: Seance = {
           texte: 'Placer les extremums (tangentes horizontales), le point d’inflexion avec sa tangente, puis les limites : la courbe se trace alors sans hésitation.',
         },
       ],
-      exemple: { enonce: 'g(x) = $x^{3}$ − 12x + 2.', etapes: ['g′(x) = 3(x − 2)(x + 2).', 'Maximum g(−2) = 18, minimum g(2) = −14.', 'Inflexion en (0 ; 2).'] },
+      exemple: { enonce: 'g(x) = $x^{3}$ − 12x + 2.', etapes: ['g′(x) = 3(x − 2)(x + 2).', 'Maximum g(−2) = 18, minimum g(2) = −14.', 'Inflexion en (0 ; 2).'], tableau: { entetes: ['x', '−∞', '', '−2', '', '2', '', '+∞'], lignes: [['g′(x)', '', '+', '0', '−', '0', '+', ''], ['g(x)', '−∞', '↗', '**18**', '↘', '**−14**', '↗', '+∞']] } },
     },
     {
       id: 'x-changement',
@@ -113,6 +114,7 @@ export const SEANCE_MATHS_DERIVATION_REPRESENTATION: Seance = {
         {
           titre: 'Le test',
           texte: 'Regarder le signe de f′ juste avant et juste après a. Même signe : pas d’extremum. Signes contraires : extremum.',
+          tableau: { entetes: ['x', '−∞', '', '0', '', '+∞'], lignes: [['f′(x)', '', '+', '0', '+', ''], ['f(x)', '−∞', '↗', '0', '↗', '+∞']], legende: 'La flèche monte avant ET après 0 : pas de sommet, donc pas d’extremum.' },
         },
       ],
       exemple: { enonce: 'h(x) = $(x + 1)^{3}$.', etapes: ['h′(x) = $3(x + 1)^{2}$ ≥ 0.', 'Pas de changement de signe en −1 : pas d’extremum.'] },
@@ -218,6 +220,7 @@ export const SEANCE_MATHS_DERIVATION_REPRESENTATION: Seance = {
       contexte: 'c-f',
       accompagnement: { nouveauxCas: ['v-plat', 'v-pb-max'] },
       enonce: 'f′ change de signe en −1 et en 1. Quelle est la valeur du maximum local de f ?',
+      tableau: { entetes: ['x', '−∞', '', '−1', '', '1', '', '+∞'], lignes: [['f′(x)', '', '+', '0', '−', '0', '+', ''], ['f(x)', '−∞', '↗', '?', '↘', '', '↗', '+∞']] },
       format: { kind: 'nombre', attendu: '3' },
       evaluation: { niveau: 'application', situation: { capacite: 'valeur-extremum', contexte: 'f' } },
       diagnostics: [{ si: { valeur: '-1' }, hypotheses: ['signe-f'] }],

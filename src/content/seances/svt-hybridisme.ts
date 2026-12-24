@@ -47,7 +47,8 @@ export const SEANCE_SVT_HYBRIDISME: Seance = {
       approches: [
         {
           titre: 'Vocabulaire et F2',
-          texte: 'Tu sais que la méiose sépare les deux allèles d’un gène dans des gamètes différents. Un gène existe en versions appelées ALLÈLES. HOMOZYGOTE : deux allèles identiques (L//L) ; HÉTÉROZYGOTE : deux allèles différents (L//r). L’allèle DOMINANT s’exprime chez l’hétérozygote ; le RÉCESSIF ne s’exprime qu’à l’état homozygote.\n\nPois lisses × pois ridés (lignées pures) : toute la F1 est lisse, donc L domine r, et les F1 sont L//r. Chaque F1 donne 1/2 de gamètes L et 1/2 de gamètes r.',
+          texte: 'Tu sais que la méiose sépare les deux allèles d’un gène dans des gamètes différents. Un gène existe en versions appelées ALLÈLES. HOMOZYGOTE : deux allèles identiques (L//L) ; HÉTÉROZYGOTE : deux allèles différents (L//r). L’allèle DOMINANT s’exprime chez l’hétérozygote ; le RÉCESSIF ne s’exprime qu’à l’état homozygote.\n\nPois lisses × pois ridés (lignées pures) : toute la F1 est lisse, donc L domine r, et les F1 sont L//r. Chaque F1 donne 1/2 de gamètes L et 1/2 de gamètes r.\n\nOn les range dans un ÉCHIQUIER : gamètes d’un parent en haut, de l’autre à gauche ; chaque case réunit les deux. 3 cases sur 4 contiennent L : 3/4 lisses.',
+          tableau: { entetes: ['Gamètes', 'L', 'r'], lignes: [['L', '**L//L lisse**', '**L//r lisse**'], ['r', '**r//L lisse**', 'r//r ridé']], legende: 'En gras : au moins un L, donc lisse.' },
         },
         {
           titre: 'L’échiquier F1 × F1',

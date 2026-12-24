@@ -171,14 +171,14 @@ export const SEANCE_MATHS_GRAPHES_DIJKSTRA: Seance = {
       titre: 'L’idée de Dijkstra',
       approches: [
         {
-          titre: 'Distances provisoires et sommets fixés',
-          texte: 'Chaque sommet porte une distance PROVISOIRE : la longueur du meilleur trajet trouvé jusqu’ici depuis le départ.\n\nÀ chaque étape, on FIXE le sommet non fixé de plus petite distance provisoire : sa distance est alors définitive.\n\nPuis on regarde ses voisins non fixés : distance du sommet fixé + poids de l’arête. Si c’est plus petit que leur distance provisoire, on la remplace et on note d’où l’on vient.',
+          titre: 'La méthode en tableau',
+          texte: 'Chaque sommet porte une distance PROVISOIRE : le meilleur trajet trouvé jusqu’ici depuis le départ. On travaille dans un TABLEAU : une colonne par sommet, une ligne par étape.\n\n1. Première ligne : 0 sous le départ, ∞ (« pas encore de trajet ») partout ailleurs.\n2. On entoure le plus petit nombre de la ligne : ce sommet est FIXÉ, sa distance ne bougera plus.\n3. Ligne suivante : pour chaque voisin non fixé, on calcule « distance du sommet fixé + poids de la route ». Si c’est plus petit que ce qui est écrit, on remplace et on note d’où l’on vient.\n\n4. On recommence jusqu’à fixer l’arrivée, puis on remonte les « d’où l’on vient » pour lire le chemin.',
           figure: G,
+          tableau: tableau(G, 'A', { lignes: 2, legende: LIRE }),
         },
         {
-          titre: 'La méthode en tableau',
-          texte: 'On travaille dans un TABLEAU : une colonne par sommet, une ligne par étape.\n\n1. Première ligne : 0 sous le départ, ∞ (« pas encore de trajet ») partout ailleurs.\n2. On entoure le plus petit nombre de la ligne : ce sommet est FIXÉ, sa distance ne bougera plus.\n3. Ligne suivante : pour chaque voisin non fixé, on calcule « distance du sommet fixé + poids de la route ». Si c’est plus petit que ce qui est écrit, on remplace et on note d’où l’on vient.\n\n4. On recommence jusqu’à fixer l’arrivée, puis on remonte les « d’où l’on vient » pour lire le chemin.',
-          tableau: tableau(G, 'A', { lignes: 2, legende: LIRE }),
+          titre: 'Distances provisoires et sommets fixés',
+          texte: 'Chaque sommet porte une distance PROVISOIRE : la longueur du meilleur trajet trouvé jusqu’ici depuis le départ.\n\nÀ chaque étape, on FIXE le sommet non fixé de plus petite distance provisoire : sa distance est alors définitive.\n\nPuis on regarde ses voisins non fixés : distance du sommet fixé + poids de l’arête. Si c’est plus petit que leur distance provisoire, on la remplace et on note d’où l’on vient.',
         },
       ],
       exemple: {

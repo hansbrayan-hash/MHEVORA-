@@ -62,6 +62,24 @@ export const lessonMathsDerivation: Lesson = {
     { type: 'property', kind: 'propriete', title: 'Extremum local', text: 'Si f′ s’annule en a en changeant de signe, f admet un extremum local en a : un maximum si f′ passe de + à −, un minimum si f′ passe de − à +.' },
     { type: 'definition', term: 'Point d’inflexion', text: 'Si f″ s’annule en a en changeant de signe, la courbe traverse sa tangente au point d’abscisse a : c’est un point d’inflexion. Là où f″ > 0, la courbe est convexe (au-dessus de ses tangentes).' },
 
+    {
+      type: 'method', title: 'Dresser un tableau de variation', steps: [
+        'Calculer f′(x) et l’écrire sous forme factorisée, pour voir facilement son signe.',
+        'Chercher les valeurs où f′ s’annule (et celles où f n’est pas définie). Les écrire dans l’ordre sur la ligne x, entre les bornes de l’ensemble de définition.',
+        'Ligne f′(x) : écrire 0 sous chaque valeur où f′ s’annule, une double barre ‖ sous une valeur interdite, et le signe + ou − de f′ entre deux valeurs.',
+        'Ligne f(x) : sous chaque +, une flèche qui monte ↗ ; sous chaque −, une flèche qui descend ↘.',
+        'Compléter le bout des flèches : les limites aux bornes et les valeurs f(a) aux points où f′ s’annule.',
+        'Lire : ↗ puis ↘, c’est un maximum ; ↘ puis ↗, c’est un minimum.',
+      ],
+    },
+    {
+      type: 'table', table: {
+        entetes: ['x', '−∞', '', '−1', '', '1', '', '+∞'],
+        lignes: [['f′(x)', '', '+', '0', '−', '0', '+', ''], ['f(x)', '−∞', '↗', '**3**', '↘', '**−1**', '↗', '+∞']],
+        legende: 'Exemple : f(x) = x³ − 3x + 1, f′(x) = 3(x − 1)(x + 1). Maximum local 3 en −1, minimum local −1 en 1.',
+      },
+    },
+
     { type: 'section', title: 'Étude complète d’une fonction' },
     {
       type: 'method', title: 'Plan d’étude', steps: [
@@ -83,6 +101,13 @@ export const lessonMathsDerivation: Lesson = {
         'f(−1) = −2 (maximum local) et f(3) = 6 (minimum local).',
       ],
       result: 'Le point Ω(1 ; 2), intersection des asymptotes, est centre de symétrie de la courbe.',
+    },
+    {
+      type: 'table', table: {
+        entetes: ['x', '−∞', '', '−1', '', '1', '', '3', '', '+∞'],
+        lignes: [['f′(x)', '', '+', '0', '−', '‖', '−', '0', '+', ''], ['f(x)', '−∞', '↗', '**−2**', '↘', '−∞ ‖ +∞', '↘', '**6**', '↗', '+∞']],
+        legende: 'Tableau de variation de f(x) = (x² + 3)/(x − 1). La double barre ‖ marque la valeur interdite 1.',
+      },
     },
 
     {
