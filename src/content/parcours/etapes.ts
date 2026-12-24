@@ -67,7 +67,7 @@ export const ETAPES: Record<TypeEtape, DefinitionEtape> = {
     label: 'Vérifier sa compréhension',
     description: 'Répondre à des questions courtes ou des cartes pour vérifier ce qui est compris.',
     preuve: 'autonome',
-    activites: ['quiz', 'flashcards'],
+    activites: ['quiz', 'flashcards', 'exercise'],
   },
   synthese: {
     id: 'synthese',

@@ -151,7 +151,8 @@ test('difficultés : remédiation faite uniquement d’activités existantes ; u
   // L'erreur est réexpliquée là où le cours en parle.
   const m = remediation(erreur('maths.complexes.module-somme')!);
   assert.deepEqual(m.etapes[0], { type: 'expliquer', activites: [{ kind: 'lesson', lessonId: 'maths-complexes', section: 2 }] });
-  assert.deepEqual(m.etapes.at(-1)!.activites, [{ kind: 'quiz', quizId: COMPLEXES }]);
+  // Vérification : le questionnaire, puis la séance du sous-chapitre (une séance réalise aussi « Vérifier sa compréhension »).
+  assert.deepEqual(m.etapes.at(-1)!.activites, [{ kind: 'quiz', quizId: COMPLEXES }, { kind: 'seance', seanceId: 'seance-maths-cplx-module' }]);
   // Quand un cours explique l'erreur, c'est cette partie précise qui est proposée (pas toutes les parties du sous-chapitre).
   const par = remediation(erreur('chimie.dosage.lecture-parallaxe')!);
   const parties = par.etapes.flatMap((x) => x.activites).filter((a) => a.kind === 'lesson');

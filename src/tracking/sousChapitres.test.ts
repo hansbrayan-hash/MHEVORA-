@@ -167,7 +167,8 @@ test('sous-chapitres : contenus absents ou non évaluables signalés, jamais pr�
   assert.ok(diss.niveauxSansEvaluation.includes('expression'));
   // Niveaux évaluables d'après les contenus existants : questions, cartes et compétences du LAB (application).
   assert.deepEqual(tous.find((e) => e.key === EQ)!.niveauxSansEvaluation, []);
-  assert.deepEqual(tous.find((e) => e.key === 'chimie/acide-base/indicateurs-colores')!.niveauxSansEvaluation, ['connaissance', 'comprehension']);
+  // Chimie (étape 77) : la séance « Choisir un indicateur coloré » rend aussi ses trois niveaux évaluables.
+  assert.deepEqual(tous.find((e) => e.key === 'chimie/acide-base/indicateurs-colores')!.niveauxSansEvaluation, []);
   // Un sous-chapitre dont un niveau n'est pas évaluable ne peut jamais être maîtrisé.
   for (const e of tous) if (e.niveauxSansEvaluation.length) assert.notEqual(e.etat, 'mastered');
   // Chaque sous-chapitre porte son type de savoir (phase A).

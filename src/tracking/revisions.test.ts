@@ -67,6 +67,7 @@ const lecture = (lessonId: string, at = T0) => {
 
 const DOSAGE = 'quiz-chimie-acide-base-1';
 const EQ = 'chimie/acide-base/equivalence';
+const SEANCE_EQ = 'seance-chimie-dosage-equivalence';
 const INVERSION = 'chimie.dosage.inversion-volumes';
 const PHILO_ERREUR = 'philosophie.dissertation.recitation-du-cours';
 /** Maîtrise réelle de l'équivalence : questionnaire deux jours, puis LAB en pratique (deux situations, deux jours). */
@@ -80,8 +81,8 @@ function existe(a: ActiviteProposee): boolean {
   if (a.kind === 'seance') return !!getSeance(a.seanceId);
   return listLessons().some((l) => l.blocks.some((b) => b.type === 'lab' && b.simulationId === a.simulationId && b.modes.includes(a.mode)));
 }
-/** Une activité dont une réussite PROUVE : questionnaire, ou LAB en mode pratique. */
-const prouve = (a: ActiviteProposee) => a.kind === 'quiz' || (a.kind === 'lab' && a.mode === 'practice');
+/** Une activité dont une réussite PROUVE : questionnaire, séance évaluée, ou LAB en mode pratique. */
+const prouve = (a: ActiviteProposee) => a.kind === 'quiz' || a.kind === 'seance' || (a.kind === 'lab' && a.mode === 'practice');
 const planDe = (p: PlanDeRevision, key: string) => p.sousChapitres.find((x) => x.key === key);
 
 /** Aucune répétition, aucune contradiction, aucune activité inventée, ordre respecté. */
@@ -264,7 +265,8 @@ test('révision : réussir le même exercice ≠ transfert ; le transfert est ch
   const p0 = planDe(planDeRevision(appr, fin), EQ)!;
   assert.ok(p0, 'maîtrisé');
   assert.equal(p0.transfert.statut, 'a-verifier');
-  assert.deepEqual(p0.transfert.situationsNouvelles, [`lab:${SIMULATION_ID}`]);
+  // Depuis la chimie (étape 77), la séance de l'équivalence est aussi une situation jamais rencontrée.
+  assert.deepEqual(p0.transfert.situationsNouvelles, [`exercise:seance:${SEANCE_EQ}`, `lab:${SIMULATION_ID}`]);
   assert.equal(p0.prochaineVerification!.type, 'application', '1re révision : la rétention d’abord');
 
   // 1re révision validée en refaisant le MÊME questionnaire : pas de transfert.
@@ -273,7 +275,7 @@ test('révision : réussir le même exercice ≠ transfert ; le transfert est ch
   assert.equal(p1.palier, 1);
   assert.equal(p1.transfert.statut, 'a-verifier');
   assert.equal(p1.prochaineVerification!.type, 'transfert');
-  assert.deepEqual(p1.prochaineVerification!.activites, [{ kind: 'lab', simulationId: SIMULATION_ID, mode: 'practice' }], 'seulement la situation jamais rencontrée');
+  assert.deepEqual(p1.prochaineVerification!.activites, [{ kind: 'lab', simulationId: SIMULATION_ID, mode: 'practice' }, { kind: 'seance', seanceId: SEANCE_EQ }], 'seulement les situations jamais rencontrées');
   const o = orienter([...appr, quiz(DOSAGE, r1)], 'chimie', p1.echeance);
   const rev = o.propositions.find((x) => x.key === EQ && x.priorite === 'reviser')!;
   assert.equal(rev.revision!.verification, 'transfert');
@@ -287,10 +289,11 @@ test('révision : réussir le même exercice ≠ transfert ; le transfert est ch
   assert.ok(p2.historique.at(-1)!.transfert);
   assert.notEqual(p2.prochaineVerification!.type, 'transfert');
 
-  // Dans les contenus actuels, la maîtrise de l'équivalence exige déjà le questionnaire ET le LAB : aucune autre situation.
+  // Maîtrise établie par le questionnaire ET le LAB : depuis la chimie (étape 77), la séance de l'équivalence reste une
+  // situation jamais rencontrée, donc le transfert devient vérifiable (il était « impossible » sans elle).
   const imp = planDe(planDeRevision(MAITRISE()), EQ)!;
-  assert.equal(imp.transfert.statut, 'impossible');
-  assert.ok(imp.manque.some((m) => /transfert ne peut pas encore être vérifié/.test(m)));
+  assert.equal(imp.transfert.statut, 'a-verifier');
+  assert.deepEqual(imp.transfert.situationsNouvelles, [`exercise:seance:${SEANCE_EQ}`]);
 });
 
 // ─── Erreurs corrigées ─────────────────────────────────────────────────────────

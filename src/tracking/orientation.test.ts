@@ -279,16 +279,16 @@ test('orientation : maîtrise réelle → réviser en dernier, et le sous-chapit
   assert.equal(rev.priorite, 'reviser');
   assert.ok(['revision', 'pratique-autonome'].includes(rev.etape.etape.type));
   assert.ok(rev.etape.activites.length && rev.etape.activites.every(existe));
-  assert.ok(rev.etape.activites.every((a) => a.kind === 'quiz' || (a.kind === 'lab' && a.mode === 'practice')), 'jamais un cours, des cartes ou un mode guidé');
+  assert.ok(rev.etape.activites.every((a) => a.kind === 'quiz' || a.kind === 'seance' || (a.kind === 'lab' && a.mode === 'practice')), 'jamais un cours, des cartes ou un mode guidé');
   assert.equal(due.propositions.at(-1)!.priorite, 'reviser');
-  // Le titrage pratiqué (questionnaire) mais pas maîtrisé : il reste à consolider. Sa compréhension n'a aucun exercice :
-  // on vise l'application, que le LAB évalue réellement (mode guidé, proposé par le cours).
+  // Le titrage pratiqué (questionnaire) mais pas maîtrisé : il reste à consolider. Depuis la chimie (étape 77), sa
+  // compréhension est évaluée par sa séance, proposée à l'étape « Vérifier sa compréhension » (avant le LAB).
   const ti = sc(o, TITRAGE);
   assert.equal(ti.situation, 'a-consolider');
-  assert.ok(evaluerSousChapitres(MAITRISE_EQ()).etats.find((e) => e.key === TITRAGE)!.niveauxSansEvaluation.includes('comprehension'));
-  assert.equal(ti.prochaineEtape!.niveauVise, 'application');
-  assert.equal(ti.prochaineEtape!.etape.type, 'pratique-guidee');
-  assert.deepEqual(ti.prochaineEtape!.activites, [{ kind: 'lab', simulationId: SIMULATION_ID, mode: 'guided' }]);
+  assert.deepEqual(evaluerSousChapitres(MAITRISE_EQ()).etats.find((e) => e.key === TITRAGE)!.niveauxSansEvaluation, []);
+  assert.equal(ti.prochaineEtape!.niveauVise, 'comprehension');
+  assert.equal(ti.prochaineEtape!.etape.type, 'verification');
+  assert.deepEqual(ti.prochaineEtape!.activites, [{ kind: 'seance', seanceId: 'seance-chimie-dosage-titrage' }]);
   assert.ok(ti.prochaineEtape!.activites.every(existe));
   assert.equal(o.propositions.find((p) => p.key === TITRAGE)!.priorite, 'consolider');
   // Un sous-chapitre maîtrisé n'est jamais « à commencer » ni « bloqué ».
@@ -312,7 +312,9 @@ test('orientation : priorités — difficulté d’abord (reprendre l’explicat
   assert.deepEqual(premieres.map((p) => p.priorite), ['consolider-prerequis', 'consolider-prerequis']);
   for (const p of premieres) {
     assert.equal(p.etape.niveauVise, 'connaissance');
-    assert.deepEqual(p.etape.activites, [{ kind: 'quiz', quizId: DOSAGE }]);
+    // Le questionnaire d'abord, puis la séance du sous-chapitre (étape « Vérifier sa compréhension », depuis l'étape 77).
+    assert.deepEqual(p.etape.activites[0], { kind: 'quiz', quizId: DOSAGE });
+    assert.ok(p.etape.activites.slice(1).every((a) => a.kind === 'seance' && a.seanceId.startsWith('seance-chimie-dosage-')));
   }
   // Difficulté en chimie et pratique commencée sur le module des complexes (dont d'autres dépendent) : la difficulté passe avant.
   const mixte = orienter([quizAct(DOSAGE, false, T0), quizAct(DOSAGE, false, T0 + DAY), quizAct('quiz-maths-complexes-1', true, T0)]);
