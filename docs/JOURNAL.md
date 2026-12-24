@@ -2063,6 +2063,16 @@ Tests adaptés, sans affaiblir ce qu'ils vérifient :
 
 Vérifications : typecheck, 543 tests, lint, tests serveur (98), crash de toutes les séances de chimie.
 
+## Étape 78 — Informatique : séances des 25 sous-chapitres (24 décembre 2026)
+
+Mandat : « continue sans moi » (après physique et chimie, les autres matières). Périmètre validé inchangé : 25 sous-chapitres.
+
+- Infrastructure : `seances/informatique.ts`, `erreursTextesInformatique.ts`, `erreursSeancesInformatique.ts`, branchés dans `seances/index.ts`, le catalogue d'erreurs, les correspondances du référentiel et les objectifs (même moteur, même modèle de compétences).
+- 25 séances, une par sous-chapitre : Architecture (3), Tableur (3), Réseaux (3), Merise (3), Bases de données (3), Algorithmique (5), Programmation C (5). Chacune suit les principes pédagogiques (rappel de l'ancien concept, exemple très simple, explication avant question, chaque retour dit pourquoi), avec 2 hypothèses d'erreur documentées, sondes, transferts, raisonnement et guidage. Toutes `review: 'pending'` (« Rédigé par MHÉVORA, à relire par un enseignant »).
+- Moteur : un « $ » littéral s'écrit désormais `\$` dans les contenus (références de tableur `$A$1`), protégé avant la recherche des formules dans `MathParagraphe`, la lecture vocale et la validation (`src/math/dollar.ts`, test ajouté).
+- Tests déplacés, sans affaiblir ce qu'ils vérifient : les exemples « sans aucun contenu » utilisent l'osmose (SVTEEHB) ; le test « prérequis non vérifiable » et la quatrième situation utilisent la conscience (philosophie), Merise ayant maintenant ses séances.
+- Vérifications : typecheck, 544 tests, lint des fichiers touchés, serveur 98 tests + typecheck, parcours automatique de chaque séance (réponses justes et fausses) sans blocage.
+
 ## Points d'attention
 
 - **Les PDF collectés n'existent que sur le serveur de travail cloud.** Ce serveur peut être effacé à la fin d'une session. La seule copie durable est le **zip de consultation** gardé sur le PC du propriétaire. Héberger le serveur durablement est un prérequis avant d'aller plus loin.
