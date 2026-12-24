@@ -74,6 +74,22 @@ export const lessonMathsProbabilites: Lesson = {
     { type: 'definition', term: 'Loi de probabilité', text: 'Une variable aléatoire X associe un nombre à chaque issue. Sa loi donne, pour chaque valeur xᵢ, la probabilité pᵢ = P(X = xᵢ) ; la somme des pᵢ vaut 1.' },
     { type: 'formula', formula: 'E(X) = Σ pᵢxᵢ      V(X) = Σ pᵢxᵢ² − E(X)²      σ(X) = √V(X)', caption: 'Espérance, variance, écart type' },
     { type: 'definition', term: 'Fonction de répartition', text: 'F(x) = P(X ≤ x). C’est une fonction en escalier, croissante, qui va de 0 à 1.' },
+    {
+      type: 'method', title: 'Loi et espérance, en tableau', steps: [
+        'Lister les valeurs possibles de X (ce qu’on peut gagner ou perdre) : une colonne par valeur.',
+        'Sous chaque valeur, écrire sa probabilité : combien d’issues la donnent, sur combien d’issues en tout.',
+        'Vérifier que la ligne des probabilités fait 1 au total : sinon, une valeur ou une issue a été oubliée.',
+        'Ajouter une ligne : chaque valeur multipliée par sa probabilité.',
+        'Additionner cette ligne : c’est l’espérance E(X), le gain moyen par partie si on jouait un très grand nombre de fois.',
+      ],
+    },
+    {
+      type: 'table', table: {
+        entetes: ['Gain xᵢ', '−2', '2', '6', 'Total'],
+        lignes: [['pᵢ', '1/2', '1/3', '1/6', '**1**'], ['pᵢ × xᵢ', '−1', '2/3', '1', '**E(X) = 2/3**']],
+        legende: 'Jeu de dé : on gagne 6 avec la face 6, 2 avec les faces 4 ou 5, on perd 2 sinon. En moyenne, on gagne 2/3 par partie : le jeu est favorable au joueur.',
+      },
+    },
     { type: 'note', kind: 'remarque', text: 'Dans un jeu, si X est le gain algébrique du joueur, le jeu est équitable lorsque E(X) = 0.' },
 
     { type: 'section', title: 'Loi binomiale' },

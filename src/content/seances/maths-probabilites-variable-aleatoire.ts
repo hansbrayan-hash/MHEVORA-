@@ -64,8 +64,9 @@ export const SEANCE_MATHS_PROBABILITES_VARIABLE_ALEATOIRE: Seance = {
       titre: 'La loi d’une variable aléatoire',
       approches: [
         {
-          titre: 'Définition, avec un exemple',
-          texte: 'Une variable aléatoire X associe un nombre à chaque issue. Sa loi donne, pour chaque valeur xᵢ, la probabilité pᵢ = P(X = xᵢ).\nChaque pᵢ est entre 0 et 1, et la somme des pᵢ vaut 1.\n\nJeu de dé : on gagne 6 avec la face 6, 2 avec les faces 4 ou 5, on perd 2 sinon.\nP(X = 6) = 1/6 ; P(X = 2) = 2/6 = 1/3 ; P(X = −2) = 3/6 = 1/2.\nContrôle : 1/6 + 1/3 + 1/2 = 1.',
+          titre: 'Un nombre qui dépend du hasard',
+          texte: 'Une VARIABLE ALÉATOIRE X est un nombre qui dépend du hasard : par exemple le gain à un jeu. Sa LOI dit, pour chaque valeur possible, « combien de chances sur combien » de l’obtenir. On la range dans un tableau : une colonne par valeur xᵢ, et dessous sa probabilité pᵢ = P(X = xᵢ).\n\nJeu de dé : on gagne 6 avec la face 6, 2 avec les faces 4 ou 5, on perd 2 sinon.\nGain 6 : 1 face sur 6, soit 1/6. Gain 2 : 2 faces sur 6, soit 1/3. Gain −2 : 3 faces sur 6, soit 1/2.\n\nContrôle : la ligne des probabilités fait toujours 1 au total : 1/2 + 1/3 + 1/6 = 1.',
+          tableau: { entetes: ['Gain xᵢ', '−2', '2', '6', 'Total'], lignes: [['pᵢ', '1/2', '1/3', '1/6', '**1**']], legende: 'Une colonne par gain possible ; dessous, sa probabilité. La ligne fait 1 au total.' },
         },
         {
           titre: 'Plus simplement',
@@ -80,7 +81,8 @@ export const SEANCE_MATHS_PROBABILITES_VARIABLE_ALEATOIRE: Seance = {
       approches: [
         {
           titre: 'Les trois indicateurs',
-          texte: 'E(X) = Σ pᵢxᵢ : la valeur moyenne espérée sur un grand nombre de parties. Si X est un gain, le jeu est équitable quand E(X) = 0.\n\nV(X) = Σ pᵢxᵢ² − E(X)², et σ(X) = $\\sqrt{V(X)}$ : la dispersion autour de E(X).\n\nFonction de répartition : F(x) = P(X ≤ x). On CUMULE les probabilités des valeurs inférieures ou égales à x. C’est une fonction en escalier, croissante, de 0 à 1.',
+          tableau: { entetes: ['Gain xᵢ', '−2', '2', '6', 'Total'], lignes: [['pᵢ', '1/2', '1/3', '1/6', '1'], ['pᵢ × xᵢ', '−1', '2/3', '1', '**E(X) = 2/3**']], legende: 'On multiplie chaque gain par sa probabilité, puis on additionne la ligne.' },
+          texte: 'L’ESPÉRANCE est le gain moyen par partie si on jouait un très grand nombre de fois. Dans le tableau, on ajoute une ligne : chaque gain multiplié par sa probabilité ; le total de cette ligne est E(X) = Σ pᵢxᵢ. Si X est un gain, le jeu est équitable quand E(X) = 0.\n\nV(X) = Σ pᵢxᵢ² − E(X)², et σ(X) = $\\sqrt{V(X)}$ : la dispersion autour de E(X).\n\nFonction de répartition : F(x) = P(X ≤ x). On CUMULE les probabilités des valeurs inférieures ou égales à x. C’est une fonction en escalier, croissante, de 0 à 1.',
         },
         {
           titre: 'Plus simplement',
@@ -171,6 +173,7 @@ export const SEANCE_MATHS_PROBABILITES_VARIABLE_ALEATOIRE: Seance = {
       id: 'q-pb-loi',
       contexte: 'c-x',
       accompagnement: { nouveauxCas: ['v-completer', 'v-pb-loi'] },
+      tableau: { entetes: ['Gain xᵢ', '−2', '2', '6'], lignes: [['pᵢ', '', '?', '']] },
       enonce: 'Calcule P(X = 2).',
       format: { kind: 'nombre', attendu: '1/3' },
       evaluation: { niveau: 'application', situation: { capacite: 'loi', contexte: 'x' } },
@@ -196,6 +199,7 @@ export const SEANCE_MATHS_PROBABILITES_VARIABLE_ALEATOIRE: Seance = {
       id: 'q-pb-esperance',
       contexte: 'c-x',
       accompagnement: { nouveauxCas: ['v-completer', 'v-pb-esperance'] },
+      tableau: { entetes: ['Gain xᵢ', '−2', '2', '6', 'Total'], lignes: [['pᵢ', '1/2', '1/3', '1/6', '1'], ['pᵢ × xᵢ', '', '', '', '?']] },
       enonce: 'Calcule E(X).',
       format: { kind: 'nombre', attendu: '2/3' },
       evaluation: { niveau: 'application', situation: { capacite: 'esperance', contexte: 'x' } },
@@ -269,6 +273,7 @@ export const SEANCE_MATHS_PROBABILITES_VARIABLE_ALEATOIRE: Seance = {
       id: 'v-pb-loi',
       contexte: 'c-y',
       accompagnement: { nouveauxCas: ['v-completer', 't-variance'] },
+      tableau: { entetes: ['Points xᵢ', '0', '5', '10'], lignes: [['pᵢ', '', '?', '']] },
       enonce: 'Calcule P(X = 5).',
       format: { kind: 'nombre', attendu: '2/5' },
       evaluation: { niveau: 'application', situation: { capacite: 'loi', contexte: 'y' } },
