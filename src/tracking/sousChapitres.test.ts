@@ -149,8 +149,8 @@ test('sous-chapitres : anciennes données (sans élément précis, sans niveau, 
 
 test('sous-chapitres : contenus absents ou non évaluables signalés, jamais présumés acquis', () => {
   const tous = evaluerSousChapitres([]).etats;
-  // Sans aucun exercice : chaque niveau est signalé non évaluable (informatique, sans séance).
-  const securite = tous.find((e) => e.key === 'informatique/architecture/securite-informatique')!;
+  // Sans aucun exercice : chaque niveau est signalé non évaluable (SVTEEHB, sans séance ; l'informatique en a depuis l'étape 78).
+  const securite = tous.find((e) => e.key === 'svt/echanges-cellulaires/osmose')!;
   assert.deepEqual(securite.niveauxSansEvaluation, ['connaissance', 'comprehension', 'application']);
   assert.ok(securite.manque.every((m) => m.includes('aucun exercice MHÉVORA')));
   // Physique : la séance « Unités SI » rend ses trois niveaux évaluables.

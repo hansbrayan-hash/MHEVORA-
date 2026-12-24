@@ -29,6 +29,7 @@
  * La justification est obligatoire pour toute nature autre que « directe » ; un lien incertain doit dire « Manque : … ».
  */
 import { SEANCES_CHIMIE } from '@/content/seances/chimie';
+import { SEANCES_INFORMATIQUE } from '@/content/seances/informatique';
 import { SEANCES_PHYSIQUE } from '@/content/seances/physique';
 import type { Seance } from '@/tutor/types';
 import type { SubjectId } from '@/types/education';
@@ -2219,6 +2220,9 @@ const BRUT: Record<MatiereCartographiee, Record<string, string[]>> = {
     'section:info-langage-c#2': ['programmation-c/types-donnees', 'programmation-c/entrees-sorties'],
     'section:info-langage-c#3': ['~programmation-c/implementation-structures-controle-tableaux | structures de contrôle seulement'],
     'section:info-langage-c#4': ['~programmation-c/implementation-structures-controle-tableaux | tableaux seulement', 'programmation-c/compilation'],
+
+    // Séances d'informatique : chaque question évaluée enseigne et évalue le sous-chapitre de sa séance (lien direct).
+    ...tachesDesSeances(SEANCES_INFORMATIQUE),
   },
   // ─────────────────────────────── SVTEEHB ───────────────────────────────
   svt: {

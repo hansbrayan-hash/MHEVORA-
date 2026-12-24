@@ -4,6 +4,7 @@ import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_AB } from '@/content/seances/physi
 import { SEANCE_PHYSIQUE_MESURES_INCERTITUDES_ELARGIES } from '@/content/seances/physique-mesures-incertitudes-elargies';
 import { SEANCE_PHYSIQUE_MESURES_UNITES_SI } from '@/content/seances/physique-mesures-unites-si';
 import { SEANCES_CHIMIE } from '@/content/seances/chimie';
+import { SEANCES_INFORMATIQUE } from '@/content/seances/informatique';
 import { SEANCES_PHYSIQUE } from '@/content/seances/physique';
 import type { Seance } from '@/tutor/types';
 import type { SubjectId } from '@/types/education';
@@ -470,8 +471,14 @@ const DESCRIPTIONS_SEANCES: Record<string, string> = {
   'chimie/ph-eau': 'Utiliser le produit ionique de l’eau et calculer le pH des solutions d’acides et de bases forts.',
   'chimie/couples-acide-base': 'Exploiter Kₐ et pKₐ : acides faibles, domaines de prédominance et solutions tampons.',
   'chimie/cinetique': 'Déterminer une vitesse de réaction, un temps de demi-réaction et l’effet des facteurs cinétiques.',
+  'informatique/architecture': 'Décrire l’unité centrale, distinguer logiciels système et d’application, sécuriser un poste de travail.',
+  'informatique/tableur': 'Écrire des formules justes : références relatives et absolues, fonctions SI et de recherche, graphiques.',
+  'informatique/reseaux': 'Reconnaître topologies et équipements, adresser en IPv4 et configurer un petit réseau local.',
+  'informatique/merise': 'Analyser un système d’information, construire un MCD et le traduire en MLD.',
+  'informatique/bases-de-donnees': 'Utiliser un SGBD : créer les tables, les mettre à jour et les interroger en SQL.',
+  'informatique/programmation-c': 'Écrire, compiler et faire fonctionner un programme C : types, entrées-sorties, boucles et tableaux.',
 };
-for (const S of [...SEANCES_PHYSIQUE, ...SEANCES_CHIMIE]) {
+for (const S of [...SEANCES_PHYSIQUE, ...SEANCES_CHIMIE, ...SEANCES_INFORMATIQUE]) {
   const key = `${S.subjectId}/${S.chapterId}`;
   const items = evalueesDe(S);
   const g = (CHAPTER_GUIDES[key] ??= { description: DESCRIPTIONS_SEANCES[key] ?? S.objectif, source: FROM_SEANCES, review: 'pending', objectives: [] });
