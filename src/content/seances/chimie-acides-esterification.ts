@@ -62,7 +62,8 @@ export const SEANCE_CHIMIE_ACIDES_ESTERIFICATION: Seance = {
       approches: [
         {
           titre: 'Ester obtenu sur ester attendu',
-          texte: 'Tu sais que la réaction est limitée. Le RENDEMENT mesure jusqu’où elle va :\nr = n(ester obtenu) / n(ester attendu si la réaction était totale).\n\nOn dose souvent l’ACIDE RESTANT. L’ester formé = acide de départ − acide restant.\nExemple : 0,50 mol d’acide et 0,50 mol d’éthanol ; il reste 0,17 mol d’acide. Ester = 0,50 − 0,17 = 0,33 mol. r = 0,33 / 0,50 = 0,66, soit 66 %.',
+          texte: 'Tu sais que la réaction est limitée. Le RENDEMENT mesure jusqu’où elle va :\nr = n(ester obtenu) / n(ester attendu si la réaction était totale).\n\nOn dose souvent l’ACIDE RESTANT. L’ester formé = acide de départ − acide restant.\nExemple : 0,50 mol d’acide et 0,50 mol d’éthanol ; il reste 0,17 mol d’acide. On range tout dans un TABLEAU D’AVANCEMENT : chaque réactif perd x, chaque produit gagne x. Ester = 0,50 − 0,17 = 0,33 mol. r = 0,33 / 0,50 = 0,66, soit 66 %.',
+          tableau: { entetes: ['Quantités (mol)', 'Acide', 'Alcool', 'Ester', 'Eau'], lignes: [['Départ', '0,50', '0,50', '0', '0'], ['En cours', '0,50 − x', '0,50 − x', 'x', 'x'], ['Équilibre', '**0,17**', '0,17', '**0,33**', '0,33']], legende: 'À l’équilibre, 0,50 − x = 0,17, donc x = 0,33 mol d’ester. Si la réaction était totale, x irait jusqu’à 0,50.' },
         },
         {
           titre: 'Les valeurs à connaître',
@@ -158,6 +159,7 @@ export const SEANCE_CHIMIE_ACIDES_ESTERIFICATION: Seance = {
       id: 'q-rendement',
       accompagnement: { raisonnement: 'r-rendement', guidage: ['g-ester'], nouveauxCas: ['v-classe', 'v-rendement'] },
       enonce: 'On mélange 0,50 mol d’acide éthanoïque et 0,50 mol d’éthanol. À l’équilibre, il reste 0,17 mol d’acide. Quel est le rendement, en % (à 1 près) ?',
+      tableau: { entetes: ['Quantités (mol)', 'Acide', 'Alcool', 'Ester', 'Eau'], lignes: [['Départ', '0,50', '0,50', '0', '0'], ['En cours', '0,50 − x', '0,50 − x', 'x', 'x'], ['Équilibre', '0,17', '0,17', '?', '?']] },
       format: { kind: 'nombre', attendu: '66', tolerance: 1 },
       evaluation: { niveau: 'application', situation: { capacite: 'rendement', contexte: 'acide-restant' } },
       diagnostics: [{ si: { valeur: '34' }, hypotheses: ['rendement-restant'] }],

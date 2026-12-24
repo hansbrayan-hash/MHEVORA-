@@ -46,6 +46,23 @@ export const lessonChimieAcidesCarboxyliques: Lesson = {
       steps: ['Acide consommé : 0,50 − 0,17 = 0,33 mol, donc 0,33 mol d’ester formé.', 'Si la réaction était totale, on obtiendrait 0,50 mol d’ester.', 'Rendement = 0,33 / 0,50.'],
       result: 'Rendement = 66 %, proche de la valeur attendue pour un alcool primaire.',
     },
+    {
+      type: 'method', title: 'Calculer un rendement avec un tableau d’avancement', steps: [
+        'Écrire l’équation de la réaction ; sous chaque espèce, prévoir une colonne.',
+        'Ligne « Départ » : les quantités de matière au début, en mol (0 pour les produits).',
+        'Ligne « En cours » : chaque réactif perd x, chaque produit gagne x (x est l’avancement, en mol ; on tient compte des coefficients de l’équation).',
+        'Avancement maximal x_max : la valeur de x qui ferait tomber à 0 le premier réactif épuisé, le réactif limitant. C’est ce qu’on obtiendrait si la réaction était totale.',
+        'Ligne « Équilibre » : utiliser la mesure de l’énoncé (par exemple l’acide restant) pour trouver la valeur réelle de x.',
+        'Rendement = x à l’équilibre / x_max.',
+      ],
+    },
+    {
+      type: 'table', table: {
+        entetes: ['Quantités (mol)', 'Acide', 'Alcool', 'Ester', 'Eau'],
+        lignes: [['Départ', '0,50', '0,50', '0', '0'], ['En cours', '0,50 − x', '0,50 − x', 'x', 'x'], ['Équilibre', '**0,17**', '0,17', '**0,33**', '0,33']],
+        legende: 'Exemple ci-dessus : 0,50 − x = 0,17 donne x = 0,33 mol ; x_max = 0,50 mol ; rendement = 0,33 / 0,50 = 66 %.',
+      },
+    },
 
     { type: 'section', title: 'Synthèses totales' },
     { type: 'property', kind: 'propriete', title: 'Avec un chlorure d’acyle ou un anhydride', text: 'Remplacer l’acide par un de ses dérivés plus réactifs rend la réaction rapide et totale :', formula: 'R–COCl + R′–OH → R–COO–R′ + HCl\n(R–CO)₂O + R′–OH → R–COO–R′ + R–COOH' },
